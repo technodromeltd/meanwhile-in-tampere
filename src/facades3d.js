@@ -1,3 +1,4 @@
+import { fetchPacked } from './packed.js'
 import * as THREE from 'three'
 import { patch } from './shared.js'
 import { PH, getJSON, buildPost } from './materials.js'
@@ -978,8 +979,8 @@ export class Facades {
       console.info('photographed walls not available, painted ones stay:', e.message)
     }
   }
-  async bin(u) {
-    const r = await fetch(u)
+  async bin(u, get = fetch) {
+    const r = await get(u)
     if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error(u + ' ' + r.status)
     const b = await r.arrayBuffer()
     this.bytes += b.byteLength
@@ -997,7 +998,7 @@ export class Facades {
     if (J.v !== 1 || P.v !== 1) throw new Error('version')
     if (NT < 15) throw new Error('older walls.bin')
     const [wb, mb, fb] = await Promise.all([
-      this.bin(DATA + 'walls.bin'),
+      this.bin(DATA + 'walls.bin', fetchPacked),
       this.bin(DIR + (LOW ? 'pack/mods_lo.bin' : 'pack/mods.bin')),
       this.bin(DIR + 'pack/fronts.bin')
     ])

@@ -17,6 +17,12 @@ Metres. `x` grows to the east, `z` to the south, `y` is the height above the sea
   the format and limits, `edit.js` the `?edit` panel and `credits.js` the credits. A detail that fails is left out, and the
   game goes on. This is the only way from `community/` into the game.
 
+## Loading
+
+The start page opens when everything one sees from the start point is there. `src/later.js` holds back the rest (`await opened`):
+far landmarks, more people, bicycles and boats, snow in summer. The build packs the large world files (`src/packed.js`,
+`vite.config.js`); while developing the originals are used. New things that are not at the start point belong behind `opened`.
+
 ## One picture
 
 `src/main.js` holds the state `S` (place, direction, mode) and the function `frame`. In every frame it moves the player, then

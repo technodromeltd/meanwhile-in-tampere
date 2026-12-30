@@ -1,3 +1,4 @@
+import { open } from './later.js'
 import * as THREE from 'three'
 import { plainShadows } from './plaindepth.js'
 import { seenShadows } from './shadowview.js'
@@ -1788,6 +1789,7 @@ async function boot() {
     ' sights along the way.'
   $('#bar').style.display = 'none'
   $('#go').style.display = 'flex'
+  open()
   if (driveStart) {
     const ice = testDrive === 'ice',
       { x, z, a } = driveStart

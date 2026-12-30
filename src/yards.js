@@ -1,3 +1,4 @@
+import { fetchPacked } from './packed.js'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { QUAL } from './quality.js'
@@ -1265,7 +1266,7 @@ const NAMES = {
 }
 let data
 export const yards = () =>
-  (data ||= fetch(B + 'photo/yards.json')
+  (data ||= fetchPacked(B + 'photo/yards.json')
     .then((r) => {
       if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error('no yards.json')
       return r.json()

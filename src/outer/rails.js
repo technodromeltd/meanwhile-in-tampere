@@ -1,6 +1,7 @@
 // The tramway outside the centre: rails in the ground, what lies between them (setts, asphalt, concrete, ballast with sleepers, grass), masts, contact wires,
 // platforms with their furniture. By square from photo/trams/net.json (tools/acquire/outer/trams.py: map, street register, heights of the finished squares).
 // Two parts of the outer world: Tracks (early, before the ground: what other parts have to know) and Rails (what is drawn, with the materials of tramway.js).
+import { fetchPacked } from '../packed.js'
 import * as THREE from 'three'
 import { patch } from '../shared.js'
 import { QUAL } from '../quality.js'
@@ -15,7 +16,7 @@ const { hypot, atan2, abs, min, max, floor } = Math,
 export const near2 = (t, p) => hypot(max(t.x0 - p.x, p.x - t.x0 - 256, 0), max(t.z0 - p.z, p.z - t.z0 - 256, 0))
 let net = null
 export const trams = () =>
-  (net ||= fetch(new URL(import.meta.env.BASE_URL + 'photo/trams/net.json', document.baseURI))
+  (net ||= fetchPacked(new URL(import.meta.env.BASE_URL + 'photo/trams/net.json', document.baseURI).href)
     .then((r) => {
       if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error(r.status)
       return r.json()

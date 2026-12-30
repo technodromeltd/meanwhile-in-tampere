@@ -1,3 +1,5 @@
+import { opened } from './later.js'
+import { fetchPacked } from './packed.js'
 import { groundDetail } from './groundDetail.js'
 import { generatedSurfaces } from './generatedSurfaces.js'
 import { loadGrain, grainGLSL, replacementGLSL } from './grain.js'
@@ -17,7 +19,7 @@ if (new URLSearchParams(location.search).has('nophoto')) PH.off = true
 export const getJSON = async (u) => {
   if (PH.off) return null
   try {
-    const r = await fetch(u)
+    const r = await (/\b(walls|lines|net)\.json$/.test(u) ? fetchPacked(u) : fetch(u))
     return r.ok && /json/.test(r.headers.get('content-type') || '') ? await r.json() : null
   } catch {
     return null
@@ -69,11 +71,15 @@ export class ArrayTarget {
     this.r.setRenderTarget(o)
     this.r.autoClear = a
   }
-  done() {
+  // draw() still works after done(); renew() makes the smaller sizes again
+  renew() {
     const gl = this.r.getContext(),
       p = this.r.properties.get(this.rt.texture)
     this.r.state.bindTexture(gl.TEXTURE_2D_ARRAY, p.__webglTexture)
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY)
+  }
+  done() {
+    this.renew()
     this.q.dispose()
     return this.rt.texture
   }
@@ -268,7 +274,33 @@ async function load(
     const mD = mk('gl_FragColor=vec4(texture2D(a,p).rgb,texture2D(b,p).g);'),
       mN = mk('vec4 o=texture2D(b,p); gl_FragColor=vec4(texture2D(a,p).xy,o.b,o.r);'),
       mM = mk('gl_FragColor=vec4(texture2D(a,p).rgb,1.);')
-    const put = async (m, k) => {
+    // Snow in summer, and ground that the start point does not have: one colour each until the start page is open
+    const Q = new URLSearchParams(location.search)
+    const wait = (m) =>
+      FLOORS.includes(m) ||
+      /^(ballast|sand|bedrock|meadow)$/.test(m.name) ||
+      (/^(snow|ice)/.test(m.name) && !Q.has('winter'))
+    const later = small ? [] : L.filter(wait)
+    const plain = (m, k) => {
+      const [r, g, b] = m.mean_albedo_linear,
+        s = (v) => (v < 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055),
+        one = (...c) => {
+          const t = new THREE.DataTexture(new Uint8Array([...c.map((v) => Math.round(v * 255)), 255]), 1, 1)
+          t.needsUpdate = true
+          return t
+        }
+      const tc = one(s(r), s(g), s(b)),
+        tn = one(0.5, 0.5, 1),
+        tr = one(1, 0.85, 0.5)
+      tc.colorSpace = THREE.SRGBColorSpace
+      mD.uniforms.a.value = tc
+      mD.uniforms.b.value = mN.uniforms.b.value = tr
+      mN.uniforms.a.value = tn
+      D.draw(mD, k)
+      N.draw(mN, k)
+      for (const t of [tc, tn, tr]) t.dispose()
+    }
+    const put = async (m, k, turn = (f) => f()) => {
       const [c, o, r] = await Promise.all([
           getBitmap(base + m.files.color, n < 1024 ? n : 0),
           getBitmap(base + m.files.normal, nN < 1024 ? nN : 0),
@@ -277,20 +309,23 @@ async function load(
         tc = bmpTex(c, true),
         tn = bmpTex(o),
         tr = bmpTex(r)
-      mD.uniforms.a.value = tc
-      mD.uniforms.b.value = tr
-      D.draw(mD, k)
-      mN.uniforms.a.value = tn
-      mN.uniforms.b.value = tr
-      N.draw(mN, k)
+      await turn(() => {
+        mD.uniforms.a.value = tc
+        mD.uniforms.b.value = tr
+        D.draw(mD, k)
+        mN.uniforms.a.value = tn
+        mN.uniforms.b.value = tr
+        N.draw(mN, k)
+      })
       for (const t of [tc, tn, tr]) t.dispose()
       for (const b of [c, o, r]) b.close()
     }
     if (!small) {
-      let next = 0
+      const now = L.flatMap((m, k) => (later.includes(m) ? [] : [k]))
+      for (const m of later) plain(m, L.indexOf(m))
       const work = async () => {
-        while (next < L.length) {
-          const k = next++
+        while (now.length) {
+          const k = now.shift()
           await put(L[k], k)
         }
       }
@@ -304,7 +339,17 @@ async function load(
     }
     const tD = small ? small.D : D.done(),
       tN = small ? small.N : N.done()
-    for (const m of [mD, mN, mM]) m.dispose()
+    const end = () => [mD, mN, mM].forEach((m) => m.dispose())
+    if (later.length)
+      PH.late = opened.then(async () => {
+        const lane = new Lane(6),
+          turn = (f) => lane.add(f, 12e6)
+        for (const m of later) await put(m, L.indexOf(m), turn).catch((e) => console.warn(m.name, e.message))
+        await turn(() => D.renew())
+        await turn(() => N.renew())
+        end()
+      })
+    else end()
     return { tD, tN, tGrain }
   } catch (e) {
     if (!reuse) tGrain?.dispose()

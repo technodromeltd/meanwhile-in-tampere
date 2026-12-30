@@ -1,3 +1,4 @@
+import { fetchPacked } from './packed.js'
 import * as THREE from 'three'
 import { Tex } from './texgpu.js'
 import { Lane, pause, slice } from './gpuq.js'
@@ -25,7 +26,7 @@ const decoder = () =>
     return M
   }))
 export async function getJSON(u) {
-  const r = await fetch(u)
+  const r = await (/\b(walls|lines|net)\.json$/.test(u) ? fetchPacked(u) : fetch(u))
   if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) throw new Error('missing ' + u)
   return r.json()
 }

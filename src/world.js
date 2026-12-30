@@ -1,3 +1,4 @@
+import { fetchPacked } from './packed.js'
 import { fleckFD, groundPost } from './flecks.js'
 import * as THREE from 'three'
 import { U, patch } from './shared.js'
@@ -14,7 +15,7 @@ import { splitLids, joinLids, tameDeck } from './lids.js'
 // ?data=<folder> picks another world build (dev server only)
 const DATA =
   import.meta.env.BASE_URL + ((import.meta.env.DEV && new URLSearchParams(location.search).get('data')) || 'data') + '/'
-const bin = (p) => fetch(DATA + p).then((r) => r.arrayBuffer())
+const bin = (p) => fetchPacked(DATA + p).then((r) => r.arrayBuffer())
 // in two files, because free web hosts take none above 25 MB
 const worldBin = async () => new Blob(await Promise.all([bin('world.0.bin'), bin('world.1.bin')])).arrayBuffer()
 
@@ -165,7 +166,7 @@ export const buildF = {
 `
 }
 export async function loadWorld(scene, progress, renderer, spawn) {
-  const meta = JSON.parse(await (await fetch(DATA + 'meta.json')).text())
+  const meta = JSON.parse(await (await fetchPacked(DATA + 'meta.json')).text())
   progress(0.12)
   const wires = !PH.off,
     props = getJSON(PH.base + 'trees/props.json'),

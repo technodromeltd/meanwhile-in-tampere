@@ -1,3 +1,4 @@
+import { opened } from './later.js'
 import * as THREE from 'three'
 import { repack, lazyPictures } from './texgpu.js'
 import { small } from './lo.js'
@@ -372,9 +373,11 @@ export class Props3D {
         'signs',
         ...Object.keys(files)
       ].filter((f, i, a) => a.indexOf(f) === i)
+      const first = q.indexOf('signs') + 1 // these are at the start point; bicycles, boats and the like follow
       let i = 0
       const run = async () => {
         while (i < q.length) {
+          if (i >= first) await opened
           const f = q[i++]
           try {
             await this.model(L, f, files[f] || [])

@@ -1,3 +1,4 @@
+import { fetchPacked } from './packed.js'
 import * as THREE from 'three'
 import { U, patch } from './shared.js'
 import { PH, getJSON } from './materials.js'
@@ -170,7 +171,10 @@ export class Marks {
     this.load().catch((e) => console.warn('no street paint', e.message))
   }
   async load() {
-    const [J, r] = await Promise.all([getJSON(PH.base + 'streets/marks.json'), fetch(PH.base + 'streets/marks.bin')])
+    const [J, r] = await Promise.all([
+      getJSON(PH.base + 'streets/marks.json'),
+      fetchPacked(PH.base + 'streets/marks.bin')
+    ])
     if (!J || !r.ok || /html/.test(r.headers.get('content-type') || '')) return
     this.W.signs = J.sign
     this.J = J

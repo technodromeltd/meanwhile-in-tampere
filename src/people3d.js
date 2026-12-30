@@ -1,3 +1,5 @@
+import { fetchPacked } from './packed.js'
+import { opened } from './later.js'
 import { first } from './warm.js'
 import * as THREE from 'three'
 import { U, SUN, patch } from './shared.js'
@@ -331,7 +333,7 @@ export class People3D {
       low = QUAL.low,
       n = WHO.length,
       an = await getJSON(B + 'anim.json'),
-      raw = await (await fetch(B + 'anim.bin')).arrayBuffer()
+      raw = await (await fetchPacked(B + 'anim.bin')).arrayBuffer()
     if (raw.byteLength !== an.width * an.height * 8) throw new Error('animation file')
     const playerRow = an.height + 23 + ROWS + MORE,
       rows = playerRow + 1 + GRIPS
@@ -467,6 +469,7 @@ export class People3D {
     await this.places(step)
     await this.jobs.add(() => this.swap())
     this.state = 'ready'
+    await opened // the others come while the game runs
     for (const [n, i] of all) {
       try {
         await one(n, i)

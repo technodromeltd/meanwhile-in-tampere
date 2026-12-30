@@ -70,6 +70,13 @@ export async function pictures(name) {
       name,
       { timeout: LOAD }
     )
+    // and what the game loads only after its start page is there
+    await page.evaluate(async () => (await import('/src/materials.js')).PH.late)
+    await page.waitForFunction(
+      () => ['landmarks', 'props3d'].every((k) => ['ready', 'none', undefined].includes((G[k] || G.land)?.state)),
+      null,
+      { timeout: LOAD }
+    )
     await page.waitForTimeout(6000) // textures and trees near the camera become sharp
 
     await page.evaluate(

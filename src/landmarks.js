@@ -1,3 +1,4 @@
+import { opened } from './later.js'
 import { SHOPROOM, SKYPANE } from './walls2.js'
 import * as THREE from 'three'
 import { Tex, prime, grab } from './texgpu.js'
@@ -235,6 +236,7 @@ const surface = {
  diffuseColor.rgb=col; gN=N; gE=em+col*(1.-gl)*lampL(vW+vWN*2.,vH);`
 }
 
+const NEAR = 350 // metres: these are there when the start page opens, the others follow
 const json = (n) =>
   fetch(BASE + n).then((r) => {
     if (!r.ok) throw new Error(n)
@@ -291,6 +293,7 @@ export class Landmarks {
       const run = async () => {
         while (i < list.length) {
           const l = list[i++]
+          if (near(l) > NEAR) await opened
           try {
             await this.add(l, near(l) < KEEP)
           } catch (e) {
