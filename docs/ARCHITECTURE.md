@@ -39,7 +39,7 @@ and `src/gpuq.js` spreads the building of models over many frames.
 | Ground, plants, water | `materials`, `grain`, `marks`, `kerbs`, `trees3d`, `flora`, `water`, `river3d`, `lakes` |
 | Sky, light, seasons | `sky`, `eye`, `lamps`, `nightlight`, `frost`, `riverwinter` |
 | Places to visit | `hall*`, `church*`, `arena*`, `hockey*`, `park*`, `coaster`, `hype`, `fair*`, `zoo`, `theatre` |
-| Controls, screens | `gamepad`, `touch`, `photomode`, `outer/map`, `credits`, `quality` |
+| Controls, screens | `startpage` (choices before the start), `controls` (the list of keys), `gamepad`, `touch`, `photomode`, `outer/map`, `credits`, `quality` |
 
 ## Addresses for testing
 

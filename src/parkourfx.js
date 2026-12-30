@@ -12,7 +12,7 @@ const css = `
 #traverse.on{opacity:1}
 .touch #traverse{left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);
   font-size:13px;width:max-content;max-width:48vw;text-align:center}
-#hud:has(#prompt.on,#help.on,#toast.on) #traverse,.touch #hud:has(#job:not(:empty)) #traverse{opacity:0}
+#hud:has(#prompt.on,#toast.on) #traverse,.touch #hud:has(#job:not(:empty)) #traverse{opacity:0}
 @media(prefers-reduced-motion:reduce){#traverse{transition:none}}`
 
 export class ParkourFX {

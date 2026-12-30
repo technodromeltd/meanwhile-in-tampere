@@ -25,10 +25,16 @@ const title = {
   freight: 'Freight train',
   roof: 'Train roof'
 }
+const GROUPS = [
+  ['On the road', ['car', 'taxi', 'van', 'truck', 'bus', 'bike', 'scooter']],
+  ['On the water', ['row', 'motor', 'launch', 'day', 'sail', 'ferry', 'ship', 'cruise']],
+  ['On rails', ['tram', 'train', 'freight', 'roof']]
+]
 const roadType = (c) =>
   c?.taxi ? 'taxi' : c?.kt?.bus ? 'bus' : ['van', 'truck'].includes(c?.kt?.name) ? c.kt.name : 'car'
 const category = (k) => (k === 'bus' ? k : k === 'lk_open' ? 'launch' : k === 'lk_day' ? 'day' : craft[k]?.kind)
 const waterTypes = new Set(['row', 'motor', 'launch', 'day', 'sail', 'ferry', 'ship', 'cruise'])
+const away = (d) => (d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km')
 const $ = (s) => document.querySelector(s)
 
 // Distance to the footprint, with a small preference for the vehicle in view.
@@ -477,17 +483,13 @@ export class Transport {
         ? 'Tap a vehicle to drive. Stop before getting out.'
         : 'Use the arrows and Enter, or click a vehicle. Stop before getting out.'
     this.list.replaceChildren()
-    for (const [k, label] of Object.entries(title)) {
-      const winter = this.S.snow && (k === 'scooter' || waterTypes.has(k))
-      const q = choices[k]
-      if (k === 'truck' && !q && this.crowd.cars.on && !this.crowd.cars.have.some((t) => t.name === k)) continue
-      const row = document.createElement('button')
-      row.dataset.type = k
-      row.disabled = !q
-      const meta = document.createElement('small')
-      meta.textContent = q ? Math.round(q.d) + ' m' : winter ? 'Summer' : this.loading(k) ? 'Loading…' : 'Unavailable'
-      row.append(label, meta)
-      this.list.append(row)
+    for (const [name, kinds] of GROUPS) {
+      const box = document.createElement('div'),
+        head = document.createElement('h3')
+      head.textContent = name
+      box.append(head)
+      this.list.append(box)
+      for (const k of kinds) this.row(box, k, choices[k])
     }
     this.buttons = [...this.list.querySelectorAll('button:enabled')]
     this.select(
@@ -499,6 +501,17 @@ export class Transport {
     clearTimeout(this.timer)
     if (Object.keys(title).some((k) => !choices[k] && this.loading(k)))
       this.timer = setTimeout(() => this.refresh(), 1200)
+  }
+  row(box, k, q) {
+    const winter = this.S.snow && (k === 'scooter' || waterTypes.has(k))
+    if (k === 'truck' && !q && this.crowd.cars.on && !this.crowd.cars.have.some((t) => t.name === k)) return
+    const row = document.createElement('button')
+    row.dataset.type = k
+    row.disabled = !q
+    const meta = document.createElement('small')
+    meta.textContent = q ? away(q.d) : winter ? 'Not in winter' : this.loading(k) ? 'Loading…' : 'None nearby'
+    row.append(title[k], meta)
+    box.append(row)
   }
   loading(k) {
     return (
@@ -516,25 +529,35 @@ export class Transport {
   key(c) {
     if (['Escape', 'KeyB', 'KeyM'].includes(c)) return this.close()
     if (['KeyE', 'Enter', 'Space'].includes(c)) return this.choose(this.selected)
-    const cols = getComputedStyle(this.list).gridTemplateColumns.split(' ').length
-    const delta = {
-      KeyW: -cols,
-      ArrowUp: -cols,
-      KeyS: cols,
-      ArrowDown: cols,
-      KeyD: 1,
-      ArrowRight: 1,
-      KeyA: -1,
-      ArrowLeft: -1
+    const dir = {
+      KeyW: [0, -1],
+      ArrowUp: [0, -1],
+      KeyS: [0, 1],
+      ArrowDown: [0, 1],
+      KeyD: [1, 0],
+      ArrowRight: [1, 0],
+      KeyA: [-1, 0],
+      ArrowLeft: [-1, 0]
     }[c]
-    if (!delta || !this.buttons.length) return
-    const rows = [...this.list.children],
-      count = Math.ceil(rows.length / cols) * cols
-    let i = rows.findIndex((b) => b.dataset.type === this.selected)
-    for (let j = 0; j < count; j++) {
-      i = (i + count + delta) % count
-      if (rows[i] && !rows[i].disabled) return this.select(this.buttons.indexOf(rows[i]))
+    const now = this.buttons.findIndex((b) => b.dataset.type === this.selected)
+    if (!dir || now < 0) return
+    const mid = (b) => {
+      const r = b.getBoundingClientRect()
+      return [r.x + r.width / 2, r.y + r.height / 2]
     }
+    const [x, y] = mid(this.buttons[now])
+    let best = -1,
+      cost = Infinity
+    this.buttons.forEach((b, i) => {
+      const [u, v] = mid(b),
+        ahead = (u - x) * dir[0] + (v - y) * dir[1],
+        aside = abs((u - x) * dir[1]) + abs((v - y) * dir[0])
+      if (ahead > 4 && ahead + aside * 3 < cost) {
+        cost = ahead + aside * 3
+        best = i
+      }
+    })
+    if (best >= 0) this.select(best)
   }
   choose(k) {
     const q = this.options()[k]

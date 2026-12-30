@@ -1,3 +1,4 @@
+import { showControls, helpOn, toggleHelp } from './controls.js'
 import { input } from './touch.js'
 import { driving } from './motion.js'
 import { feel } from './driving.js'
@@ -93,11 +94,7 @@ const read = (g) => {
 export function initPad({ K, S, M, press, look, toast, sound }) {
   const held = {},
     map = $('#map'),
-    play = $('#play'),
-    play0 = play.textContent,
-    k1 = $('#keys'),
-    k2 = $('#keys2'),
-    old = [k1.innerHTML, k2.innerHTML]
+    play = $('#play')
 
   let prev = null,
     id = '',
@@ -122,9 +119,8 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
     const ps = /054c|dualsense|dualshock|playstation/i.test(g.id),
       q = list(ps)
     id = ps ? '△' : 'Y'
-    k1.innerHTML = q.map(([a, b]) => `<span><kbd>${a}</kbd>${b}</span>`).join('')
-    k2.innerHTML = q.map(([a, b]) => `<span><kbd>${a}</kbd></span><span>${b}</span>`).join('')
-    play.textContent = `${play0} (${ps ? '✕' : 'A'})`
+    showControls(q)
+    play.dataset.pad = ps ? '✕' : 'A'
     toast('Controller connected', 'R2 accelerates and L2 brakes. Press Menu to see all buttons.')
   }
   const gone = () => {
@@ -132,9 +128,8 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
     prev = null
     input.pad = ''
     S.map?.pad({ l: [0, 0], r: [0, 0], l2: 0, r2: 0 }, () => false, 0, '', press)
-    k1.innerHTML = old[0]
-    k2.innerHTML = old[1]
-    play.textContent = play0
+    showControls()
+    delete play.dataset.pad
     toast('Controller disconnected', '')
   }
   for (const n of ['keydown', 'pointerdown'])
@@ -178,7 +173,7 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
     if (any) input.pad = id
     if (!S.play) {
       if ((hit('a') || hit('menu')) && $('#go').style.display === 'flex') play.click()
-      else if (hit('right') || hit('left')) S.map?.turn(hit('right') ? 1 : -1)
+      else S.startPage?.pad((n) => +!!hit(n))
       prev = b
       return
     }
@@ -252,7 +247,7 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
       ['down', 'KeyJ']
     ])
       if (hit(n)) press(c)
-    if (hit('b')) $('#help').classList.contains('on') ? $('#help').classList.remove('on') : press('KeyK')
+    if (hit('b')) helpOn() ? toggleHelp(false) : press('KeyK')
     if (hit('r3')) press('KeyP')
     const s = S.shake || 0
     if (s > shake + 0.04 && !car) feel.kick(Math.min(1, s * 2), 0.4, 0.17)

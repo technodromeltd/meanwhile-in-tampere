@@ -51,7 +51,7 @@ export function initTouch({ K, S, press, look }) {
     nub.style.transform = ''
     st.removeAttribute('style')
   }
-  const ui = (t) => t instanceof Element && t.closest('button,a,#map,#rides,#fstip,#start:not(.off)')
+  const ui = (t) => t instanceof Element && t.closest('button,a,#map,#rides,#help,#fstip,#start:not(.off)')
   addEventListener(
     'pointerdown',
     (e) => {

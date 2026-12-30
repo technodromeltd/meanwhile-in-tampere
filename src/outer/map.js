@@ -13,12 +13,11 @@ const FONT = '"Avenir Next","Segoe UI",system-ui,sans-serif',
   }
 const inCore = (x, z, e = 0) => x > CORE[0] + e && x < CORE[2] - e && z > CORE[1] + e && z < CORE[3] - e
 const CSS = `#map{overflow:hidden;user-select:none;-webkit-user-select:none}#map canvas{left:0;top:0;transform:none;max-width:none;max-height:none;width:100%;height:100%;cursor:grab;touch-action:none}#map canvas.on{cursor:pointer}#map canvas.drag{cursor:grabbing}
-#map>.tip{left:20px;top:18px;max-width:min(520px,calc(100vw - 420px));padding:9px 14px;border-radius:8px;background:var(--plate);font-weight:500;font-size:14px;pointer-events:none}
+#map>.tip{left:20px;top:18px;z-index:1;max-width:min(520px,calc(100vw - 420px));padding:9px 14px;border-radius:8px;background:var(--plate);font-weight:500;font-size:14px;pointer-events:none}
 #map aside{position:absolute;right:16px;top:16px;bottom:84px;width:290px;background:#12171cee;border:1px solid #fff2;border-radius:10px;overflow-y:auto;overscroll-behavior:contain;padding:6px 0 10px;scrollbar-width:thin;scrollbar-color:#fff4 transparent}#map aside h4{position:sticky;top:-6px;display:flex;align-items:baseline;gap:8px;margin:0;padding:10px 14px 7px;background:#12171c;font-size:15px;font-weight:600;cursor:pointer}#map aside h4::before{content:'';flex:none;width:6px;height:6px;border:solid #fffa;border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(-45deg);transition:transform .15s}#map aside h4.open::before{transform:translateY(-3px) rotate(45deg)}#map aside h4 small{margin-left:auto;color:var(--dim);font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}#map aside h4:hover{color:#fff;background:#1d252c}
 #map aside a{display:flex;align-items:center;gap:9px;padding:3px 14px;color:var(--dim);font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#map aside a i{flex:none;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #e9867f}#map aside a.f{color:var(--ink)}#map aside a.f i{background:var(--red);box-shadow:none}#map aside a.cw i{background:#ffd23c;box-shadow:none}#map aside a:hover,#map aside a.on{background:#fff2;color:#fff}#map aside section[hidden]{display:none}
 #map .zoom{position:absolute;left:20px;bottom:20px;display:flex;gap:6px;align-items:center}#map .zoom button{padding:9px 13px;font-size:15px;line-height:1.1;background:var(--plate);box-shadow:inset 0 0 0 1px #fff3;border-radius:7px}#map .zoom button.sq{width:38px;padding:9px 0;font-size:18px}#map .bar{left:0;top:0;height:7px;border:1.5px solid #fffc;border-top:0;margin-left:10px;font:600 12px ${FONT};position:relative}#map .bar b{font-weight:600;position:absolute;left:0;right:0;bottom:7px;text-align:center;white-space:nowrap;text-shadow:0 1px 2px #000}
-.touch #map>.tip{display:none}@media(max-width:900px),(max-height:470px){#map aside{display:none}#map>.tip{max-width:calc(100vw - 40px)}}
-#from{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 18px;max-width:880px}#from span{color:var(--dim);margin-right:4px}#from button{padding:8px 13px;font-size:14px;background:#12171cb0;box-shadow:inset 0 0 0 1px #fff3}#from button[aria-pressed=true]{background:#f3f1ec;color:#12171c;box-shadow:none}`
+.touch #map>.tip{display:none}@media(max-width:900px),(max-height:470px){#map aside{display:none}#map>.tip{max-width:calc(100vw - 40px)}}`
 export class BigMap {
   // o: S, W, M, chart, sights, trams, tour, found, tp, toast, travelled()
   constructor(o) {
@@ -56,7 +55,6 @@ export class BigMap {
       this.v && this.limit(this.v)
       this.dirty = true
     })
-    this.start()
   }
   get on() {
     return this.el.classList.contains('on')
@@ -879,29 +877,7 @@ export class BigMap {
     else if (hit('b') || hit('view')) press('KeyM')
     if (!this.on) this.tip.textContent = this.tip0
   }
-  // ---------------------------------------------------------------- the start page: where to begin
-  start() {
-    const go = document.querySelector('#go')
-    if (!go) return
-    const f = el('div', '', '<span>Start in</span>')
-    f.id = 'from'
-    f.setAttribute('role', 'group')
-    f.setAttribute('aria-label', 'Start in')
-    this.chosen = null
-    this.chips = STARTS.map((s, i) => {
-      const b = el('button', '', s[0])
-      b.type = 'button'
-      b.setAttribute('aria-pressed', !i)
-      b.onclick = () => this.choose(i)
-      f.append(b)
-      return b
-    })
-    go.before(f)
-    f.style.display = 'none'
-    this.fromEl = f
-    this.ci = 0
-  }
-  // when the list of tiles has come: the sights that can be reached join the others (and only those: all of them can be found), and the row of districts is shown
+  // when the list of tiles has come: the sights that can be reached join the others (and only those: all of them can be found)
   async offer() {
     const O = this.W.outer,
       M = this.M
@@ -912,38 +888,10 @@ export class BigMap {
     this.panel()
     this.marks()
     this.dirty = true
-    const T = document.querySelector('#msg')
-    if (T) T.textContent = T.textContent.replace(/all \d+ sights/, `all ${M.sights.length} sights`)
-    if (!this.fromEl) return
-    this.chips.forEach((b, i) => {
-      const s = STARTS[i]
-      b.hidden = !!i && !O.built(s[1], s[2])
-    })
-    if (this.chips.filter((b) => !b.hidden).length > 1) this.fromEl.style.display = 'flex'
   }
-  choose(i) {
-    if (this.chips[i].hidden) return
-    this.ci = i
-    this.chosen = i ? STARTS[i] : null
-    this.chips.forEach((b, k) => b.setAttribute('aria-pressed', k === i))
-  }
-  turn(d) {
-    if (!this.fromEl || this.fromEl.style.display === 'none') return
-    let i = this.ci
-    do i = (i + d + this.chips.length) % this.chips.length
-    while (this.chips[i].hidden)
-    this.choose(i)
-  }
-  // the game begins: to the chosen district, or a word about how far one can go
-  begin() {
-    const s = this.chosen,
-      O = this.W.outer
-    if (s) {
-      this.travel({ x: s[1], z: s[2], yaw: s[3], pitch: s[4], dry: true, name: s[0] }).then(
-        (ok) => ok && this.toast(s[0], s[5], 6500)
-      )
-      return
-    }
+  // the game begins in the centre: a word about how far one can go
+  welcome() {
+    const O = this.W.outer
     const N = O?.index
       ? ['Pispala', 'Pirkkala', 'Hervanta', 'Lielahti', 'Hatanpää', 'Härmälä', 'Tesoma']
           .filter((n) =>

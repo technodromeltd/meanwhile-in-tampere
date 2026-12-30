@@ -85,36 +85,10 @@ import { Parkour, walkInput } from './parkour.js'
 import { ParkourMap } from './parkourmap.js'
 import { ParkourFX } from './parkourfx.js'
 import { curtain } from './curtain.js'
-const $ = (s) => document.querySelector(s),
-  KEYS = [
-    ['W A S D', 'move or drive'],
-    ['Mouse', 'look'],
-    ['Shift', 'run'],
-    ['Space', 'jump or handbrake'],
-    ['Shift + Space', 'vault or grab ledges'],
-    ['Ctrl', 'lower from a ledge'],
-    ['E', 'use nearby vehicle or exit'],
-    ['B', 'vehicles or take controls'],
-    ['V', 'change camera'],
-    ['O', 'drive assistant'],
-    ['C', 'dashboard camera'],
-    ['F', 'fly'],
-    ['M', 'map and travel'],
-    ['T / G', 'time forward / back'],
-    ['N', 'summer or winter'],
-    ['R', 'weather'],
-    ['J', 'delivery job'],
-    ['P', 'photo mode'],
-    ['K', 'city walk, 10 sights'],
-    ['U', 'hide or show texts'],
-    ['L', 'lighter or full graphics'],
-    ['H', 'show keys']
-  ]
-if (TOUCH)
-  $('#keys').innerHTML =
-    '<span>Left thumb moves or drives. Push fully and hold Jump to freerun.</span><span>Right thumb looks around.</span><span>Tap Rides to choose a vehicle.</span>'
-else $('#keys').innerHTML = KEYS.map(([a, b]) => `<span><kbd>${a}</kbd>${b}</span>`).join('')
-$('#keys2').innerHTML = KEYS.map(([a, b]) => `<span><kbd>${a}</kbd></span><span>${b}</span>`).join('')
+import { StartPage } from './startpage.js'
+import { initControls, helpOn, toggleHelp } from './controls.js'
+const $ = (s) => document.querySelector(s)
+initControls()
 const Q = new URLSearchParams(location.search),
   prog = (v, k = 0.62) => ($('#bar i').style.width = v * k * 100 + '%'),
   tick = () => new Promise((r) => setTimeout(r, 0))
@@ -634,9 +608,9 @@ async function boot() {
         s.delete('y')
         s.delete('pitch')
         s.set('w', S.weather)
-        S.snow ? s.set('winter', '') : s.delete('winter')
-        S.frost ? s.set('frost', '') : s.delete('frost')
-      }
+      } else s.set('h', S.hour.toFixed(2))
+      S.snow ? s.set('winter', '') : s.delete('winter')
+      S.frost ? s.set('frost', '') : s.delete('frost')
       location.replace(u)
     },
     ask(h, ms = 8000) {
@@ -691,7 +665,8 @@ async function boot() {
           }
         }
       }
-      if (c === 'KeyH') $('#help').classList.toggle('on')
+      if (c === 'KeyH') toggleHelp()
+      if (c === 'Escape' && helpOn()) toggleHelp(false)
       if (c === 'KeyF') {
         freerun.reset()
         parkourFX.reset()
@@ -738,8 +713,9 @@ async function boot() {
   addEventListener('keydown', (e) => {
     if (e.metaKey || (e.ctrlKey && !e.code.startsWith('Control'))) return
     if (!e.repeat && S.play) press(e.code)
-    K[e.code] = !mapOn()
-    if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault()
+    if (S.play) K[e.code] = !mapOn()
+    else if (e.code === 'Escape') toggleHelp(false)
+    if (S.play && ['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault()
   })
   addEventListener('keyup', (e) => (K[e.code] = false))
   addEventListener('blur', () => Object.keys(K).forEach((k) => (K[k] = false)))
@@ -1460,6 +1436,19 @@ async function boot() {
     ft = 16,
     hudT = 0,
     orbit = 0
+  // off the streets of the centre: the sight one stands at
+  const atSight = () => {
+    let n = 'City centre',
+      d = 90
+    for (const q of M.sights) {
+      const e = Math.hypot(q[1] - S.p.x, q[2] - S.p.z)
+      if (e < d) {
+        d = e
+        n = q[0]
+      }
+    }
+    return n
+  }
   const doy = () => (S.snow ? 45 : S.frost ? FROST.doy : 196)
   if (Q.has('frost') && !S.snow) S.frost = 1
   let birds = null
@@ -1636,11 +1625,14 @@ async function boot() {
     if (hudT < 0 && S.play) {
       hudT = 0.2
       const at = hereIs()
-      $('#street').textContent =
-        street() ||
-        (wl(S.p.x, S.p.z) > S.p.y - 1 ? at?.lake || (S.p.z < 0 ? 'Näsijärvi' : 'Pyhäjärvi') : at?.area || 'Tampere')
-      $('#sub').textContent =
-        `${at?.area ? at.area + ', ' : ''}${Math.round(S.p.y)} m above sea level, ${found.size} of ${M.sights.length} sights found`
+      const name =
+          street() ||
+          (wl(S.p.x, S.p.z) > S.p.y - 1 ? at?.lake || (S.p.z < 0 ? 'Näsijärvi' : 'Pyhäjärvi') : at?.area || atSight()),
+        up = S.mode === 'fly' ? `${Math.round(S.p.y)} m above sea level, ` : '',
+        area = at?.area && at.area !== name ? at.area + ', ' : ''
+      $('#street').textContent = name
+      const sub = `${area}${up}${found.size} of ${M.sights.length} sights found`
+      $('#sub').textContent = sub[0].toUpperCase() + sub.slice(1)
       const h = Math.floor(S.hour),
         m = Math.floor((S.hour % 1) * 60)
       $('#clock b').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
@@ -1781,12 +1773,6 @@ async function boot() {
   veil = false
   prog(1, 1)
   $('#start').classList.remove('load')
-  $('#msg').textContent =
-    'Explore Tampere on foot or by bike, car, bus, boat, tram or train. ' +
-    (TOUCH ? 'Tap Rides' : 'Press B') +
-    ' to choose a vehicle. Find all ' +
-    M.sights.length +
-    ' sights along the way.'
   $('#bar').style.display = 'none'
   $('#go').style.display = 'flex'
   open()
@@ -1798,24 +1784,30 @@ async function boot() {
     const occupied = !ice && traffic.cars.some((c) => c.e && Math.hypot((c.mx ?? c.x) - x, (c.mz ?? c.z) - z) < 6)
     if (ice || (!occupied && solids.room(traffic, x, z, y, a))) Object.assign(S.car, driveStart, { y, p: 0, r: 0 })
     transport.road({ own: true })
-    map.fromEl?.remove()
-    map.fromEl = null
-    $('#start').classList.add('testdrive')
-    const title = $('#start h1'),
-      location = document.createElement('span')
-    location.textContent = ice ? 'Tampere  /  Näsijärvi' : 'Tampere  /  Keskustori'
-    title.textContent = ice ? 'Ice drive' : 'City drive'
-    title.prepend(location)
+    $('#start h1').textContent = ice ? 'Ice drive on Näsijärvi' : 'City drive from Keskustori'
     $('#play').textContent = 'Start driving'
     $('#msg').textContent = TOUCH
       ? 'Push up to accelerate. Steer and tap Brake to slide.'
       : 'Accelerate with W and steer with A or D. ' +
         (ice ? 'Tap Space mid-turn to slide on the ice.' : 'Brake with S and watch the load shift to the front tyres.')
   }
-  map.offer()
+  const page = (S.startPage = new StartPage({
+    S,
+    W,
+    map,
+    transport,
+    toast,
+    press,
+    here: Q.has('x'),
+    drive: !!driveStart
+  }))
+  page.offer()
   const play = () => {
     S.play = true
-    map.begin()
+    toggleHelp(false)
+    page.begin()
+    $('#tips').classList.add('on')
+    setTimeout(() => $('#tips').classList.remove('on'), 40e3)
     $('#start').classList.add('off')
     $('#hud').classList.add('on')
     try {
@@ -1828,7 +1820,10 @@ async function boot() {
         .requestPointerLock?.()
         ?.catch?.(() => {})
   }
-  $('#play').onclick = play
+  $('#trip').onsubmit = (e) => {
+    e.preventDefault()
+    if (!S.play) play()
+  }
   if (Q.has('auto')) {
     S.play = true
     $('#start').classList.add('off')
