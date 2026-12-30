@@ -504,6 +504,59 @@ export class Sound {
   }
 
   // ---------------------------------------------------------------- every frame
+  // Two counter-rotating motor pairs, heard from the airframe. Use a
+  // filtered copy of our air noise for blade wash. Stop the sources on exit.
+  quad(d) {
+    const x = this.x
+    if (!d) {
+      if (!this.rotors) return
+      this.set(this.rotors.volume, 0, 0.045)
+      for (const source of this.rotors.sources) source.stop(x.currentTime + 0.35)
+      this.rotors = null
+      return
+    }
+    if (!this.rotors) {
+      const out = x.createGain(),
+        air = x.createBufferSource(),
+        filter = x.createBiquadFilter()
+      out.gain.value = 0
+      out.connect(this.out)
+      filter.type = 'bandpass'
+      filter.Q.value = 0.65
+      air.buffer = this.b
+      air.loop = true
+      air.connect(filter).connect(out)
+      air.start()
+      const motors = [0, 1].map(() => {
+        const osc = x.createOscillator(),
+          gain = x.createGain()
+        osc.type = 'triangle'
+        gain.gain.value = 0.085
+        osc.connect(gain).connect(out)
+        osc.start()
+        return osc
+      })
+      this.rotors = { volume: out.gain, cutoff: filter.frequency, sources: [...motors, air] }
+    }
+    const { sources, volume, cutoff } = this.rotors
+    const wind = Math.min(0.055, d.speed * 0.002)
+    if (d.acro) {
+      // Follow both ends of the motor speed range through a hard turn.
+      const m = d.acro.motors,
+        low = Math.min(...m),
+        high = Math.max(...m)
+      this.set(sources[0].frequency, 72 + 492 * low, 0.025)
+      this.set(sources[1].frequency, 76 + 492 * high, 0.025)
+      this.set(volume, 0.045 + high * 0.092 + wind, 0.04)
+    } else {
+      const bladeHz = 222 + d.load * 90,
+        split = 2.5 + d.roll * 8 + Math.sin(x.currentTime * 2.2)
+      this.set(sources[0].frequency, bladeHz + split, 0.09)
+      this.set(sources[1].frequency, bladeHz - split, 0.09)
+      this.set(volume, 0.065 + d.load * 0.032 + wind, 0.12)
+    }
+    this.set(cutoff, 760 + d.speed * 38 + d.load * 300, 0.08)
+  }
   update(s) {
     if (!this.x) return
     const x = this.x,
@@ -535,6 +588,7 @@ export class Sound {
         L.setOrientation(f[0], f[1], f[2], 0, 1, 0)
       }
     }
+    if (s.drone || this.rotors) this.quad(s.drone)
     const real = this.idx && P ? this.world(s, dt) : {}
     this.set(this.wind.g, real.wind ? 0 : 0.05 + s.high * 0.35 + s.wind * 0.05, 0.5)
     this.set(this.water.g, real.water ? 0 : s.water * 0.6, 0.5)

@@ -1,0 +1,206 @@
+#fpv .reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 2px #1119;
+  opacity: 0.8;
+}
+#fpv .reticle::before,
+#fpv .reticle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 1px;
+  background: white;
+  box-shadow: 0 1px 2px #1117;
+}
+#fpv .reticle::before {
+  right: 12px;
+}
+#fpv .reticle::after {
+  left: 12px;
+}
+#fpv .instruments {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  width: max-content;
+  gap: 14px;
+  align-items: baseline;
+  padding: 8px 14px;
+  background: #0b151ddd;
+  border-radius: 7px;
+  font:
+    12px/1.4 system-ui,
+    sans-serif;
+  color: #d3dddf;
+  white-space: nowrap;
+}
+#fpv b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: white;
+}
+#fpv strong {
+  color: #91eed8;
+  letter-spacing: 0.12em;
+}
+#hud:has(#fpv:not([hidden])) #place {
+  max-width: calc(50% - 260px);
+}
+.touch #fpv .instruments {
+  font-size: 10px;
+  gap: 9px;
+  padding: 6px 9px;
+  bottom: 8px;
+}
+.touch #fpv b {
+  font-size: 12px;
+}
+@media (max-width: 1020px) {
+  #hud:has(#fpv:not([hidden])) #place {
+    display: none;
+  }
+  body:not(.touch) #fpv .instruments {
+    left: 16px;
+    transform: none;
+  }
+}
+@media (max-width: 600px) {
+  #fpv .instruments {
+    gap: 7px;
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+  #fpv b {
+    font-size: 12px;
+  }
+  .touch #fpv .instruments {
+    gap: 5px;
+    bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  #touch.flying .main {
+    bottom: calc(48px + env(safe-area-inset-bottom));
+  }
+  body:not(.touch) #fpv .instruments {
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  body:not(.touch) #hud:has(#fpv:not([hidden])) #mini {
+    bottom: 48px;
+  }
+  #hud:has(#fpv:not([hidden])) #mini {
+    width: 85px;
+    height: 85px;
+  }
+}
+#hud:has(#fpv:not([hidden])) #tips {
+  display: none;
+}
+#hud:has(#fpv:not([hidden])) #free {
+  bottom: 86px;
+}
+
+#fpv #fpv-lens {
+  white-space: pre;
+  font-weight: 500;
+  color: #d3dddf;
+}
+#touch.flying .more {
+  max-width: min(660px, calc(100vw - 32px));
+  flex-wrap: wrap;
+  max-height: 48dvh;
+  overflow-y: auto;
+  padding-bottom: 4px;
+  z-index: 1;
+}
+#touch.flying .more,
+#touch.flying .more button {
+  touch-action: pan-y;
+}
+body:has(#touch.flying.on .more.on) #toast,
+#touch.flying:has(.more.on) #hint {
+  display: none;
+}
+@media (orientation: portrait) {
+  .touch #hud:has(#fpv:not([hidden])) #toast {
+    width: max-content;
+    max-width: calc(100vw - 32px);
+  }
+}
+@media (max-height: 530px) {
+  #touch.flying .main {
+    bottom: calc(42px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  #touch.flying .main button {
+    height: 48px;
+    font-size: 15px;
+  }
+  #touch.flying:has(.more.on) .main {
+    visibility: hidden;
+  }
+  #touch.flying .more {
+    max-height: calc(100dvh - 180px);
+    gap: 6px;
+  }
+  #touch.flying .more button {
+    padding: 0 10px;
+  }
+}
+#touch.manual .main {
+  right: 50%;
+  transform: translateX(50%);
+  bottom: calc(60px + env(safe-area-inset-bottom));
+}
+#stickR {
+  display: none;
+  left: calc(100% - min(104px, 20vw));
+}
+#touch.manual #stick {
+  left: min(104px, 20vw);
+}
+#touch.manual #stickR {
+  display: block;
+}
+#touch.manual .stick::after {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  margin-top: 4px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+}
+#touch.manual #stick::after {
+  content: 'Yaw / Throttle';
+}
+#touch.manual #stickR::after {
+  content: 'Roll / Pitch';
+}
+#touch.manual #hint {
+  display: none;
+}
+@media (max-width: 515px) {
+  #hud:has(#fpv:not([hidden])) #mini {
+    max-width: 80px;
+    max-height: 80px;
+  }
+  #fpv .instruments {
+    max-width: 98vw;
+    justify-content: center;
+    flex-wrap: wrap;
+    row-gap: 1px;
+  }
+}

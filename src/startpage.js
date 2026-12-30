@@ -7,7 +7,7 @@ const WAYS = [
   ['walk', 'On foot', 'Start walking'],
   ['bike', 'Bicycle', 'Start cycling'],
   ['car', 'Car', 'Start driving'],
-  ['fly', 'Flying', 'Start flying']
+  ['fly', 'Camera drone', 'Launch drone']
 ]
 const SEASONS = [
   ['summer', 'Summer'],
@@ -40,7 +40,9 @@ export class StartPage {
         return e
       }
     this.place = fill('#t-place', [[0, this.here ? 'This place' : STARTS[0][0]]], 0)
-    this.way = fill('#t-way', WAYS, 'walk')
+    this.aerial = S.mode === 'fly'
+    this.way = fill('#t-way', WAYS, this.aerial ? 'fly' : 'walk')
+    this.place.onchange = () => this.label()
     this.season = fill('#t-season', SEASONS, S.snow ? 'winter' : S.frost ? 'frost' : 'summer')
     const now = TIMES.some((t) => Math.abs(t[0] - S.hour) < 0.01) ? [] : [[S.hour, 'Now']]
     this.time = fill(
@@ -59,7 +61,10 @@ export class StartPage {
     this.label()
   }
   label() {
-    this.play.textContent = WAYS.find((w) => w[0] === this.way.value)[2]
+    this.play.textContent =
+      this.aerial && this.place.value === '0' && this.way.value === 'fly'
+        ? 'Explore this view'
+        : WAYS.find((w) => w[0] === this.way.value)[2]
   }
   // the districts that this copy of the game has, once their list has come
   async offer() {
@@ -67,8 +72,9 @@ export class StartPage {
     const O = this.W.outer,
       n = this.map.M.sights.length
     if (this.drive) return
-    $('#msg').textContent =
-      `The whole city, open to explore on foot, by bike, car, boat, tram or train. It has ${n} sights to find.`
+    $('#msg').textContent = this.aerial
+      ? 'A shared view of Tampere. Start in the camera drone or choose how to explore.'
+      : `The whole city, open to explore on foot, by bike, car, boat, tram or train. It has ${n} sights to find.`
     if (O && (await O.came)) STARTS.forEach((s, i) => i && O.built(s[1], s[2]) && this.place.add(new Option(s[0], i)))
   }
   // a controller: up and down pick a field, left and right change it
@@ -89,6 +95,11 @@ export class StartPage {
     if (this.drive) return this.map.welcome()
     const s = +this.place.value ? STARTS[+this.place.value] : null,
       way = this.way.value
+    // A shared shot already has its exact position and gimbal settings.
+    if (this.S.mode === 'fly') {
+      if (!s && way === 'fly') return
+      this.press('KeyF')
+    }
     if (s) {
       if (!(await this.map.travel({ x: s[1], z: s[2], yaw: s[3], pitch: s[4], dry: true, name: s[0] }))) return
       this.toast(s[0], s[5], 6500)
@@ -96,8 +107,10 @@ export class StartPage {
     } else this.map.welcome()
     if (way === 'fly') {
       if (this.S.mode === 'walk') this.press('KeyF')
-      this.S.p.y += 45
-      this.S.pitch = -0.2
+      if (this.S.mode === 'fly') {
+        this.S.p.y += 45
+        this.S.pitch = -0.2
+      }
     } else if (way !== 'walk') this.board(way)
   }
   // The nearest vehicle of that kind. Those of a district can take a moment to load, so ask again until the player walks off.

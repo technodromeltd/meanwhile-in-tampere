@@ -2,6 +2,7 @@ import * as THREE from 'three'
 // More movements for people3d.js, made from the ones in the file while it loads: a frame is opened into joints, arms and legs are
 // bent to where hands and feet have to be, and the frame is written behind the others. Figures look along +z, their right is -x.
 const N = {
+    wave: 36,
     wait: 72,
     chat: 54,
     pram: 37,
@@ -189,6 +190,21 @@ export async function moreClips(F, g, sex, step) {
     foot('L', lf)
     foot('R', rf)
     bend('Head', Y, 0.34 * (bump(t, 0.16, 0.36) - bump(t, 0.56, 0.78)))
+  })
+  // Two sweeps of an open hand, easing out of and back into idle.
+  await make('wave', 'idle', 20, (t) => {
+    const w = bump(t, 0, 1, 0.24)
+    if (!w) return
+    const wrist = S.R[2],
+      from = p[wrist].clone(),
+      sweep = Math.sin(t * TAU * 3)
+    const goal = V(-0.385 + 0.1 * sweep, (fem ? 1.57 : 1.65) + 0.025 * Math.cos(t * TAU * 3), 0.24)
+    const point = from.lerp(goal, w)
+    hand('R', -point.x, point.y, point.z, V(-0.74, -1, 0))
+    const finger = p[at('R_Finger2')].clone().sub(p[wrist]).normalize()
+    const to = V(0.48 * sweep, 1, 0.12).normalize()
+    turn(wrist, Q().slerp(Q().setFromUnitVectors(finger, to), w))
+    bend('Head', X, 0.095 * w * Math.sin(t * TAU * 2))
   })
   // talking to somebody: one hand explains, then the other, the head nods
   const rest = V(),

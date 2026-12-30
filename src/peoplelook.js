@@ -154,6 +154,10 @@ export function gaze(c, dt, t, p, D, r) {
     x = 0.02
   }
   if (c.clip === 'sit' || c.clip === 'table') y *= 0.8
+  if (c.hello && t >= c.hello.start && t < c.hello.end) {
+    y = 0
+    x = Math.max(-0.54, Math.min(0.28, Math.atan2(c.y + 1.55 * c.s - p.y - (c.hello.drone ? 0 : 1.65), D)))
+  }
   const lim = (v, a) => Math.max(-a, Math.min(a, v)),
     hy = lim(y * 0.82, 1.05),
     k = Math.min(1, dt * 3.4)

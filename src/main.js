@@ -96,6 +96,11 @@ import { intro, introProgress, introEnd } from './intro/index.js'
 import { initControls, helpOn, toggleHelp, watch } from './controls.js'
 import { notch, dayText, button } from './screen.js'
 import { driving } from './motion.js'
+import { greetingOffer, greet } from './greetings.js'
+import { cityHour } from './clock.js'
+import { Drone, pilotSpot, sticks } from './drone.js'
+import { shareView, startView, viewLink } from './viewlink.js'
+import './drone.css'
 const $ = (s) => document.querySelector(s)
 initControls()
 const Q = new URLSearchParams(location.search),
@@ -108,6 +113,7 @@ const Q = new URLSearchParams(location.search),
 // Optional test drives use the usual world streaming, vehicle and controls.
 // Explicit coordinates (e.g. after changing graphics settings) take priority.
 // Old parkour links open the normal city in third person.
+const sharedView = startView(Q)
 if (Q.has('parkour')) Q.set('third', '')
 const testDrive = !Q.has('x') && Q.get('physics')
 const driveStart =
@@ -521,7 +527,6 @@ async function boot() {
     ph: 0,
     play: false,
     time: 0,
-    fly: 30,
     bob: 0
   }
   const WE = [
@@ -542,6 +547,8 @@ async function boot() {
         }
     return [x, z]
   }
+  const surfaces = (outer.parkourMap = new ParkourMap(W))
+  const drone = (S.drone = new Drone(W, surfaces, outer))
   let transport, freerun, parkourFX
   const tp = (x, z, yaw, dry) => {
     if (outer.far(x, z))
@@ -580,7 +587,10 @@ async function boot() {
           S.yaw = c.a
         }
       }
-    } else if (S.mode === 'fly') S.p.y += 60
+    } else if (S.mode === 'fly') {
+      drone.launch(S)
+      S.p.y += 58
+    }
     trees.update(S.p, true)
     traffic.dirty = true
   }
@@ -593,11 +603,15 @@ async function boot() {
   /* the market and the city hall in front, clear of the stalls */ if (Q.has('x')) {
     await outer.reach(+Q.get('x'), +Q.get('z'))
     tp(+Q.get('x'), +Q.get('z'), +(Q.get('yaw') || 0))
-    if (Q.has('y')) {
-      S.mode = 'fly'
-      S.p.y = +Q.get('y')
-    }
     S.pitch = +(Q.get('pitch') || 0)
+    if (Q.has('y')) {
+      // Keep the exact lens position, even over a roof or a lake.
+      S.mode = 'fly'
+      S.p.set(+Q.get('x'), +Q.get('y'), +Q.get('z'))
+      drone.reset(S.yaw, sharedView, S.pitch)
+      camera.fov = drone.fov
+      camera.updateProjectionMatrix()
+    }
     parkMine()
   }
   const toast = (h, p, t = 5200) => {
@@ -624,6 +638,11 @@ async function boot() {
     },
     // the address of this place, hour, weather and season
     here() {
+      if (S.play && S.mode === 'fly') {
+        const shot = new URL(viewLink(location.href, S, camera))
+        if (Q.has('q')) shot.searchParams.set('q', Q.get('q'))
+        return shot
+      }
       const u = new URL(location.href),
         s = u.searchParams
       if (S.play) {
@@ -634,8 +653,7 @@ async function boot() {
           ['h', S.hour]
         ])
           s.set(k, v.toFixed(2))
-        s.delete('y')
-        s.delete('pitch')
+        for (const k of ['view', 'y', 'pitch', 'roll', 'fov']) s.delete(k)
         s.set('w', S.weather)
       } else s.set('h', S.hour.toFixed(2))
       S.snow ? s.set('winter', '') : s.delete('winter')
@@ -678,7 +696,60 @@ async function boot() {
   }
   const PAGE = { ArrowUp: -60, ArrowDown: 60, PageUp: -400, PageDown: 400 },
     QUIET = /^(Shift|Control|Alt|Meta|Caps|Tab|F\d)/
-  let flown = false // how to fly is told once
+  const fpv = $('#fpv')
+  const share = () =>
+    shareView(S, camera, hall, (title, detail) => {
+      if (foto.on) foto.say(title)
+      else toast(title, detail, 3600)
+    })
+  const toggleDrone = () => {
+    if (S.mode === 'fly') {
+      const home = drone.home
+      const x = home?.x ?? S.p.x,
+        z = home?.z ?? S.p.z
+      const returnToPilot = () => {
+        if (S.mode !== 'fly' || home !== drone.home) return
+        S.mode = 'walk'
+        drone.acro = null
+        S.speed = S.vy = S.wet = 0
+        S.pitch = home?.pitch ?? 0
+        if (home && home.y + 0.15 >= drone.floor(x, home.y, z)) {
+          S.p.set(x, home.y, z)
+          S.yaw = home.yaw
+          S.on = true
+          trees.update(S.p, true)
+          traffic.dirty = true
+        } else {
+          const yaw = home?.yaw ?? S.yaw
+          const at = pilotSpot(W, people.net, solids, home || S.p, yaw) || [-104, 27]
+          tp(at[0], at[1], yaw, true)
+        }
+        drone.home = null
+      }
+      if (outer.far(x, z)) return outer.go(x, z, returnToPilot)
+      return returnToPilot()
+    }
+    if (S.down || S.climb || S.parkour || hall.busy) return
+    if (S.mount || trains.driver || S.mode === 'drive') {
+      transport.travel()
+      S.mode = 'walk'
+      S.v = 0
+      tp(S.p.x, S.p.z, S.yaw, true)
+    }
+    if (S.mode !== 'walk') return
+    freerun.reset()
+    parkourFX.reset()
+    drone.launch(S)
+    toast(
+      'Camera drone',
+      input.pad
+        ? `Left stick to fly, right to aim. ${button(input.pad, 'R2')} / ${button(input.pad, 'L2')} for height, D-pad up / down to zoom. ${key('F')} to return.`
+        : input.touch
+          ? 'Fly with the stick. Drag to aim, tap More for camera controls. Return goes back to the pilot.'
+          : 'WASD to fly, Space / C for height. Mouse to aim, wheel to zoom. Z looks down, X locks course. V for FPV, F to return.',
+      5700
+    )
+  }
   const radio = (S.radio = initRadio(S, input, sound))
   const K = {},
     press = (c) => {
@@ -691,6 +762,7 @@ async function boot() {
       }
       if (hall.in && hall.key(c)) return // inside the market hall
       if (transport.open) return transport.key(c)
+      if (!mapOn() && c === 'KeyY') return share()
       if (!mapOn() && foto.press(c)) return
       if (c === 'KeyB' && !hall.in && !$('#map').classList.contains('on')) return transport.toggle()
       if (c === 'KeyM' || (c === 'Escape' && mapOn())) {
@@ -708,6 +780,29 @@ async function boot() {
         if (c === 'Space') K.jumpTap = true
         if (c === 'ControlLeft' || c === 'ControlRight') K.lowerTap = true
       }
+      if (S.mode === 'fly') {
+        if (c === 'KeyV') {
+          drone.toggleAcro(S)
+          if (!drone.acro) return toast('Camera drone', 'Braking to a hover with the gimbal stabilised.', 2200)
+          return toast(
+            'FPV · Manual',
+            input.pad || input.touch
+              ? 'Left stick for throttle and yaw, right for pitch and roll. ' +
+                  (input.pad ? 'Use X or □ to recover.' : 'Tap Camera to recover.')
+              : 'W / S pitch, A / D roll, Q / E yaw. Space thrust, C cut. Wheel tilts the lens. V to recover.',
+            5200
+          )
+        }
+        if (c === 'NumpadAdd' || c === 'NumpadSubtract') return drone.adjustLens(c === 'NumpadAdd' ? 1 : -1)
+        if (!drone.acro) {
+          if (c === 'KeyZ') return drone.aimDown(S)
+          if (c === 'KeyX')
+            return drone.lockCourse()
+              ? toast('Course locked', 'Pan the camera freely. Forward keeps the same heading.', 2400)
+              : toast('Following camera', 'Forward follows the camera heading.', 1800)
+        }
+        if (c === 'KeyE') return // yaw is continuous, never interact from the air
+      }
       if (c === 'KeyV') {
         if (S.mode === 'tram') ride.cycle()
         else if (S.mode === 'boat') vessel().cycle()
@@ -723,33 +818,7 @@ async function boot() {
         }
       }
       if (c === 'KeyH') toggleHelp()
-      if (c === 'KeyF') {
-        freerun.reset()
-        parkourFX.reset()
-        if (S.mount || trains.driver || S.mode === 'drive') {
-          transport.travel()
-          S.mode = 'walk'
-          S.v = S.speed = 0
-        }
-        if (S.mode === 'fly') {
-          S.mode = 'walk'
-          S.vy = S.speed = S.wet = 0
-          if (freerun.blocked(S.p.x, S.p.y, S.p.z)) outside() // one can fly through a house, but not land in it
-        } else if (S.mode !== 'tram' && S.mode !== 'boat' && S.mode !== 'park') {
-          S.mode = 'fly'
-          S.p.y += 2
-          if (!flown && !input.touch && !(S.told > performance.now())) {
-            flown = true
-            toast(
-              'Flying',
-              input.pad
-                ? `${button(input.pad, 'R2')} climbs, ${button(input.pad, 'L2')} sinks, ${button(input.pad, 'R1')} is faster. ${key('F')} lands.`
-                : 'Space climbs, C sinks, Shift is faster, the mouse wheel sets the speed. F lands.',
-              6500
-            )
-          }
-        }
-      }
+      if (c === 'KeyF' && !hall.in) return toggleDrone()
       if (c === 'KeyN') {
         if (!S.snow && (S.mode === 'helm' || S.mount?.kind === 'scooter')) {
           transport.riding.leave()
@@ -773,7 +842,7 @@ async function boot() {
       if (c === 'KeyL' && !TOUCH) gfx.ask()
       if (c === 'KeyX') toast(sound.mute() ? 'Sound off' : 'Sound on', '', 1600)
       if (c === 'KeyO') assist.toggle()
-      if (c === 'KeyC') dash.toggle()
+      if (c === 'KeyC' && S.mode !== 'fly') dash.toggle()
       if (c === 'KeyJ') job.start()
       if (c === 'KeyK') tour.toggle()
       if (c === 'KeyE') use()
@@ -832,13 +901,18 @@ async function boot() {
       free.textContent =
         lost > 1 ? 'Hold the mouse button and move the mouse to look around' : 'Click to look around with the mouse'
   }
+  const look = (x, y) => {
+    if (S.mode === 'fly' && !foto.on) {
+      if (!resting() && !transport.open) drone.look(S, x, y)
+      return
+    }
+    S.yaw -= x * 0.0021
+    S.pitch = Math.max(-1.5, Math.min(1.5, S.pitch - y * 0.0021))
+    S.idle = 0
+  }
   addEventListener('mousemove', (e) => {
     if (drag && !e.buttons) drag = false // let go outside the window
-    if (document.pointerLockElement || drag) {
-      S.yaw -= e.movementX * 0.0021
-      S.pitch = Math.max(-1.5, Math.min(1.5, S.pitch - e.movementY * 0.0021))
-      S.idle = 0
-    }
+    if (document.pointerLockElement || drag) look(e.movementX, e.movementY)
   })
   $('#c').addEventListener('mousedown', () => {
     drag = true
@@ -851,35 +925,22 @@ async function boot() {
     'wheel',
     (e) => {
       if (S.play && e.ctrlKey) e.preventDefault() // two fingers on a trackpad would enlarge the page
-      if (!radio.wheel(e) && S.mode === 'fly' && !resting() && !foto.on)
-        S.fly = Math.max(4, Math.min(260, S.fly * 0.9 ** notch(e)))
+      if (
+        !radio.wheel(e) &&
+        S.play &&
+        S.mode === 'fly' &&
+        !resting() &&
+        !foto.on &&
+        !transport.open &&
+        !$('dialog[open]')
+      )
+        drone.adjustLens(-notch(e))
     },
     { passive: false }
   )
-  initTouch({
-    K,
-    S,
-    press,
-    look: (x, y) => {
-      S.yaw -= x * 0.0021
-      S.pitch = Math.max(-1.5, Math.min(1.5, S.pitch - y * 0.0021))
-      S.idle = 0
-    }
-  })
+  initTouch({ K, S, press, look })
   initFullscreen()
-  const pad = initPad({
-    K,
-    S,
-    M,
-    press,
-    toast,
-    sound,
-    look: (x, y) => {
-      S.yaw -= x * 0.0021
-      S.pitch = Math.max(-1.5, Math.min(1.5, S.pitch - y * 0.0021))
-      S.idle = 0
-    }
-  })
+  const pad = initPad({ K, S, M, press, toast, sound, look })
   // ---------------------------------------------------------------- interaction
   const LIFT = [
     ['Näsinneula', 119.6, 13.4],
@@ -905,7 +966,9 @@ async function boot() {
     if (tr) return tr
     for (const l of LIFT)
       if (Math.hypot(l.x - S.p.x, l.z - S.p.z) < l.r + 16) return { t: 'lift', l, s: `go up ${l.n}` }
-    return null
+    const hello = greetingOffer(crowd.folk, S)
+    if (hello && (hello.dog || S.pitch > -0.35)) return hello
+    return birds?.offer(S) || hello
   }
   const exitTo = (x, y, z, a, hw, side) => {
     let q = null
@@ -931,6 +994,8 @@ async function boot() {
       return
     }
     if (n.t === 'hall') return hall.use(n)
+    if (n.t === 'greet') return greet(n, S)
+    if (n.t === 'seed') return birds.scatter(n, S)
     if (n.t === 'transport') return transport.use(n)
     if (n.t === 'ride') ride.use(n)
     if (n.t === 'boat') boat.use(n)
@@ -1371,8 +1436,10 @@ async function boot() {
           S.car.z - Math.cos(S.car.a) * 0.15 + Math.sin(S.car.a) * 0.36
         )
       else dv.chase(cp, dt)
-    } else if (S.mode === 'fly') cp.copy(p)
-    else if (S.mode === 'tram') ride.eye(cp, dt, third)
+    } else if (S.mode === 'fly') {
+      cp.copy(p)
+      roll = drone.bank
+    } else if (S.mode === 'tram') ride.eye(cp, dt, third)
     else if (S.mode === 'boat') vessel().eye(cp, dt, third)
     else if (S.mode === 'park') park.eye(cp, dt)
     else if (S.mode === 'lift') {
@@ -1389,33 +1456,37 @@ async function boot() {
       S.shake *= Math.exp(-dt * 7)
     }
     camera.rotation.set(
-      S.pitch +
-        (S.mount
-          ? transport.riding.extraPitch
-          : S.mode === 'walk'
-            ? parkourFX.pitch
-            : S.mode === 'drive' && S.cam === 1
-              ? dv.flat || 0
-              : 0),
-      S.yaw + (S.mode === 'walk' ? parkourFX.yaw : 0),
+      S.mode === 'fly'
+        ? drone.angle(S.pitch)
+        : S.pitch +
+            (S.mount
+              ? transport.riding.extraPitch
+              : S.mode === 'walk'
+                ? parkourFX.pitch
+                : S.mode === 'drive' && S.cam === 1
+                  ? dv.flat || 0
+                  : 0),
+      S.mode === 'fly' ? drone.yaw : S.yaw + (S.mode === 'walk' ? parkourFX.yaw : 0),
       S.mode === 'tram' ? ride.roll : S.mode === 'boat' ? boat.roll : roll
     )
     if (S.mode === 'park') park.aim(camera, dt)
     crowd.cars.cockpit?.view(camera)
     const fv =
-      S.mode === 'drive'
-        ? 62 + Math.min(14, Math.abs(S.v) * 0.45)
-        : S.mode === 'walk' && S.speed > 4
-          ? 67
-          : S.mount?.land && !S.cam
-            ? S.mount.kind === 'scooter'
-              ? 82
-              : 74
-            : S.mode === 'park' && !S.cam
-              ? S.park.on?.fov || 62
-              : 62
-    if (Math.abs(camera.fov - fv) > 0.05) {
-      camera.fov += (fv - camera.fov) * Math.min(1, dt * 4)
+      S.mode === 'fly'
+        ? drone.fov
+        : S.mode === 'drive'
+          ? 62 + Math.min(14, Math.abs(S.v) * 0.45)
+          : S.mode === 'walk' && S.speed > 4
+            ? 67
+            : S.mount?.land && !S.cam
+              ? S.mount.kind === 'scooter'
+                ? 82
+                : 74
+              : S.mode === 'park' && !S.cam
+                ? S.park.on?.fov || 62
+                : 62
+    if (Math.abs(camera.fov - fv) > (S.mode === 'fly' ? 0.001 : 0.05)) {
+      camera.fov = S.mode === 'fly' ? fv : camera.fov + (fv - camera.fov) * Math.min(1, dt * 4)
       camera.updateProjectionMatrix()
     }
   }
@@ -1474,7 +1545,6 @@ async function boot() {
     frost: () => Math.min(1, U.uSnow.value / 0.24),
     materials: PH
   })
-  const surfaces = (outer.parkourMap = new ParkourMap(W))
   freerun = new Parkour({ S, W, map: surfaces, handholds: facades.handholds, solids, solid, body, outer })
   parkourFX = new ParkourFX({ S, W, roofs: surfaces, sound, damp: () => damp, input })
   let telemetry
@@ -1543,6 +1613,7 @@ async function boot() {
     low: QUAL.low
   }) // the market hall from inside
   const foto = new PhotoMode({
+    share,
     S,
     W,
     K,
@@ -1638,7 +1709,7 @@ async function boot() {
     beam.visible = !!job.st && !foto.on
     S.time += dt
     U.uTime.value = S.time
-    if (S.play) S.hour = (S.hour + dt / 150) % 24
+    if (S.play) S.hour = cityHour(S.hour, dt)
     U.uSnow.value += (S.snow - U.uSnow.value) * Math.min(1, dt * 1.5)
     if (Math.abs(S.snow - U.uSnow.value) < 0.01) U.uSnow.value = S.snow
     rime(S, sky.alt ?? 10)
@@ -1656,19 +1727,7 @@ async function boot() {
       else if (S.mode === 'drive') drive(dt)
       else if (S.mode === 'tram') ride.walk(dt)
       else if (S.mode === 'boat') vessel().walk(dt)
-      else if (S.mode === 'fly') {
-        const ip = input.pad ? 1 : 0,
-          f = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0) - ip * input.y,
-          s = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0) + ip * input.x,
-          u = (K.Space ? 1 : 0) - (K.KeyC || K.ControlLeft || K.ControlRight ? 1 : 0) + ip * (input.th || 0),
-          v = S.fly * (K.ShiftLeft || K.ShiftRight ? 4 : 1) * dt
-        tmp.set(s, 0, -f).applyEuler(camera.rotation)
-        S.p.addScaledVector(tmp, v)
-        S.p.y += u * v
-        outer.fly(S.p)
-        S.p.y = Math.max(S.p.y, Math.max(W.ground(S.p.x, S.p.z), wl(S.p.x, S.p.z)) + 1)
-        S.p.y = Math.min(S.p.y, 900)
-      }
+      else if (S.mode === 'fly') drone.step(S, sticks(K, input), dt)
       job.update(dt)
       boat.update(dt)
       ferry.update(dt)
@@ -1783,6 +1842,18 @@ async function boot() {
     grade.uniforms.t.value = S.time % 10
     if (contactShadows) sky.sun.shadow.radius = lite < 2 && sky.sun.intensity > 0.4 ? sunRadius(sky.sun.shadow) : 1
     ao?.air.prepare(high, lite, wet, U.uSnow.value, crowd.cars.me?.kt?.W || 1.8)
+    const flying = S.mode === 'fly'
+    if (fpv.hidden === flying) fpv.hidden = !flying
+    if (!fpv.hidden && hudT <= dt) {
+      const [kmh, agl, heading] = drone.readout()
+      $('#fpv-kind').textContent = drone.acro ? 'FPV' : drone.course !== null ? 'CAM · LOCK' : 'CAM'
+      $('#fpv-lens').textContent = drone.acro
+        ? Math.round(drone.acro.tilt) + '°  ' + drone.acro.rpmPercent + '% RPM'
+        : Math.round((drone.gimbal * 180) / Math.PI) + '°  ' + drone.zoom.toFixed(1) + '×'
+      $('#fpv-speed').textContent = kmh
+      $('#fpv-height').textContent = agl
+      $('#fpv-dir').textContent = heading
+    }
     hudT -= dt
     if (hudT < 0 && S.play) {
       hudT = 0.2
@@ -1824,6 +1895,7 @@ async function boot() {
     )
     foto.on ||
       sound.update({
+        drone: flying ? drone : null,
         high: Math.min(1, high / 120),
         wind: cloud,
         water: wd * wd,
@@ -2103,6 +2175,7 @@ async function boot() {
     })
     .catch((e) => console.warn('no added details:', e.message))
   window.G = {
+    drone,
     freerun,
     parkourFX,
     outer,

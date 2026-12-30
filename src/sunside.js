@@ -85,3 +85,14 @@ H.lights_fragment_begin = H.lights_fragment_begin.replace(
 		#endif
 		` + n
 )
+
+// Project the same soft shade across streets, roofs, vehicles and people.
+const directional = 'getDirectionalLightInfo( directionalLight, directLight );'
+H.lights_fragment_begin = H.lights_fragment_begin.replace(
+  directional,
+  directional +
+    `
+    #if defined( TRE_CLOUDS ) && ( UNROLLED_LOOP_INDEX == 0 )
+    directLight.color *= cloudSun(vW);
+    #endif`
+)

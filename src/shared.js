@@ -1,6 +1,8 @@
+import { cloudGLSL } from './cloudshade.js'
 import * as THREE from 'three'
 import { PH } from './materials.js'
 export const U = {
+  uCloudShade: { value: new THREE.Vector4(0, 0, 0, 0) },
   uTime: { value: 0 },
   uSnow: { value: 0 },
   uWet: { value: 0 },
@@ -57,6 +59,8 @@ export function patch(mat, o, key) {
         '#include <common>',
         `#include <common>
       varying vec3 vW; varying vec3 vWN; uniform highp sampler2DArray tD,tN; uniform sampler2D tW,tLamp,tMisc,tAO; uniform float uTime,uSnow,uWet,uNight,uGold; uniform vec4 uW;
+      #define TRE_CLOUDS
+      ${cloudGLSL}
       float gR,gM,gF; vec3 gN,gE; // roughness, metalness, mirror strength (<0: stock), normal, own light
       float h1(float n){return fract(sin(n*12.9898)*43758.5453);} float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       vec2 wuv(vec2 p){return (p-uW.xy)/uW.zw;} vec2 luv(vec2 p){ vec2 u=wuv(p); return vec2(u.x,clamp(fract(u.y),.0004,.9996)*.5); } // tMisc and tLamp wrap round: they hold the outer tiles near the player as well

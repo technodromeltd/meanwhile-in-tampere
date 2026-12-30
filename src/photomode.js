@@ -196,15 +196,14 @@ export class PhotoMode {
       cam: S.cam,
       yaw: S.yaw,
       pitch: S.pitch,
-      fly: S.fly,
       speed: S.speed
     }
     this.canMe = S.mode === 'walk' || S.mode === 'drive' || !!S.mount
     this.p.copy(c.position)
     this.c0 = c.position.clone()
-    this.yaw = S.yaw
-    this.pitch = S.pitch
-    this.roll = 0
+    this.yaw = c.rotation.y
+    this.pitch = c.rotation.x
+    this.roll = c.rotation.z
     this.fov = c.fov
     this.f0 = c.fov
     this.ms = [S.yaw, S.pitch]
@@ -295,6 +294,7 @@ export class PhotoMode {
         k(`${b('L1')} ${b('R1')}`, 'zoom') +
         k('D-pad', 'settings') +
         k(b('A'), 'take the photo') +
+        k(b('X'), 'copy view link') +
         k(p, 'hide this') +
         k(b('B'), 'leave')
       : k('W A S D', 'move') +
@@ -303,6 +303,7 @@ export class PhotoMode {
         k('Wheel', 'zoom') +
         k('↑ ↓ ← →', 'settings') +
         k('Enter', 'take the photo') +
+        k('Y', 'copy view link') +
         k('H', 'hide this') +
         k('P', 'leave')
     this.kp = p
@@ -432,6 +433,7 @@ export class PhotoMode {
       this.rep = 0.4
     }
     if (hit('a')) this.shoot()
+    if (hit('x')) this.share()
     if (hit('y') || hit('menu')) this.el.classList.toggle('bare')
     if (hit('b') || hit('r3')) this.close()
   }

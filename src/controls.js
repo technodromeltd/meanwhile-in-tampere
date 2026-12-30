@@ -19,7 +19,8 @@ export const GROUPS = [
       ['M', 'map and travel'],
       ['K', 'city walk, 10 sights'],
       ['J', 'delivery job'],
-      ['P', 'photo mode']
+      ['P', 'photo mode'],
+      ['Y', 'copy view link']
     ]
   ],
   [
@@ -40,10 +41,16 @@ export const GROUPS = [
   [
     'In the air',
     [
-      ['F', 'fly, and land again'],
-      ['Space / C', 'up or down'],
+      ['F', 'camera drone / return'],
+      ['W A S D', 'fly, or FPV pitch and roll'],
+      ['Space / C', 'height or FPV thrust'],
+      ['Mouse', 'aim the camera'],
+      ['Q / E', 'yaw left or right'],
       ['Shift', 'faster'],
-      ['Wheel', 'set the speed']
+      ['Wheel / ±', 'zoom or FPV tilt'],
+      ['Z', 'look down / level'],
+      ['X', 'lock flight direction'],
+      ['V', 'manual FPV / recover']
     ]
   ],
   [

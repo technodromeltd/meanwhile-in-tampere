@@ -1,3 +1,4 @@
+import { flightStick } from './drone.js'
 import { showControls, helpOn, toggleHelp } from './controls.js'
 import { input } from './touch.js'
 import { driving } from './motion.js'
@@ -18,7 +19,7 @@ const list = (p) =>
     ['Y', 'drive, ride, take lift'],
     ['L3', 'vehicles, take controls or radio (press the left stick)'],
     ['X', 'change camera'],
-    ['L1', `fly (${button(p, 'R2')} up, ${button(p, 'L2')} down)`],
+    ['L1', `camera drone (${button(p, 'R2')} up, ${button(p, 'L2')} down)`],
     ['R1', 'handbrake, fast flight'],
     ['Share', 'map and travel'],
     ['D-pad ↑', 'time forward'],
@@ -27,7 +28,11 @@ const list = (p) =>
     ['D-pad ↓', 'delivery job'],
     ['B', 'city walk, 10 sights'],
     ['R3', 'photo mode (press the right stick)'],
-    ['Options', 'show buttons']
+    ['Options', 'show buttons'],
+    ['X', 'drone camera / manual FPV'],
+    ['D-pad ↑ ↓', 'zoom or FPV tilt'],
+    ['A', 'drone look down / level'],
+    ['Y', 'drone course lock']
   ].map(([n, t]) => [button(p, n), t])
 const stick = (x = 0, y = 0) => {
   const l = Math.hypot(x, y)
@@ -36,7 +41,7 @@ const stick = (x = 0, y = 0) => {
   return [x * k, y * k]
 }
 const trig = (v) => (v < 0.05 ? 0 : Math.min(1, (v - 0.05) / 0.9))
-const read = (g) => {
+const read = (g, axes) => {
   const v = (i) => {
       const b = g.buttons[i]
       return b ? Math.max(b.value || 0, b.pressed ? (b.value > 0 ? 0 : 1) : 0) : 0
@@ -44,8 +49,8 @@ const read = (g) => {
     d = (i) => v(i) > 0.5
   if (g.mapping === 'standard')
     return {
-      l: stick(g.axes[0], g.axes[1]),
-      r: stick(g.axes[2], g.axes[3]),
+      l: axes(g.axes[0], g.axes[1]),
+      r: axes(g.axes[2], g.axes[3]),
       l2: trig(v(6)),
       r2: trig(v(7)),
       b: {
@@ -69,8 +74,8 @@ const read = (g) => {
   const h = g.axes[9] ?? 2,
     n = h >= -1.01 && h <= 1.01 && g.axes.length > 9 ? Math.round((h + 1) * 3.5) : -1
   return {
-    l: stick(g.axes[0], g.axes[1]),
-    r: stick(g.axes[2], g.axes[5] ?? g.axes[3]),
+    l: axes(g.axes[0], g.axes[1]),
+    r: axes(g.axes[2], g.axes[5] ?? g.axes[3]),
     l2: trig(v(8)),
     r2: trig(v(9)),
     b: {
@@ -113,6 +118,7 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
     for (const c in held) hold(c, false)
     if (moving) input.x = input.y = 0
     input.th = 0
+    input.acro = null
     moving = run = false
   }
   // all lists of keys follow what the player has in his hands now: these buttons, or the keyboard again
@@ -169,7 +175,9 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
       if (prev) gone()
       return
     }
-    const p = read(g),
+    const manual =
+      S.mode === 'fly' && S.drone.acro && !S.photo?.on && !map.classList.contains('on') && !S.transport?.open
+    const p = read(g, manual ? flightStick : stick),
       b = p.b
     if (!prev) {
       show(g)
@@ -245,6 +253,7 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
       input.y = p.l[1]
     }
     input.th = car ? (p.l2 ? -p.l2 : p.r2) : fly ? p.r2 - p.l2 : 0
+    input.acro = manual ? p : null
     const tuning = S.radio.open
     if (hit('l3') && hasRadio(S)) press('KeyQ')
     else if (hit('l3')) {
@@ -273,22 +282,29 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
       prev = b
       return
     }
-    if (p.r[0] || p.r[1]) {
+    if (!input.acro && (p.r[0] || p.r[1])) {
       const c = (v) => Math.sign(v) * Math.abs(v) ** 1.6
       look((c(p.r[0]) * 2.8 * dt) / 0.0021, (c(p.r[1]) * 1.8 * dt) / 0.0021)
     }
+    if (fly) {
+      if (hit('a')) press('KeyZ')
+      if (hit('y')) press('KeyX')
+      if (b.up !== b.down) S.drone.adjustLens((b.up ? 1 : -1) * dt * 7)
+    } else {
+      if (hit('y')) press('KeyE')
+      if (hit('up')) press('KeyT')
+      if (hit('down')) press('KeyJ')
+    }
     for (const [n, c] of [
-      ['y', 'KeyE'],
       ['x', 'KeyV'],
       ['l1', 'KeyF'],
       ['view', 'KeyM'],
       ['menu', 'KeyH'],
-      ['up', 'KeyT'],
       ['left', 'KeyR'],
-      ['right', 'KeyN'],
-      ['down', 'KeyJ']
+      ['right', 'KeyN']
     ])
       if (hit(n)) press(c)
+    if (fly && (hit('x') || hit('l1'))) free()
     if (hit('b')) press('KeyK')
     if (hit('r3')) press('KeyP')
     const s = S.shake || 0

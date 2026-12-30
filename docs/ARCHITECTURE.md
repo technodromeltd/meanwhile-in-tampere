@@ -38,12 +38,13 @@ and `src/gpuq.js` spreads the building of models over many frames.
 | --- | --- |
 | Walking, climbing | `main`, `parkour*`, `handholds`, `solids` |
 | Driving, crashes | `transport`, `chassis`, `driving`, `road`, `motion`, `assist`, `crash`, `wreck*`, `riding` |
+| Camera drone, manual FPV, shared views | `drone`, `quad`, `viewlink`, `photomode` |
 | Vehicle radio | `radio.js` schedules the stations, `radiohud.js` handles the wheel and controls, `radio.json` lists the songs |
-| Traffic, people | `actors`, `trafficrules`, `outer/drive`, `outer/flow`, `crowd*`, `people3d`, `vehicles3d` |
+| Traffic, people | `actors`, `trafficrules`, `outer/drive`, `outer/flow`, `crowd*`, `people3d`, `vehicles3d`, `life`, `greetings`, `matchday` |
 | Trams, trains, buses, boats | `tram*`, `cabin*`, `trains`, `buses`, `boatride`, `lakeferry` |
 | Houses | `facades3d`, `housetable`, `houseparts`, `roofs`, `icons3d`, `landmarks`, `outer/houses` |
 | Ground, plants, water | `materials`, `grain`, `marks`, `kerbs`, `trees3d`, `flora`, `water`, `river3d`, `lakes` |
-| Sky, light, seasons | `sky`, `eye`, `lamps`, `nightlight`, `frost`, `riverwinter` |
+| Sky, light, seasons | `clock`, `sky`, `cloudshade`, `eye`, `lamps`, `nightlight`, `frost`, `riverwinter` |
 | Places to visit | `hall*`, `church*`, `arena*`, `hockey*`, `park*`, `coaster`, `hype`, `fair*`, `zoo`, `theatre` |
 | Controls, screens | `startpage` (choices before the start), `controls` (the list of keys), `gamepad`, `touch`, `photomode`, `outer/map`, `credits`, `quality` |
 
@@ -61,6 +62,7 @@ Join them with `&` after `?`:
 | --- | --- |
 | `auto` | starts without the start page |
 | `x=…&z=…&yaw=…&pitch=…` | where, and which way (radians, to the left) |
+| `view=1&x=30&z=198&y=144&yaw=.04&pitch=-.42&roll=0&fov=60` | Start in the drone with a saved lens and camera pose |
 | `h=14` | time of day |
 | `w=0` | weather, 0 is clear |
 | `winter` | snow |

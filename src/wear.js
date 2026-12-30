@@ -43,6 +43,13 @@ const vert =
   if(id==12&&iW.z>.05){ float kz=(one(3,int(iA.x+.5))*vec4(.1,.5,0.,1.)).z,lo_=smoothstep(1.02,.80,p.y)*iW.z; p.z+=lo_*(.16*kz); p.x+=lo_*(.012+.05*max(0.,kz)); } else if(id==10&&iW.z>.05){ float kz=(one(3,int(iA.x+.5))*vec4(.1,.5,0.,1.)).z; p.y+=.012*abs(kz)*iW.z; p.x+=.02*kz*iW.z*smoothstep(k.y-.05,k.y-.5,p.y); }
   if(id==19) return position; if(id==20||id==21){ float bs=dogS(iW.w); vec3 o=vec3(-.42,0.,.8); if(id==21){ float t=smoothstep(.15,.8,p.z); return mix(p,o+(p-o)*bs,t); } vec3 q=p-vec3(o.x,0.,.62); float lg=smoothstep(.43,.33,q.y)*smoothstep(.02,.045,abs(q.x));
    if(lg>0.){ bool fr=q.z>-.02; float ph=uTime*7.2/sqrt(bs)+(fr?0.:.5)+((q.x>0.)==fr?3.1416:0.),u=(.43-q.y)/.43,a=sin(ph)*.34*iW.z,li=max(0.,cos(ph))*iW.z; q.z+=lg*(sin(a)*.43*u-(fr?-.03:.035)*li*smoothstep(.3,.0,q.y)); q.y+=lg*(li*.045*smoothstep(.3,.05,q.y)+(1.-cos(a))*.3*u); }
+   // The item mesh has no coat hem, so that component carries the dog's greeting.
+   float happy=clamp(iW.y-2.,0.,1.);
+   if(happy>0.){
+     float hop=max(0.,sin(uTime*9.));
+     q.y+=happy*(hop*hop*.135+.075*smoothstep(.04,.44,q.z));
+     q.x+=happy*(.13*sin(uTime*17.)*(1.-smoothstep(-.52,-.30,q.z))+.045*sin(uTime*5.)*smoothstep(.2,.48,q.z));
+   }
    if(q.z<-.3&&q.y>.45) q.x+=sin(uTime*(iW.w<.5?9.:3.))*.16*(-.3-q.z); if(q.z>.2) q.y+=sin(uTime*7.2/sqrt(bs)*2.)*.006*iW.z*smoothstep(.2,.4,q.z);
    if(bs<.75) q.y=q.y<.33?q.y*.8:q.y-.066; return o+(q+vec3(0.,0.,-.18))*bs; } if(id==9){ vec3 h=(M*vec4(${`fem?${v(DIM.f.gripR)}:${v(DIM.m.gripR)}`},1.)).xyz; return h+position; }
   if(id==14){ vec3 h=(M*vec4(${`fem?${v(DIM.f.grip)}:${v(DIM.m.grip)}`},1.)).xyz; vec3 q=position*vec3(1.,1.,iW.w<.3?1.:.92); float mv=iW.z,an=clamp((h.z-.05)*-.55,-.3,.3)*mv+.03*sin(uTime*2.1+iW.w*40.),tw=.16*sin(uTime*1.7+iW.w*60.)*(.35+.65*mv)+.5*(h.z-.05)*mv,ro=clamp((abs(h.x)-.24)*.5,-.1,.1); float c=cos(tw),s=sin(tw); vec3 u=q; q.xz=vec2(c*u.x+s*u.z,-s*u.x+c*u.z); c=cos(an); s=sin(an); u=q; q.yz=vec2(c*u.y-s*u.z,s*u.y+c*u.z); q.x+=ro*q.y; wN=vec3(cos(tw)*wN.x+sin(tw)*wN.z,wN.y,-sin(tw)*wN.x+cos(tw)*wN.z); return h+q; } return (M*vec4(p,1.)).xyz; }`
@@ -606,6 +613,10 @@ export class Wear {
       if (c.dk) {
         w[0] = sun ? w[0] | (1 << 22) | 4 : w[0] & ~((1 << 22) | 4)
         c.items = (w[0] & 0x79fe00) !== 0
+      }
+      if (w[0] & (1 << 20)) {
+        const h = c.hello
+        w[1] = h?.dog ? 2 + Math.max(0, Math.min(1, (this.F.S.time - h.start) * 3, (h.end - this.F.S.time) * 3)) : 0
       }
       if (c.k) w[2] = Math.min(1, c.mv ?? 1)
     }

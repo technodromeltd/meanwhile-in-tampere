@@ -1,3 +1,4 @@
+import { cloudProjection } from './cloudshade.js'
 import * as THREE from 'three'
 import { U, SUN } from './shared.js'
 import { QUAL } from './quality.js'
@@ -925,6 +926,7 @@ export class Sky {
     const alt = this.solar(doy, hour)
     this.alt = alt
     this.hour = hour
+    cloudProjection(U.uCloudShade.value, this.dir, cloud, hour)
     if (this.ph) return this.photoUpdate(alt, cloud, force)
     let i = 0
     while (i < K.length - 2 && alt > K[i + 1][0]) i++

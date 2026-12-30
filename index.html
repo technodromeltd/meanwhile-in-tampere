@@ -624,7 +624,7 @@
         user-select: none;
         -webkit-touch-callout: none;
       }
-      #stick {
+      .stick {
         position: fixed;
         left: 104px;
         top: calc(100% - 116px);
@@ -637,7 +637,7 @@
         opacity: 0.45;
         pointer-events: none;
       }
-      #stick i {
+      .stick i {
         position: absolute;
         inset: 31px;
         border-radius: 50%;
@@ -1029,6 +1029,13 @@
   <body>
     <canvas id="c"></canvas>
     <div id="hud">
+      <div id="fpv" hidden>
+        <div class="reticle"></div>
+        <div class="instruments">
+          <strong id="fpv-kind">CAM</strong><b id="fpv-lens">0° 1.0×</b><span><b id="fpv-speed">0</b> km/h</span
+          ><span><b id="fpv-height">0</b> m AGL</span><b id="fpv-dir">N 000°</b>
+        </div>
+      </div>
       <div id="toast" class="sh">
         <h3></h3>
         <p></p>

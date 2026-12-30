@@ -19,6 +19,36 @@ npm run dev
 
 Then open <http://localhost:5199>. The repository is large (about 0.8 GB), because the whole city is in it.
 
+## Explore by drone
+
+[Fly over the rapids](https://meanwhile-in-tampere.pages.dev/?view=1&x=30&z=198&y=144&yaw=.04&pitch=-.42&fov=60&h=19.7) or
+choose **Camera drone** on the start page. Press **F** on foot to take off and **F** again to return. On a controller use
+**LB** or **L1**. On a phone use **More → Drone** and **Return**.
+
+| Camera drone | Keyboard and mouse | Controller | Touch |
+| --- | --- | --- | --- |
+| Fly and aim | WASD and mouse | Left and right sticks | Left stick and right drag |
+| Height | Space / C | Right and left triggers | Up / Down |
+| Zoom | Wheel or + / − | D-pad up / down | More → Zoom + / − |
+| Look down or level | Z | A or ✕ | More → Look down / Level |
+| Lock the flight direction | X | Y or △ | More → Lock course |
+| Switch to FPV or recover | V | X or □ | FPV / Camera |
+
+For a tracking shot, line up with a street, lock the course and fly forward while panning sideways. Release the controls
+to hover. Press **Y** to copy a link with the view, time, weather and season. People and traffic move independently for
+each visitor. **P** opens photo mode, where **Enter** saves a picture. On touch use **More → Copy view link**.
+
+**Manual FPV** has a fixed wide lens on a simulated quad. Pitch forward a little to bring the horizon into view.
+W / S pitch, A / D roll, Q / E yaw, Space adds thrust, C cuts it, and Shift raises the rates and power. Adjust the camera
+mount with the wheel. The touch and controller sticks use Mode 2. Left controls throttle and yaw, right controls pitch
+and roll. Centring the sticks holds the tilt. Add thrust to stay up in a bank and leave room to brake after a dive.
+
+## Street life
+
+Press **E** or tap **Use** near a walker to wave, greet a dog or look down near birds to feed them. Try Keskustori or
+Laukontori. Look for supporters heading to Nokia Arena from 16:30 to 19:00 and leaving from 21:00 to 22:30. These
+are simulated crowds. Ten minutes of play advance the city clock by one hour. **T** and **G** skip an hour.
+
 ## Vehicle radio
 
 When driving or at the helm, press **Q**, click the left stick or tap **Radio**. Choose a station with the mouse,

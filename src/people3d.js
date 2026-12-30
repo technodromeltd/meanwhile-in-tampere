@@ -1,3 +1,5 @@
+import { matchRoutes, matchPhase, onApproach, supporterColours } from './matchday.js'
+import { noticeDrone, respond, wave } from './greetings.js'
 import { fetchPacked } from './packed.js'
 import { opened } from './later.js'
 import { first } from './warm.js'
@@ -471,6 +473,9 @@ export class People3D {
     }
     await warm(r, this.scene, this.camera, [mk(M[0]), mk(M[2]), mk(dm)])
     await this.places(step)
+    await step()
+    this.match = matchRoutes(this.P.net.e)
+    await step()
     await this.jobs.add(() => this.swap())
     this.state = 'ready'
     await opened // the others come while the game runs
@@ -823,6 +828,7 @@ export class People3D {
     c.sm = (r() * 6) | 0
     c.t2 ||= new Float32Array(4)
     c.gt = r() * 3
+    supporterColours(c)
   }
   frame(c, clip, ph, idle, w) {
     const e = c.e_[0],
@@ -1204,6 +1210,8 @@ export class People3D {
     q.z = c.z
     q.y = c.y
     q.a = c.a
+    q.club = c.club
+    q.route = c.route
     q.pal = !c.kid
     this.dress(q)
     q.pal = false
@@ -1250,6 +1258,8 @@ export class People3D {
     this.on = true
   }
   dress(c) {
+    c.hello = null
+    c.nextLook = 0
     this.look(c, this.live)
     const r = this.rnd(),
       K = this.clip[c.av.g],
@@ -1268,6 +1278,7 @@ export class People3D {
   spawn(c, p, first) {
     const P = this.P,
       r = this.rnd
+    const fans = this.approach && this.corridor.length && r() < 0.28
     c.e = null
     for (let k = 0; k < 10; k++) {
       const u = Math.floor(p.x / 80 + (r() + r() - 1) * 2.1),
@@ -1277,6 +1288,8 @@ export class People3D {
       let e = l[(r() * l.length) | 0]
       const e2 = l[(r() * l.length) | 0]
       if (e2.L * (e2.q.w || 2) * (1 + 2 * this.hot(e2)) > e.L * (e.q.w || 2) * (1 + 2 * this.hot(e))) e = e2 // long, wide pavements get more people
+      const route = fans && k < 6 ? this.approach : null
+      if (route) e = this.corridor[Math.floor(r() * this.corridor.length)]
       const d = r() * e.L,
         o = P.net.at(e, d, this.o),
         D = Math.hypot(o.x - p.x, o.z - p.z)
@@ -1289,6 +1302,8 @@ export class People3D {
       c.z = o.z
       c.a = Math.atan2(-o.dx, -o.dz)
       c.y = P.net.y(this.W, e, d)
+      c.route = route
+      c.club = route ? (r() < 0.5 ? 1 : 2) : 0
       this.dress(c)
       const w = c.side * Math.min(1.7, (e.q.w || 2) * 0.36)
       c.x -= o.dz * w
@@ -1301,11 +1316,11 @@ export class People3D {
             q.lead = null
             q.e = null
           }
-      if (r() < 0.3 && (e.q.w || 2) >= 2.4 && !c.kid && c.k !== this.clip[c.av.g].look) {
+      if (r() < (route ? 0.74 : 0.33) && (e.q.w || 2) >= 2.4 && !c.kid && c.k !== this.clip[c.av.g].look) {
         let n = r() < 0.2 ? 2 : 1,
           m = 1
         for (const q of P.p) {
-          if (n && q !== c && !q.e && !q.lead && (q.av !== undefined) | first) {
+          if (n && q !== c && !q.e && !q.lead && (q.av !== undefined || first)) {
             P.net.at(e, d, o)
             this.join(q, c, m)
             m = -m * 0.98
@@ -1318,12 +1333,24 @@ export class People3D {
     }
   }
   walk(dt, p) {
+    const phase = onApproach(p) && matchPhase(this.S.hour)
+    const approach = this.match?.[phase]
+    if (approach && (this.approach !== approach || Math.hypot(p.x - this.matchX, p.z - this.matchZ) > 35)) {
+      this.matchX = p.x
+      this.matchZ = p.z
+      this.corridor = approach.starts.filter((e) => Math.hypot(e.p[0][0] - p.x, e.p[0][1] - p.z) < SEE - 8)
+    }
+    this.approach = approach
+    const atGame = approach && this.corridor.length
     const P = this.P,
       N = P.net,
       W = this.W,
       o = this.o,
       hr = HOURS[Math.floor(this.S.hour) % 24] * (this.S.snow ? 0.8 : 1) * (P.many?.(p) ?? 1),
-      n = Math.min(P.p.length, Math.round((P.n * (this.busy(p) ? 1.85 : 1) - (QUAL.low ? 5 : 16)) * hr)),
+      n = Math.min(
+        P.p.length,
+        Math.round((P.n * (atGame ? 1.72 : this.busy(p) ? 1.85 : 1) - (QUAL.low ? 5 : 16)) * hr)
+      ),
       live = this.live,
       T = this.cars.T,
       so = W.solid?.n ? W.solid : null,
@@ -1417,6 +1444,8 @@ export class People3D {
               1.8
             )
         } // waits for a car, hurries when already in front of it
+      noticeDrone(c, this.S, this)
+      if (c.hello || c.lead?.hello) near = 0
       if (c.lead) c.sh += (c.lead.sh - c.sh) * Math.min(1, dt * 1.6)
       c.sh *= 1 - Math.min(1, dt * 0.25)
       c.mv += (near - c.mv) * Math.min(1, dt * 6)
@@ -1430,7 +1459,7 @@ export class People3D {
         c.v = l.v
         c.side = l.side
       }
-      if (!c.nx) c.nx = onward(N, c.e, this.rnd)
+      if (!c.nx) c.nx = c.route?.get(c.e) || onward(N, c.e, this.rnd)
       if (!(c.lag > 1.4)) c.d += v * dt
       else if ((c.late = (c.late || 0) + dt) > 4) {
         c.late = 0
@@ -1624,7 +1653,12 @@ export class People3D {
     for (const c of this.live) {
       gaze(c, dt, S.time, S.p, c.D0 || 99, this.rnd)
       this.frame(c, c.k, c.ph, this.clip[c.av.g].idle, c.mv < 0.98 ? 1 - c.mv : 0)
-      see(c, c.x, c.y, c.z, c.a)
+      let facing = c.a
+      if (c.hello) {
+        facing = respond(c, S)
+        if (c.hello) wave(this, c, c.hello.start + 0.25)
+      }
+      see(c, c.x, c.y, c.z, facing)
     }
     if ((this.st = (this.st || 0) - dt) < 0) {
       this.st = 0.6
@@ -1700,10 +1734,14 @@ export class People3D {
       this.act = a
     }
     for (const c of this.act) {
-      gaze(c, dt, S.time, S.p, Math.hypot(c.x - S.p.x, c.z - S.p.z), this.rnd)
+      const d = Math.hypot(c.x - S.p.x, c.z - S.p.z)
+      noticeDrone(c, S, this, d)
+      gaze(c, dt, S.time, S.p, d, this.rnd)
       const k = this.clip[c.av.g][c.clip] || this.clip[c.av.g].idle
       this.frame(c, k, S.time / k.dur + c.ph0 * 7)
-      see(c, c.x, c.y, c.z, c.a)
+      const facing = c.hello ? respond(c, S) : c.a
+      if (c.hello) wave(this, c, c.hello.start + 0.25)
+      see(c, c.x, c.y, c.z, facing)
     }
     const mount = S.mount
     if (this.me.e_[1][3] < 0) this.me.e_[1][3] = 0
@@ -1799,7 +1837,9 @@ export class People3D {
         c.e_[0][3] = t
         c.e_[1][0] = B.row + Math.min(B.frames - 1, (c.ph * B.frames) | 0)
       }
-      const to = move?.yaw ?? S.face ?? S.yaw
+      const greeting = S.mode === 'walk' && !move && S.speed < 0.65 && S.time < S.greetAt + 1.8
+      if (greeting) wave(this, c, S.greetAt)
+      const to = greeting ? S.yaw : (move?.yaw ?? S.face ?? S.yaw)
       c.fa ??= to
       const top = move ? 18 : 13 - Math.min(5, v),
         turn = wrap(to - c.fa)

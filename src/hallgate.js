@@ -1,3 +1,4 @@
+import { cityHour } from './clock.js'
 // The doors of the places one can enter, the market hall and the cathedral: loads a room (hall.js, church.js) when somebody comes near its door, lets him in and out, and keeps the city still while he is inside.
 import * as THREE from 'three'
 import { fault } from './guard.js'
@@ -322,7 +323,7 @@ export class HallGate {
     if (S.photo?.on) dt = S.photo.tick(dt)
     S.time += dt
     U.uTime.value = S.time
-    S.hour = (S.hour + dt / 150) % 24
+    S.hour = cityHour(S.hour, dt)
     this.h.frame(dt)
     if ((this.t -= dt) < 0) {
       this.t = 0.2

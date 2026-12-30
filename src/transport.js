@@ -484,7 +484,7 @@ export class Transport {
       return this.toast(
         'One at a time',
         S.mode === 'fly'
-          ? `Land with ${key('F')}, then choose a vehicle.`
+          ? `Return to the pilot with ${key('F')}, then choose a vehicle.`
           : `Get ${S.mode === 'lift' ? 'down' : 'out'} with ${key('E')}, then choose another vehicle.`,
         2600
       )
