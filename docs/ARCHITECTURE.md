@@ -54,6 +54,9 @@ Join them with `&` after `?`:
 | `winter` | snow |
 | `fixed` | weather and time stay |
 | `q=low`, `q=high` | quality |
+| `grain=mixed` | Default on high quality. Keeps scanned setts, red clinker, snow, trampled snow and slush alongside generated materials. Low quality falls back to `grain=full`. |
+| `grain=full` | Previous high-quality default. Replaces red brick, asphalt and granite and keeps the remaining scans. |
+| `grain=all`, `grain=0` | All generated surfaces or original scans |
 | `edit` | the panel for contributors |
 
 The game is ready when `window.G` exists and `#go` is shown. `G` holds all systems, for the console and for tests.

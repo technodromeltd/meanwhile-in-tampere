@@ -181,7 +181,7 @@ async function load(
   renderer,
   aniso,
   known,
-  mode = new URLSearchParams(location.search).get('grain') ?? 'full',
+  mode = new URLSearchParams(location.search).get('grain') ?? 'mixed',
   reuse = null
 ) {
   if (PH.off) return null
