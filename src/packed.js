@@ -8,6 +8,7 @@ export const PACKED = [
   'data/water_i.bin',
   'data/terrain.bin',
   'data/trees.bin',
+  'data/bushes.bin',
   'data/far.bin',
   'data/meta.json',
   'data/walls.json',
@@ -17,9 +18,9 @@ export const PACKED = [
   'photo/trams/net.json',
   'photo/g4/lines.json'
 ]
-/** fetch() for the files above. */
+/** fetch() for the files above; any other file comes as it is. */
 export async function fetchPacked(url) {
-  if (!import.meta.env.PROD) return fetch(url)
+  if (!import.meta.env.PROD || !PACKED.some((f) => url.endsWith(f))) return fetch(url)
   const r = await fetch(url + '.pack')
   if (!r.ok) return r
   return new Response(r.body.pipeThrough(new DecompressionStream('gzip')), {

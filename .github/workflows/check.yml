@@ -25,3 +25,45 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - name: Keep the build for publishing
+        if: github.event_name == 'push' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+        run: tar -cf site.tar dist
+      - if: github.event_name == 'push' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site.tar
+          compression-level: 0
+          retention-days: 1
+  # Every commit to main that passes the checks goes to the public address. This job only uploads the finished build: it
+  # installs and runs nothing of the repository, because it is the only one that knows the key of Cloudflare.
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+      - run: tar -xf site.tar && rm site.tar
+      - name: Upload to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: >
+          npx --yes wrangler@4.86.0 pages deploy dist --project-name meanwhile-in-tampere
+          --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
+      - name: Is the new version at the public address?
+        run: |
+          file=$(grep -o 'assets/index-[^"]*\.js' dist/index.html | head -1)
+          for i in $(seq 20); do
+            curl -sf https://meanwhile-in-tampere.pages.dev/ | grep -qF "$file" && exit 0
+            sleep 6
+          done
+          echo "The public address still shows an older version." && exit 1
