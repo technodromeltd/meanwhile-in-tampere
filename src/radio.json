@@ -1,0 +1,190 @@
+{
+  "name": "Kahden järven radio",
+  "sample_rate": 48000,
+  "channels": 2,
+  "tracks": [
+    {
+      "id": "yks-pysakki-viela",
+      "title": "Yks pysäkki vielä",
+      "genre": "Manserock",
+      "duration_seconds": 212.12,
+      "language": "fi",
+      "station": "manse"
+    },
+    {
+      "id": "puolitiehen",
+      "title": "Puolitiehen",
+      "genre": "Finnish tango",
+      "duration_seconds": 178.44,
+      "language": "fi",
+      "station": "lava"
+    },
+    {
+      "id": "markalla-mustaa",
+      "title": "Markalla mustaa",
+      "genre": "Humppa",
+      "duration_seconds": 179.96,
+      "language": "fi",
+      "station": "lava"
+    },
+    {
+      "id": "pyynikin-kaiku",
+      "title": "Pyynikin kaiku",
+      "genre": "Rautalanka",
+      "duration_seconds": 128.76,
+      "language": "zxx",
+      "station": "aamu"
+    },
+    {
+      "id": "hervannan-valot",
+      "title": "Hervannan valot",
+      "genre": "Disco-iskelmä",
+      "duration_seconds": 227.36,
+      "language": "fi",
+      "station": "syke"
+    },
+    {
+      "id": "saunavuoro",
+      "title": "Saunavuoro",
+      "genre": "Suomipunk",
+      "duration_seconds": 121.88,
+      "language": "fi",
+      "preview_start_seconds": 26.58,
+      "station": "manse"
+    },
+    {
+      "id": "kengat-kadessa",
+      "title": "Kengät kädessä",
+      "genre": "Kesävalssi",
+      "duration_seconds": 189.68,
+      "language": "fi",
+      "preview_start_seconds": 161.56,
+      "station": "lava"
+    },
+    {
+      "id": "punainen-lanka",
+      "title": "Punainen lanka",
+      "genre": "Kansanmusiikki",
+      "duration_seconds": 187.48,
+      "language": "fi",
+      "preview_start_seconds": 116.6,
+      "station": "lava"
+    },
+    {
+      "id": "oikoreitti",
+      "title": "Oikoreitti",
+      "genre": "Suomirap",
+      "duration_seconds": 172.84,
+      "language": "fi",
+      "preview_start_seconds": 34.56,
+      "station": "syke"
+    },
+    {
+      "id": "viimeinen-kierros",
+      "title": "Viimeinen kierros",
+      "genre": "Melodinen metalli",
+      "duration_seconds": 198.2,
+      "language": "fi",
+      "preview_start_seconds": 53.44,
+      "station": "manse"
+    },
+    {
+      "id": "poyta-kahdelle",
+      "title": "Pöytä kahdelle",
+      "genre": "Bossa nova",
+      "duration_seconds": 185.92,
+      "language": "fi",
+      "preview_start_seconds": 107.55,
+      "station": "aamu"
+    },
+    {
+      "id": "tyontamalla-kayntiin",
+      "title": "Työntämällä käyntiin",
+      "genre": "Kantrirock",
+      "duration_seconds": 190.8,
+      "language": "fi",
+      "preview_start_seconds": 158.97,
+      "station": "manse"
+    },
+    {
+      "id": "kolikko-kerrallaan",
+      "title": "Kolikko kerrallaan",
+      "genre": "Eurodance",
+      "duration_seconds": 169.0,
+      "language": "fi",
+      "preview_start_seconds": 70.08,
+      "station": "syke"
+    },
+    {
+      "id": "levyn-kaantopuoli",
+      "title": "Levyn kääntöpuoli",
+      "genre": "Suomifunk",
+      "duration_seconds": 174.32,
+      "language": "fi",
+      "preview_start_seconds": 81.85,
+      "station": "syke"
+    },
+    {
+      "id": "sorsapuiston-sunnuntai",
+      "title": "Sorsapuiston sunnuntai",
+      "genre": "Suomireggae",
+      "duration_seconds": 182.16,
+      "language": "fi",
+      "preview_start_seconds": 37.02,
+      "station": "aamu"
+    },
+    {
+      "id": "rantatunneli",
+      "title": "Rantatunneli",
+      "genre": "Suomigooti",
+      "duration_seconds": 181.8,
+      "language": "fi",
+      "preview_start_seconds": 110.41,
+      "station": "manse"
+    },
+    {
+      "id": "maa-ja-saa",
+      "title": "Mää ja sää",
+      "genre": "Pelimannipolkka",
+      "duration_seconds": 160.52,
+      "language": "fi",
+      "preview_start_seconds": 81.28,
+      "station": "lava"
+    },
+    {
+      "id": "kerro-se-koiralle",
+      "title": "Kerro se koiralle",
+      "genre": "Indiepop",
+      "duration_seconds": 187.96,
+      "language": "fi",
+      "preview_start_seconds": 90.78,
+      "station": "aamu"
+    },
+    {
+      "id": "vaara-mokki",
+      "title": "Väärä mökki",
+      "genre": "Bilepop",
+      "duration_seconds": 188.66,
+      "language": "fi",
+      "preview_start_seconds": 61.36,
+      "station": "syke"
+    },
+    {
+      "id": "ensimmainen-aura",
+      "title": "Ensimmäinen aura",
+      "genre": "Pianoballadi",
+      "duration_seconds": 217.24,
+      "language": "fi",
+      "preview_start_seconds": 179.4,
+      "station": "aamu"
+    }
+  ],
+  "loop": {
+    "id": "pyynikin-kaiku-loop",
+    "title": "Pyynikin kaiku",
+    "start_sample": 0,
+    "end_sample_exclusive": 2552728,
+    "duration_seconds": 53.181833,
+    "genre": "Rautalanka"
+  }
+}

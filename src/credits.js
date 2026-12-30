@@ -1,4 +1,5 @@
-// Credits page. The list is built by tools/build_credits.py; this file only shows it.
+import catalogue from './radio.json' with { type: 'json' }
+// Asset credits are built by tools/build_credits.py. The radio has its own catalogue.
 // Opens from any [data-credits] button on the page and from a button it adds to the touch "More" menu.
 const BASE = import.meta.env.BASE_URL,
   OWN = 'Own work'
@@ -88,7 +89,17 @@ function fill(into, d) {
     f.append(b)
     n.push(f)
   }
-  into.replaceChildren(...n)
+  const radio = fold('Vehicle radio · ' + catalogue.name, catalogue.tracks.length),
+    list = el('ul', '', 'one')
+  for (const song of catalogue.tracks) list.append(el('li', song.title + ' · ' + song.genre))
+  const note = el(
+    'p',
+    'Original music made for the game with ACE Music V1 Flash, including synthetic Finnish vocals. Kaiku plays a separate instrumental loop of ' +
+      catalogue.loop.title +
+      '. The stations and frequencies are fictional.'
+  )
+  radio.append(note, list)
+  into.replaceChildren(...n, radio)
 }
 
 const dlg = el('dialog'),
