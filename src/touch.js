@@ -1,4 +1,5 @@
 import { driving } from './motion.js'
+import { hasRadio } from './radio.js'
 import { TOUCH } from './quality.js'
 // On-screen controls. Left thumb moves or drives, right thumb looks, buttons do the rest.
 // Listens on the whole window with pointer events, and switches itself on at the first real touch,
@@ -51,7 +52,7 @@ export function initTouch({ K, S, press, look }) {
     nub.style.transform = ''
     st.removeAttribute('style')
   }
-  const ui = (t) => t instanceof Element && t.closest('button,a,#map,#rides,#help,#fstip,#start:not(.off)')
+  const ui = (t) => t instanceof Element && t.closest('button,a,#map,#rides,#tuner,#help,#fstip,#start:not(.off)')
   addEventListener(
     'pointerdown',
     (e) => {
@@ -152,8 +153,18 @@ export function initTouch({ K, S, press, look }) {
       input.touch && !input.pad && !!S.play && !S.transport?.open && !map.classList.contains('on')
     )
     useB.classList.toggle('hot', document.querySelector('#prompt').classList.contains('on'))
-    rides.hidden = !['walk', 'tram', 'boat', 'train'].includes(S.mode) || S.cab
-    rides.textContent = S.mode === 'walk' ? 'Rides' : S.mode === 'train' ? (S.roof ? 'Cab' : 'Roof') : 'Drive'
+    const radio = hasRadio(S)
+    rides.hidden = !radio && (!['walk', 'tram', 'boat', 'train'].includes(S.mode) || S.cab)
+    rides.dataset.k = radio ? 'KeyQ' : 'KeyB'
+    rides.textContent = radio
+      ? 'Radio'
+      : S.mode === 'walk'
+        ? 'Rides'
+        : S.mode === 'train'
+          ? S.roof
+            ? 'Cab'
+            : 'Roof'
+          : 'Drive'
     jump.textContent = driving(S) ? 'Brake' : S.mode === 'fly' ? 'Up' : 'Jump'
   }, 150)
 }

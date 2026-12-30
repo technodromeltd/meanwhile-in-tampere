@@ -38,6 +38,7 @@ and `src/gpuq.js` spreads the building of models over many frames.
 | --- | --- |
 | Walking, climbing | `main`, `parkour*`, `handholds`, `solids` |
 | Driving, crashes | `transport`, `chassis`, `driving`, `road`, `motion`, `assist`, `crash`, `wreck*`, `riding` |
+| Vehicle radio | `radio.js` schedules the stations, `radiohud.js` handles the wheel and controls, `radio.json` lists the songs |
 | Traffic, people | `actors`, `trafficrules`, `outer/drive`, `outer/flow`, `crowd*`, `people3d`, `vehicles3d` |
 | Trams, trains, buses, boats | `tram*`, `cabin*`, `trains`, `buses`, `boatride`, `lakeferry` |
 | Houses | `facades3d`, `housetable`, `houseparts`, `roofs`, `icons3d`, `landmarks`, `outer/houses` |
@@ -45,6 +46,12 @@ and `src/gpuq.js` spreads the building of models over many frames.
 | Sky, light, seasons | `sky`, `eye`, `lamps`, `nightlight`, `frost`, `riverwinter` |
 | Places to visit | `hall*`, `church*`, `arena*`, `hockey*`, `park*`, `coaster`, `hype`, `fair*`, `zoo`, `theatre` |
 | Controls, screens | `startpage` (choices before the start), `controls` (the list of keys), `gamepad`, `touch`, `photomode`, `outer/map`, `credits`, `quality` |
+
+## Adding songs
+
+Put matching `<id>.ogg` (Vorbis) and `<id>.mp3` files in `public/radio/`. Append a track to `src/radio.json` with its unique
+ID, title, genre, duration in seconds, language and station (`manse`, `syke`, `lava` or `aamu`). All full songs play on KJR
+in order. Genre stations start with the latest addition. Kaiku uses the separate loop. Audio loads only when tuned in.
 
 ## Addresses for testing
 

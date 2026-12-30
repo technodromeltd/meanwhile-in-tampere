@@ -19,6 +19,24 @@ npm run dev
 
 Then open <http://localhost:5199>. The repository is large (about 0.8 GB), because the whole city is in it.
 
+## Vehicle radio
+
+When driving or at the helm, press **Q**, click the left stick or tap **Radio**. Choose a station with the mouse,
+the D-pad or a tap. With the wheel closed, scroll or press **,** or **.** to tune, **−** or **+** to adjust the volume
+and **X** to switch power. Open the wheel again to skip to the next song.
+
+| Fictional station | Music |
+| --- | --- |
+| 88.4 Kahden järven radio | Both volumes in order, 20 songs in just over an hour |
+| 94.2 Manse FM | Rock, punk and metal |
+| 98.6 Syke FM | Rap, dance, funk and disco |
+| 101.6 Radio Lava | Tango, humppa, folk, polka and waltz |
+| 104.4 Radio Aamu | Bossa nova, reggae, indie pop, rautalanka and piano ballads |
+| 106.8 Kaiku | A continuous instrumental loop of *Pyynikin kaiku* |
+
+Only the selected station loads audio from the game. The other stations keep time while you drive, walk or sail.
+Each new visit starts with the radio off and remembers your last station and volume.
+
 ## Add a detail
 
 ```bash

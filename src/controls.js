@@ -30,6 +30,9 @@ export const GROUPS = [
       ['W A S D', 'drive and steer'],
       ['Space', 'handbrake'],
       ['V', 'change camera'],
+      ['Q / X', 'radio stations / power'],
+      [', / .', 'change station'],
+      ['− / +', 'radio volume'],
       ['C', 'dashboard camera'],
       ['O', 'drive assistant']
     ]
@@ -75,7 +78,7 @@ const page = (groups) =>
 const TOUCHES = [
   'Left thumb moves or drives. Push fully and hold Jump to freerun.',
   'Right thumb looks around.',
-  'Tap Rides to choose a vehicle.'
+  'Tap Rides to choose a vehicle. Tap Radio when driving or at the helm.'
 ]
 // list: the buttons of a controller ([name, what it does]), or nothing for the keyboard; tips: those of them for the first minute
 export function showControls(list, tips = []) {

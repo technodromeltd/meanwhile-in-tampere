@@ -1,0 +1,354 @@
+/* Smoked face, warm dial markings and a short station readout over the road. */
+#radio-hud,
+#tuner {
+  --accent: #ffcd80;
+  font-variant-numeric: tabular-nums;
+}
+#radio-hud:not([hidden]) {
+  position: absolute;
+  left: 50%;
+  top: calc(20px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+  z-index: 1;
+  padding: 9px 18px;
+  border-radius: 9px;
+  text-align: left;
+  background: #10191fed;
+  box-shadow:
+    inset 0 0 0 1px #fff2,
+    0 3px 20px #0002;
+  white-space: nowrap;
+  animation: radio-in 0.18s ease-out;
+}
+#job:not(:empty) ~ #radio-hud {
+  top: 63px;
+}
+#radio-hud strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 650;
+}
+#radio-hud small {
+  display: block;
+  font-size: 12px;
+  color: var(--dim);
+  white-space: pre;
+}
+#radio-hud i {
+  height: 20px;
+  display: flex;
+  align-items: end;
+  gap: 3px;
+}
+#radio-hud b {
+  width: 3px;
+  height: 22%;
+  background: var(--dim);
+  border-radius: 1px;
+}
+#radio-hud.playing b {
+  background: var(--accent);
+  animation: radio-bars 0.42s ease-in-out infinite alternate;
+}
+#radio-hud.playing b:nth-child(2) {
+  animation-delay: -0.3s;
+}
+#radio-hud.playing b:nth-child(3) {
+  animation-delay: -0.18s;
+}
+#radio-hud.playing b:nth-child(4) {
+  animation-delay: -0.36s;
+}
+@keyframes radio-bars {
+  to {
+    height: 100%;
+  }
+}
+@keyframes radio-in {
+  from {
+    opacity: 0;
+    translate: 0 -7px;
+  }
+}
+
+#tuner:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #07111b08 0%, #09121c5e 100%);
+  user-select: none;
+  touch-action: none;
+  animation: radio-in 0.15s ease-out;
+}
+body:has(#tuner:not([hidden])) :is(#clock, #prompt, #toast, #tips, #job, #physics, #hint, .tb.side, .tb.more) {
+  visibility: hidden;
+}
+.touch #tuner {
+  pointer-events: none;
+}
+.touch #tuner :is(.dial, .close) {
+  pointer-events: auto;
+}
+#tuner .dial {
+  width: min(488px, 96vw, 100dvh - 90px);
+  aspect-ratio: 1;
+  position: relative;
+  container-type: inline-size;
+  background: #0c151dee;
+  border-radius: 50%;
+  box-shadow:
+    0 8px 55px #0005,
+    inset 0 0 0 1px #ffffff38;
+}
+#tuner button {
+  font: inherit;
+  background: none;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.15;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#tuner .sectors {
+  position: absolute;
+  inset: 1%;
+  border-radius: 50%;
+  overflow: hidden;
+  --half: calc(50% * tan(var(--step) / 2));
+  background: repeating-conic-gradient(
+    from calc(180deg - var(--step) / 2),
+    #ffffff26 0deg 0.3deg,
+    transparent 0.3deg var(--step)
+  );
+}
+#tuner .sectors::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: repeating-conic-gradient(#ffffff55 0deg 0.32deg, transparent 0.32deg 3deg);
+  mask: radial-gradient(closest-side, transparent 94%, black 94.5% 97%, transparent 97.5%);
+}
+#tuner .sectors > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  clip-path: polygon(50% 50%, calc(50% - var(--half)) 0, calc(50% + var(--half)) 0);
+  transform: rotate(var(--a));
+  outline: 0;
+  transition: background 0.12s;
+}
+#tuner .sectors > .selected,
+#tuner .sectors > :focus-visible {
+  box-shadow: inset 0 0 0 0.85cqw var(--accent);
+  background: color-mix(in srgb, var(--accent) 17%, transparent);
+  color: var(--accent);
+}
+#tuner .sectors span {
+  position: absolute;
+  top: 11.9%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--a)));
+  display: grid;
+  justify-items: center;
+  gap: 0.55cqw;
+  text-align: center;
+  font-weight: 750;
+  font-size: 3.6cqw;
+  white-space: nowrap;
+}
+#tuner .sectors svg {
+  display: block;
+  width: 9.5cqw;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.45;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  overflow: visible;
+}
+#tuner small {
+  display: block;
+  font-size: 2.45cqw;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: #b7c2ce;
+}
+#tuner .selected small,
+#tuner .band,
+#tuner .playing small {
+  color: var(--accent);
+}
+#tuner .playing small::before {
+  content: '● ';
+  font-size: 0.85em;
+}
+#tuner .hub {
+  position: absolute;
+  inset: 23.75%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border-radius: 50%;
+  background: #111e28;
+  text-align: center;
+  box-shadow:
+    0 0 0 1px #ffffff2e,
+    0 0 0 1.6cqw #070e15,
+    0 0 0 calc(1.6cqw + 1px) #ffffff29;
+}
+#tuner .hub strong {
+  margin: 1cqw 0 1.2cqw;
+  font-size: 4.65cqw;
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  max-width: 80%;
+  text-wrap: balance;
+}
+#tuner .format {
+  color: #f0f3f6;
+  font-size: 3.18cqw;
+  max-width: 95%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#tuner .genre {
+  color: #aeb9c4;
+  font-size: 2.7cqw;
+  margin-top: 0.25cqw;
+}
+#tuner .choose {
+  font-size: 3.2cqw;
+  font-weight: 700;
+  margin-top: 1.7cqw;
+  background: var(--accent);
+  color: #171d21;
+  border-radius: 8cqw;
+  padding: 1.8cqw 3.4cqw;
+  min-height: 33px;
+}
+#tuner .level:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 1.7cqw;
+  margin-top: 1.25cqw;
+}
+#tuner .level button,
+#tuner .close {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 24px;
+  width: 42px;
+  height: 42px;
+  background: #ffffff10;
+  line-height: 1;
+}
+#tuner .level button:hover {
+  background: #ffffff24;
+}
+#tuner .level button {
+  width: clamp(32px, 9.5cqw, 42px);
+  height: clamp(32px, 9.5cqw, 42px);
+}
+#tuner .level small {
+  font-size: 2cqw;
+}
+#tuner output {
+  font-size: 3.2cqw;
+  font-weight: 650;
+}
+#tuner .close {
+  position: absolute;
+  right: calc(18px + env(safe-area-inset-right));
+  top: calc(16px + env(safe-area-inset-top));
+  background: #10191fed;
+}
+#tuner .radio-keys {
+  position: absolute;
+  top: calc(50% + min(244px, 48vw, 50dvh - 45px) + 10px);
+  white-space: pre-wrap;
+  text-align: center;
+  font-size: clamp(11px, 2.75vw, 14px);
+  padding: 5px 12px;
+  background: #10191fed;
+  border-radius: 6px;
+}
+@media (max-width: 1020px) {
+  body:not(.touch) #hud:has(#radio-hud:not([hidden])) #toast {
+    max-width: calc(50vw - 165px);
+  }
+}
+@media (max-width: 720px) {
+  body:not(.touch) #hud:has(#radio-hud:not([hidden])) #toast {
+    top: 95px;
+    max-width: 300px;
+  }
+}
+.touch #radio-hud:not([hidden]) {
+  top: calc(66px + env(safe-area-inset-top));
+  left: calc(126px + env(safe-area-inset-left));
+  transform: none;
+  padding: 6px 12px;
+}
+.touch #radio-hud strong {
+  font-size: 15px;
+}
+.touch #hud:has(#radio-hud:not([hidden])) #physics {
+  visibility: hidden;
+}
+@media (orientation: portrait) and (max-width: 365px) {
+  .touch #radio-hud:not([hidden]) {
+    max-width: calc(100vw - 130px);
+    padding: 6px 9px;
+  }
+  .touch #radio-hud :is(strong, small) {
+    white-space: normal;
+    font-size: 12px;
+  }
+  .touch #radio-hud i {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-width: 710px) {
+  .touch #radio-hud:not([hidden]) {
+    top: calc(127px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .touch #hud:has(#radio-hud:not([hidden])) #toast {
+    opacity: 0;
+  }
+}
+@media (max-height: 415px) {
+  #tuner .dial {
+    width: min(96vw, 100dvh - 10px);
+  }
+  #tuner .radio-keys {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #radio-hud:not([hidden]),
+  #radio-hud.playing b,
+  #tuner:not([hidden]) {
+    animation: none;
+  }
+  #tuner .sectors > * {
+    transition: none;
+  }
+}

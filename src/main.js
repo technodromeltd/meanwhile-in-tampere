@@ -30,6 +30,7 @@ import { Outer } from './outer/index.js'
 import { Trees, cells, lampGeo, benchGeo, stopGeo, signalGeo, propMat, personGeo, personMat, carGeo } from './models.js'
 import { Traffic, People } from './actors.js'
 import { Sound } from './audio.js'
+import { initRadio } from './radiohud.js'
 import { TileStream } from './ortho.js'
 import { Reflect } from './reflect.js'
 import { EYE } from './eye.js'
@@ -678,6 +679,7 @@ async function boot() {
   const PAGE = { ArrowUp: -60, ArrowDown: 60, PageUp: -400, PageDown: 400 },
     QUIET = /^(Shift|Control|Alt|Meta|Caps|Tab|F\d)/
   let flown = false // how to fly is told once
+  const radio = (S.radio = initRadio(S, input, sound))
   const K = {},
     press = (c) => {
       if (helpOn() && c !== 'KeyH') {
@@ -700,6 +702,7 @@ async function boot() {
         return
       }
       if (mapOn()) return // the other keys rest while one reads the map
+      if (radio.press(c)) return
       // Latch short taps through the next physics update, even on a slow frame.
       if (S.mode === 'walk' && !hall.in) {
         if (c === 'Space') K.jumpTap = true
@@ -780,7 +783,10 @@ async function boot() {
     if (e.metaKey) return letGo()
     // Ctrl lowers from a ledge and flies down, so the keys that move must work beside it
     if (e.ctrlKey && !e.code.startsWith('Control') && !(S.play && MOVES.test(e.code))) return
-    if (!e.repeat && S.play) press(e.code)
+    if (radio.open && (e.code === 'Enter' || e.code === 'NumpadEnter')) e.preventDefault()
+    // The volume keys are in different positions on Finnish and US keyboards.
+    const volume = e.key === '+' || e.key === '=' ? 'NumpadAdd' : e.key === '-' ? 'NumpadSubtract' : null
+    if ((!e.repeat || volume) && S.play) press(volume || e.code)
     if (S.play) K[e.code] = !mapOn() && !helpOn()
     else if (e.code === 'Escape') toggleHelp(false)
     else if (
@@ -845,7 +851,8 @@ async function boot() {
     'wheel',
     (e) => {
       if (S.play && e.ctrlKey) e.preventDefault() // two fingers on a trackpad would enlarge the page
-      if (S.mode === 'fly' && !resting() && !foto.on) S.fly = Math.max(4, Math.min(260, S.fly * 0.9 ** notch(e)))
+      if (!radio.wheel(e) && S.mode === 'fly' && !resting() && !foto.on)
+        S.fly = Math.max(4, Math.min(260, S.fly * 0.9 ** notch(e)))
     },
     { passive: false }
   )
@@ -1625,6 +1632,7 @@ async function boot() {
       freeT = 0.2
       pointer()
     }
+    radio.update()
     if (hall.frame(dt)) return
     if (foto.on) dt = foto.tick(dt) // the world stands still
     beam.visible = !!job.st && !foto.on

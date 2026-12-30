@@ -1,6 +1,7 @@
 import { showControls, helpOn, toggleHelp } from './controls.js'
 import { input } from './touch.js'
 import { driving } from './motion.js'
+import { hasRadio } from './radio.js'
 import { feel } from './driving.js'
 import { button } from './screen.js'
 // Game controllers. R2 accelerates, L2 brakes and then reverses, both by how far they are pressed.
@@ -15,7 +16,7 @@ const list = (p) =>
     ['Right stick', 'look'],
     ['A', 'jump or handbrake'],
     ['Y', 'drive, ride, take lift'],
-    ['L3', 'vehicles or take controls (press the left stick)'],
+    ['L3', 'vehicles, take controls or radio (press the left stick)'],
     ['X', 'change camera'],
     ['L1', `fly (${button(p, 'R2')} up, ${button(p, 'L2')} down)`],
     ['R1', 'handbrake, fast flight'],
@@ -244,15 +245,34 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
       input.y = p.l[1]
     }
     input.th = car ? (p.l2 ? -p.l2 : p.r2) : fly ? p.r2 - p.l2 : 0
-    if (hit('l3')) {
+    const tuning = S.radio.open
+    if (hit('l3') && hasRadio(S)) press('KeyQ')
+    else if (hit('l3')) {
       if ((S.mode === 'walk' && !m) || S.mode === 'tram' || S.mode === 'boat' || S.mode === 'train') press('KeyB')
       else run = !run
     }
     if (!m) run = false
     hold('padLower', S.mode === 'walk' && p.l2 > 0.4)
     hold('ShiftLeft', !car && (fly ? b.r1 : p.r2 > 0.25 || run))
-    hold('Space', !fly && (b.a || (car && b.r1)))
+    // A held confirm button must not apply the handbrake when the wheel closes.
+    b.selecting = b.a && (tuning || prev.selecting)
+    hold('Space', !fly && ((b.a && !b.selecting) || (car && b.r1)))
     hold('padBrake', car && p.l2 > 0) // brake lights
+    if (tuning) {
+      if (!hit('l3')) {
+        for (const [n, c] of [
+          ['left', 'Comma'],
+          ['right', 'Period'],
+          ['up', 'NumpadAdd'],
+          ['down', 'NumpadSubtract'],
+          ['a', 'Enter'],
+          ['b', 'Escape']
+        ])
+          if (hit(n)) press(c)
+      }
+      prev = b
+      return
+    }
     if (p.r[0] || p.r[1]) {
       const c = (v) => Math.sign(v) * Math.abs(v) ** 1.6
       look((c(p.r[0]) * 2.8 * dt) / 0.0021, (c(p.r[1]) * 1.8 * dt) / 0.0021)
