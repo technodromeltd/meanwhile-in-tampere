@@ -44,9 +44,10 @@ npm run detail -- pr my-bench                         # prints the text of the p
 
 ## Known gaps
 
-- The first visit downloads about 100 MB before the game starts, and 35 MB more in the first half minute.
-- Some footpaths under bridges have steps of 3 to 4 m, and one end of the Santalahdensilta footbridge hangs in the air.
-- Garden things stand inside a few houses, and woods outside the centre are thinner than the real ones.
+- The first visit downloads about 85 MB before the game starts, and 25 MB more in the first half minute.
+- A few footpaths under bridges still have high steps, and the lift tower at the north end of the Santalahdensilta footbridge
+  has no door, lift or stairs.
+- Woods outside the centre have more trunks near the paths than before, but are still thinner than the real ones.
 - Tram stops are announced as text only: recordings with a free licence are welcome.
 - The world files are included, but not the programs and the 57 GB of survey data they were made from.
 

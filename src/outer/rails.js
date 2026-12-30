@@ -224,7 +224,7 @@ export class Tracks {
         }),
       free = (x, z, m) => !this.on(t, x, z, 1.55 + m) && !plat(x, z, m)
     const own = new Set(t.rails.p.length ? ['tshelter'] : [])
-    for (const G of [L, t.life.yards || {}])
+    for (const G of [L, t.life.yards || {}, t.life.more || {}])
       for (const k in G)
         if (Array.isArray(G[k]) && k !== 'kids' && !own.has(k))
           G[k] = G[k].filter(
@@ -275,15 +275,22 @@ export class Tracks {
     if (T?.length && t.life.nt) {
       const D = new DataView(T.buffer, T.byteOffset, T.length),
         out = new Uint8Array(T.length)
-      let o = 0
+      let o = 0,
+        cut = false
       for (let i = 0; i < t.life.nt; i++) {
         const x = t.x0 + D.getUint16(i * 10, true) / 16,
           z = t.z0 + D.getUint16(i * 10 + 2, true) / 16
         if (!free(x, z, 0.5)) continue
         out.set(T.subarray(i * 10, i * 10 + 10), o)
+        // branches are cut back so that they stay out of the cars
+        const r0 = T[i * 10 + 5]
+        let r = r0
+        while (r > r0 / 2 && this.on(t, x, z, 1.7 + r / 25)) r -= 5
+        out[o + 5] = r
+        cut ||= r < r0
         o += 10
       }
-      if (o < T.length) {
+      if (cut || o < T.length) {
         t.life.trees = out.subarray(0, o)
         t.life.nt = o / 10
       }

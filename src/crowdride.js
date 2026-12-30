@@ -80,7 +80,7 @@ export class Riders {
       c.k = null
       do F.look(c, F.live)
       while (c.kid || /f02|f15|f11|fb3/.test(c.av.name))
-      c.w = c.s = clamp(c.s, 0.95, 1.04)
+      c.w = c.s = clamp(c.s, 0.985, 1.015) // the machines are of one size: hands and feet have to meet them
       c.k = F.clip[c.av.g][{ scooter: 'scoot', bike1: 'bike1', bike2: 'bike2' }[c.kind] || 'bike']
       c.top = (c.kind === 'scooter' ? 5 : 3.7 + r() * 1.5) * (F.S.snow ? 0.7 : 1)
       c.v = c.top
@@ -116,6 +116,10 @@ export class Riders {
     }
     return b
   }
+  // the way ends: he turns round and does not vanish
+  back(e) {
+    return this.F.P.net.out.get(e.b)?.find((n) => n.b === e.a && n.q === e.q)
+  }
   step(dt, p, live, share) {
     const F = this.F,
       N = F.P.net,
@@ -139,7 +143,7 @@ export class Riders {
         c.v = 0
         continue
       }
-      if (!c.nx) c.nx = this.next(c.e, F.rnd)
+      if (!c.nx) c.nx = this.next(c.e, F.rnd) || (D < 150 && this.back(c.e)) || null
       let vt = c.top,
         want = Math.min(0.85, (c.e.q.w || 2.6) * 0.25)
       const at = (d) => {
@@ -188,7 +192,7 @@ export class Riders {
       c.v += clamp(vt - c.v, -3.4 * dt, 1.1 * dt)
       if (c.v < 0.03) {
         c.v = 0
-        if ((c.still_ = (c.still_ || 0) + dt) > 20 && D > 40) {
+        if ((c.still_ = (c.still_ || 0) + dt) > 20 && D > 40 && !F.cars.view.has(c.x, c.y + 1, c.z, 2)) {
           c.e = null
           c.still_ = 0
           continue
@@ -241,7 +245,7 @@ export class Riders {
       const b = c.cr ? (c.lay ||= { x: c.x, y: c.y, z: c.z, a: c.a }) : ((c.lay = null), c),
         dd = Math.hypot(b.x - E.x, b.y - E.y, b.z - E.z)
       M.makeRotationY(b.a + (c.kind === 'scooter' ? FRONT[1] : FRONT[0])).multiply(
-        R.makeRotationZ(c.cr ? 1.42 : c.roll * (FRONT[c.kind === 'scooter' ? 1 : 0] ? -1 : 1))
+        R.makeRotationZ(c.cr ? 1.42 : c.roll * (FRONT[c.kind === 'scooter' ? 1 : 0] ? 1 : -1)) // leans like its rider, People3D.tip()
       )
       M.setPosition(b.x, b.y + (c.cr ? 0.12 : 0), b.z)
       for (const q of this.sets[c.kind]) {

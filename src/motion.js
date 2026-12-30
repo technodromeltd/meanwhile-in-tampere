@@ -257,3 +257,5 @@ export function railStep(g, input, dt, min, max, slope) {
     g.v = g.acc = 0
   }
 }
+// kilograms of a lorry or of what it pulls, half loaded
+export const haulage = (t) => (t.L < 4 ? 600 : t.L * 1400)

@@ -87,6 +87,7 @@ export class Flow {
   // the streets near the player, and how many cars belong on them
   plan(p) {
     this.dirty = false
+    this.plans = (this.plans || 0) + 1
     this.t2 = 0.4
     this.lp.x = p.x
     this.lp.z = p.z
@@ -99,7 +100,7 @@ export class Flow {
       km[k] = 0
     }
     for (const e of this.T.net.e) {
-      if (e.L < 12 || e.q.t) continue
+      if (e.L < 12 || e.q.t || this.drive?.dead(e)) continue
       if (e.cx === undefined) {
         const m = e.p[e.p.length >> 1]
         e.cx = m[0]

@@ -45,6 +45,20 @@ const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   }
 
 export class Sound {
+  constructor() {
+    try {
+      this.off = localStorage.getItem('tre-mute') === '1'
+    } catch {}
+  }
+  // key X: no sound at all, also at the next visit
+  mute(off = !this.off) {
+    this.off = off
+    if (this.x) this.set(this.level, off ? 0 : 0.645, 0.04)
+    try {
+      localStorage.setItem('tre-mute', off ? '1' : '0')
+    } catch {}
+    return off
+  }
   start() {
     if (this.x) return
     const X = window.AudioContext || window.webkitAudioContext,
@@ -67,7 +81,8 @@ export class Sound {
     lim.attack.value = 0.004
     lim.release.value = 0.2
     const lv = x.createGain()
-    lv.gain.value = 0.645
+    lv.gain.value = this.off ? 0 : 0.645
+    this.level = lv.gain
     this.out.connect(lim).connect(lv).connect(x.destination) // the limiter lifts quiet sound by 1/0.645
     this.rec = x.createGain()
     this.rec.gain.value = 1.7
@@ -106,10 +121,12 @@ export class Sound {
     this.nextTrain = 60 + Math.random() * 90
     // browsers pause sound after a phone call or in a hidden tab; wake it with the next touch
     const wake = () => {
-      if (x.state !== 'running' && !document.hidden) x.resume().catch(() => {})
+      if (x.state !== 'running' && !document.hidden && !this.asleep) x.resume().catch(() => {})
     }
     for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, wake, { passive: true })
-    document.addEventListener('visibilitychange', () => (document.hidden ? x.suspend() : x.resume()).catch(() => {}))
+    document.addEventListener('visibilitychange', () =>
+      (document.hidden || this.asleep ? x.suspend() : x.resume()).catch(() => {})
+    )
     this.ready = fetch(BASE + 'index.json')
       .then((r) => {
         if (!r.ok) throw new Error('index ' + r.status)
@@ -122,7 +139,18 @@ export class Sound {
       })
       .catch((e) => this.errors.push(e.message))
   }
+  // the photo mode stops all sound; no key, click or change of the window wakes it before the mode is left
+  sleep(on) {
+    this.asleep = on
+    if (on) this.x?.suspend().catch(() => {})
+    else if (!document.hidden) this.x?.resume().catch(() => {})
+  }
+  // A context that stands still keeps what is started in it and plays all of it at once when it wakes: nothing is started then.
+  get awake() {
+    return this.x?.state === 'running'
+  }
   set(p, v, t = 0.12) {
+    if (!Number.isFinite(v)) return // the browser would throw, once in every picture
     p.setTargetAtTime(v, this.x.currentTime, t)
   }
 
@@ -187,8 +215,9 @@ export class Sound {
     this.set(m.ng, 0.05 + load * 0.35, 0.05)
     this.set(m.g, vol, 0.06)
   }
-  drive(s, S) {
-    const rpm = S.rpm || 820,
+  drive(now, S) {
+    const s = S.rest ? { ...now, drive: false } : now, // the car waits while the map or a page is open
+      rpm = S.rpm || 820,
       load = S.load || 0,
       k = rpm / 6000,
       in_ = S.cam === 0
@@ -274,6 +303,7 @@ export class Sound {
     }
   }
   thump(v, f, t) {
+    if (!this.awake) return
     const x = this.x,
       s = x.createBufferSource(),
       l = x.createBiquadFilter(),
@@ -295,6 +325,7 @@ export class Sound {
     if (!this.idx?.[name] || (!SPEECH_CHECKED && (name === 'city_hum' || name === 'crowd_square'))) return null
     const f = (this.files[name] ||= { state: 'idle', buf: null, used: 0 })
     f.used = this.clock
+    if (f.state === 'failed' && this.clock > f.again) f.state = 'idle'
     if (f.state === 'idle') {
       f.state = 'waiting'
       this.queue.push(name)
@@ -350,11 +381,13 @@ export class Sound {
         this.errors.push(`${name}.${k}: ${e?.message || e}`)
       }
     f.state = 'failed'
+    f.again = this.clock + 30
   }
   // A looping sound with a smooth volume. It is only a running source while it can be heard.
   loop(id, name, v, { pos, ref = 10, roll = 1, rate = 1, cut = 0, fade = 0.5 } = {}) {
     let o = this.lp[id]
     const x = this.x
+    if (o) o.told = this.clock
     if (v < 0.002) {
       if (o) {
         this.set(o.g.gain, 0, fade)
@@ -377,7 +410,7 @@ export class Sound {
       s.loopStart = i.loopStart || 0
       s.loopEnd = Math.min(i.loopEnd || b.duration, b.duration)
       g.gain.value = 0
-      o = this.lp[id] = { name, s, g }
+      o = this.lp[id] = { name, s, g, told: this.clock }
       let n = s
       if (cut) {
         o.f = x.createBiquadFilter()
@@ -425,6 +458,7 @@ export class Sound {
     return n
   }
   move(n, p) {
+    if (!Number.isFinite(p[0] + p[1] + p[2])) return
     if (n.positionX) {
       n.positionX.value = p[0]
       n.positionY.value = p[1]
@@ -434,7 +468,7 @@ export class Sound {
   // One recording played once. follow() gives its position while it sounds.
   shot(name, v, { pos, follow, ref = 10, roll = 0.6, rate = 1, at = 0, off, dur, cut = 0 } = {}) {
     const b = this.buf(name)
-    if (!b || this.shots.length > (LOW ? 6 : 12)) return null
+    if (!b || !this.awake || this.shots.length > (LOW ? 6 : 12)) return null
     const x = this.x,
       s = x.createBufferSource(),
       g = x.createGain()
@@ -476,6 +510,12 @@ export class Sound {
       P = s.pos,
       dt = s.dt || 0.016
     this.clock += dt
+    // Who plays a loop says so in every picture. One that nobody speaks for any more (the map holds its ship, a door has closed behind the player) falls silent and ends.
+    for (const id in this.lp) {
+      const quiet = this.clock - this.lp[id].told
+      if (quiet > 5) this.drop(id)
+      else if (quiet > 0.6) this.set(this.lp[id].g.gain, 0, 0.25)
+    }
     if (P) {
       const L = x.listener,
         cp = Math.cos(s.pitch || 0),
@@ -504,7 +544,7 @@ export class Sound {
       const S = s.S || {},
         v = Math.abs(s.v),
         r = S.rough || 0
-      this.set(this.road.g, s.drive ? Math.min(0.4, v * 0.0085 + v * v * 0.00022 + r * 0.16) : 0, 0.08)
+      this.set(this.road.g, s.drive && !S.rest ? Math.min(0.4, v * 0.0085 + v * v * 0.00022 + r * 0.16) : 0, 0.08)
       this.set(this.road.f, 260 + v * 34 + r * 500, 0.1)
       this.drive(s, S)
     }
@@ -734,7 +774,7 @@ export class Sound {
         pic.set(f, p)
         if (pic.size > 4)
           for (const q of pic.keys())
-            if (q !== 'misc.png' && q !== f) {
+            if (q !== 'misc.webp' && q !== f) {
               pic.delete(q)
               break
             }
@@ -763,7 +803,7 @@ export class Sound {
       return p.d && p
     }
     const s = get(k, 384, 384),
-      m = get('misc.png', 960, 768),
+      m = get('misc.webp', 960, 768),
       at = (p, u, v) => {
         const o = ((v | 0) * p.w + (u | 0)) * 4
         return [p.d[o] / 255, p.d[o + 1] / 255, p.d[o + 2] / 255]
@@ -778,7 +818,7 @@ export class Sound {
   }
   // With no position this is the wall bump, which keeps its short noise envelope.
   step(snow, where) {
-    if (!this.x) return
+    if (!this.awake) return
     if (where && this.idx) {
       const k = (this.under = this.ground(where.x, where.z, where.W, where.y))
       const hard = k === 'road' || k === 'hard' || k === 'stone'
@@ -814,7 +854,7 @@ export class Sound {
     s.start(t, Math.random() * 3, 0.2)
   }
   bell(v = 0.12, fs = [1310, 1960]) {
-    if (!this.x) return
+    if (!this.awake) return
     const x = this.x,
       t = x.currentTime
     for (const k of [0, 0.22])

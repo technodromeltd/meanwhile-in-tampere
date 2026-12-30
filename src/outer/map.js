@@ -1,6 +1,7 @@
 // The big map (M): the whole area, 21 x 14 km. Wheel, pinch, + and - or the triggers zoom; dragging, arrow keys or the stick move it; a click, tap, Enter or A travels there.
 import { AREA } from './chartink.js'
 import { ARRIVE } from '../arrive.js'
+import { read, write } from '../store.js'
 import { SIGHTS, VIEW, PARTS, STARTS } from './sightlist.js'
 const FONT = '"Avenir Next","Segoe UI",system-ui,sans-serif',
   CORE = [-1856, -1632, 1984, 1440],
@@ -19,7 +20,7 @@ const CSS = `#map{overflow:hidden;user-select:none;-webkit-user-select:none}#map
 #map .zoom{position:absolute;left:20px;bottom:20px;display:flex;gap:6px;align-items:center}#map .zoom button{padding:9px 13px;font-size:15px;line-height:1.1;background:var(--plate);box-shadow:inset 0 0 0 1px #fff3;border-radius:7px}#map .zoom button.sq{width:38px;padding:9px 0;font-size:18px}#map .bar{left:0;top:0;height:7px;border:1.5px solid #fffc;border-top:0;margin-left:10px;font:600 12px ${FONT};position:relative}#map .bar b{font-weight:600;position:absolute;left:0;right:0;bottom:7px;text-align:center;white-space:nowrap;text-shadow:0 1px 2px #000}
 .touch #map>.tip{display:none}@media(max-width:900px),(max-height:470px){#map aside{display:none}#map>.tip{max-width:calc(100vw - 40px)}}`
 export class BigMap {
-  // o: S, W, M, chart, sights, trams, tour, found, tp, toast, travelled()
+  // o: S, W, M, chart, sights, trams, tour, found, tp, toast, closed(), goal() = [x, z, word] of the delivery job
   constructor(o) {
     Object.assign(this, o)
     const M = this.M,
@@ -33,7 +34,7 @@ export class BigMap {
     this.tip = this.el.querySelector('div')
     this.tip.className = 'tip'
     this.tip0 =
-      'Click to travel anywhere, or pick a place from the list. Scroll to zoom, drag to move. M or Esc closes the map.'
+      'Click to travel anywhere, or pick a place from the list. Scroll to zoom, drag to move. With the keys: arrows, + and −, Tab for the next sight, Enter to go there. M or Esc closes the map.'
     this.tip.textContent = this.tip0
     this.v = null
     this.to = null
@@ -123,7 +124,10 @@ export class BigMap {
         const e = el('button', c, t)
         e.type = 'button'
         if (l) e.setAttribute('aria-label', l)
-        e.onclick = f
+        e.onclick = () => {
+          f()
+          e.blur() // Enter travels, it does not press this button again
+        }
         z.append(e)
       }
     b('+', () => this.zoom(1 / 1.8), 'sq', 'Zoom in')
@@ -249,7 +253,9 @@ export class BigMap {
     }
   }
   close() {
+    const was = this.on
     this.el.classList.remove('on')
+    if (was) this.closed?.()
     this.chart.trim(8)
     this.ptr.clear()
     this.ring && (this.ring.style.display = 'none')
@@ -268,6 +274,7 @@ export class BigMap {
       this.dirty = true
     } catch (e) {
       console.warn('no names on the map', e)
+      this.asked = false // the next look at the map asks again
     }
   }
   tick(dt) {
@@ -316,10 +323,15 @@ export class BigMap {
     g.setTransform(d, 0, 0, d, 0, 0)
     g.lineJoin = 'round'
     this.shut(g)
+    // no word is written under the list, the line at the top and the buttons
     const used = (this.used = this.side() ? [[this.free() - 2, 0, w, h]] : []),
       P = (this.pts = []),
       next = this.sights.next?.(),
       m = v.m
+    for (const e of [this.tip, this.bar.parentNode]) {
+      const r = e.getBoundingClientRect()
+      if (r.width) used.push([r.left, r.top, r.right, r.bottom])
+    }
     // the city walk, tram stops and trams: their own drawing, in a frame where k is one of its pixels
     if (m < 9) {
       const k = clamp(0.62 - (m - 3) * 0.03, 0.42, 0.62),
@@ -356,6 +368,26 @@ export class BigMap {
     }
     this.me(g)
     const put = (t, x, y, f, c, o = {}) => this.word(t, x, y, f, c, o)
+    const to = this.goal?.()
+    if (to) {
+      const x = this.X(to[0]),
+        y = this.Y(to[1])
+      g.fillStyle = '#ffd23c'
+      g.strokeStyle = '#0d1216'
+      g.lineWidth = 3
+      g.beginPath()
+      g.arc(x, y, 7, 0, 7)
+      g.stroke()
+      g.fill()
+      used.push([x - 7, y - 7, x + 7, y + 7])
+      for (const [ox, oy, al] of [
+        [13, 0, 0],
+        [-13, 0, 1],
+        [0, 19, 0.5],
+        [0, -19, 0.5]
+      ])
+        if (put(to[2], x + ox, y + oy, `700 14px ${FONT}`, '#ffd23c', { al })) break
+    }
     if (this.names) {
       const N = this.names,
         u = w / 1500
@@ -899,10 +931,10 @@ export class BigMap {
           )
           .slice(0, 3)
       : []
-    if (N.length && !localStorage.getItem('tre-wide'))
+    if (N.length && !read('tre-wide'))
       setTimeout(() => {
         if (!this.S.play || this.on || this.S.photo?.on) return
-        localStorage.setItem('tre-wide', '1')
+        write('tre-wide', '1')
         this.toast(
           'The city goes on',
           `You can walk, drive or sail out of the centre: to ${N.length > 1 ? N.slice(0, -1).join(', ') + ' or ' + N[N.length - 1] : N[0]}. ${document.body.classList.contains('touch') ? 'Map' : 'M'} opens the map.`,

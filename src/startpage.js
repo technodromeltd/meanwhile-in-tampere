@@ -85,13 +85,14 @@ export class StartPage {
     f.onchange?.()
   }
   async begin() {
-    if (this.drive) return this.map.welcome()
     document.activeElement?.blur?.()
+    if (this.drive) return this.map.welcome()
     const s = +this.place.value ? STARTS[+this.place.value] : null,
       way = this.way.value
     if (s) {
       if (!(await this.map.travel({ x: s[1], z: s[2], yaw: s[3], pitch: s[4], dry: true, name: s[0] }))) return
       this.toast(s[0], s[5], 6500)
+      this.S.told = performance.now() + 6500 // the names of the sights here come after this
     } else this.map.welcome()
     if (way === 'fly') {
       if (this.S.mode === 'walk') this.press('KeyF')

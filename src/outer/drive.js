@@ -75,13 +75,14 @@ export class Drive {
     return this.on(c, pe, e, nx, d, o, x)
   }
   on(c, pe, e, nx, d, o, x) {
+    const R = c.bus || c.kt?.haul ? 15 : 7 // long vehicles need a wide bend, or they swing over the other half of the street
     if (d > e.L) d = e.L
-    if (pe && d < 7 && pe.b === e.a && abs(wrap(e.in - pe.out)) > 0.35) {
-      const r = min(7, e.L / 2, pe.L / 2)
+    if (pe && d < R && pe.b === e.a && abs(wrap(e.in - pe.out)) > 0.35) {
+      const r = min(R, e.L / 2, pe.L / 2)
       if (d < r) return this.bend(c, pe, e, r, 0.5 + d / (2 * r), o, x)
     }
-    if (nx && e.L - d < 7 && abs(wrap(nx.in - e.out)) > 0.35) {
-      const r = min(7, e.L / 2, nx.L / 2)
+    if (nx && e.L - d < R && abs(wrap(nx.in - e.out)) > 0.35) {
+      const r = min(R, e.L / 2, nx.L / 2)
       if (e.L - d < r) return this.bend(c, e, nx, r, 0.5 - (e.L - d) / (2 * r), o, x)
     }
     this.N.at(e, d, o)
@@ -332,6 +333,21 @@ export class Drive {
     }
     return u
   }
+  // nobody stops on a zebra: whoever would have to, because of the one ahead (s metres), waits in front of it
+  keep(c, s, fr) {
+    const N = this.F.N,
+      len = fr + back(c)
+    let v = 99
+    for (let e = c.e, at = -c.d - fr, i = 0; e && i < 2 && at < s; i++) {
+      for (const z of N.zebra(e)) {
+        const g = at + z - 2.2
+        if (g > -0.6 && g < s - 2 && s - 2 < g + 4 + len) v = min(v, safe(g, 0, 3, 0.5, 0.4))
+      }
+      at += e.L
+      e = c.nx
+    }
+    return v
+  }
   // two streams become one: whoever is nearer to the joint goes first, the other one falls in behind him
   zip(c, e, on = 0) {
     const rem = on ? on + e.L : e.L - c.d
@@ -395,8 +411,12 @@ export class Drive {
         if (b > 0.35) vt = min(vt, sqrt((b > 1 ? 11 : 26) + 3.4 * max(0, rem + n.L - 3)))
       }
     }
-    const st = (e.stop || 5) + fr,
-      go = rem - st,
+    // the crossing in front may lie behind a short piece without one of its own: E leads into it, M out of it
+    const on = !e.x && n?.x && c.n2 && n.L < (n.stop || 5) + fr + 3 && !this.inner(n),
+      E = on ? n : e,
+      M = on ? c.n2 : n,
+      st = (E.stop || 5) + fr,
+      go = rem + (on ? n.L : 0) - st,
       stop = (g, w) => {
         const q = safe(g, 0, 3, 0.5, 0.3)
         if (q < vt) {
@@ -404,37 +424,41 @@ export class Drive {
           c.wj = w
         }
       }
-    if (rem < 90 && go > -2.5 && R.red(e, T, go, v)) stop(go, 'red')
-    else if (n && rem + n.L < 75) {
-      const f = (n.stop || 5) + fr,
-        g = rem + n.L - f
-      if (n.x && g > 4 && R.red(n, T, g, v)) stop(g, 'red')
+    for (let f = e, at = -c.d - fr, i = 0; f && at < 75 && i < 4; i++) {
+      if (f.sl?.length)
+        for (const [d, ew] of this.F.N.lines(f))
+          if (at + d > -2 && at + d < 90 && R.red(ew, T, at + d, v)) stop(at + d, 'red')
+      at += f.L
+      f = i ? (i === 1 ? c.n2 : null) : n
     }
-    if (e.x && n) {
-      if (c.free > 0 || this.inner(e)) {
-        if (go < (v * v) / 5 + v + 4) R.force(c, e, n, e.x)
+    if (E.x && M) {
+      if (c.free > 0 || this.inner(E)) {
+        if (go < (v * v) / 5 + v + 4) R.force(c, E, M, E.x)
       } else if (go < (v * v) / 5 + v * 0.5 + 2) {
         // no way out behind the crossing: wait in front of it, the others can pass
         let full = false
-        if (go > -1.5 && !(c.jn?.x === e.x) && (c.box || 0) < 14) {
-          const w = (e.x.w || 6) / 2 + back(c) + fr + 1.5
-          let at = e.L - c.d,
-            g = n
+        if (go > -1.5 && !(c.jn?.x === E.x) && (c.box || 0) < 14) {
+          const w = (E.x.w || 6) / 2 + back(c) + fr + 1.5,
+            r0 = go + st
+          let at = r0,
+            g = M
           for (let i = 0; i < 3 && g && !full; i++) {
             for (const q of g.cars)
               if (
                 q !== c &&
                 q.v < 1 &&
                 abs((q.la ?? 0) - this.side(g, q.d, c.t === 1 ? 1 : 0)) < half(q) + half(c) &&
-                at + q.d - back(q) - rem < w &&
+                at + q.d - back(q) - r0 < w &&
                 !(q.off > 1)
               ) {
                 full = true
                 break
               }
+            // into a narrow street only when whoever comes out of it is out
+            if (!i && !g.q.o && g.q.w < 5.8 && this.opp(g)?.cars.some((q) => !q.park && g.L - q.d < 9)) full = true
             at += g.L
-            if (at - rem > w) break
-            g = i ? this.next(g) : c.n2
+            if (at - r0 > w) break
+            g = i || on ? this.next(g) : c.n2
           }
         }
         c.box = full ? (c.box || 0) + dt : 0
@@ -442,8 +466,8 @@ export class Drive {
           R.leave(c)
           stop(go, 'full')
         } else if (go > -3) {
-          let ok = R.ask(c, e, n, e.x, dt)
-          if (ok && n.x && c.n2 && this.inner(n) && !(c.jk?.e === n)) {
+          let ok = R.ask(c, E, M, E.x, dt)
+          if (ok && !on && n.x && c.n2 && this.inner(n) && !(c.jk?.e === n)) {
             if (R.busy(c, n, c.n2, n.x) || (n.x.inn && !n.x.sig && this.F.give(c, n, c.n2, n.x))) {
               R.leave(c)
               ok = false
@@ -454,7 +478,7 @@ export class Drive {
       }
     }
     const j = c.jn
-    if (j && (j.e !== e || rem > 95)) {
+    if (j && ((j.e !== e && j.e !== n) || rem > 95)) {
       const on = e === j.n || e.a === j.n.b
       if (
         !on ||
@@ -467,13 +491,26 @@ export class Drive {
   }
   // a short piece between two joints of the same big crossing: nobody stops there
   inner(e) {
-    return (e.in_ ??= e.L < 15 && !e.sg && !(e.q.s && !e.ot) && !!(this.N.inn?.get(e.a) || []).some((f) => f.x) ? 1 : 0)
+    return (e.in_ ??= e.L < 15 && !e.sg && !!(this.N.inn?.get(e.a) || []).some((f) => f.x) ? 1 : 0)
+  }
+  // does this street lead nowhere? Whoever drives in there would stand at its end for ever. Far away the net only ends because the next tile is not there
+  dead(e, deep = 0) {
+    if (e.de !== undefined && e.den === this.F.plans) return e.de
+    if (deep > 12) return false
+    e.den = this.F.plans
+    e.de = false
+    const l = (this.N.out.get(e.b) || []).filter((n) => !n.q.t && !(n.b === e.a && n.q === e.q)),
+      p = e.p[e.p.length - 1],
+      q = this.F.lp
+    return (e.de = l.length ? l.every((n) => this.dead(n, deep + 1)) : hypot(p[0] - q.x, p[1] - q.z) < 640)
   }
   // which way on: signposts are followed from the right lane, whoever overtakes stays on the road
   choose(e, c) {
     const T = this.T,
-      l = (this.N.out.get(e.b) || []).filter((n) => !n.q.t && !(n.b === e.a && n.q === e.q))
-    if (!l.length) return null
+      a = (this.N.out.get(e.b) || []).filter((n) => !n.q.t && !(n.b === e.a && n.q === e.q)),
+      o = a.filter((n) => !this.dead(n)),
+      l = o.length ? o : a
+    if (!l.length) return c.bus || c.kt?.haul || c.tl ? null : this.opp(e) // the end of the street: it turns round
     if (l.length === 1) return l[0]
     if (
       /[mn]/.test(e.q.k || '') &&
@@ -492,14 +529,20 @@ export class Drive {
         return s[0]
       }
     }
-    return this.N.next(e, T.r) || l[0]
+    for (let i = 0; i < 4; i++) {
+      const n = this.N.next(e, T.r)
+      if (l.includes(n)) return n
+    }
+    return l[(T.r() * l.length) | 0]
   }
   // ---- other vehicles across the way, by their outlines. Whoever saw the other one first gives way; the other goes on unless it would touch
   guard(c, dt, p) {
-    const reach = 5 + c.v * 1.1 + (c.v * c.v) / 6,
+    // who has waited too long (free) goes before the others, but not through them: only what stands in its way right now counts
+    const go = c.free > 0,
+      reach = go ? 3 + c.v : 5 + c.v * 1.1 + (c.v * c.v) / 6,
       x0 = c.mx ?? c.x,
       z0 = c.mz ?? c.z,
-      hw = half(c) + 0.22,
+      h0 = half(c),
       fr = front(c),
       R = reach + 16,
       sa = sin(c.a),
@@ -528,7 +571,9 @@ export class Drive {
         P = this.pts(c, fr, reach)
       }
       // where it is now and where it will be when we are there
-      const mv = q.v > 0.6,
+      const now = go || (q.gw === c && c.id2 > (q.id2 ?? -1) && c.idle > 2), // he waits for us: the same
+        hw = h0 + (now ? 0.05 : 0.22),
+        mv = q.v > 0.6,
         G = mv && q.e && !q.isTow && !q.me ? this.fut(q) : null,
         qx = q.mx ?? q.x,
         qz = q.mz ?? q.z
@@ -538,8 +583,8 @@ export class Drive {
       for (let i = 0; i < P.n && f < 0; i++) {
         const a = P.p[i],
           ta = min(2.4, a.s / max(3, c.v))
-        const m = q.v > 5 && c.v < 7 && a.s <= 12 ? 4 : 2
-        for (let j = mv && a.s <= 12 ? 0 : 1; j < m; j++) {
+        const m = now ? 1 : q.v > 5 && c.v < 7 && a.s <= 12 ? 4 : 2
+        for (let j = now || (mv && a.s <= 12) ? 0 : 1; j < m; j++) {
           const t = mv && j ? ta + (j - 1) * 0.8 : 0
           if (t > 2.5) break
           const h = G ? Math.round(t * 2.5) * 3 : 0,
@@ -551,7 +596,7 @@ export class Drive {
           const dx = a.x - (G && h ? G[h] : qx - s * q.v * t),
             dz = a.z - (G && h ? G[h + 1] : qz - k * q.v * t)
           if (
-            abs(dx * s + dz * k) < L + 0.35 + hw * abs(sin(A - a.a)) &&
+            abs(dx * s + dz * k) < L + (now ? 0.1 : 0.35) + hw * abs(sin(A - a.a)) &&
             abs(dx * k - dz * s) < w + hw * abs(cos(A - a.a)) + (q.me ? 0.1 : 0)
           ) {
             f = a.s
@@ -560,10 +605,9 @@ export class Drive {
         }
       }
       if (f < 0) continue
-      if (q.gw === c && f > 1.2) continue
-      if (q.gw === c && c.id2 > (q.id2 ?? -1) && c.idle > 2) continue // he waits for us
+      if (q.gw === c && f > 1.2 && !now) continue
       c.gw = q
-      const v = safe(f, 0, 4, 0.4, 1)
+      const v = safe(f, 0, 4, 0.4, now ? 0.5 : 1)
       if (v < vt) vt = v
     }
     return vt
@@ -857,7 +901,7 @@ export class Drive {
       }
       c.vk = v
     }
-    const vt = c.vk
+    const vt = c.bak > 0 ? this.reverse(c, dt) : c.vk
     const kt = c.kt,
       acc = kt?.haul
         ? max(0.25, 0.95 - c.v * 0.03)
@@ -866,16 +910,21 @@ export class Drive {
           : max(0.35, 2.4 - c.v * 0.055),
       dv = vt - c.v
     c.v += dv > 0 ? min(acc * dt, dv) : max(-(dv < -4 || (dv < -1 && c.why === 'guard') ? 7.5 : 3.8) * dt, dv)
-    if (c.v < 0.02) c.v = 0
-    if (c.free > 0) c.free -= dt
+    if (c.v < 0.02 && !(c.bak > 0)) c.v = 0
+    if (c.free > 0 && (c.free -= dt) <= 0) c.thru = false
     if (c.v === 0) {
       c.idle = (c.idle || 0) + dt
-      if (c.idle > 45 && D0 > 90) {
+      if (c.idle > 45 && D0 > 90 && (D0 > 300 || !F.seen(c.x, c.y, c.z))) {
         T.spawn(c, p)
         c.idle = 0
         if (!c.e) return
       }
-      if (
+      if (c.why === 'guard' && c.idle > 5 && (this.n + c.id2) % 20 === 0 && this.stuck(c)) {
+        c.bak = 4.5
+        c.idle = 0
+        c.gw.free = 5
+        T.rules.leave(c)
+      } else if (
         c.idle > (c.why === 'guard' ? 7 : 11) &&
         FREE[c.why] &&
         !(c.free > 0) &&
@@ -884,10 +933,24 @@ export class Drive {
         (c.why !== 'way' || this.quiet(c))
       ) {
         c.free = 2.6
+        c.thru = c.idle > 18 // nothing else has helped
         T.rules.leave(c)
       }
     } else c.idle = 0
-    c.d += c.v * dt * (c.lag > 0.4 && D0 < 240 && T.v3 ? max(0.15, 1 - (c.lag - 0.4) * 0.45) : 1)
+    c.d += c.v * dt * (c.lag > 0.4 && D0 < 240 && T.v3 ? max(c.lag > 4 ? 0 : 0.15, 1 - (c.lag - 0.4) * 0.45) : 1)
+    if (c.d < 0) {
+      // backed out of its street
+      const e = c.e,
+        q = c.pe
+      if (q?.b === e.a) {
+        out(e.cars, c)
+        q.cars.push(c)
+        c.e = q
+        c.d = max(0, c.d + q.L)
+        c.nx = e
+        c.pe = c.n2 = null
+      } else c.d = 0
+    }
     /* in a left turn the way is longer than the line: the line waits for the car */ while (c.d >= c.e.L) {
       if (!c.nx) {
         if (D0 > 260 || !F.seen(c.x, c.y, c.z)) T.spawn(c, p)
@@ -912,6 +975,41 @@ export class Drive {
     }
     this.place(c, dt, D0)
   }
+  // two that stand in front of each other: one of them has to back up, like people do. Is it c, and has it the room?
+  stuck(c) {
+    const q = c.gw,
+      room = (c) =>
+        !c.me && !c.bus && !c.tl && !c.isTow && !c.kt?.haul && !(c.bak > 0) && !c.park && !c.wish && this.behind(c) > 5
+    return !!q && !q.me && q.v < 0.1 && !(q.bak > 0) && q.e && room(c) && (q.gw !== c || c.id2 > q.id2 || !room(q))
+  }
+  // free metres behind c on its street and on the one it came from
+  behind(c) {
+    const pe = c.pe?.b === c.e.a ? c.pe : null
+    let g = c.d - back(c) + (pe ? pe.L : 0)
+    for (const q of c.e.cars) if (q !== c && q.d < c.d) g = min(g, c.d - q.d - back(c) - front(q))
+    if (pe) for (const q of pe.cars) g = min(g, c.d + pe.L - q.d - back(c) - front(q))
+    const s = sin(c.a),
+      k = cos(c.a),
+      x = c.mx ?? c.x,
+      z = c.mz ?? c.z,
+      l = (c.kt?.L || 4.4) / 2,
+      see = (q, r) => {
+        const f = (q.x - x) * s + (q.z - z) * k - l - r
+        if (f > -l && f < g && abs((q.x - x) * k - (q.z - z) * s) < half(c) + r + 0.2) g = max(0, f)
+      }
+    for (const q of this.list) if (q !== c && q.e !== c.e && q.e !== pe) see(q, 1.5)
+    if (this.folk) for (const w of this.folk) see(w, 0.4)
+    return g
+  }
+  reverse(c, dt) {
+    c.bak += min(0, c.v) * dt
+    c.why = 'back'
+    if (c.bak > 0 && c.bak < 4.45 && this.behind(c) < 0.8) c.bak = 0
+    if (c.bak > 0) return -1.3
+    c.bak = 0
+    c.vk = undefined
+    return 0
+  }
   shift(c, dt) {
     // from lane to lane and out of the lane, never sideways on the spot
     const tl = c.t === 1 ? 1 : 0,
@@ -930,6 +1028,20 @@ export class Drive {
     const lane = this.lat(c, E, min(c.d, E.L))
     c.la = lane
     c.lb = this.side(E, c.d, c.t === 1 ? 1 : 0) + (c.sw || 0)
+    if (T.v3 && D0 < 240 && !c.init) {
+      // the others look at where its body is, not at where it wants to be; a bus in a turn takes more than its lane
+      c.la = (c.z - o.z) * o.dx - (c.x - o.x) * o.dz
+      if (c.bus) {
+        const X = c.x + sin(c.a) * 11,
+          Z = c.z + cos(c.a) * 11
+        let r = c.la
+        if (c.d > 11) {
+          const u = N.at(E, c.d - 11, this.o2)
+          r = (Z - u.z) * u.dx - (X - u.x) * u.dz
+        } else if (abs(wrap(c.a - atan2(-o.dx, -o.dz))) > 0.3) r = (Z - o.z) * o.dx - (X - o.x) * o.dz
+        if (abs(r - lane) > 0.6) c.lb = r
+      }
+    }
     const u = this.curve(c, min(c.d, E.L), this.o2),
       tx = u.X,
       tz = u.Z,
@@ -998,6 +1110,7 @@ export class Drive {
       ls = u.s,
       lv = u.v
     if (L) low(u.vt, 'car')
+    if (L && lv < 1 && ls < 26 && D0 < 75 && this.folk) low(this.keep(c, ls, front(c)), 'car')
     if (e.zip) low(this.zip(c, e), 'zip')
     if (c.nx?.zip && rem < 130) low(this.zip(c, c.nx, rem), 'zip')
     low(this.junction(c, e, dt, D0), c.wj || 'turn')
@@ -1077,7 +1190,8 @@ export class Drive {
       side = (L.la ?? 0) - this.mid(c, c.e, c.d)
       hw = half(L) + 0.35
     }
-    if (hold && (calm ? ls < 16 : g2 < 12) && c.v < 0.6 && !c.sw) {
+    // a bus needs its length to get out beside the one in front
+    if (hold && (calm ? ls < 16 && (!c.bus || ls > 7) : g2 < 12) && c.v < 0.6 && !c.sw) {
       c.stop = (c.stop || 0) + dt
       if (c.stop > (calm ? 1.2 : 3) + ((c.id2 + 5) % 5) * 0.3) {
         const w = hw + half(c) + 0.35,
@@ -1124,7 +1238,7 @@ export class Drive {
     else if (this.kerb.open.length && !bus && !me && !c.taxi && !c.tl && !kt?.haul && c.kn % 14 === 0)
       this.kerb.want(c, e)
     if (!c.e) return null
-    if (D0 < 320 && (me || !(c.free > 0))) low(this.guard(c, dt, p), 'guard')
+    if (D0 < 320 && !c.thru) low(this.guard(c, dt, p), 'guard')
     else c.gw = null
     if (e.foul || c.nx?.foul) {
       const g = T.ride.yield(c, e, 1e9)

@@ -32,7 +32,7 @@ export async function getJSON(u) {
 }
 export class GLB {
   static async load(url) {
-    const r = await fetch(url),
+    const r = await fetchPacked(url),
       b = r.ok ? await r.arrayBuffer() : null,
       d = b && b.byteLength > 28 && new DataView(b)
     if (!d || d.getUint32(0, true) !== 0x46546c67) throw new Error('missing ' + url)
@@ -263,6 +263,7 @@ export async function warm(renderer, scene, camera, meshes) {
   }
   await Promise.race([p, new Promise((r) => setTimeout(r, 9000))])
   rt.dispose()
+  for (const m of meshes) renderer.first?.ready(m) // their first picture leaves nothing out (firstuse.js)
 }
 export const lin = (h) => {
   const c = new THREE.Color(h)

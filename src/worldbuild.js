@@ -88,6 +88,7 @@ export class GroundMaps {
         }),
       [u, v] = this.urls[i],
       b = ((this.blob ||= [])[i] ||= v ? get(u).catch(() => get(v)) : get(u))
+    b.catch(() => (this.blob[i] = null)) // the next attempt asks for it again
     try {
       const o = { src: [await b], w: this.px, h: this.px, fmt: -1, p }
       if (!full) o.skip = 1
@@ -102,8 +103,13 @@ export class GroundMaps {
       this.busy--
     }
   }
+  // a map that cannot be had now stays plain ground, and `update` tries again: the city does not wait for it
   load(p) {
-    return Promise.all(this.urls.map((_, i) => this.set(i, this.dist(i, p) < this.far, 0)))
+    return Promise.all(this.urls.map((_, i) => this.set(i, this.dist(i, p) < this.far, 0).catch(() => this.miss(i))))
+  }
+  miss(i) {
+    console.warn('ground map', i, 'is missing for now')
+    ;(this.bad ||= [])[i] = performance.now() + 15000
   }
   update(p) {
     if (this.busy || ++this.t % 20) return
@@ -112,11 +118,11 @@ export class GroundMaps {
     for (let i = 0; i < this.u.length; i++) {
       const d = this.dist(i, p),
         w = this.full[i] ? d < this.far * 1.35 : d < this.far
-      if (w !== this.full[i] && (k < 0 || (w && d < b))) {
+      if (w !== this.full[i] && !(this.bad?.[i] > performance.now()) && (k < 0 || (w && d < b))) {
         k = i
         b = w ? d : 1e9
       }
     }
-    if (k >= 0) this.set(k, !this.full[k], 1).catch(() => {})
+    if (k >= 0) this.set(k, !this.full[k], 1).catch(() => this.miss(k))
   }
 }

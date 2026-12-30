@@ -494,7 +494,7 @@ export class Yards {
     this.n = 0
   }
   async wait() {
-    await until(() => this.O.G.solids.state === 'ready')
+    await until(() => this.O.G.solids.placed)
   }
   async add(t) {
     const J = t.yard

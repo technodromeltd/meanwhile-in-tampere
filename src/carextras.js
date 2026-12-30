@@ -132,7 +132,7 @@ export class Extras {
     let n = 0
     const m = this.m,
       put = (c) => {
-        if (n >= MAX || c.hide || c.hit || !c.m || c.d?.w || c.D?.d.w) return
+        if (n >= MAX || c.hide || !c.m) return
         const e = c.m,
           dx = e[12] - P.x,
           dz = e[14] - P.z

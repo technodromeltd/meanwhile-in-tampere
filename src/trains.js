@@ -900,14 +900,15 @@ export class Trains {
     for (const [i, T] of y.entries()) {
       // The final yard polyline retraces siding 4.
       if (i === 9) continue
-      const end = { 3: 282, 5: 303, 6: 203 }[i] || T.L - 8
+      const end = { 3: 282, 5: 303, 6: 203 }[i] || T.L - 8,
+        s = { 3: 110, 5: 125, 6: 85 }[i] || end * 0.27 // three sidings begin in a hall: the wagons stand clear of its wall
       const wagons = [],
         n = Math.floor((end * 0.46) / 15.4)
       for (let j = 0; j < n; j++) {
         const k = ['box', 'con', 'log'][(i + Math.floor(j / 5)) % 3]
         wagons.push({ k, color: k === 'log' ? ONE : TINT[(i + (k === 'con' ? j : 0)) % TINT.length] })
       }
-      this.go.push({ T, wagons, end, s: end * 0.27, dir: -1, v: 0, st: 0, freight: true, parked: true })
+      this.go.push({ T, wagons, end, s, dir: -1, v: 0, st: 0, freight: true, parked: true })
     }
     for (const g of this.go) {
       g.boxes = []

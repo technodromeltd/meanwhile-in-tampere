@@ -23,6 +23,11 @@ The start page opens when everything one sees from the start point is there. `sr
 far landmarks, more people, bicycles and boats, snow in summer. The build packs the large world files (`src/packed.js`,
 `vite.config.js`); while developing the originals are used. New things that are not at the start point belong behind `opened`.
 
+While the game loads, `src/intro` builds a model of the centre from `data/intro.bin` and `data/intro.webp` (0.4 MB) in a worker
+of its own. It is seen from the camera of the start page, so it can fade into the real city: if that camera changes in
+`main.js`, change `END` and `AIM` in `src/intro/model.work.js` too. `tools/build_intro.py` makes both files from the data of
+the game; run it after a change of the houses, streets or trees of the centre.
+
 ## One picture
 
 `src/main.js` holds the state `S` (place, direction, mode) and the function `frame`. In every frame it moves the player, then

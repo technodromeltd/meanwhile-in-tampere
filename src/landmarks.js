@@ -1,3 +1,4 @@
+import { packedModels } from './packed.js'
 import { opened } from './later.js'
 import { SHOPROOM, SKYPANE } from './walls2.js'
 import * as THREE from 'three'
@@ -283,7 +284,7 @@ export class Landmarks {
         MeshoptDecoder.useWorkers(1)
       } catch {}
       await MeshoptDecoder.ready
-      this.gl = new GLTFLoader()
+      this.gl = packedModels(new GLTFLoader())
       this.gl.setMeshoptDecoder(MeshoptDecoder)
       this.material()
       this.signs = new Signs(this.r, this.scene)

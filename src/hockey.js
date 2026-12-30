@@ -17,6 +17,33 @@ export const GOAL_X = 26,
     [-20, 7],
     [-20, -7]
   ]
+// the cage behind the goal line: posts, net and frame. Nobody skates through it and the puck comes in only from the front
+const CAGE = 1.05,
+  SIDE = 0.92
+export const cage = (m, r) => {
+  const e = m.x < 0 ? -1 : 1,
+    a = GOAL_X - r,
+    b = GOAL_X + CAGE + r,
+    x = m.x * e,
+    c = SIDE + r
+  if (x <= a || x >= b || Math.abs(m.z) >= c) return false
+  const f = x - a,
+    k = b - x,
+    s = c - Math.abs(m.z),
+    v = m.vx * e
+  if (s < f && s < k) {
+    const q = m.z < 0 ? -1 : 1
+    m.z = q * c
+    if (m.vz * q < 0) m.vz = 0
+  } else if (f < k) {
+    m.x = e * a
+    if (v > 0) m.vx = 0
+  } else {
+    m.x = e * b
+    if (v < 0) m.vx = 0
+  }
+  return true
+}
 // inside of the boards: distance to them (negative inside) and the way out
 export const rink = (x, z, o) => {
   const qx = Math.abs(x) - 21.5,
@@ -301,6 +328,8 @@ export class Match {
     for (const m of this.men) this.move(m, dt)
     for (const r of this.refs) this.move(r, dt)
     this.apart()
+    for (const m of this.men) cage(m, m.r === 'G' ? 0.1 : 0.32)
+    for (const r of this.refs) cage(r, 0.32)
     this.carry(dt)
   }
   end() {
@@ -611,9 +640,9 @@ export class Match {
       o = p.own
     if (o) {
       for (const m of this.men)
-        if (m.t !== o.t && m.r !== 'G' && !m.cool) {
+        if (m.t !== o.t && !m.cool) {
           const l = hy(m.x - p.x, m.z - p.z)
-          if (l < 1.35 && R() < dt * (o === this.me ? 1.1 : 1.7) * (m === this.me ? 2.5 : 1)) {
+          if (l < (m.r === 'G' ? 1 : 1.35) && R() < dt * (o === this.me ? 1.1 : 1.7) * (m === this.me ? 2.5 : 1)) {
             const a = R() * 6.28
             this.free(o, p.vx * 0.3 + Math.cos(a) * 3.5, 0, p.vz * 0.3 + Math.sin(a) * 3.5)
             o.cool = 0.7
@@ -664,7 +693,8 @@ export class Match {
     const p = this.puck
     if (p.own) return
     for (let k = 0, n = Math.ceil((hy(p.vx, p.vz) * dt) / 0.25) || 1, h = dt / n; k < n; k++) {
-      const ox = p.x
+      const ox = p.x,
+        oz = p.z
       p.x += p.vx * h
       p.z += p.vz * h
       p.y += p.vy * h
@@ -720,6 +750,21 @@ export class Match {
           } else if (this.state === 'play') p.shot = null
         }
       }
+      // from behind or from the side the net holds it off
+      if (!p.net && Math.abs(ox) >= GOAL_X && p.y < 1.22) {
+        const e = p.x < 0 ? -1 : 1,
+          x = p.x * e
+        if (x > GOAL_X && x < GOAL_X + CAGE && Math.abs(p.z) < SIDE) {
+          if (Math.abs(oz) >= SIDE) {
+            p.z = Math.sign(oz) * SIDE
+            p.vz *= -0.25
+          } else {
+            p.x = e * (GOAL_X + CAGE)
+            p.vx *= -0.25
+          }
+          this.say('hit', 0.2)
+        }
+      }
       if (p.net) {
         const G = p.net * GOAL_X
         if ((p.x - G) * p.net > 0.8 || Math.abs(p.z) > 0.8) {
@@ -760,6 +805,7 @@ export class Match {
     if (m.r === 'G') {
       p.x = m.x + Math.sin(m.h) * 0.4
       p.z = m.z + Math.cos(m.h) * 0.4
+      if (Math.abs(p.x) > GOAL_X && Math.abs(p.z) < SIDE) p.x = Math.sign(p.x) * GOAL_X
       p.y = 0.05
       return
     }
@@ -776,6 +822,21 @@ export class Match {
       oz = p.z
     p.x += (X - p.x) * q
     p.z += (Z - p.z) * q
+    // over the line on the blade is a goal too; from behind and from the side the net is in the way
+    const g = p.x < 0 ? -1 : 1
+    if (p.x * g > GOAL_X && p.x * g < GOAL_X + CAGE && Math.abs(p.z) < SIDE) {
+      const front = ox * g <= GOAL_X
+      if (front && this.state === 'play' && this.dir(m.t) === g && Math.abs(p.z) < 0.88) {
+        p.net = g
+        p.last = m
+        p.vx = g * 3
+        p.vz = 0
+        return this.goal(m.t)
+      }
+      if (front) p.x = g * GOAL_X
+      else if (Math.abs(oz) >= SIDE) p.z = Math.sign(oz) * SIDE
+      else p.x = g * (GOAL_X + CAGE)
+    }
     const e = rink(p.x, p.z, this.n)
     if (e > -0.08) {
       p.x -= this.n.nx * (e + 0.08)

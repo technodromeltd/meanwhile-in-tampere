@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { QUAL } from './quality.js'
 import { kit, SPOT, WALK } from './places.js'
-import { PATIO, DOCK, PLAY, CAB, PAIR, HUTS, XM, TURN, at, HARD, level } from './townlist.js'
+import { PATIO, DOCK, PLAY, CAB, PAIR, HUTS, XM, TURN, at, HARD, ROOF, level } from './townlist.js'
 // What fills the streets: terraces with fences and big parasols, city bikes, playgrounds, statues, rides of Särkänniemi, the closed market of the
 // evening, and in winter the Christmas market of Keskustori with the light curtains of Hämeenkatu and the light horses of Hämeensilta.
 // `when`: bits for summer day 1, winter day 2, summer night 4, winter night 8.
@@ -1295,11 +1295,28 @@ export function settle(D, W) {
       w = Z + dz * e
     if (free(u, w)) put('totem', u, w, a0 + PI)
   }
+  // a set of swings and slide goes where no wall is in its way, a few metres off if need be
+  const set = (x, z, a) => {
+    const c = cos(a),
+      s = sin(a),
+      ok = (x, z) => {
+        for (let u = -6; u < 3; u += 2.2)
+          for (let v = -3; v < 4; v += 2.3) if (!free(x + c * u + s * v, z - s * u + c * v)) return false
+        return true
+      }
+    for (let i = 0; i < 25; i++) {
+      const r = Math.ceil(i / 8) * 1.8,
+        X = x + cos(i * 0.785) * r,
+        Z = z + sin(i * 0.785) * r
+      if (ok(X, Z)) return put('play', X, Z, a)
+    }
+  }
   for (const [x, z, a, A] of PLAY) {
     if (W.inside(x, z, W.height(x, z) + 0.5) || W.water(x, z) > W.height(x, z)) continue
-    put('play', x, z, a)
-    if (A > 700) put('play', x + cos(a) * 14, z - sin(a) * 14, a + 2.2)
-    if (A > 1200) put('play', x - cos(a) * 15, z + sin(a) * 15, a + 1)
+    set(x, z, a)
+    // a second and a third set
+    if (A > 700) set(x + cos(a) * 14, z - sin(a) * 14, a + 2.2)
+    if (A > 1200) set(x - cos(a) * 15, z + sin(a) * 15, a + 1)
   }
   put('vapaus', -555.1, 117.5, 0.15)
   put('bed', -555.1, 117.5, 0)
@@ -1315,7 +1332,10 @@ export function settle(D, W) {
   put('troika', -779.2, -860.9, 0)
   put('xride', -793, -884, 0.5)
   // solid pieces of the bigger things: kind (POST 2, BOX 3, WALL 1), x, z, turn, half width, half depth, radius, height
-  HARD.length = 0
+  HARD.length = ROOF.length = 0
+  for (const [x, z, a] of SPOT.bcan) ROOF.push([x, z, a, 4.3, 31.3, 4.4, 6])
+  for (const [x, z, a] of SPOT.canopy) ROOF.push([x, z, a, 9.2, 3.4, 4.4, 7.7])
+  for (const [x, z, a] of SPOT.flat) ROOF.push([x, z, a, 3, 17.4, 3.4, 4.1])
   const hard = (k, t, x, z, a, hx, hz, r, h) => HARD.push([k, t, x, z, a, hx, hz, r, h])
   for (const [x, z, a] of SPOT.bcan)
     for (let i = 0; i < 7; i++)

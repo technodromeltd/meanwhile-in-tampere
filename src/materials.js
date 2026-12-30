@@ -126,48 +126,84 @@ async function packed(r, base, L, macro, n, nN, an) {
 }
 // The terrain already uses 16 samplers. Store both linear channels of
 // each original material in adjacent layers of a single RGBA8 array.
-async function closeScans(renderer, base, catalog, aniso) {
+// late: names that nobody sees before the start page opens; until then `stand(name)`, the small generated picture, is drawn large.
+async function closeScans(renderer, base, catalog, aniso, late, stand) {
   const target = new ArrayTarget(renderer, 1024, 1024, catalog.length * 2, { aniso })
   const mat = new THREE.ShaderMaterial({
     ...raw,
-    uniforms: { source: { value: null }, orm: { value: null }, relief: { value: false } },
+    uniforms: { source: { value: null }, orm: { value: null }, part: { value: 0 } },
     fragmentShader: `uniform sampler2D source,orm;
-      uniform bool relief;
+      uniform int part;
       varying vec2 v;
       void main(){
+        if(part==2){ gl_FragColor=texture2D(source,v); return; }
         vec2 p=vec2(v.x,1.-v.y);
         vec3 a=texture2D(source,p).rgb,b=texture2D(orm,p).rgb;
-        gl_FragColor=relief ? vec4(a.xy,b.b,b.r) : vec4(a,b.g);
+        gl_FragColor=part==1 ? vec4(a.xy,b.b,b.r) : vec4(a,b.g);
       }`
   })
-  try {
-    for (const [i, m] of catalog.entries()) {
-      const maps = []
-      try {
-        for (const key of ['color', 'normal', 'orm']) {
-          maps.push(bmpTex(await getBitmap(base + m.files[key]), key === 'color'))
-        }
-        mat.uniforms.orm.value = maps[2]
+  const { source, orm, part } = mat.uniforms
+  const scan = async (i, turn = (f) => f()) => {
+    const maps = []
+    try {
+      for (const key of ['color', 'normal', 'orm'])
+        maps.push(bmpTex(await getBitmap(base + catalog[i].files[key]), key === 'color'))
+      await turn(() => {
+        orm.value = maps[2]
         for (const j of [0, 1]) {
-          mat.uniforms.source.value = maps[j]
-          mat.uniforms.relief.value = j === 1
+          source.value = maps[j]
+          part.value = j
           target.draw(mat, 2 * i + j)
         }
-      } finally {
-        for (const map of maps) {
-          map.image.close()
-          map.dispose()
-        }
+      })
+    } finally {
+      source.value = orm.value = null // a closed picture must not be sent to the graphics card again by the next drawing
+      for (const map of maps) {
+        map.image.close()
+        map.dispose()
       }
     }
-    return target.done()
+  }
+  const end = () => {
+    mat.dispose()
+    target.q.dispose()
+  }
+  try {
+    for (const [i, m] of catalog.entries()) {
+      if (!late.includes(m.name)) {
+        await scan(i)
+        continue
+      }
+      part.value = 2
+      stand(m.name).forEach((pixels, j) => {
+        const n = Math.sqrt(pixels.length / 4),
+          t = new THREE.DataTexture(pixels, n, n)
+        if (!j) t.colorSpace = THREE.SRGBColorSpace
+        t.magFilter = t.minFilter = THREE.LinearFilter
+        t.wrapS = t.wrapT = THREE.RepeatWrapping
+        t.needsUpdate = true
+        source.value = t
+        target.draw(mat, 2 * i + j)
+        t.dispose()
+      })
+    }
+    target.renew()
   } catch (error) {
     target.rt.dispose()
-    target.q.dispose()
+    end()
     throw error
-  } finally {
-    mat.dispose()
   }
+  if (late.length)
+    PH.late = opened.then(async () => {
+      const lane = new Lane(6),
+        turn = (f) => lane.add(f, 12e6)
+      for (const [i, m] of catalog.entries())
+        if (late.includes(m.name)) await scan(i, turn).catch((e) => console.warn(m.name, e.message))
+      await turn(() => target.renew())
+      end()
+    })
+  else end()
+  return target.rt.texture
 }
 // others wait on PH.ready before they ask PH.on: the list is known long before the pictures are, so shaders and walls need not wait for them
 export const loadMaterials = (renderer, aniso) => {
@@ -237,7 +273,9 @@ async function load(
           renderer,
           base,
           names.map((name) => by[name]),
-          aniso
+          aniso,
+          new URLSearchParams(location.search).has('winter') ? [] : names.filter((name) => name.startsWith('snow')),
+          (name) => generated.tile(PH.layers.indexOf(name))
         )
         const slots = PH.layers.map((name) => names.indexOf(name))
         PH.glsl = '#define MIXED_GROUND\n' + `const int scanSlot[${mac}]=int[${mac}](${slots.join(',')});\n` + PH.glsl

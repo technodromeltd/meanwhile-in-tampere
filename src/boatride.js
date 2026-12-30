@@ -4,6 +4,7 @@ import { Crews } from './shippaint.js'
 import { U } from './shared.js'
 import { key } from './keyname.js'
 import { paintVert, paintFrag } from './boatpaint.js'
+import { giveWay } from './berth.js'
 Object.assign(U, { uRf: { value: new THREE.Vector4(0, 0, 1, 0) }, uRy: { value: 0 } }) // the awning keeps rain and snow off: place and direction of the boat, height of the cloth
 // The harbour cruise: a passenger boat at the quay of Laukontori. Casts off with a passenger, sails under Laukonsilta out on Pyhäjärvi, turns and comes back.
 const { sin, cos, hypot, atan2, max, min, abs, PI, floor } = Math,
@@ -48,44 +49,44 @@ export const OUT = [
     [-40, 446],
     [-43, 466],
     [-54, 490],
-    [-69, 512],
-    [-87, 535],
-    [-107, 549],
-    [-135, 560],
-    [-163, 573],
-    [-186, 595],
-    [-201, 628],
-    [-211, 668],
-    [-222, 720],
-    [-226, 770],
-    [-224, 820],
-    [-216, 868],
-    [-203, 905],
-    [-197, 934],
-    [-213, 960],
-    [-238, 954],
-    [-245, 928],
-    [-238, 890],
-    [-231, 848],
-    [-230, 805],
-    [-229, 760],
-    [-225, 715],
-    [-214, 664],
-    [-204, 626],
-    [-188, 598],
-    [-163, 577],
-    [-134, 563],
-    [-105, 552],
-    [-80, 537],
-    [-49, 513],
+    [-51.9, 505.6],
+    [-78.6, 528.3],
+    [-107, 544.9],
+    [-135.7, 555.8],
+    [-165.5, 569.3],
+    [-190.6, 593.3],
+    [-207.2, 625.5],
+    [-217.4, 666],
+    [-228.5, 716.4],
+    [-232.5, 769.9],
+    [-231.5, 830.3],
+    [-225.5, 890.4],
+    [-236, 920],
+    [-240, 942],
+    [-228, 961],
+    [-209, 957],
+    [-203, 932],
+    [-208, 908],
+    [-216.5, 889.6],
+    [-222.5, 829.7],
+    [-223.5, 770.1],
+    [-219.5, 717.6],
+    [-208.6, 668],
+    [-198.8, 628.5],
+    [-183.4, 598.7],
+    [-160.5, 576.7],
+    [-132.3, 564.2],
+    [-103, 553.1],
+    [-73.4, 535.7],
+    [-46.1, 512.4],
     [-24, 485],
     [-11.5, 455],
     [-10.2, 426.5],
     [-15.2, 414.5],
-    [-27.2, 409.5],
-    [-39.2, 414.5],
-    [-44.2, 424.5],
-    [-43.1, 432.6],
+    [-27, 410.5],
+    [-37.6, 415.5],
+    [-42.6, 425],
+    [-42.2, 433],
     [-38.8, 443.8]
   ],
   BACK = [
@@ -477,7 +478,7 @@ export class BoatTrip {
       this.sit_(0)
       this.toast(
         'Harbour cruise',
-        'Under Laukonsilta and out on lake Pyhäjärvi. Walk on deck or take the helm with B.',
+        `Under Laukonsilta and out on lake Pyhäjärvi. Walk on deck or take the helm with ${key('B')}.`,
         8000
       )
     }
@@ -649,6 +650,7 @@ export class BoatTrip {
       vm = min(vm, Math.sqrt(2 * 0.16 * max(0, end)) + 0.08)
       const turn = abs(this.H[min(this.n, i + 12)] - this.H[i]) / 12
       if (ahead) vm = min(vm, 0.16 / max(0.02, turn))
+      if (S.ferry?.st === 'sail' && giveWay(S.ferry, this) > 9) vm = min(vm, giveWay(this, S.ferry)) // the ferry waits first
       if (this.pause > 0) {
         this.pause -= dt
         vm = 0

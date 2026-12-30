@@ -1,6 +1,12 @@
 import * as THREE from 'three'
 import { U, lampGLSL } from './shared.js'
 import { QUAL } from './quality.js'
+// added to the tint class of a tree (iB.z): YOUNG, planted round the player (outer/trees.js), comes up clump by clump a little before the eye could see it
+// arrive; THIN, a lower stem between the big ones, takes the simple model (x) and the picture (z) nearer by.
+export const YOUNG = 512,
+  THIN = 1024
+const UP = QUAL.low ? [62, 49] : [124, 98]
+export const NEARER = { x: 0.4, z: 0.7 }
 // Shaders of the trees (trees3d.js). A tree is eight numbers an instance: iA = x, ground y, z, turn; iB = width scale, height scale,
 // tint class + 8 * picture set, seed (whole part) + how closely it is hemmed in by neighbours (fraction).
 // Three levels of detail, model, simple model and flat picture, replace each other through a screen dither over a short distance.
@@ -39,7 +45,7 @@ const vHead = `${VQ} attribute vec4 iA,iB; uniform vec3 uCam,uSun; uniform vec4 
 float lift_(float y,float s){ float b=2.6*s,h=uHt*s,t=max(b,min(2.3,.38*h)); y*=s; return y<b?y*t/b:t+(y-b)*(h-t)/(h-b); }\n`
 // wind: slow bend of the whole tree and flutter of the leaves, uv1 = weight, phase
 const place = (lod, end, shadow, stem, foot) => `
- float dc_=distance(uCam,iA.xyz); vec2 fw_=${shadow ? 'vec2(1.,clamp((dc_-uFadeS.x)/uFadeS.y+.5,0.,1.))' : `vec2(clamp((dc_-uFade.x)/uFade.y+.5,0.,1.),clamp((dc_-${end ? end.toFixed(1) : 'uFade.z'})/${end ? '20.' : 'uFade.w'}+.5,0.,1.))`};
+ float dc_=distance(uCam,iA.xyz),th_=step(1024.,iB.z); vec2 fw_=${shadow ? 'vec2(1.,clamp((dc_-uFadeS.x)/uFadeS.y+.5,0.,1.))' : `vec2(clamp((dc_-uFade.x*(1.-${(1 - NEARER.x).toFixed(2)}*th_))/uFade.y+.5,0.,1.),clamp((dc_-${end ? end.toFixed(1) : `uFade.z*(1.-${(1 - NEARER.z).toFixed(2)}*th_)`})/${end ? '20.' : 'uFade.w'}+.5,0.,1.))`};
  bool hid_=${lod ? 'fw_.x<=0.||fw_.y>=1.' : 'fw_.x>=1.'}; vFd=fw_;
  float cy_=cos(iA.w),sy_=sin(iA.w); vec3 pm_=(modelMatrix*vec4(position,1.)).xyz;
  float yh_=pm_.y; pm_.xz*=bulge_(pm_.y*iB.y,floor(iB.w));${foot ? ' { float hy_=max(0.,pm_.y*iB.y); if(hy_<1.2){ float an_=atan(pm_.z,pm_.x); pm_.xz*=1.+(.15+.10*sin(an_*3.+iB.w)+.07*sin(an_*5.+iB.w*1.7))*exp(-hy_*4.2); } }' : ''}${foot === 'fir' ? ' pm_.xz*=1.-.5*smoothstep(7.,15.,dc_)*smoothstep(.06,.13,pm_.y/uHt);' : ''} vec3 pw_=vec3(pm_.x*iB.x,${stem ? 'lift_(pm_.y,iB.y)' : 'pm_.y*iB.y'},pm_.z*iB.x); pw_=vec3(pw_.x*cy_+pw_.z*sy_,pw_.y,-pw_.x*sy_+pw_.z*cy_)+iA.xyz;
@@ -248,8 +254,8 @@ export function meshDepth(map, cut, stem, height = 12) {
 }
 // ---------------------------------------------------------------- flat pictures of trees: 8 sides x 3 heights, layers = set * 24 + row * 8 + side
 const quad = (shadow) => `
- int id_=int(iI+.5); ivec2 tx_=ivec2((id_*2)%2048,(id_*2)/2048); vec4 iA=texelFetch(tTree,tx_,0),iB=texelFetch(tTree,tx_+ivec2(1,0),0); float code_=iB.z,set_=floor(code_/8.),seed_=floor(iB.w)/255.;
- float dc_=distance(uCam,iA.xyz); float fw_=${shadow ? 'clamp((dc_-uFadeS.x)/uFadeS.y+.5,0.,1.)' : 'clamp((dc_-uFade.z)/uFade.w+.5,0.,1.)'}; bool hid_=fw_<=0.||set_>30.; vFd=vec2(fw_);
+ int id_=int(iI+.5); ivec2 tx_=ivec2((id_*2)%2048,(id_*2)/2048); vec4 iA=texelFetch(tTree,tx_,0),iB=texelFetch(tTree,tx_+ivec2(1,0),0); float code_=iB.z,new_=step(.5,mod(floor(code_/512.),2.)),set_=floor(mod(code_,512.)/8.),seed_=floor(iB.w)/255.;
+ float dc_=distance(uCam,iA.xyz); float fw_=${shadow ? 'clamp((dc_-uFadeS.x)/uFadeS.y+.5,0.,1.)' : `clamp((dc_-uFade.z*(1.-${(1 - NEARER.z).toFixed(2)}*step(1024.,code_)))/uFade.w+.5,0.,1.)`}; fw_*=1.-new_*smoothstep(${UP[1].toFixed(1)},${UP[0].toFixed(1)},dc_); bool hid_=fw_<=0.||set_>30.; vFd=vec2(fw_);
  int si_=int(set_); vec4 R_=uIR[si_]; vec3 S_=vec3(iB.x,iB.y,iB.x),ct_=vec3(0.,R_.y,0.),cw_=iA.xyz+ct_*S_; vec2 yw_=vec2(sin(iA.w),cos(iA.w));
  vec3 V_=${shadow ? 'uSun' : 'normalize(uCam-cw_)'}; V_=normalize(vec3(V_.x*yw_.y-V_.z*yw_.x,V_.y,V_.x*yw_.x+V_.z*yw_.y)/S_);
  float az_=atan(V_.x,V_.z)*1.2732395; if(az_<0.) az_+=8.; float el_=degrees(asin(clamp(V_.y,-1.,1.)))+(seed_-.5)*14.,row_=el_<15.?0.:el_<45.?1.:2.;

@@ -11,6 +11,7 @@ const abs = Math.abs,
   clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
   wrap = (a) => a - Math.round(a / 6.283185307) * 6.283185307
 export const pid = (x, z) => Math.round((x + 12096) * 10) * 262144 + Math.round((z + 5216) * 10)
+const NONE = []
 const put = (m, k, v) => {
     const l = m.get(k)
     l ? l.push(v) : m.set(k, [v])
@@ -72,9 +73,10 @@ export class Nets {
     T.flow = this.flow = new Flow(this)
     this.W.sigs = (x, z) => this.lights(x, z)
     const g = { k: 'gate', life: { ...GATES, gate: GATES.cut }, sec: {}, x0: 1e7, z0: 1e7, ti: 1e4, tj: 1e4 }
+    for (const e of T.net.e) if (!e.q.t) this.signs(e)
     for (const [n, x] of T.rules.cross) {
       x.inn = T.net.inn.get(n)
-      x.sig = x.inn?.some((e) => e.q.s)
+      x.sig = x.inn?.some((e) => e.sg)
     }
     await this.add(g)
     this.show(g) // the way from the old net of the centre to its border: always there
@@ -380,6 +382,10 @@ export class Nets {
           q.keys.push(k)
         }
     }
+    // streets of a tile that begin in the centre: what stands in their lanes there makes way (solids.js does it once for its own streets)
+    const G = this.O.G?.solids
+    if (G?.state === 'ready')
+      for (const e of q.r) if (W.core(...e.p[0]) || W.core(...e.p[e.p.length - 1])) G.lanes(e, N)
     if (this.crash.rg)
       for (const s of q.knock) {
         const R = s[5] + 4
@@ -538,18 +544,18 @@ export class Nets {
     for (const e of l) q.add(e.q)
     for (const e of o) q.add(e.q)
     let x = R.cross.get(n) || null
-    for (const e of l) if (e.ot) e.sg = this.post(e)
     if (q.size > 2 || l.length > 2) {
       x ||= { l: [], w: 6 }
       x.w = Math.max(...[...q].map((k) => k.w))
       x.inn = l
-      x.sig = l.some((e) => e.q.s || e.sg)
       R.cross.set(n, x)
     } else if (x) {
       for (const j of x.l) j.c.jn = null
       R.cross.delete(n)
       x = null
     }
+    for (const e of [...l, ...o]) if (!e.q.t) this.signs(e)
+    if (x) x.sig = l.some((e) => e.sg)
     const mw = !!x && [...q].every((k) => k.k === 'm' || k.k === 'n')
     for (const e of [...l, ...o]) e.in_ = undefined
     for (const e of l) {
@@ -613,37 +619,111 @@ export class Nets {
     for (const e of l) if (e.ot) e.o1 = wide(e, meet(e, pick(e, o, true), true))
     for (const e of o) if (e.ot) e.o0 = wide(e, meet(e, pick(e, l, false), false))
   }
-  // metres from the end of an edge back to its signal: the post stands on its right hand, before the joint. 0 = none
-  post(e) {
-    const p = e.p,
-      m = p.length - 1,
-      [x, z] = p[m],
-      l = Math.hypot(x - p[m - 1][0], z - p[m - 1][1]) || 1,
-      dx = (x - p[m - 1][0]) / l,
-      dz = (z - p[m - 1][1]) / l,
-      seen = new Set()
-    let best = 0,
-      bs = 1e9
-    for (let i = -1; i < 2; i += 2)
-      for (let j = -1; j < 2; j += 2) {
-        const t = this.O.at(x + i * 26, z + j * 26)
-        if (!t || seen.has(t)) continue
-        seen.add(t)
-        for (const s of t.life.signals || []) {
-          const ax = s[0] - x,
-            az = s[1] - z,
-            b = -(ax * dx + az * dz),
-            r = az * dx - ax * dz
-          if (b < 1 || b > 28 || b > e.L - 2 || r < 0.5 || r > e.q.w / 2 + 5 || abs(Math.sin(s[2] - e.out)) > 0.5)
-            continue
-          const c = b + abs(r - e.q.w / 2 - 0.9) * 3
-          if (c < bs) {
-            bs = c
-            best = b + 0.5
-          }
+  // sl: its signals; sg: metres from its end back to the one that belongs to the crossing there, 0 = none
+  signs(e) {
+    const l = (e.sl = this.posts(e)),
+      b = l.length ? e.L - l[l.length - 1][0] : 99
+    e.sg = b < 28 ? b : 0
+    e.sw = false
+    e.zb = null
+    if (e.sg) e.stop = Math.max(e.stop || 3, e.sg)
+  }
+  // A path of the walkers that crosses the street just before the signal: one stops in front of it, not on it. Asked when the first car comes, the paths are there by then
+  lines(e) {
+    if (e.sl === NONE || e.sw) return e.sl
+    e.sw = true
+    for (const s of e.sl) {
+      const z = this.zebra(e).find((z) => z > s[0] - 9 && z < s[0] + 2.4)
+      if (z) s[0] = Math.max(1, Math.min(s[0], z - 2.4))
+    }
+    if (e.sg) {
+      e.sg = e.L - e.sl[e.sl.length - 1][0]
+      e.stop = Math.max(e.stop || 3, e.sg)
+    }
+    return e.sl
+  }
+  // where the paths of the walkers cross a street, in metres from its start
+  zebra(e) {
+    if (e.zb) return e.zb
+    const l = (e.zb = []),
+      q = e.p
+    let a0 = 1e9,
+      a1 = -1e9,
+      b0 = 1e9,
+      b1 = -1e9
+    for (const [x, z] of q) {
+      a0 = Math.min(a0, x)
+      a1 = Math.max(a1, x)
+      b0 = Math.min(b0, z)
+      b1 = Math.max(b1, z)
+    }
+    for (const { p, L } of this.O.G.people?.net.e || []) {
+      const [x, z] = p[0]
+      if (x < a0 - L || x > a1 + L || z < b0 - L || z > b1 + L) continue
+      for (let i = 1; i < p.length; i++)
+        for (let j = 1; j < q.length; j++) {
+          const ax = q[j - 1][0],
+            az = q[j - 1][1],
+            ux = q[j][0] - ax,
+            uz = q[j][1] - az,
+            vx = p[i][0] - p[i - 1][0],
+            vz = p[i][1] - p[i - 1][1],
+            k = ux * vz - uz * vx,
+            m = Math.hypot(ux, uz)
+          if (abs(k) < 0.7 * m * Math.hypot(vx, vz) || !k) continue // along the street, not over it
+          const X = p[i - 1][0] - ax,
+            Z = p[i - 1][1] - az,
+            t = (X * vz - Z * vx) / k,
+            s = (X * uz - Z * ux) / k
+          if (t >= 0 && t <= 1 && s >= 0 && s <= 1) l.push(e.s[j - 1] + t * m)
         }
+    }
+    return l.sort((a, b) => a - b)
+  }
+  // The signals on the way along a street: [metres from its start to the line where one stops, the signal belongs to the east-west streets].
+  // They are those one sees: the posts on the right hand, turned to whoever comes. The ones just behind a crossing belong to those who leave it.
+  posts(e) {
+    const M = this.W.meta,
+      p = e.p,
+      r = e.q.w / 2 + 5,
+      L = [],
+      G = (this.sig ||= M.signals.reduce(
+        (m, s) => (put(m, floor(s[0] / 64) + ',' + floor(s[1] / 64), s), m),
+        new Map()
+      )),
+      seen = new Set(),
+      look = (s, i) => {
+        const [ax, az] = p[i - 1],
+          l = e.s[i] - e.s[i - 1] || 1,
+          dx = (p[i][0] - ax) / l,
+          dz = (p[i][1] - az) / l,
+          t = (s[0] - ax) * dx + (s[1] - az) * dz,
+          o = (s[1] - az) * dx - (s[0] - ax) * dz
+        if (t < 0 || t > l || o < 0.5 || o > r || Math.sin(s[2]) * dx + Math.cos(s[2]) * dz < 0.85) return
+        L.push([e.s[i - 1] + t - 0.5, abs(Math.sin(s[2])) > abs(Math.cos(s[2]))])
       }
-    return best
+    for (let i = 1; i < p.length; i++) {
+      const x0 = Math.min(p[i][0], p[i - 1][0]) - r,
+        x1 = Math.max(p[i][0], p[i - 1][0]) + r,
+        z0 = Math.min(p[i][1], p[i - 1][1]) - r,
+        z1 = Math.max(p[i][1], p[i - 1][1]) + r
+      for (let u = floor(x0 / 64); u <= floor(x1 / 64); u++)
+        for (let v = floor(z0 / 64); v <= floor(z1 / 64); v++) for (const s of G.get(u + ',' + v) || []) look(s, i)
+      seen.clear()
+      for (const x of [x0, x1])
+        for (const z of [z0, z1]) {
+          const t = this.O.at(x, z)
+          if (!t || seen.has(t)) continue
+          seen.add(t)
+          for (const s of t.life?.signals || []) look(s, i)
+        }
+    }
+    if (!L.length) return NONE
+    const from = this.T.rules.cross.has(e.a)
+    if (from && e.L < 24) return NONE // between the two carriageways of one big crossing nobody waits
+    return L.sort((a, b) => a[0] - b[0])
+      .filter(([d]) => d > 1 && (!from || d > 15 || d > e.L / 2))
+      .filter(([d], i, l) => !i || d - l[i - 1][0] > 16) // several at one place: the line is before the first
   }
   // a street of a tile ends inside an edge of the centre: that edge becomes two
   split([k, x, z, i]) {

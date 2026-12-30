@@ -32,6 +32,7 @@ export class Chart {
     ]).catch((e) => {
       console.warn('no map', e)
       this.dead = true
+      setTimeout(() => (this.go = null), 8000) // and then once more
     }))
   }
   tell() {
@@ -65,6 +66,7 @@ export class Chart {
         .catch((e) => {
           s.bad = true
           console.warn('map sheet', s.k, e.message)
+          setTimeout(() => this.sheets.get(s.k) === s && this.sheets.delete(s.k), 8000) // and then once more
         })
         .then(() => {
           this.busy--

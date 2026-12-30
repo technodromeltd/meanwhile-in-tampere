@@ -182,7 +182,10 @@ export class Critters {
       dusk = nt > 0.1 && nt < 0.97 && !(S.speed > 6)
     if ((this.t -= dt) < 0) {
       this.t = 1.6
-      this.L = this.L.filter((c) => hypot(c.x - p.x, c.z - p.z) < 95 && !c.gone && (c.k === 'hare') === nt > 0.08)
+      this.L = this.L.filter((c) => {
+        const d = hypot(c.x - p.x, c.z - p.z)
+        return !c.gone && d < 95 && ((c.k === 'hare') === nt > 0.08 || d < 40)
+      })
       if (p.y - this.W.ground(p.x, p.z) < 12) this.spawn(p, dusk)
     }
     const N = { hare: 0, squirrel: 0 }

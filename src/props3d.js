@@ -1,3 +1,4 @@
+import { packedModels } from './packed.js'
 import { opened } from './later.js'
 import * as THREE from 'three'
 import { repack, lazyPictures } from './texgpu.js'
@@ -358,7 +359,7 @@ export class Props3D {
         import('three/addons/libs/meshopt_decoder.module.js')
       ])
       await MeshoptDecoder.ready
-      const L = lazyPictures(new GLTFLoader())
+      const L = lazyPictures(packedModels(new GLTFLoader()))
       L.setMeshoptDecoder(MeshoptDecoder)
       const files = {}
       for (const k in T) if (this.items[k]?.length) (files[T[k].f] ||= []).push(k)

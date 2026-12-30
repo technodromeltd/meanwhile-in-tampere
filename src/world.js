@@ -15,22 +15,24 @@ import { splitLids, joinLids, tameDeck } from './lids.js'
 // ?data=<folder> picks another world build (dev server only)
 const DATA =
   import.meta.env.BASE_URL + ((import.meta.env.DEV && new URLSearchParams(location.search).get('data')) || 'data') + '/'
-const bin = (p) => fetchPacked(DATA + p).then((r) => r.arrayBuffer())
-// in two files, because free web hosts take none above 25 MB
-const worldBin = async () => new Blob(await Promise.all([bin('world.0.bin'), bin('world.1.bin')])).arrayBuffer()
+const bin = (p) =>
+  fetchPacked(DATA + p).then((r) => {
+    if (!r.ok) throw new Error(p + ' ' + r.status)
+    return r.arrayBuffer()
+  })
 
 // ground classes in rgb and the soft shade beside buildings in alpha: one texture instead of two
 const miscAO = (r) =>
   photo(
     r,
-    ['misc.png', 'ao.png'].map((p) => DATA + p),
+    ['misc.webp', 'ao.webp'].map((p) => DATA + p),
     1920,
     1536,
     { mix: 0x4210, an: 8, p: 0, plain: !QUAL.low, wrap: true /* outer tiles share this picture (outer/ground.js) */ }
   )
 export const coreMisc = (fmt) =>
   pack({
-    src: ['misc.png', 'ao.png'].map((p) => DATA + p),
+    src: ['misc.webp', 'ao.webp'].map((p) => DATA + p),
     w: 1920,
     h: 1536,
     mix: 0x4210,
@@ -166,7 +168,9 @@ export const buildF = {
 `
 }
 export async function loadWorld(scene, progress, renderer, spawn) {
-  const meta = JSON.parse(await (await fetchPacked(DATA + 'meta.json')).text())
+  const mr = await fetchPacked(DATA + 'meta.json')
+  if (!mr.ok) throw new Error('meta.json ' + mr.status)
+  const meta = await mr.json()
   progress(0.12)
   const wires = !PH.off,
     props = getJSON(PH.base + 'trees/props.json'),
@@ -178,15 +182,20 @@ export async function loadWorld(scene, progress, renderer, spawn) {
       }),
       { x0: meta.x0, z0: meta.z0, px: QUAL.low ? 768 : 1536, far: QUAL.low ? 420 : 900, an: QUAL.low ? 8 : 16 }
     )
-  const wait = [
-      miscAO(renderer).then((q) => {
+  // without paving and soft shade the city stands all the same; they are asked for again later
+  const misc = () =>
+    miscAO(renderer)
+      .then((q) => {
         U.tMisc.value = U.tAO.value = q
-      }),
-      gm.load(spawn)
-    ],
+      })
+      .catch((e) => {
+        console.warn('paving and shade are missing for now:', e.message)
+        setTimeout(misc, 20000)
+      })
+  const wait = [misc(), gm.load(spawn)],
     [tb, wb, fb, wv, wi, trees] = await Promise.all([
       bin('terrain.bin'),
-      worldBin(),
+      bin('world.bin'),
       bin('far.bin'),
       bin('water_v.bin'),
       bin('water_i.bin'),

@@ -2,6 +2,7 @@
 //  - cells of the picture windows, squeezed into blocks that the graphics card reads directly (4 bits a pixel),
 //  - one net of the land, one of the houses, the wood rows and the list of single trees, everything finer near the player.
 // Files: outer/far/ (tools/acquire/outer/far_*.py).
+import '../steady.js'
 import { gone } from './lmskip.js'
 let DIR = '',
   IDX = null

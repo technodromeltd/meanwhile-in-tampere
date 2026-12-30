@@ -1,4 +1,5 @@
 import { ARRIVE } from './arrive.js'
+import { write } from './store.js'
 // More sights of Tampere. Positions from OpenStreetMap, facts from the articles of the Finnish Wikipedia and the museums. The first 19 are in meta.json.
 // name: [x, z, one line, how near counts as found]
 export const MORE = [
@@ -119,7 +120,7 @@ export class Sights {
         ) {
           this.q.push(s)
           this.found.add(n)
-          localStorage.setItem('tre-found', JSON.stringify([...this.found]))
+          write('tre-found', JSON.stringify([...this.found]))
         }
       }
     if (this.q.length && this.t <= 0 && !(S.told > performance.now()) && S.mode !== 'park') {

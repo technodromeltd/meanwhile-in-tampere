@@ -16,8 +16,42 @@ const tri = (H, x, z) => {
   )
 }
 import { gone } from './lmskip.js'
+import { Room, clear, trim as prune } from './room.js'
+// The walls and what stands before them (steps, porches, terraces) as shapes, and from them the places of the things of the square.
+// life: { Q: things (room.js clear), fence, trees, nt }; G(x, z): height of the ground
+export function roomy(r, life, G, spots) {
+  const R = new Room(),
+    m = r.big.M
+  for (const w of r.coll) R.add(w.slice(1))
+  for (const w of r.pads) R.add(w.slice(1))
+  for (let i = 0; i < r.big.n; i++) {
+    const o = i * 16
+    if (Math.abs(m[o + 1]) > 0.01 * Math.hypot(m[o], m[o + 2])) continue // a slope, a rail
+    const x = r.ox + m[o + 12],
+      z = r.oz + m[o + 14],
+      low = m[o + 13] - G(x, z),
+      up = low + m[o + 5],
+      [a, b, c, d] = [m[o] / 2, m[o + 2] / 2, m[o + 8] / 2, m[o + 10] / 2]
+    if (low > 1.9 || up < 0.12) continue
+    R.add([x - a - c, z - b - d, x + a - c, z + b - d, x + a + c, z + b + d, x - a + c, z - b + d], low, up, true)
+  }
+  const ways = spots.filter((v) => v.length > 4),
+    way = (x, z) =>
+      ways.some(([a, b, c, d, w]) => {
+        const u = c - a,
+          v = d - b,
+          f = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1)))
+        return Math.hypot(x - a - u * f, z - b - v * f) < w
+      }),
+    fence = life.fence?.map((f) => R.fence(f))
+  return {
+    moved: clear(R, life.Q, way),
+    fence: fence?.some(Boolean) ? life.fence.flatMap((f, i) => fence[i] || [f]) : null,
+    ...(life.nt ? prune(R, life.trees, life.nt, r.ox - 128, r.oz - 128) : {})
+  }
+}
 // H: 67 x 67 heights of the tile (GRND)
-export function build(buf, H, paint, sg, spots) {
+export function build(buf, H, paint, sg, spots, life = null) {
   if (sg?.x) buf = without(buf, sg.x)
   const dv = new DataView(buf),
     x0 = -1856 + dv.getInt16(4, true) * 256,
@@ -46,9 +80,11 @@ export function build(buf, H, paint, sg, spots) {
     q.s[3] += 6
   }
   delete r.doors
-  r.D = r.D
+  if (life) r.room = roomy(r, life, (x, z) => tri(H, x - x0, z - z0), spots)
   return r
 }
+// Houses that lie wholly inside another one in the data: their walls and roofs only flicker through it
+const INSIDE = [1361798385, 2040099643, 284998518, 640160465, 2562755701, 3577919023, 1569845293, 2247438210]
 const GONE = [
   [-3484, 1566, 21],
   [-3426, 1559, 21],
@@ -1991,6 +2027,7 @@ export function houses(buf, opt = {}) {
   let vo = VO,
     to = TO,
     oo = OO
+  const ground = opt.height
   for (let h = 0; h < nh; h++) {
     const o = HO + h * 48,
       B = (k) => dv.getUint8(o + k),
@@ -2006,9 +2043,11 @@ export function houses(buf, opt = {}) {
       fl0 = u16(o + 18),
       use = B(43),
       seed = B(41),
+      hung = yb > gy - 0.01, // a bridge between two houses: its foot hangs over the street, so the ground is nothing to it
       rgb = (k) => [B(k), B(k + 1), B(k + 2)],
       C0 = rgb(26),
       RC = [...rgb(35), 253]
+    opt.height = hung ? null : ground
     const X = new Float64Array(n),
       Y = new Float64Array(n),
       Z = new Float64Array(n),
@@ -2026,7 +2065,7 @@ export function houses(buf, opt = {}) {
         a += X[i] / n
         b += Z[i] / n
       }
-      if (gone(a + ox, b + oz)) {
+      if (gone(a + ox, b + oz) || INSIDE.includes(u32(o))) {
         to += m * 6
         oo += nop * 8
         continue
@@ -2163,6 +2202,7 @@ export function houses(buf, opt = {}) {
       split = clad < 8 ? 0 : B(47)
     let gar = [0, 0, 0, 0],
       dl = 0,
+      ends = [0, 0] /* the ground at both ends of the wall: no window opens into it */,
       wv = [B(21) / 20, B(22) / 50]
     let HL = false
     const HF = (L) =>
@@ -2207,8 +2247,7 @@ export function houses(buf, opt = {}) {
           door,
           flags,
           -1,
-          0,
-          0,
+          ...ends,
           0,
           clad || 64,
           !clad ? 0 : split === 255 ? E_ : split / 10,
@@ -2399,7 +2438,11 @@ export function houses(buf, opt = {}) {
         const ph = use & 8 && S[run[0][0]][3] < 0.1 ? 0.4 : 0,
           tops = run.map((e, q) => [ln[q], Y[e[1]] + ph, Y[e[2]] + ph]),
           gb = opt.height ? opt.height(ox + (a[0] + b[0]) / 2 + nx * 1.5, oz + (a[1] + b[1]) / 2 + nz * 1.5) - gy : 0,
-          f = facade(l, tops, up0, gb, false)
+          f = facade(l, tops, up0, gb, false),
+          // the ground before one place of the wall: a door stands on it, not on that of the middle
+          foot = (s, d = 0.9) =>
+            opt.height ? opt.height(ox + a[0] + tx * s + nx * d, oz + a[1] + tz * s + nz * d) - gy : 0,
+          sole = (s, h) => Math.min(foot(s), Math.max(gb, f.E_ - h - 0.25))
         if (B(9) < 6 && need > up0 + 0.5 && f.k) {
           const lo = f.E_ - f.ch - gb
           if (lo > 1.95) {
@@ -2428,9 +2471,10 @@ export function houses(buf, opt = {}) {
                 q[4] + (q[2] === 5 ? 10 : 0),
                 [r24(o + 38), r24(o + 32), r24(o + 26), 0x2e2b2a][q[5] & 3]
               ]
-            const dr_ = [a[0] + tx * s, gy + gb, a[1] + tz * s, Math.atan2(nx, nz), ...q.slice(2)]
+            const g_ = sole(s, q[4]),
+              dr_ = [a[0] + tx * s, gy + g_, a[1] + tz * s, Math.atan2(nx, nz), ...q.slice(2)]
             doors.push(dr_)
-            HS.doors.push({ d: dr_, s, l, nx, nz, tx, tz, E: f.E_, gb, gh: f.gh, a, b })
+            HS.doors.push({ d: dr_, s, l, nx, nz, tx, tz, E: f.E_, gb: g_, gh: f.gh, a, b })
           }
         }
         const shop_ = B(9) === 6 && HS.area_ > 700,
@@ -2486,12 +2530,15 @@ export function houses(buf, opt = {}) {
           wv[1] = Math.max(Math.min(wv[1], 0.6), f.fh - 0.1 - wv[0])
           wv[0] = Math.max(0.5, Math.min(wv[0], f.fh - 0.1 - wv[1]))
         }
-        const up_ =
-          (B(9) < 2 || B(9) === 5) && !f.bl && (HS.year < 1988 || f.gh - gb > 0.75) && f.E_ - f.gh > 2.35
-            ? Math.max(0, Math.min(1.36, Math.round((f.gh - gb - 0.04) / 0.17) * 0.17))
-            : 0
+        const up_ = (gb) => {
+          const u =
+            (B(9) < 2 || B(9) === 5) && !f.bl && (HS.year < 1988 || f.gh - gb > 0.75) && f.E_ - f.gh > 2.35
+              ? Math.max(0, Math.min(1.36, Math.round((f.gh - gb - 0.04) / 0.17) * 0.17))
+              : 0
+          return u > 0.3 ? u : 0
+        }
         HS.doors.forEach((d) => {
-          if (d.a === a) d.up = up_ > 0.3 ? up_ : 0
+          if (d.a === a) d.up = up_(d.gb)
         })
         const sg = []
         {
@@ -2515,6 +2562,8 @@ export function houses(buf, opt = {}) {
           end(l)
           office(HS, sg, f, l, gb, { nx, nz }, i)
           for (const g of sg) {
+            const gd = g.d >= 0 ? sole(g.d, 2.1) : g.g ? sole(g.g[0], g.g[2] % 10) : gb
+            ends = [foot(g.s + Math.min(0.4, g.l / 2), 0.3), foot(g.s + g.l - Math.min(0.4, g.l / 2), 0.3)]
             if (g.d >= 0) g.d -= g.s
             if (g.g) g.g[0] -= g.s
             const pn = B(25),
@@ -2574,10 +2623,10 @@ export function houses(buf, opt = {}) {
             g.w = bl ? 0 : w
             plan(HS, g, { nx, nz, hi: f.gh - gb }, nb, bl ? 0 : f.k, w, pn === 6)
             if (g.bt && !(f.fl & 2 && g.d < 0 && g.bt.length > 9)) f.fl &= ~2
-            dl = g.d >= 0 && up_ > 0.3 ? up_ : 0
+            dl = g.d >= 0 ? up_(gd) : 0
             g.r = opt.paint
               ? 0
-              : row(g.l, f.E_, f.gh, f.k, f.fh, f.ch, 0, gb, bl, g.d, f.fl, nb, w, (use & 2) | (use & 1 ? 4 : 0))
+              : row(g.l, f.E_, f.gh, f.k, f.fh, f.ch, 0, gd, bl, g.d, f.fl, nb, w, (use & 2) | (use & 1 ? 4 : 0))
           }
           HL = false
           pl3 = [0, 0, 0, 0]
@@ -2809,6 +2858,7 @@ export function houses(buf, opt = {}) {
       if (l < 0.05) continue
       const b0 = Math.max(z0, z1) - gy,
         f = facade(l, [[l, Y[e[1]], Y[e[2]]]], b0, b0, true)
+      ends = [b0, b0]
       if (opt.paint)
         wall(
           a,
@@ -2839,9 +2889,9 @@ export function houses(buf, opt = {}) {
         )
       stat.runs++
     }
-    if (port)
+    if (port || hung)
       for (const v of TV) {
-        const p = v.map((k) => [X[k], Y[k] - 0.14, Z[k]]),
+        const p = v.map((k) => [X[k], port ? Y[k] - 0.14 : yb, Z[k]]),
           q = nrm(...p)
         push(
           p,
@@ -2852,6 +2902,7 @@ export function houses(buf, opt = {}) {
           [0, 2, 1]
         )
       }
+    if (hung) continue
     parts(HS, TV)
     more(HS, TV)
     for (const D of HS.doors) {

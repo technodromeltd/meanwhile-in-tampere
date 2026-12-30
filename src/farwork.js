@@ -1,4 +1,5 @@
 // Worker of far3d.js: unpacks the net of the distant land and squeezes the pictures into blocks the graphics card reads directly (4 bits a pixel).
+import './steady.js'
 const gunzip = async (u) => {
   const r = await fetch(u)
   if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error(u + ' ' + r.status)

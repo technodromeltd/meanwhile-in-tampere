@@ -1,7 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { PACKED } from './src/packed.js'
+import { PACKED, PARTS, TABLES, isModel } from './src/packed.js'
+import { layout } from './tools/squeeze.js'
 
 let out
 const packWorld = {
@@ -11,13 +12,18 @@ const packWorld = {
     out = path.resolve(c.root, c.build.outDir)
   },
   closeBundle() {
-    for (const f of PACKED) {
-      const file = path.join(out, f)
-      if (!fs.existsSync(file)) continue
-      fs.writeFileSync(file + '.pack', gzipSync(fs.readFileSync(file), { level: 9 }))
-      fs.rmSync(file)
+    const at = (f) => path.join(out, f),
+      read = (f) => (PARTS[f] ? Buffer.concat(PARTS[f].map((p) => fs.readFileSync(at(p)))) : fs.readFileSync(at(f))),
+      write = (f, b) => fs.writeFileSync(at(f + '.pack'), gzipSync(b, { level: 9 })),
+      photos = fs.readdirSync(at('photo'), { recursive: true }).map((f) => 'photo/' + f.replaceAll('\\', '/'))
+    for (const f of [...PACKED, ...photos.filter(isModel)]) {
+      write(f, read(f))
+      fs.rmSync(at(f))
     }
+    // the layouts look into each other's files: remove them last
+    for (const f of TABLES) write(f, layout(f, read))
+    for (const f of TABLES) for (const p of PARTS[f] || [f]) fs.rmSync(at(p))
   }
 }
 
-export default { base: './', plugins: [packWorld], build: { chunkSizeWarningLimit: 2000 } }
+export default { base: './', plugins: [packWorld], worker: { format: 'es' }, build: { chunkSizeWarningLimit: 2000 } }

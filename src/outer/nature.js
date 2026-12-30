@@ -7,7 +7,7 @@ import { U } from '../shared.js'
 import { QUAL } from '../quality.js'
 import { pause } from '../gpuq.js'
 import { Tex } from '../texgpu.js'
-import { ns, rnd, green } from './trees.js'
+import { ns, rnd, green, gunzip } from './trees.js'
 import { MODEL } from './models.js'
 import { NATURE } from './nature.models.js'
 import { Ski } from './ski.js'
@@ -22,13 +22,11 @@ const LOW = QUAL.low,
   fract = (a) => a - floor(a)
 const soil = (t, x, z) =>
   t.fl ? t.fl[min(159, max(0, floor((z - t.z0) / 2 + 16))) * 160 + min(159, max(0, floor((x - t.x0) / 2 + 16)))] : 0
-const gunzip = async (r) => {
-  const b = new Uint8Array(await r.arrayBuffer())
-  if (b[0] !== 0x1f || b[1] !== 0x8b) return b
-  return new Uint8Array(
-    await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-  )
-}
+let strays = null
+const astrays = () =>
+  (strays ||= fetch(import.meta.env.BASE_URL + 'photo/woods/astray.json')
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({})))
 const mips = (a, n) => {
   const lv = [a]
   while (n > 1) {
@@ -169,14 +167,16 @@ export class Nature {
   drowned(t, x, z, d = 0.12) {
     return this.level(t, x, z) - t.height(x, z) > d
   }
-  // the trees of a square without those that stand in a lake; where there are more than there is room for, the lowest go, not the last of the list
+  // the trees of a square without those that stand in a lake, on the paving of a street or in a house of the square beside it (photo/woods/astray.json, astray.py); where there are more than there is room for, the lowest go, not the last of the list
   async dry(t, room) {
     await t.nat_
     const L = t.life
     if (!L?.nt) return L
     const D = new DataView(L.trees.buffer, L.trees.byteOffset, L.trees.length),
-      K = []
+      K = [],
+      astray = new Set((await astrays())[t.ti + '_' + t.tj])
     for (let i = 0; i < L.nt; i++) {
+      if (astray.has(D.getUint16(i * 10, true) * 4096 + D.getUint16(i * 10 + 2, true))) continue
       const x = t.x0 + D.getUint16(i * 10, true) / 16,
         z = t.z0 + D.getUint16(i * 10 + 2, true) / 16
       if (

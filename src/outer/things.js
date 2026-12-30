@@ -273,11 +273,10 @@ export class Things {
     const G = this.O.G
     await until(
       () =>
-        ['ready', 'none'].includes(G.props3d.state) &&
-        G.solids.state === 'ready' &&
-        ['ready', 'none'].includes(G.trees3d.state)
+        ['ready', 'none'].includes(G.props3d.state) && G.solids.placed && ['ready', 'none'].includes(G.trees3d.state)
     )
     await until(() => G.marks.mesh, 8000)
+    await until(() => this.O.parts.find((p) => p.name === 'houses')?.up, 30000) /* it moves what stands in its walls */
     this.on = true
     this.pools = G.props3d.state === 'ready' ? new Pools(G.props3d) : null
   }
@@ -502,14 +501,44 @@ export class Things {
     this.woods(t, add)
     return q.items
   }
+  // ---- the railings of bridges, underpasses and stairs are drawn with the ground (ground.js): here they become solid
+  bars(t, own) {
+    const B = t.bars,
+      S = this.O.G.solids
+    if (!B?.length) return null
+    S.log = own
+    for (let i = 0; i < B.length; i += 7)
+      S.line(
+        0,
+        B[i],
+        B[i + 1],
+        B[i + 3],
+        B[i + 4],
+        B[i + 2] - 0.3,
+        B[i + 5] - 0.3,
+        B[i + 2] + B[i + 6],
+        B[i + 5] + B[i + 6],
+        0.05
+      )
+    S.log = null
+    return null
+  }
   // ---- fences, stone walls, guard rails. Solid as well
-  fences(t, own) {
+  async fences(t, own) {
     const L = t.life.fence
     if (!L?.length) return null
     const W = new Walls(),
       S = this.O.G.solids
+    let t0 = performance.now()
     S.log = own
-    L.forEach(([k, h, ...p], n) => {
+    for (const [n, [k, h, ...p]] of L.entries()) {
+      if (performance.now() - t0 > 3) {
+        S.log = null
+        await pause()
+        if (t.dead) return null
+        S.log = own
+        t0 = performance.now()
+      }
       const r = rnd(n * 3.1 + t.n, p[0]),
         r2 = rnd(p[1], n)
       let run = 0,
@@ -636,7 +665,7 @@ export class Things {
           )
         }
       }
-    })
+    }
     S.log = null
     return W.mesh(this.O.buildMat)
   }
@@ -890,12 +919,14 @@ export class Things {
       if (U.uSnow.value > 0.5) S.cold = null
     }
     for (const f of [
+      () => this.bars(t, own.solids),
       () => this.fences(t, own.solids),
       () => this.plates(t),
       () => this.boards(t),
       () => this.wires(t)
     ]) {
-      const m = f()
+      const m = await f()
+      if (t.dead) return
       if (m) {
         own.meshes.push(m)
         await prime(O.r, [m.geometry], O.lane)

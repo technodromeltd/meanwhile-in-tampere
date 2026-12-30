@@ -46,7 +46,7 @@ export function outfit(r, a, l, rain) {
   return {
     top: /f05|m05|md1/.test(a.name) ? [-1, 0, 0] : tint(top, l[0]),
     low: tint(low, l[1]),
-    pat: p + (jeans ? 16 : 0)
+    pat: p + (jeans && l[1] ? 16 : 0)
   }
 }
 // somebody within nine metres already has a top of nearly that colour: another one

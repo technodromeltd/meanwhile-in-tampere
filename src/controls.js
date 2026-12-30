@@ -10,8 +10,16 @@ export const GROUPS = [
       ['Shift', 'run'],
       ['Space', 'jump'],
       ['Shift + Space', 'vault or grab a ledge'],
-      ['Ctrl', 'lower from a ledge'],
-      ['F', 'fly, and land again']
+      ['Ctrl', 'lower from a ledge']
+    ]
+  ],
+  [
+    'Things to do',
+    [
+      ['M', 'map and travel'],
+      ['K', 'city walk, 10 sights'],
+      ['J', 'delivery job'],
+      ['P', 'photo mode']
     ]
   ],
   [
@@ -27,12 +35,12 @@ export const GROUPS = [
     ]
   ],
   [
-    'Things to do',
+    'In the air',
     [
-      ['M', 'map and travel'],
-      ['K', 'city walk, 10 sights'],
-      ['J', 'delivery job'],
-      ['P', 'photo mode']
+      ['F', 'fly, and land again'],
+      ['Space / C', 'up or down'],
+      ['Shift', 'faster'],
+      ['Wheel', 'set the speed']
     ]
   ],
   [
@@ -41,6 +49,7 @@ export const GROUPS = [
       ['T / G', 'time forward or back'],
       ['N', 'next season'],
       ['R', 'weather'],
+      ['X', 'sound off or on'],
       ['U', 'hide or show texts'],
       ['L', 'lighter or full graphics'],
       ['H', 'these controls']
@@ -68,19 +77,32 @@ const TOUCHES = [
   'Right thumb looks around.',
   'Tap Rides to choose a vehicle.'
 ]
-// list: the buttons of a controller ([name, what it does]), or nothing for the keyboard
-export function showControls(list) {
+// list: the buttons of a controller ([name, what it does]), or nothing for the keyboard; tips: those of them for the first minute
+export function showControls(list, tips = []) {
   $('#keys').innerHTML = list
     ? list.slice(0, 6).map(row).join('')
     : TOUCH
       ? TOUCHES.map((t) => `<span>${t}</span>`).join('')
       : FIRST.map(row).join('')
-  $('#keys2').innerHTML = page(list ? [['Controller', list]] : GROUPS)
+  $('#keys2').innerHTML = page(
+    list
+      ? [
+          ['Move and drive', list.slice(0, 10)],
+          ['Map, world and screen', list.slice(10)]
+        ]
+      : GROUPS
+  )
   $('#help').classList.toggle('one', !!list)
-  $('#tips').innerHTML = list || TOUCH ? '' : FIRST.slice(2).map(row).join('')
+  $('#tips').innerHTML = (list ? tips : TOUCH ? [] : FIRST.slice(2)).map(row).join('')
 }
 export const helpOn = () => $('#help').classList.contains('on')
-export const toggleHelp = (on) => $('#help').classList.toggle('on', on)
+// watch(open) is told when the page opens or closes (main.js: the mouse pointer)
+export const watch = { help: null }
+export const toggleHelp = (on = !helpOn()) => {
+  if (on === helpOn()) return
+  $('#help').classList.toggle('on', on)
+  watch.help?.(on)
+}
 export function initControls() {
   showControls()
   $('#help .close').onclick = () => toggleHelp(false)

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import { U } from './shared.js'
-// The light meter of the camera. Four times a second the finished picture, before film and lens, is boiled down to 24 x 14 numbers and read back without waiting:
+// The light meter of the camera. Four times a second the finished picture, before film and lens, is boiled down to 24 x 14 numbers and read back without waiting (`read`):
 // (what is nearer than 3 m, the own dashboard above all, does not count) how light the things are and how light the sky is, each for itself. With a low sun and in the dusk sky.js opens the camera for the things in the shade (`ground`),
 // and holds the sky back as every phone does today (`sky`, uSkE): one exposure cannot hold both, so the street came out black.
 const W = 24,
@@ -57,8 +57,8 @@ void main(){ vec2 c=1./vec2(${W}.,${H}.); float g=0.,n=0.,s=0.,m=0.; for(int j=0
     this.t = 0.2
     this.busy = true
     const u = this.m.uniforms,
-      o = r.getRenderTarget(),
-      sk = U.uSkE.value
+      o = r.getRenderTarget()
+    this.sk = U.uSkE.value
     u.tC.value = color
     u.tZ.value = depth
     u.z.value = depth ? 1 : 0
@@ -66,42 +66,60 @@ void main(){ vec2 c=1./vec2(${W}.,${H}.); float g=0.,n=0.,s=0.,m=0.; for(int j=0
     this.q.render(r)
     r.setRenderTarget(o)
     u.tC.value = u.tZ.value = null
-    r.readRenderTargetPixelsAsync(this.rt, 0, 0, W, H, this.buf)
-      .then((b) => {
-        const G = [],
-          K = []
-        let n = 0
-        for (let j = 0; j < H; j++)
-          for (let i = 0; i < W; i++) {
-            const o = (j * W + i) * 4,
-              c = 1 - 0.55 * Math.hypot(((i + 0.5) / W) * 2 - 1, (((j + 0.5) / H) * 2 - 1) * 0.9),
-              g = b[o + 1] / 255,
-              v = b[o + 3] / 255
-            if (v < 0.1) continue
-            n += g
-            if (g > 0.1) G.push([lum(b[o]), g * c * v])
-            if (g < 0.9) K.push([lum(b[o + 2]) / sk, 1 - g])
-          }
-        G.sort((p, q) => p[0] - q[0])
-        K.sort((p, q) => p[0] - q[0])
-        let a = 0,
-          w = 0
-        for (const [l, c] of G) {
-          a += Math.log(l) * c
-          w += c
-        }
-        this.share = 1 - n / (W * H)
-        if (w > 0.5) {
-          this.ground = Math.exp(a / w)
-          this.dark = pick(G, 0.3)
-          this.high = pick(G, 0.93)
-        }
-        if (K.length > 2) this.sky = pick(K, 0.6)
-        this.n++
-      })
-      .catch(() => {})
-      .finally(() => {
-        this.busy = false
-      })
+    const gl = r.getContext(),
+      f = r.state.getBoundFramebuffer?.(gl.READ_FRAMEBUFFER) ?? null
+    if (!this.pbo) {
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, (this.pbo = gl.createBuffer()))
+      gl.bufferData(gl.PIXEL_PACK_BUFFER, this.buf.byteLength, gl.STREAM_READ)
+    } else gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.pbo)
+    r.state.bindFramebuffer(gl.READ_FRAMEBUFFER, r.properties.get(this.rt).__webglFramebuffer)
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, 0)
+    r.state.bindFramebuffer(gl.READ_FRAMEBUFFER, f)
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+    this.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    this.old = 0
+  },
+  // Before a picture is begun. To take the numbers over, the page waits until the card has taken in everything it was told: at this moment that is nothing,
+  // straight after a picture (where three.js would do it) it was the whole picture, up to 100 ms on a busy card, four times a second.
+  read() {
+    if (!this.busy || ++this.old < 2) return
+    const gl = this.r.getContext()
+    if (this.old < 90 && gl.getSyncParameter(this.sync, gl.SYNC_STATUS) !== gl.SIGNALED) return
+    gl.deleteSync(this.sync)
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.pbo)
+    gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, this.buf)
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+    this.busy = false
+    const b = this.buf,
+      G = [],
+      K = []
+    let n = 0
+    for (let j = 0; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const o = (j * W + i) * 4,
+          c = 1 - 0.55 * Math.hypot(((i + 0.5) / W) * 2 - 1, (((j + 0.5) / H) * 2 - 1) * 0.9),
+          g = b[o + 1] / 255,
+          v = b[o + 3] / 255
+        if (v < 0.1) continue
+        n += g
+        if (g > 0.1) G.push([lum(b[o]), g * c * v])
+        if (g < 0.9) K.push([lum(b[o + 2]) / this.sk, 1 - g])
+      }
+    G.sort((p, q) => p[0] - q[0])
+    K.sort((p, q) => p[0] - q[0])
+    let a = 0,
+      w = 0
+    for (const [l, c] of G) {
+      a += Math.log(l) * c
+      w += c
+    }
+    this.share = 1 - n / (W * H)
+    if (w > 0.5) {
+      this.ground = Math.exp(a / w)
+      this.dark = pick(G, 0.3)
+      this.high = pick(G, 0.93)
+    }
+    if (K.length > 2) this.sky = pick(K, 0.6)
+    this.n++
   }
 }

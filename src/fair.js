@@ -333,7 +333,9 @@ export class Fair {
     G.box(2.1, 0.14, 1.9, X + 4.6, y + 2.37, Z + 6.6, COL.yellow)
     G.box(1.3, 0.8, 0.04, X + 4.6, y + 1.6, Z + 7.37, [0.12, 0.15, 0.17], 0.4)
     // the ring of seats
-    const c = new Geo()
+    const c = new Geo(),
+      own =
+        new Geo() /* the padded bar of the player's seat: from inside he sees the one of ridekit.js, this one would be cut open by the eye */
     for (const [a, r] of [
       [0, 1],
       [PI / 2, 1],
@@ -350,21 +352,23 @@ export class Fair {
       for (const u of [-0.92, 0, 0.92]) {
         c.hull(f(u, 0.92, 1.4), f(0.24, 0, 0), [0, 0.52, 0], f(0, 0, 0.09), COL.dark)
         c.hull(f(u, 0.42, 1.62), f(0.23, 0, 0), [0, 0.05, 0], f(0, 0, 0.23), COL.dark)
+        const g = a === PI && !u ? own : c
         for (const e of [-0.15, 0.15])
-          c.tube(
+          g.tube(
             [f(u + e, 1.5, 1.42), f(u + e, 1.52, 1.62), f(u + e, 1.3, 1.82), f(u + e * 0.8, 0.8, 1.86)],
             0.045,
             6,
             COL.yellow
           )
-        c.tube([f(u - 0.15, 1, 1.86), f(u + 0.15, 1, 1.86)], 0.025, 5, COL.yellow)
+        g.tube([f(u - 0.15, 1, 1.86), f(u + 0.15, 1, 1.86)], 0.025, 5, COL.yellow)
       }
       for (const u of [-0.8, 0.8]) c.hull(f(u, 1.95, 1.33), f(0.07, 0, 0), [0, 0.05, 0], f(0, 0, 0.04), COL.lamp, 1.5)
     }
     const m = mesh(this.P, c.build(), 1, null, { far: 900 }),
+      bow = mesh(this.P, own.build(), 1, null, { far: 200 }),
       mx = new M4(),
-      o = this.add({ x: X, z: Z, ms: [m], far: 900 })
-    this.B = { st: 'load', t: 9, y: 0, v: 0, mx, m, o }
+      o = this.add({ x: X, z: Z, ms: [m, bow], far: 900 })
+    this.B = { st: 'load', t: 9, y: 0, v: 0, mx, m, bow, o }
     for (const [a, us] of [
       [0, [-0.92, 0.92]],
       [PI / 2, [-0.92, 0, 0.92]],
@@ -1454,8 +1458,8 @@ export class Fair {
         G.quad(
           p(u0, 2.35, d / 2 + 1),
           p(u1, 2.35, d / 2 + 1),
-          p(u1, 3.05, -d / 2 - 0.1),
-          p(u0, 3.05, -d / 2 - 0.1),
+          p(u1, 2.86, d / 2 - 0.02),
+          p(u0, 2.86, d / 2 - 0.02),
           C,
           0,
           true
@@ -1766,7 +1770,8 @@ export class Fair {
       const s = sin(0.49),
         c = cos(0.49),
         q = (r, u) => [SW.x + s * r + c * u, SW.z + c * r - s * u]
-      L.line([q(16, 1.6), q(14.4, 0.2), q(8.6, 0), q(9.4, -1.5), q(12.6, -2.8), q(16, -1)], 2, 6, {
+      // whoever comes back joins behind the last one and does not turn on the spot into those who wait
+      L.line([q(16.2, 0.1), q(8.6, 0), q(8.8, -1.2), q(10, -2.2), q(13, -2.7), q(16.6, -1.6)], 1, 6, {
         ride: () => this.sw.ck.open,
         take: 5,
         kids: 1
@@ -1776,13 +1781,16 @@ export class Fair {
       const s = sin(2),
         c = cos(2),
         q = (r, u) => [XX.x + s * r + c * u, XX.z + c * r - s * u]
-      L.line([q(16, 2), q(15, 0.3), q(8.3, 0), q(9, -1.6), q(13, -3)], 2, 7, { ride: () => this.xr.ck.open, take: 5 })
+      L.line([q(16.4, 0.1), q(8.3, 0), q(8.5, -1.2), q(9.7, -2.3), q(13.5, -2.9), q(16.8, -1.6)], 1, 7, {
+        ride: () => this.xr.ck.open,
+        take: 5
+      })
     }
     {
       const s = sin(2.97),
         c = cos(2.97),
         q = (r, u) => [TRO.x + s * r + c * u, TRO.z + c * r - s * u]
-      L.line([q(18, 1.6), q(17, 0.2), q(11.4, 0), q(12.3, -1.6), q(15, -2.8)], 2, 6, {
+      L.line([q(18.4, 0.1), q(11.4, 0), q(11.6, -1.2), q(12.8, -2.2), q(15.5, -2.8), q(18.8, -1.6)], 1, 6, {
         ride: () => this.tro.ck.open,
         take: 4,
         kids: 1
@@ -1790,12 +1798,12 @@ export class Fair {
     }
     // families on a stroll: to the side, along the way, child, with a balloon
     const A = [
-        [-858.3, -768],
-        [-858.6, -786],
-        [-859.5, -795.5],
-        [-864.5, -796.5],
-        [-866, -786],
-        [-865.6, -769.5]
+        [-865.3, -768],
+        [-865.5, -786],
+        [-863.5, -795.5],
+        [-867, -796.8],
+        [-869, -786],
+        [-868.6, -769.5]
       ],
       B = [
         [-896.5, -807],
@@ -1807,14 +1815,11 @@ export class Fair {
       ],
       C = [
         [-826, -817],
-        [-813, -815],
-        [-808.5, -820],
-        [-797, -823],
-        [-788, -826],
-        [-788, -834],
-        [-801.5, -835.5],
-        [-815, -833],
-        [-824, -830]
+        [-814, -816.5],
+        [-809, -820],
+        [-808.7, -824.3],
+        [-815, -826],
+        [-824, -826]
       ]
     L.family(A, 5, 1, [
       [-0.42, 0, false],
@@ -1855,10 +1860,10 @@ export class Fair {
     this.crowd_.push(
       { x: -862.1, y: this.h(-862.1, -782.3), z: -782.25, a: 0.5, clip: 'hip', ph0: 0.1, still: true, terr: true },
       {
-        x: -861.3,
-        y: this.h(-861.3, -783.7),
-        z: -783.7,
-        a: PI + 0.2,
+        x: -863.05,
+        y: this.h(-863.05, -783.75),
+        z: -783.75,
+        a: PI + 0.59,
         clip: 'wait',
         ph0: 0.2,
         still: true,
@@ -1906,7 +1911,10 @@ export class Fair {
       r.tick()
       if (r.me_ && !(r.me && r.view)) r.me_.x = 1e6
     }
-    if (this.ride.me && !this.ride.view) this.mine.y = -900
+    if (this.ride.me && !this.ride.view) {
+      this.mine.y = -900
+      this.B.bow.visible = false
+    }
     const s = this.sound
     if (s?.lp) {
       const d = hypot(p.x + 880, p.z + 795)
@@ -1941,7 +1949,8 @@ class Drop {
       B = f.B
     B.mx.makeTranslation(BO.x, f.by + 0.42 + B.y, BO.z)
     B.m.setMatrixAt(0, B.mx)
-    B.m.instanceMatrix.needsUpdate = true
+    B.bow.setMatrixAt(0, B.mx)
+    B.m.instanceMatrix.needsUpdate = B.bow.instanceMatrix.needsUpdate = true
   }
   move(dt) {
     const B = this.f.B,

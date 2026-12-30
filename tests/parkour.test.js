@@ -510,3 +510,37 @@ test('a raised roof section is reachable inside a single footprint', () => {
     near(p.y, 8)
   }
 })
+
+test('somebody falling past the edge of a roof stays outside the house', () => {
+  // the feet are 0.3 m below the top when the wall is reached: too low to step on it
+  for (const under of [0.15, 0.3, 0.4, 0.6]) {
+    const { game, S, p, run } = scene({ at: [0, block[0] + 0.5, 1.2], blocks: [block] })
+    game.launch(0, -4, 0, 'drop', 6)
+    p.y = block[0] - under + 0.001
+    S.vy = -0.01
+    p.z = 0.05
+    run(2, {})
+    assert.ok(p.z > 0, `inside at ${p.z}`)
+    near(p.y, 0)
+  }
+})
+
+test('a low bridge is not climbed from below, neither uphill nor with a jump, and lets one go back', () => {
+  // the ground rises north by 1:10, a level deck lies over z = -20..-5 at 2.6 m
+  const under = (o) => {
+    const c = scene(o),
+      height = (x, z) => Math.max(0, -z / 10)
+    c.game.solid = (x, z, y) => (z < -5 && z > -20 && y + 1.7 >= 2.6 ? 2.6 : height(x, z))
+    return c
+  }
+  const { p, run } = under({ at: [0, 0, 0] })
+  run(12, { KeyW: true })
+  assert.ok(p.z < -7 && p.z > -10 && p.y < 1.1, `at ${p.z}, ${p.y}`)
+  run(1.5, { KeyS: true })
+  assert.ok(p.z > -7, `back to ${p.z}`)
+  const j = under({ at: [0, 0.6, -6] })
+  j.tick({ Space: true })
+  assert.equal(j.S.parkour.kind, 'jump')
+  j.run(1.5, {})
+  near(j.p.y, 0.6, 0.05)
+})

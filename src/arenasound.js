@@ -161,6 +161,7 @@ export class ArenaSound {
     if (!x || !this.cg) return
     this.s.set(this.cg.gain, 0, 0.2)
     this.s.set(this.sk.gain, 0, 0.1)
+    this.s.set(this.bus.gain, 0, 0.2) // a cheer of six seconds does not follow one out into the street
     const m = this.ms
     this.ms = null
     setTimeout(() => m?.forEach((q) => q.stop()), 900)

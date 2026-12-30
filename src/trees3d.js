@@ -1,3 +1,4 @@
+import { packedModels } from './packed.js'
 import { finer } from './lids.js'
 import { viewOf, falls } from './shadowview.js'
 import * as THREE from 'three'
@@ -7,7 +8,17 @@ import { QUAL } from './quality.js'
 import { Tex, photo, repack, pack, lazyPictures } from './texgpu.js'
 import { small } from './lo.js'
 import { Lane, pause } from './gpuq.js'
-import { F, leafMaterial, barkMaterial, meshDepth, impostorMaterial, impostorDepth } from './foliage.js'
+import {
+  F,
+  YOUNG,
+  THIN,
+  NEARER,
+  leafMaterial,
+  barkMaterial,
+  meshDepth,
+  impostorMaterial,
+  impostorDepth
+} from './foliage.js'
 // The town's own trees: 40,000 of them measured from laser scans (tools/build_trees.py). Real models near the camera, flat pictures of
 // the same models further off. Everything loads after the game is playable; until then, and if a file is missing, the old simple trees stay.
 const B = import.meta.env.BASE_URL,
@@ -55,7 +66,7 @@ const get = async (u, k) => {
   if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error(u)
   return r[k]()
 }
-export const ROOM = LOW ? 84 : 140 // rows of 1024 trees for the tiles round the centre
+export const ROOM = LOW ? 90 : 154 // rows of 1024 trees for the tiles round the centre
 export class Trees3D {
   constructor(renderer, scene, W, sun, old) {
     Object.assign(this, {
@@ -68,6 +79,8 @@ export class Trees3D {
       jobs: new Lane(3),
       err: [],
       season: '',
+      again: 0,
+      tries: 0,
       last: new THREE.Vector3(1e9, 0, 0),
       dir: new THREE.Vector3(),
       box: new THREE.Vector4(),
@@ -140,7 +153,7 @@ export class Trees3D {
         import('three/addons/libs/meshopt_decoder.module.js')
       ])
       await MeshoptDecoder.ready
-      const L = lazyPictures(new GLTFLoader())
+      const L = lazyPictures(packedModels(new GLTFLoader()))
       L.setMeshoptDecoder(MeshoptDecoder)
       this.group = new THREE.Group()
       this.group.name = 'trees3d'
@@ -224,8 +237,9 @@ export class Trees3D {
       t0 = performance.now()
     for (let i = 0; i < n; i++) {
       const o = 8 + i * 10,
-        x = D.getUint16(o, true) / 16 + M.x0,
-        z = D.getUint16(o + 2, true) / 16 + M.z0,
+        at = this.sub ? null : this.dry(D.getUint16(o, true) / 16 + M.x0, D.getUint16(o + 2, true) / 16 + M.z0),
+        x = at ? at[0] : D.getUint16(o, true) / 16 + M.x0,
+        z = at ? at[1] : D.getUint16(o + 2, true) / 16 + M.z0,
         h0 = u8[o + 4] / 7,
         r = u8[o + 5] / 25,
         k = u8[o + 6],
@@ -236,14 +250,20 @@ export class Trees3D {
         up = this.W.ground(x, z, y0 + 4.2 - 1.7) - y0,
         on =
           up > 0.2 && h0 - up > 2.4 /* on a yard deck or a raised square: the scan measured from the ground below it */,
-        y = on ? y0 + up : up > 0.2 && k < 5 ? y0 - 60 : y0,
+        gone = (up > 0.2 && k < 5) || (at && !at[2]),
+        y = on ? y0 + up : gone ? y0 - 60 : y0,
         h = on ? h0 - up : h0,
         q = ((sd * 37) & 255) / 255
       let v = first[k]
       const bush = k === 5 && h > 2.1
       if (bush) v = 5 /* a lilac: a small shrub made this large looks like a wig */
       else if (k < 3)
-        v += h < 8.4 && r / h < 0.4 && k < 2 ? (q < 0.86 ? 2 : 1) : this.shape(k, h, r, u8[o + 8] >> 3, q, v, size)
+        v +=
+          h < 8.4 && r / h < 0.4 && k < 2
+            ? q < 0.86
+              ? 2
+              : 1
+            : this.shape(k, h, r, this.sub ? 0 : u8[o + 8] >> 3 /* in a tile: how closely it stands */, q, v, size)
       else if (k === 4) v += h < 8 ? 2 : h > 15 ? (q < 0.75 ? 0 : 1) : q < 0.4 ? 0 : 1
       else if (k < 6) v += h > size[first[k]][0] * 0.95 ? (q < 0.7 ? 0 : 1) : q < 0.35 ? 0 : 1
       const [H, R] = size[v],
@@ -255,7 +275,7 @@ export class Trees3D {
       V[i] = v
       this.H[i] = h
       A[j] = x
-      A[j + 1] = y - 0.06
+      A[j + 1] = y - 0.06 - (on ? 0 : this.sink(x, z, y0, k > 4 ? r * 0.5 : 0.04 + h * 0.0135))
       A[j + 2] = z
       A[j + 3] = turn
       A[j + 4] = k === 6 ? 1 : k === 5 ? (bush ? Math.min(1.5, Math.max(0.8, r / R / sy)) * sy : r / R) : fit(R)
@@ -350,6 +370,25 @@ export class Trees3D {
     t.needsUpdate = true
     F.tTree.value = t
     await this.job(() => this.r.initTexture(t))
+  }
+  // on a slope the foot of a stem goes as deep into the ground as its lower side needs: r, half as wide as the foot
+  sink(x, z, y0, r) {
+    const W = this.fw,
+      g = Math.hypot(W.height(x + 0.5, z) - y0, W.height(x, z + 0.5) - y0) * 2
+    return g > 0.1 ? Math.min(0.6, Math.max(0, g * r - 0.03)) : 0
+  }
+  // the centre: a tree that the scan put into the water at a shore steps to the nearest dry place within 4 m, [x, z, true]; false: it has none, or stands in a house
+  dry(x, z) {
+    const W = this.W,
+      ok = (x, z) => !(W.water(x, z) > W.height(x, z) + 0.12) && !W.house(x, z)
+    if (!(W.water(x, z) > W.height(x, z) + 0.22)) return W.house(x, z) ? [x, z, false] : null
+    for (let r = 1; r < 5; r++)
+      for (let i = 0; i < 12; i++) {
+        const u = x + Math.cos(i * 0.5236) * r,
+          v = z + Math.sin(i * 0.5236) * r
+        if (ok(u, v)) return [u, v, true]
+      }
+    return [x, z, false]
   }
   // the model whose crown is nearest to the measured one in width for its height; families of trees.bin: 1 poplar, 2 willow, 3 elm, oak, ash, 4 columnar. Now and then the second best, so that rows do not repeat
   shape(k, h, r, fam, q, v, size) {
@@ -470,13 +509,14 @@ export class Trees3D {
       await this.job(() => {
         this.dress(s)
         this.season = s
+        this.tries = 0
         F.uBare.value = s === 'winter' ? 1 : 0
         F.uAut.value = s === 'autumn' ? 1 : 0
         this.soften()
       })
     } catch (e) {
       this.err.push(s + ': ' + e.message)
-      this.season = s
+      this.again = performance.now() + 3e4 * ++this.tries // the trees keep the old season until then
     }
     this.busy = false
   }
@@ -701,7 +741,7 @@ export class Trees3D {
       (1 - 0.7 * U.uSnow.value))
     F.uAmb.value *= 1 - 0.2 * lo
     const s = this.want()
-    if (s !== this.season && !this.busy) this.turn(s)
+    if (s !== this.season && !this.busy && performance.now() > this.again) this.turn(s)
     const e = cam.matrixWorld.elements,
       c = this.sun.shadow.camera,
       q = this.sun.target.position
@@ -752,7 +792,7 @@ export class Trees3D {
       )
         for (let i = c.a; i < c.b; i++) {
           const d = Math.hypot(A[i * 8] - p.x, A[i * 8 + 1] - p.y, A[i * 8 + 2] - p.z)
-          if (d < R) a.push([d, this.V[i]])
+          if (d < R) a.push(A[i * 8 + 6] >= THIN ? [d / NEARER.z, this.V[i], d / NEARER.x] : [d, this.V[i], d])
         }
     a.sort((x, y) => x[0] - y[0])
     let t0 = 0,
@@ -760,9 +800,9 @@ export class Trees3D {
       bare = F.uBare.value > 0.5,
       d0 = LOW ? -100 : bare ? 24 : 54,
       d1 = LOW ? (bare ? 20 : 40) : bare ? 34 : 64
-    for (const [d, v] of a) {
+    for (const [d, v, e] of a) {
       const l = this.near[v].lod
-      if (!LOW && d < d0) {
+      if (!LOW && e < d0) {
         t0 += l[0].tris
         if (t0 > 6e5) d0 = Math.max(9, d)
       }
@@ -846,9 +886,12 @@ export class Trees3D {
           h = H[i],
           e = near[V[i]]
         if (!seen(x, y + h / 2, z, h * 0.75 + 2 + d * 0.05)) continue
-        if (!LOW && d < r0) put(e.lod[0], i)
-        if (d > r1a && d < (e.hedge ? 164 : r1)) put(e.lod[1], i)
-        if (d > ra && !e.hedge) list[n++] = i
+        const thin = A[j + 6] >= THIN,
+          s = thin ? f.x * (1 - NEARER.x) : 0,
+          t = thin ? f.z * (1 - NEARER.z) : 0
+        if (!LOW && d < r0 - s) put(e.lod[0], i)
+        if (d > r1a - s && d < (e.hedge ? 164 : r1 - t)) put(e.lod[1], i)
+        if (d > ra - t && !e.hedge) list[n++] = i
       }
     }
     for (const e of near)
@@ -918,7 +961,7 @@ export class Trees3D {
             l.ib.array.set(A.subarray(j, j + 8), l.n * 8)
             l.n++
           }
-          if (d > ra && !e.hedge) a.array[n++] = i
+          if (d > ra && !e.hedge && (d < ra + 24 || A[j + 6] < YOUNG)) a.array[n++] = i
         }
     for (const e of this.near) this.send(e.lod[2])
     this.is.geometry.instanceCount = n

@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { patch } from '../shared.js'
 import { QUAL } from '../quality.js'
+import { packedModels } from '../packed.js'
 import { RINGS, SIDES, onMap, solidCorners, toYaw } from './format.js'
 
 const FILES = import.meta.glob(['../../community/*/detail.json', '!../../community/_*/**'], {
@@ -115,7 +116,7 @@ async function loadModel(url) {
   loader ||= Promise.all([
     import('three/addons/loaders/GLTFLoader.js'),
     import('three/addons/libs/meshopt_decoder.module.js')
-  ]).then(([{ GLTFLoader }, { MeshoptDecoder }]) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder))
+  ]).then(([{ GLTFLoader }, { MeshoptDecoder }]) => packedModels(new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)))
   return (await (await loader).loadAsync(url)).scene
 }
 

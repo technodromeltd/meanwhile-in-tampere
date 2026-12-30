@@ -1,4 +1,5 @@
-import { RAIL, WALL, POST, LIGHT, CAR } from './solids.js'
+import { RAIL, WALL, POST, LIGHT, CAR, tall } from './solids.js'
+import { haulage } from './motion.js'
 import { mat4 } from './vehicles3d.js'
 import { Falls } from './falls.js'
 // What happens when things meet. A vehicle is a rigid box in the plan with a speed, a turn, a mass and an inertia; it
@@ -324,12 +325,12 @@ export class Crash {
     const n = t?.name,
       W = t?.W || 1.8,
       L = t?.L || 4.4
-    b.m = KG[n] || 1400
+    b.m = t?.haul ? haulage(t) : KG[n] || 1400
     b.hw = W / 2 - 0.07
     b.hl = L / 2 - 0.03
     b.i = (b.m * (W * W + L * L)) / 12
     b.R = Math.hypot(b.hw, b.hl)
-    b.what = n === 'bus' ? 'bus' : n === 'van' || n === 'truck' ? 'van' : 'car'
+    b.what = n === 'bus' ? 'bus' : n === 'van' || n === 'truck' || (t?.haul && L > 4) ? 'van' : 'car'
     b.tall = b.what === 'car' ? 1.4 : 2.4
   }
   turn(b) {
@@ -368,8 +369,10 @@ export class Crash {
       const l = o.e?.cars,
         i = l ? l.indexOf(o) : -1
       if (i >= 0) l.splice(i, 1)
-      b.p = o.p
-      b.r = 0
+      // as it was drawn (vehicles3d.js pose, outer/fleet.js pull): on a slope it does not jump up or down
+      const s = o.st
+      b.p = s?.ok && o.kt?.wb && !o.isTow ? Math.atan2(s.yf - s.yr, o.kt.wb) : o.p
+      b.r = s?.ok && !o.isTow ? s.r : o.roll || 0
       this.out.push(b)
     }
     if (b.kind === 2) {
@@ -401,8 +404,7 @@ export class Crash {
       this.act[i] = this.act[this.act.length - 1]
       this.act.pop()
     }
-    if (b.kind === 2 && b.si >= 0 && !b.o.hide)
-      this.solids.move(b.si, b.x, b.z, b.a, b.y - 0.3, b.y + (b.what === 'van' ? 2.25 : 1.45))
+    if (b.kind === 2 && b.si >= 0 && !b.o.hide) this.solids.move(b.si, b.x, b.z, b.a, b.y - 0.3, b.y + tall(b.o.kt))
     if (b.kind === 1) b.o.v = 0
     b.lk = null
   }
@@ -946,7 +948,22 @@ export class Crash {
       if (i >= 0) this.moved.splice(i, 1)
     }
   } // its dents stay on it: vehicles3d.js borrow has moved them already
-  // ground too steep, the edge of the map or the inside of a house: back to where it was
+  // the end of the map: it stands, nothing is hit
+  edge(x, z) {
+    const { S, W, me } = this,
+      c = S.car,
+      t = performance.now(),
+      d = S.v < 0 ? 30 : -30,
+      out = W.outer && !W.outer.built(x + Math.sin(c.a) * d, z + Math.cos(c.a) * d)
+    c.x = me.x = x
+    c.z = me.z = z
+    S.v = me.lat = me.sp = me.vx = me.vz = 0
+    if (out && !(t - this.told < 9000)) {
+      this.told = t
+      this.toast('The map ends here', 'Nothing is built beyond this place. Turn round to go on.', 4200)
+    }
+  }
+  // ground too steep or the inside of a house: back to where it was
   stop(x, z, dt) {
     const S = this.S,
       c = S.car,
@@ -1294,12 +1311,11 @@ export class Crash {
     c.v = 0
     if (this.tick % 20) return
     if (b.wet) return this.gone(b)
-    if (t > (bad ? 14 : 8) && this.unseen(b)) {
+    if (t > (bad ? 14 : 8) && this.unseen(b) && Math.hypot(b.x - this.P.x, b.z - this.P.z) > 60) {
       this.T.spawn(c, this.P)
       if (!c.hit) return
     }
     if (t > (bad ? 45 : 3.5 + b.hard * 0.7) && this.rejoin(b, t)) return
-    if (t > 90 && Math.hypot(b.x - this.P.x, b.z - this.P.z) > 30) this.T.spawn(c, this.P)
   }
   rejoin(b, t) {
     const c = b.o,
@@ -1363,6 +1379,15 @@ export class Crash {
       this.wreck?.repair?.(c)
     }
   }
+  // a parked car goes with its tile (outer/cars.js): neither the traffic nor a tram waits for it any longer
+  forget(c) {
+    const b = c.bd,
+      i = this.moved.indexOf(b)
+    if (b.on) this.sleep(b)
+    b.si = -1
+    if (i >= 0) this.moved.splice(i, 1)
+    this.drop(c)
+  }
   gone(b) {
     // at the bottom of the water
     if (b.kind === 1) {
@@ -1415,6 +1440,7 @@ export class Crash {
       S = this.S
     l.length = 0
     if (T.mine && (!veh || Math.abs(S.v) < 1)) for (const m of T.inLane(T.mine)) l.push(m)
+    if (T.left) for (const c of T.left) if (!c.hide) for (const m of T.inLane(c)) l.push(m) // left there by the player, who drives another one now
     for (const a of this.sets)
       for (const b of a) {
         if (b.o.hide) continue
@@ -1488,7 +1514,7 @@ export class Crash {
     this.honk = 2.5
     const q = this.sound,
       X = q?.x
-    if (!X || !q.pan) return
+    if (X?.state !== 'running' || !q.pan) return
     const t = X.currentTime,
       g = X.createGain(),
       f = X.createBiquadFilter(),

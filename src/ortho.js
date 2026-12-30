@@ -16,7 +16,7 @@ export class TileStream {
     this.tiles = new Map()
     this.q = []
     this.busy = 0
-    this.fail = new Set()
+    this.fail = new Map() // tile: when to ask for it again
     this.t = 0
   }
   key(i, j) {
@@ -32,7 +32,7 @@ export class TileStream {
     for (let j = Math.max(0, cj - R); j <= Math.min(nz - 1, cj + R); j++)
       for (let i = Math.max(0, ci - R); i <= Math.min(nx - 1, ci + R); i++) {
         const k = this.key(i, j)
-        if (this.fail.has(k) || !this.has(i, j)) continue
+        if (this.fail.get(k) > this.t || !this.has(i, j)) continue
         const dx = Math.max(x0 + i * size - p.x, p.x - x0 - (i + 1) * size, 0),
           dz = Math.max(z0 + j * size - p.z, p.z - z0 - (j + 1) * size, 0),
           d = Math.hypot(dx, dz)
@@ -100,7 +100,7 @@ export class TileStream {
       this.q.push({ k, lv: r.lv })
     } catch {
       this.tiles.delete(k)
-      this.fail.add(k)
+      this.fail.set(k, this.t + 20)
     }
     this.busy--
   }

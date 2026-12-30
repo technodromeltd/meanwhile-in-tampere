@@ -39,7 +39,7 @@ export const ARRIVE = {
   Särkänniemi: [-857.6, -741.5, 0.06, 0.1],
   'Sara Hildén': [-1107, -747.4, 1.69, 0.02],
   'Amurin museokortteli': [-1026, -49.4, -0.64, 0.02],
-  'Pyynikin kesäteatteri': [-1261, 816, 0.93, 0.12],
+  'Pyynikin kesäteatteri': [-1264, 813, 0.93, 0.12],
   Laukonsilta: [-105.8, 636.7, -0.06, 0.07],
   Koskikeskus: [360.9, 321.6, 1.34, 0.05],
   Ratina: [368.6, 614.4, 1.6, 0.03],

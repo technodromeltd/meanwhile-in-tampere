@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import { STAIRS } from './stairs.js'
+import { leave } from './leave.js'
 import { patch } from './shared.js'
 import { SOLID, HARD, COLD } from './townlist.js'
+import { GQ } from './gpuq.js'
 // Everything hard that is not a building wall: railings, fences, stone walls, street furniture, trunks, boats, cars.
 // One kind of piece: a box in the plan with round corners, between a lower and an upper height. A railing has no
 // thickness, a post no size but its radius. The pieces lie in a grid of linked lists; asking makes no garbage.
@@ -139,6 +141,17 @@ const gateways = (L) => {
   return o
 }
 
+export const tall = (t) => (t?.bus ? 3.1 : t?.q?.dims_m?.[1] || 1.5)
+
+// is the wall s closer to a point than r?
+const nearer = (s, x, z, r) => {
+  const dx = s[2] - s[0],
+    dz = s[3] - s[1],
+    t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1),
+    u = x - s[0] - dx * t,
+    v = z - s[1] - dz * t
+  return u * u + v * v < r * r
+}
 export class Solids {
   constructor(W, scene) {
     Object.assign(this, {
@@ -381,13 +394,22 @@ export class Solids {
     }
     return 0
   }
-  free(x, z, y, R = 0.3, skip = 0) {
+  // does a piece stand in a round space from y up to y + tall? skip: kinds left out, as bits
+  within(x, z, y, tall, R, skip = 0, step = 0) {
     const n = this.near(x, z, R + 0.1)
     for (let j = 0; j < n; j++) {
       const i = this.buf[j]
-      if (!((skip >> this.K[i]) & 1) && !this.ref[i]?.hide && this.touch(this.D, i * N, x, z, R, y, 1.7, 0.36) > 0)
-        return false
+      if (!((skip >> this.K[i]) & 1) && !this.ref[i]?.hide && this.touch(this.D, i * N, x, z, R, y, tall, step) > 0)
+        return true
     }
+    return false
+  }
+  // a wall, a stall or a car from half a metre over y down: the camera does not go in there (chasecam.js)
+  hides(x, z, y) {
+    return this.within(x, z, y, 0.5, 0.2, ~((1 << WALL) | (1 << BOX) | (1 << CAR)))
+  }
+  free(x, z, y, R = 0.3, skip = 0) {
+    if (this.within(x, z, y, 1.7, R, skip, 0.36)) return false
     const q = this.q
     q.x = x
     q.z = z
@@ -432,28 +454,9 @@ export class Solids {
     return true
   }
 
-  // somewhere to stand after leaving a car or a tram: beside it, with nothing in between
-  leave(x, z, y, a, hw = 0.95, side = -1) {
-    const c = Math.cos(a),
-      s = Math.sin(a),
-      W = this.W
-    for (const d of [0.45, 0.8, 1.6, 2.6])
-      for (const k of [side, -side])
-        for (const f of [0.3, -1.1, 1.6]) {
-          const u = k * hw,
-            v = k * (hw + d),
-            X = x + c * v - s * f,
-            Z = z - s * v - c * f,
-            g = W.ground(X, Z, y)
-          if (
-            Math.abs(g - y) < 0.8 &&
-            this.dry(X, Z, g) &&
-            this.free(X, Z, g) &&
-            this.way(x + c * u - s * f, z - s * u - c * f, X, Z, y)
-          )
-            return [X, g, Z]
-        }
-    return this.stand(x, z, y, 0.32, hw + 0.4, 40, 2.5) || this.stand(x, z, W.ground(x, z), 0.32, 0, 90, 60)
+  // somewhere to stand after leaving a car or a tram (leave.js)
+  leave(x, z, y, a, hw, side) {
+    return leave(this, x, z, y, a, hw, side)
   }
   // a free place for a car beside the lane of the nearest street, about on the level y
   park(T, x, z, y, r0 = 6) {
@@ -579,6 +582,15 @@ export class Solids {
     })
   }
 
+  // a parked car is as long, wide and high as its type
+  fit(i, t) {
+    const D = this.D,
+      o = i * N
+    D[o + 4] = t.W / 2 - 0.12
+    D[o + 5] = t.L / 2 - 0.12
+    if (D[o + 7] > -9e3) D[o + 8] = D[o + 7] + 0.3 + tall(t)
+  }
+
   // ---------------------------------------------------------------- where the pieces come from
   async start({ river, props3d, trees3d, cars, traffic, people, at }) {
     if (this.state !== 'waiting') return
@@ -592,7 +604,7 @@ export class Solids {
     let t = 0
     const slice = async (ms = 2.5) => {
         const d = performance.now() - t
-        if (d > ms) {
+        if (d > (GQ.on ? ms : 12)) {
           if (d > (this.info.max || 0)) this.info.max = Math.round(d)
           await frame()
           t = performance.now()
@@ -625,18 +637,16 @@ export class Solids {
       for (const q of FRONT) this.add(BOX, ...q)
     })
     await furniture
+    this.placed = true // from now on the outer squares may add theirs (things.js, trees.js, yards.js, lakes.js); the walk along all paths of the centre takes another ten seconds
     t = performance.now()
     await job('paths', () => this.paths(people.net, traffic.net, slice, at))
     await trunks
     await job('cars', async () => {
       await wait(() => over(cars))
       for (const c of traffic.parked) {
-        const t = c.kt,
-          o = c.parkId * N
+        const t = c.kt
         if (!t) continue
-        this.D[o + 4] = t.W / 2 - 0.12
-        this.D[o + 5] = t.L / 2 - 0.12
-        this.D[o + 8] = c.y + (t.bus ? 3.1 : t.q?.dims_m?.[1] || 1.5)
+        this.fit(c.parkId, t)
       }
     })
     this.state = 'ready'
@@ -876,6 +886,10 @@ export class Solids {
       seen.add(e.q)
       this.pass(e.p, e.q.w + 1.5, roads.y(W, e, 0), null, false, true)
       await slice()
+    }
+    for (const e of roads.e) {
+      if (!e.q.t && !e.ot) this.narrow(e, roads)
+      await slice(2)
     }
     for (const e of roads.e) {
       if (!e.q.t) this.lanes(e, roads)
@@ -1212,6 +1226,7 @@ export class Solids {
       )
         continue
       if (k === CAR) {
+        if (this.ref[i].bd) continue // pushed there by a crash while the paths were still being made
         this.ref[i].hide = true
         this.T.dirty = true
         this.info.open.cars++
@@ -1220,6 +1235,30 @@ export class Solids {
         this.info.open.things++
       }
     }
+  }
+  // where a house stands closer to the middle of a street than its width says, the lanes keep nearer to the middle, both of them
+  narrow(e, N) {
+    const q = e.q
+    if (q.o) return
+    const W = this.W,
+      l0 = this.T.lane(q, 1),
+      o = (this.o1 ||= {})
+    let y = N.y(W, e, 0),
+      best = l0
+    for (let d = 2; d < e.L - 1; d += 2) {
+      N.at(e, d, o)
+      y = W.ground(o.x, o.z, y)
+      const S = W.segs(o.x, o.z)
+      let l = best
+      for (let i = 0; i < S.length && l > 0.2; i++) {
+        const s = S[i]
+        if (s[4] < y + 0.5) continue
+        // the car as a circle beside the line: how far out it may be without touching the wall
+        while (l > 0.2 && nearer(s, o.x - o.dz * l, o.z + o.dx * l, 1.05)) l -= 0.15
+      }
+      if (l > 0.2) best = l // else the line itself leads through a house: a gateway
+    }
+    if (best < l0) q.ln = [best, best]
   }
   // a lamp post or a sign that stands in a driving lane moves to its edge, small things go
   lanes(e, N) {
@@ -1249,7 +1288,8 @@ export class Solids {
           )
             continue
           const s = -(D[q] - x) * o.dz + (D[q + 1] - z) * o.dx,
-            m = 1.2 + D[q + 6] - Math.abs(s)
+            out = s > 0 || (!e.q.o && l < 1.25), // in a narrow street what goes to the left stands in the other lane
+            m = 1.2 + D[q + 6] - (out ? s : -s)
           this.info.open.lane = (this.info.open.lane || 0) + 1
           if (k !== POST) {
             this.lay(i)
@@ -1257,7 +1297,7 @@ export class Solids {
           }
           const E = R.P.items[R.k][R.i],
             M = R.P.pools[R.k]?.M,
-            g = (s < 0 ? -1 : 1) * m
+            g = out ? m : -m
           E[9] -= o.dz * g
           E[11] += o.dx * g
           if (M) {

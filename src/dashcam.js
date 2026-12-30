@@ -1,5 +1,6 @@
 // The view of a small camera behind the windscreen: wide lens, the bonnet at the lower edge, date, time, street and speed written into the picture. Key C while driving.
 // It is the outside view of the car with another place for the eye, so nothing is drawn twice; the dark corners are plain CSS.
+import { day } from './screen.js'
 const TYPE = { van: [1.98, -1.86], truck: [2.35, -2.95], bus: [2.05, -7.12] },
   two = (n) => String(n).padStart(2, '0')
 export class DashCam {
@@ -62,7 +63,7 @@ export class DashCam {
       this.t = 0.25
       const h = Math.floor(S.hour),
         m = (S.hour - h) * 60
-      this.p.textContent = `${S.snow ? '2026-02-14' : '2026-07-15'}  ${two(h)}:${two(Math.floor(m))}:${two(Math.floor((m % 1) * 60))}\n${(this.where() || 'Tampere').padEnd(18)}  ${two(Math.round(Math.abs(S.v) * 3.6))} km/h`
+      this.p.textContent = `2026-${day(S).map(two).join('-')}  ${two(h)}:${two(Math.floor(m))}:${two(Math.floor((m % 1) * 60))}\n${(this.where() || 'Tampere').padEnd(18)}  ${two(Math.round(Math.abs(S.v) * 3.6))} km/h`
     }
   }
 }

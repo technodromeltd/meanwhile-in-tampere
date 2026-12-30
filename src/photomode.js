@@ -3,6 +3,8 @@ import * as THREE from 'three'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { QUAL } from './quality.js'
 import { input } from './touch.js'
+import { readJSON, write } from './store.js'
+import { notch, button } from './screen.js'
 // Photo mode (key P): the world stands still, all texts are away, a free camera moves round the player. Hour, weather and season can be tried out,
 // the background can be blurred like with a real lens, and the picture is saved in full size. Everything is as before when it is closed.
 // Also the clean look (key U): playing without texts on the screen.
@@ -58,9 +60,7 @@ export class PhotoMode {
     this.n = 0
     this.held = {}
     this.set = { frame: 0, lines: 1, blur: 0, focus: 0, jpg: 1 }
-    try {
-      Object.assign(this.set, JSON.parse(localStorage.getItem('tre-photo') || '{}'))
-    } catch {}
+    Object.assign(this.set, readJSON('tre-photo', {}))
     const st = document.createElement('style')
     st.textContent = CSS
     document.head.append(st)
@@ -146,7 +146,7 @@ export class PhotoMode {
     addEventListener(
       'wheel',
       (e) => {
-        if (this.on) this.zoom(e.deltaY > 0 ? -1 : 1)
+        if (this.on && e.deltaY) this.zoom(-notch(e))
       },
       { passive: true }
     )
@@ -192,6 +192,7 @@ export class PhotoMode {
       hour: S.hour,
       weather: S.weather,
       snow: S.snow,
+      frost: S.frost,
       cam: S.cam,
       yaw: S.yaw,
       pitch: S.pitch,
@@ -210,9 +211,7 @@ export class PhotoMode {
     document.body.classList.add('photo')
     if (S.tour) S.tour.g.visible = false
     this.el.classList.remove('bare')
-    try {
-      this.sound?.x?.suspend()
-    } catch {}
+    this.sound?.sleep(true)
     if (this.ao && !this.dof) {
       this.dof = dof()
       this.comp.insertPass(this.dof, this.comp.passes.indexOf(this.ao) + 1)
@@ -234,12 +233,8 @@ export class PhotoMode {
     document.body.classList.remove('photo')
     if (this.dof) this.dof.enabled = false
     input.x = input.y = input.th = 0
-    try {
-      if (!document.hidden) this.sound?.x?.resume()
-    } catch {}
-    try {
-      localStorage.setItem('tre-photo', JSON.stringify(this.set))
-    } catch {}
+    this.sound?.sleep(false)
+    write('tre-photo', JSON.stringify(this.set))
   }
   // every key press of the game comes here first; true: it was for the photo mode
   press(c) {
@@ -269,14 +264,18 @@ export class PhotoMode {
   }
   clean() {
     const b = document.body.classList
-    if (b.contains('clean')) {
+    if (b.contains('clean') || this.ct) {
       b.remove('clean')
       clearTimeout(this.ct)
+      this.ct = 0
+      this.toast('Texts are back', '', 1500)
       return
     }
     this.toast('Clean look', 'All texts are hidden now. Press U on the keyboard to bring them back.', 2600)
-    clearTimeout(this.ct)
-    this.ct = setTimeout(() => b.add('clean'), 2600)
+    this.ct = setTimeout(() => {
+      this.ct = 0
+      b.add('clean')
+    }, 2600)
   }
   pick(d) {
     this.row = (this.row + d + this.rows.length) % this.rows.length
@@ -289,15 +288,15 @@ export class PhotoMode {
   keys() {
     const k = (a, b) => `<span><kbd>${a}</kbd>${b}</span> `,
       p = input.pad,
-      ps = p === '△'
+      b = (n) => button(p, n)
     this.el.querySelector('.k').innerHTML = p
       ? k('Sticks', 'move, look') +
-        k('R2 L2', 'up, down') +
-        k('L1 R1', 'zoom') +
+        k(`${b('R2')} ${b('L2')}`, 'up, down') +
+        k(`${b('L1')} ${b('R1')}`, 'zoom') +
         k('D-pad', 'settings') +
-        k(ps ? '✕' : 'A', 'take the photo') +
+        k(b('A'), 'take the photo') +
         k(p, 'hide this') +
-        k(ps ? '○' : 'B', 'leave')
+        k(b('B'), 'leave')
       : k('W A S D', 'move') +
         k('Space C', 'up, down') +
         k('Q E', 'tilt') +
@@ -453,7 +452,7 @@ export class PhotoMode {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
-    return `tampere-${w}-${S.snow ? 'winter' : 'summer'}-${String(floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}-${String(++this.n).padStart(2, '0')}.${this.set.jpg ? 'jpg' : 'png'}`
+    return `tampere-${w}-${S.snow ? 'winter' : S.frost ? 'frost' : 'summer'}-${String(floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}-${String(++this.n).padStart(2, '0')}.${this.set.jpg ? 'jpg' : 'png'}`
   }
   async shoot() {
     if (this.busy) return

@@ -45,15 +45,10 @@ export class Rules {
     c.n2 = null
     return n
   }
-  // red now, or amber with room to stop?
-  red(e, T, rem, v) {
-    if (!(e.ot ? e.sg : e.q.s)) return false
-    const p = e.p,
-      a = p[p.length - 2],
-      b = p[p.length - 1],
-      ew = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]),
-      ph = (T.time || 0) % GREEN
-    if (ew === !!T.phase || ph < CLEAR) return rem > 3 || v < 1
+  // does the signal rem metres on stop a car that drives v: red, or amber with room to stop? ew = the signal belongs to the street that runs east-west (nets.js posts)
+  red(ew, T, rem, v) {
+    const ph = (T.time || 0) % GREEN
+    if (ew === !!T.phase || ph < CLEAR) return (v * v) / 9 < rem + 2.5
     return ph > GREEN - AMBER && rem > (v * v) / 5 + 3
   }
   // called for every car: returns the free distance ahead; this.vt = no faster than this
@@ -89,7 +84,8 @@ export class Rules {
     }
     // signal
     const st = (e.stop || 5) + hl + big * 0.5
-    if (rem < 48 && this.red(e, T, rem - st, v) && rem > st - 2.5) gap = Math.min(gap, rem - st + 7.5)
+    if (e.q.s && rem < 48 && rem > st - 2.5 && this.red(Math.abs(Math.sin(e.out)) > 0.7071, T, rem - st, v))
+      gap = Math.min(gap, rem - st + 7.5)
     // one after the other over a crossing
     if (e.x && n && rem < Math.max(st + 1.5, st + (v * v) / 5 + v * 0.35)) {
       if (!this.ask(c, e, n, e.x, dt) && rem > st - 3) gap = Math.min(gap, Math.max(0, rem - st) + 7.5)

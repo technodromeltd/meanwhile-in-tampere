@@ -721,6 +721,9 @@ export class Tramway {
     }
     this.same = ks.map(() => ks.map(() => []))
     this.cross = []
+    // how far the track leaves the straight line between two points 10 m before and behind (50 / radius)
+    const bend = ({ X, Z, n }, i) =>
+      i < 10 || i > n - 11 ? 0 : Math.hypot((X[i - 10] + X[i + 10]) / 2 - X[i], (Z[i - 10] + Z[i + 10]) / 2 - Z[i])
     const N = ks.length,
       best = new Float64Array(N),
       bi = new Int32Array(N),
@@ -768,7 +771,7 @@ export class Tramway {
             dot = A.DX[i] * B.DX[n] + A.DZ[i] * B.DZ[n]
           }
           const same = lat < 0.6 && dot > 0.98,
-            hit = !same && lat < 2.8
+            hit = !same && lat < 2.8 + (lat < 4 ? Math.max(0, 0.6 * Math.max(bend(A, i), bend(B, n)) - 0.14) : 0) // in a tight bend two trams reach over to each other
           if (same) {
             if (!sg[j]) sg[j] = { a: i, b: i, o: n - i }
             sg[j].b = i

@@ -15,6 +15,7 @@ import { moreClips, MORE } from './crowdclips.js'
 import { GRIPS, gripClips } from './gripclips.js'
 import { parkourPoses } from './parkourposes.js'
 import { Riders } from './crowdride.js'
+import { onward, roomy } from './walkways.js'
 import { HEADT, LOOK, FACEV, HAIR_, outfit, other, gaze } from './peoplelook.js'
 // Real people. Thirty-four scanned-looking avatars share one animation texture and one material; the graphics card moves the
 // bones. The step of every walker is taken from the distance it really moved, so feet stay where they are put.
@@ -51,7 +52,7 @@ const LUM = {
   m12: [0, 0.159],
   m20: [0.026, 0.0256],
   mb4: [0.055, 0.0139],
-  f02: [0.3916, 0.0385],
+  f02: [0.3916, 0], // her skirt goes on under the pullover: one colour for both
   f08: [0.1994, 0.0484],
   f12: [0.0169, 0.0469],
   f13: [0.0578, 0.0432],
@@ -77,6 +78,7 @@ const SHORT = /f01|f15|m02|m05|m06|m14|m20|mb[47]|fc1|mc1/,
   TOPW = [0x17181b, 0x1f2937, 0x3c4147, 0x2b2f2a, 0x6b2229].map(lin)
 const WARMC = { m20: 0.45, m12: 0.45, m05: 0.6, md1: 0.6, f02: 0.4 } // hoods, denim jacket, vest: seldom on a warm day
 const BARE = /f01|f02|f07|f08|f09|f1[12357]|fs2|fb3|m01|m06|m08|m11|m16|m20/ // these show skin inside the clothes' part of the sheet
+const OWNH = /m03/ // thin grey hair, painted on the skin: another colour would only reach the strips on top
 const LEGW = [0x0f1012, 0x15161a, 0x1b1f27, 0x20262f, 0x2b3a52, 0x33302c, 0x3b3d40].map(lin),
   GREY = [0x6f6b66, 0x85827d, 0x9d9a95, 0xb3b0ab].map(lin)
 const TAU = Math.PI * 2,
@@ -139,7 +141,7 @@ const SOFT = `
     (skinDiffusion+transmitted-vec3(max(nl,0.)));
  #endif
  }
- if(gHr>0.){ float rv=1.-abs(dot(normal,geometryViewDir)); outgoingLight+=gHr*(reflectedLight.indirectDiffuse*(.8+1.3*rv*rv)-totalSpecular*.6);
+ if(gHr>0.){ float rv=1.-abs(dot(normal,geometryViewDir)); outgoingLight+=gHr*(reflectedLight.indirectDiffuse*(.8+1.3*rv*rv*(1.-.6*smoothstep(.1,.35,diffuseColor.g)))-totalSpecular*.6);
  #if NUM_DIR_LIGHTS > 0
   vec3 T=normalize((viewMatrix*vec4(gHT,0.)).xyz),L_=directionalLights[0].direction,H_=normalize(L_+geometryViewDir); float a_=dot(T,H_),b_=dot(normalize(T-normal*.14),H_); outgoingLight+=gHr*directLight.color*smoothstep(-.25,.35,dot(normal,L_))*(vec3(.02,.0195,.0185)*pow(max(0.,1.-a_*a_),70.)+diffuseColor.rgb*(.14*pow(max(0.,1.-b_*b_),16.)+.16*rv*rv*rv));
  #endif
@@ -197,7 +199,7 @@ const surface = (T, n, smooth) => ({
  ${
    smooth
      ? `float face=head?1.-smoothstep(.8,1.05,length((vU-vec2(.75,.235))/vec2(.1,.13))):0.;
- if(vHr.r>=0.&&hm>.01&&!eye){ bool cd=vU.y>.7; float rt=cd?0.:smoothstep(.98,.6,textureLod(tVA,q,3.).b),t1=pow(hd,cd?.6:.9)*pow(hb,.75)*mix(1.,.6,rt)*(cd||gl_FrontFacing?1.:.85); t1=clamp(t1,.42,1.9); vec3 hc=vHr.rgb; float hl=dot(hc,LU); hc=mix(vec3(hl),hc,clamp(1.25-.3*t1,.7,1.3)); col=mix(col,max(hc,0.)*t1,hm); gHr=hm; vec3 T=vec3(0.,-1.,0.)+N*N.y; gHT=normalize(T+N*(.05+.16*(hd-1.))+1e-4); if(cd) gA=max(gA,.85); }
+ if(vHr.r>=0.&&hm>.01&&!eye){ bool cd=vU.y>.7; float rt=cd?0.:smoothstep(.98,.6,textureLod(tVA,q,3.).b),t1=pow(hd,cd?.6:.9)*pow(hb,.75)*mix(1.,.6,rt)*(cd||gl_FrontFacing?1.:.85); vec3 hc=vHr.rgb; float hl=dot(hc,LU),lh=smoothstep(.05,.28,hl); t1=clamp(t1,mix(.42,.76,lh),mix(1.9,1.3,lh)); if(!cd) gA=max(gA,.8*lh*hm); hc=mix(vec3(hl),hc,clamp(1.25-.3*t1,.7,1.3)); col=mix(col,max(hc,0.)*t1,hm); gHr=hm; vec3 T=vec3(0.,-1.,0.)+N*N.y; gHT=normalize(T+N*(.05+.16*(hd-1.))+1e-4); if(cd) gA=max(gA,.85); }
 
  if(!head&&bare<.5&&!eye) col=mix(col,hand*clamp(rel,.6,1.35),.6*smoothstep(.45,.85,sm));
  if(bare>0.){ float k1=vn(vP.xy*vec2(34.,19.)+vP.z*27.+sd),kn=0.; if(arm) kn=.6*exp(-sq((al-pArm(pElb(fem),fem))/.03)); else { float t=(.5-vP.y)/.4; vec2 c=vec2(mix(fem?.104:.109,fem?.118:.117,t),mix(fem?-.032:.016,fem?-.063:-.015,t)),d=vec2(abs(vP.x),vP.z)-c; float fr=smoothstep(.0,.03,d.y); kn=fr*exp(-sq(d.x/.03)-sq((vP.y-.475)/.032)); H+=bare*(.0055*kn+.004*exp(-sq((vP.y-.33)/.075))*smoothstep(0.,-.03,d.y)+.0016*exp(-sq(d.x/.012))*fr); col*=mix(1.,.86,bare*exp(-sq((vP.y-.44)/.012))*fr); }
@@ -317,7 +319,8 @@ export class People3D {
       state: 'waiting',
       av: [],
       fail: [],
-      rnd: seeded(99)
+      rnd: seeded(99),
+      all: []
     })
     this.g = new THREE.Group()
     this.g.name = 'people'
@@ -703,10 +706,19 @@ export class People3D {
     this.clip.m.run = { row, frames: c.frames, fps: c.fps, dur: c.dur, speed: v > 2.4 && v < 5 ? v : 3.4 }
   }
   // ---- who
+  // a child is out by day, with somebody grown up beside him or at least off the carriageway
+  minded(c) {
+    const h = this.S.hour
+    if (h < 7 || h > 21) return false
+    if (c.pal) return true
+    if (c.still) return !!c.mate?.some((q) => q.av && !q.kid)
+    return !c.ride && !!c.e && !c.e.q.ver && (c.e.q.w || 2) >= 2 && c.e.q.w !== 3.4 && this.rnd() < 0.3
+  }
   look(c, near) {
     // pick a person that is not already close by, then clothes and height
     const r = this.rnd,
-      child = !!this.wear?.on && !c.seatd && (c.child || r() < (this.P.kidp ?? 0.06)),
+      child =
+        !!this.wear?.on && !c.seatd && (c.child || (r() < (this.P.kidp ?? 0.06) * (c.pal ? 3 : 1) && this.minded(c))),
       H = this.few.length && r() < 0.008 ? this.few : child && this.kids.length ? this.kids : this.main
     let best = null,
       bd = -1
@@ -799,9 +811,12 @@ export class People3D {
     c.e_[1][2] = fl
     const old = c.old,
       set = old ? GREY : (SKIN[a.name] || 1) < 0.4 ? [HAIR_[10], HAIR_[15]] : HAIR_,
-      h = set[(r() * set.length) | 0],
       b =
-        a.f || c.kid || /m05|m12|md1/.test(a.name) ? 0 : ((q) => (q < 0.42 ? 0 : q < 0.66 ? 1 : q < 0.84 ? 2 : 3))(r())
+        a.f || c.kid || /m03|m05|m12|md1/.test(a.name)
+          ? 0
+          : ((q) => (q < 0.42 ? 0 : q < 0.66 ? 1 : q < 0.84 ? 2 : 3))(r())
+    let h = set[(r() * set.length) | 0]
+    if (OWNH.test(a.name)) h = [-1, 0, 0]
     c.e_[4].set([...h, ((r() * 64) | 0) * 4 + (old || 0) + (SKIN[a.name] || 0.99) * 0.5])
     c.e_[5].set([0, 0, (c.pt = O ? O.pat : 0), b + r() * 0.98])
     c.hy = c.hx = 0
@@ -858,6 +873,7 @@ export class People3D {
         if ((clip === 'idle' || clip === 'idle2' || clip === 'wait') && r() < 0.55)
           clip = ['pocket', 'fold', 'hip', 'pocket', 'wait'][(r() * 5) | 0]
         if (!o.in && W.inside(x, z, W.ground(x, z) + 0.5)) return
+        if (!o.in && !o.grp && this.roadsAt(x, z, -0.4).some(Boolean)) return // on the rails or among the cars
         const y = W.ground(x, z)
         if (y < W.water(x, z) + 0.3) return
         const c = { x, z, y: y + (o.dy || 0), a, clip, ph0: r(), still: true, ...o }
@@ -1074,6 +1090,12 @@ export class People3D {
       return Math.hypot(x - a - dx * t, z - b - dz * t) < w + m
     })
   }
+  // walks half a metre out among the cars, though he is not crossing
+  lane(c) {
+    if (c.e.q.ver || !this.roadsAt(c.x, c.z, -1.2).some(Boolean)) return false
+    for (const x of this.over(c.e)) if (c.d > x[0] - 3 && c.d < x[1] + 3) return false
+    return true
+  }
   // where a path crosses a street: [from, to, the street runs east-west, it has lights]
   over(e) {
     if (e.xr) return e.xr
@@ -1132,12 +1154,13 @@ export class People3D {
       ca = Math.cos(c.a)
     let slow = 1,
       go = 0
-    for (const l of [this.live, this.act])
+    for (const l of [this.all, this.act])
       for (const q of l) {
         const dx = q.x - c.x
         if (dx > 3.4 || dx < -3.4) continue
         const dz = q.z - c.z
         if (dz > 3.4 || dz < -3.4 || q === c || q.cr || q.bench || Math.abs(q.y - c.y) > 1.5) continue
+        if (!q.e && !q.still) continue
         const f = -(dx * sa + dz * ca),
           s = dx * ca - dz * sa,
           d = Math.hypot(dx, dz)
@@ -1146,7 +1169,7 @@ export class People3D {
           c.z -= (dz / d) * (0.46 - d) * 0.35
         }
         if (f < 0.1 || Math.abs(s) > 0.66 || (c.lead || c) === (q.lead || q)) continue
-        const u = l === this.live ? q.v * q.mv * Math.cos(q.a - c.a) : 0
+        const u = l === this.all ? q.v * q.mv * Math.cos(q.a - c.a) : 0
         if (u > c.v * 0.92) {
           if (f < 0.8) slow = Math.min(slow, 0.7)
           continue
@@ -1157,6 +1180,18 @@ export class People3D {
       }
     c.go = go
     c.slow = slow
+  }
+  // Benches, stalls, posts and parked cars come later than the places of those who stand: a step aside, or nobody there.
+  room(c) {
+    const so = this.W.solid
+    if (!so?.n || c.free || c.bench || c.hop !== undefined || c.run || c.clip === 'sit' || c.clip === 'table')
+      return true
+    c.free = true
+    if (!so.hit(c, 0.2, c.y)) return true
+    c.y = this.W.ground(c.x, c.z, c.y + 0.3) + (c.dy || 0)
+    if (!so.wedged && !so.hit(c, 0.16, c.y)) return true
+    c.dup = true
+    return false
   }
   // two or three who belong together: the others walk beside the first and do what he does
   join(q, c, n) {
@@ -1169,7 +1204,9 @@ export class People3D {
     q.z = c.z
     q.y = c.y
     q.a = c.a
+    q.pal = !c.kid
     this.dress(q)
+    q.pal = false
     q.lead = c
     q.ph = (c.ph + 0.18 + this.rnd() * 0.64) % 1
     q.beside = (c.side > 0 ? -1 : 1) * 0.64 * n
@@ -1244,7 +1281,8 @@ export class People3D {
         o = P.net.at(e, d, this.o),
         D = Math.hypot(o.x - p.x, o.z - p.z)
       if (D > SEE - 6 || D < (first ? 6 : 26) || this.W.inside(o.x, o.z)) continue
-      if (!first && D < 120 && this.cars.view.has(o.x, p.y, o.z, 3)) continue
+      if (!first && D < 120 && this.cars.view.has(o.x, this.W.ground(o.x, o.z) + 1, o.z, 3)) continue
+      if (e.L < 45 && !roomy(P.net, e)) continue
       c.e = e
       c.d = d
       c.x = o.x
@@ -1316,7 +1354,7 @@ export class People3D {
         }
         this.spawn(c, p, !this.first)
         if (!c.e) continue
-      } else if (i >= n && D > 90) {
+      } else if (i >= n && D > 90 && !this.cars.view.has(c.x, c.y + 1, c.z, 1.5)) {
         c.e = null
         continue
       }
@@ -1392,7 +1430,7 @@ export class People3D {
         c.v = l.v
         c.side = l.side
       }
-      if (!c.nx) c.nx = N.next(c.e, this.rnd) || N.out.get(c.e.b)?.[0] || null
+      if (!c.nx) c.nx = onward(N, c.e, this.rnd)
       if (!(c.lag > 1.4)) c.d += v * dt
       else if ((c.late = (c.late || 0) + dt) > 4) {
         c.late = 0
@@ -1447,8 +1485,8 @@ export class People3D {
       }
       if (D < 90 && (c.ck = (c.ck ?? this.rnd()) - dt) < 0) {
         c.ck = 0.7
-        if (W.inside(c.x, c.z, c.y + 0.6)) c.side *= -0.6
-      } // the path runs along a wall: keep to its other half
+        if (W.inside(c.x, c.z, c.y + 0.6) || (!c.lead && this.lane(c))) c.side *= -0.6
+      } // the path runs along a wall or a carriageway: keep to its other half
       const moved = Math.hypot(c.x - x0, c.z - z0)
       c.ph += moved / (c.k.speed * c.k.dur * c.s)
       c.ph -= Math.floor(c.ph)
@@ -1471,6 +1509,8 @@ export class People3D {
     this.tick++
     ;(this.ride ||= new Riders(this)).step(dt, p, live, hr)
     this.first = true
+    this.all.length = 0 // everybody on the move, for meet() in the next picture
+    for (const c of live) this.all.push(c)
   }
   // Ground the two tyre patches in the plane of the road. The frame banks
   // around this line, so the marks must follow the grade without the bank.
@@ -1573,7 +1613,7 @@ export class People3D {
         else if (c.ride) this.tip(c, 0, c.roll)
         else if (c === this.me) this.tip(c, c.fw || 0, c.roll || 0)
         c.dd_ = d
-        if (vis) c.av.P[c.l].vis.push(c.D)
+        if (vis && !(c === this.me && S.close && S.mode === 'walk')) c.av.P[c.l].vis.push(c.D) // close: chasecam.js
         if (!vis || c.l < 2) c.av.P[2].shd.push(c.D) /* shadows are always cast by the light shape */
         if (vis && d < 60 && this.cars.on && !c.bench && !airborne) {
           if (cycle) return this.cycleShade(S.mount)
@@ -1592,22 +1632,38 @@ export class People3D {
       if (ti && this.on) {
         this.seats = true
         this.terraces(ti)
+        this.calm = S.time + 6
       }
       const hr = HOURS[Math.floor(S.hour) % 24],
         cap = QUAL.low ? 30 : 150,
         r2 = (QUAL.low ? 80 : 150) ** 2,
         a = []
+      // After a jump or another time of day everybody comes at once. Later nobody appears near the eye, and who has to go goes when nobody looks.
+      if (Math.abs(S.hour - (this.hr0 ?? 99)) > 0.4 || Math.hypot(C.x - this.cx, C.z - this.cz) > 40 || !this.cx)
+        this.calm = S.time + 6
+      this.hr0 = S.hour
+      this.cx = C.x
+      this.cz = C.z
+      const fill = S.time < this.calm,
+        old = this.act
       let nw = 6 /* so many new ones a picture, the others in the next */
       for (const c of this.still) {
         const d = (c.x - C.x) ** 2 + (c.z - C.z) ** 2
-        if (
-          d > r2 ||
-          (c.terr && (S.snow || S.weather === 2 || S.hour < 10 || S.hour > 22.5)) ||
-          (c.day && (S.snow || S.hour < 9.5 || S.hour > 19.5)) ||
-          c.ph0 > hr * (c.bench && (S.snow || S.weather === 2) ? 0.1 : 1.02)
-        )
+        if (d > r2 || c.dup || (c.terr && (S.snow || S.weather === 2)) || (c.day && S.snow)) {
+          c.up = false
           continue
-        if (c.dup) continue
+        }
+        const seen = V.has(c.x, c.y + 1, c.z, 1.5)
+        if (
+          (c.terr && (S.hour < 10 || S.hour > 22.5)) ||
+          (c.day && (S.hour < 9.5 || S.hour > 19.5)) ||
+          c.ph0 > hr * (c.bench && (S.snow || S.weather === 2) ? 0.1 : 1.02)
+        ) {
+          if (fill || !c.up || !seen) {
+            c.up = false
+            continue
+          }
+        } else if (!fill && !c.up && seen && d < 900) continue
         if (
           !c.av &&
           c.x &&
@@ -1618,7 +1674,9 @@ export class People3D {
           c.dup = true
           continue
         }
-        /* somebody stands there already */ if (!c.av || (c.renew && d > 1200 && !V.has(c.x, c.y + 1, c.z, 2.5))) {
+        /* somebody stands there already */
+        if (!c.av && !this.room(c)) continue
+        if (!c.av || (c.renew && d > 1200 && !V.has(c.x, c.y + 1, c.z, 2.5))) {
           if (nw-- <= 0) {
             this.st = 0
             if (c.av) {
@@ -1633,9 +1691,12 @@ export class People3D {
         c.dd = d
       }
       if (a.length > cap) {
+        for (const c of a) c.dd *= c.up && V.has(c.x, c.y + 1, c.z, 1.5) ? 0.7 : 1
         a.sort((x, y) => x.dd - y.dd)
         a.length = cap
       }
+      for (const c of old) c.up = false
+      for (const c of a) c.up = true
       this.act = a
     }
     for (const c of this.act) {

@@ -1,6 +1,8 @@
 // The doors of the places one can enter, the market hall and the cathedral: loads a room (hall.js, church.js) when somebody comes near its door, lets him in and out, and keeps the city still while he is inside.
 import * as THREE from 'three'
+import { fault } from './guard.js'
 import { U } from './shared.js'
+import { dayText } from './screen.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { propMat } from './models.js'
 import { photo } from './texgpu.js'
@@ -98,7 +100,7 @@ const portal = (y0, r) => {
   g.userData.T = T
   return g
 }
-// a place: its doors (where one stands outside, where one looks when coming out), its room, what is said inside; pass: both sides of a gate house in the wall before it, which the model of the city has closed
+// a place: its doors (where one stands outside, where one looks when coming out), its room, what is said inside
 const PLACES = [
   {
     id: 'market hall',
@@ -115,10 +117,6 @@ const PLACES = [
   {
     id: 'cathedral',
     doors: [{ x: 366.5, z: -442.55, yaw: Math.PI / 2 + 0.15, n: 'Tuomiokirkonkatu' }],
-    pass: [
-      { x: 353.2, z: -441.6, yaw: Math.PI / 2 + 0.15, s: 'go through the gate to the cathedral' },
-      { x: 361, z: -441.9, yaw: 0.15 - Math.PI / 2, s: 'go through the gate to the street' }
-    ],
     org: new THREE.Vector3(368.3, 0, -442.8),
     room: () => import('./church.js').then((m) => m.Church),
     s: 'enter the cathedral',
@@ -148,7 +146,7 @@ const PLACES = [
     },
     told: [
       'Nokia Arena',
-      'Tappara plays Ilves tonight, the derby of Tampere. Go through an opening of the corridor to the stands and take a seat, or walk down to the ice and play yourself.',
+      'Tappara plays Ilves, the derby of Tampere. Go through an opening of the corridor to the stands and take a seat, or walk down to the ice and play yourself.',
       9500
     ],
     hud: ['Nokia Arena', 'Kansikatu 3, opened in 2021']
@@ -193,6 +191,7 @@ export class HallGate {
         })
         .catch((e) => {
           q.state = 'failed'
+          q.p = null // the next visitor at the door tries again
           console.warn(q.id + ':', e.message)
         }))
   }
@@ -205,19 +204,11 @@ export class HallGate {
         i = this.near(4.6, q)
       if (i >= 0 && Math.abs(S.p.y - this.o.W.ground(q.doors[i].x, q.doors[i].z)) <= 3)
         return { t: 'hall', in: i, k, s: q.s }
-      for (const j of q.pass ? [0, 1] : [])
-        if (Math.hypot(q.pass[j].x - S.p.x, q.pass[j].z - S.p.z) < 2.4)
-          return { t: 'hall', pass: q.pass[1 - j], s: q.pass[j].s }
     }
     return null
   }
   use(n) {
     if (this.in) return this.h.use(n)
-    if (n.pass)
-      return this.fade(() => {
-        this.o.tp(n.pass.x, n.pass.z, n.pass.yaw)
-        this.o.S.pitch = 0
-      })
     this.go(n.in, true, n.k)
   }
   dark(on) {
@@ -228,7 +219,11 @@ export class HallGate {
     if (this.busy) return
     this.busy = 1
     await this.dark(1)
-    f()
+    try {
+      f()
+    } catch (e) {
+      fault('stairs', e)
+    }
     await new Promise((r) => setTimeout(r, 120))
     this.dark(0)
     this.busy = 0
@@ -237,33 +232,39 @@ export class HallGate {
     if (this.busy) return
     this.busy = 1
     await this.dark(1)
-    const S = this.o.S
-    this.k = k
-    const q = this.at
-    if (into) {
-      await this.load(q)
-      if (q.h) {
-        q.h.enter(i)
-        this.in = true
-        const s = this.o.sound
-        s.x && s.thump(0.3, 140, 0.25)
-        if (!q.said) {
-          q.said = 1
-          this.o.toast(...q.told)
-        }
-      }
-    } else {
-      q.h.leave()
-      this.in = false
-      const d = q.doors[i]
-      this.o.tp(d.x, d.z, d.yaw)
-      S.pitch = 0
-      const s = this.o.sound
-      s.x && s.thump(0.3, 140, 0.25)
+    // whatever happens behind the door: the picture must not stay dark
+    try {
+      await this.through(i, into, k)
+    } catch (e) {
+      fault('door', e)
     }
     await new Promise((r) => setTimeout(r, 120))
     this.dark(0)
     this.busy = 0
+  }
+  async through(i, into, k) {
+    const S = this.o.S,
+      s = this.o.sound
+    this.k = k
+    const q = this.at
+    if (into) {
+      await this.load(q)
+      if (!q.h) return this.o.toast('The door does not open', 'This place could not be loaded. Try again in a moment.')
+      q.h.enter(i)
+      this.in = true
+      s.x && s.thump(0.3, 140, 0.25)
+      if (!q.said) {
+        q.said = 1
+        this.o.toast(...q.told)
+      }
+    } else {
+      this.in = false
+      const d = q.doors[i]
+      q.h.leave()
+      this.o.tp(d.x, d.z, d.yaw)
+      S.pitch = 0
+      s.x && s.thump(0.3, 140, 0.25)
+    }
   }
   quit() {
     if (this.in) {
@@ -298,12 +299,13 @@ export class HallGate {
         if (q.show) q.show(Math.hypot(q.doors[0].x - this.o.S.p.x, q.doors[0].z - this.o.S.p.z), this.o, q)
         else if (q.portal) this.gate(dt, q)
         else {
+          // the cathedral: the gate house in the wall before it
           const p = this.o.S.p,
             d = Math.hypot(p.x - 356, p.z + 441)
-          if (d < 240 && !this.sg) this.o.scene.add((this.sg = stoneGate()))
+          if (d < 240 && !this.sg) this.o.scene.add((this.sg = stoneGate(this.o.W)))
           if (this.sg) this.sg.visible = d < 260
         }
-        /* granite and a gate of boards on the gate house */ if (q.state === 'far' && (q.t -= dt) < 0) {
+        if (q.state === 'far' && (q.t -= dt) < 0) {
           q.t = 0.7
           if (
             this.o.S.play &&
@@ -339,8 +341,7 @@ export class HallGate {
     $('#street').textContent = T[0]
     $('#sub').textContent = T[1]
     $('#clock b').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-    $('#clock span').textContent =
-      `${S.snow ? '14 February' : '15 July'}, ${['clear', 'overcast', S.snow ? 'snow' : 'rain'][S.weather]}`
+    $('#clock span').textContent = `${dayText(S)}, ${['clear', 'overcast', S.snow ? 'snow' : 'rain'][S.weather]}`
     e.classList.toggle('on', !!n)
     if (n) e.innerHTML = I.touch && !I.pad ? n.s[0].toUpperCase() + n.s.slice(1) : `<kbd>${I.pad || 'E'}</kbd>${n.s}`
     $('#speed').classList.remove('on')

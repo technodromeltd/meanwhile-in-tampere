@@ -48,7 +48,11 @@ export const GQ = {
       const j = L.q[0]
       if (n && (now() - t0 > ms || b + j.b > bytes)) break
       L.q.shift()
-      j()
+      try {
+        j()
+      } catch (e) {
+        console.error('work between two pictures:', e) // its picture is drawn all the same
+      }
       b += j.b
       n++
     }

@@ -5,6 +5,7 @@ import { fits, scooterFit } from './cyclefit.js'
 import { rigCycle } from './bicycle.js'
 import { rigSailboat } from './sailing.js'
 import { lakeSwell } from './water.js'
+import { key } from './keyname.js'
 
 const { sin, cos, abs, PI } = Math
 // Local heading relative to the model. The two rowing boats face opposite ways.
@@ -494,7 +495,7 @@ export class Riding {
     ) {
       this.toast(
         'No quay here',
-        'Bring the ship alongside a quay or close to the shore to go ashore. The map (M) also takes you anywhere.',
+        `Bring the ship alongside a quay or close to the shore to go ashore. The map (${key('M')}) also takes you anywhere.`,
         6000
       )
       return

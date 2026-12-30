@@ -76,7 +76,7 @@ float bars(vec2 q,vec2 h,vec2 aw,float k);
 // a house drawn from numbers (texels 13 and 14, walls_out.py): windows of real size with frame, panes, reveal and sill, cellar windows, joints, pipes. g: share of glass, q_: place in the window, h_: its half size
 float cl_(float d,float w,float a){ return min(clamp((w-abs(d))/a+.5,0.,1.),min(1.,2.*w/a)); }
 vec3 tin_(float k){ return k<.5?vec3(.085,.088,.092):k<1.5?vec3(.27,.050,.036):k<2.5?vec3(.40,.41,.41):k<3.5?vec3(.07,.17,.12):vec3(.035,.032,.03); }
-vec4 X9_=vec4(0.),X10_=vec4(0.),X3_=vec4(0.),X4_=vec4(0.); float SG_=0.,BG_=0.; float GS_=0.,DL_=0.; bool O_=false; float nz_(float a,float b){ return textureLod(tW,vec2(a,b),2.).b; }
+vec4 X9_=vec4(0.),X10_=vec4(0.),X3_=vec4(0.),X4_=vec4(0.); float SG_=0.,BG_=0.; float GS_=0.,DL_=0.; vec2 GE_=vec2(0.); bool O_=false; float nz_(float a,float b){ return textureLod(tW,vec2(a,b),2.).b; }
 vec3 house_(vec2 S_,float gh,float gb,float fh,float nl,float L,float tp,vec4 A,vec4 B,vec4 C,vec3 col,float door,float sd,int mt,bool ev,vec2 pr,vec2 aw,float px,float dist,out float g,out vec2 q_,out vec2 h_,out float id,out float ro,out vec3 wn){
  float s=S_.x,y=S_.y; int fl=int(A.x+.5); float nb=max(A.y,1.),bw=L/nb,bi=clamp(floor(s/bw),0.,nb-1.),x=s-(bi+.5)*bw,pt=mod(B.w,8.),re=floor(B.w/8.),hc=h1(bi*5.31+sd*47.3); vec3 fr=rgb_(A.w),bc=rgb_(A.z);
  float dp0=mt==4?mix(.06,.12,h1(sd*29.)):mt==2?.05:mix(.10,.19,h1(sd*29.)); vec2 sl_=gL.xy/max(gL.z,.03); bool rib=pt>5.5,st=(fl&2)!=0&&nb>3.5&&mod(bi+floor(sd*5.),5.)<.5,gr=y<gh,ba; float H_=gh-gb,bh=H_>3.3?1.:H_,far_=smoothstep(.45,1.1,px); ba=y<gb+bh&&H_>.2;
@@ -129,7 +129,7 @@ vec3 house_(vec2 S_,float gh,float gb,float fh,float nl,float L,float tp,vec4 A,
   w_=false; float pb=1.02,hi=min(fh,te+v_)-.20,ux=bw*.5-abs(x),np_=max(2.,floor(bw/.82+.5)),pw=bw/np_,mx=(fract((x+bw*.5)/pw+.5)-.5)*pw; wn*=.3; ro=.6;
   if(ux<.07) c=c2_*.8; else if(v_<pb) c=c2_*(v_<.13?.62:1.)*(1.-.18*cl_((fract(v_/.15)-.5)*.15,.02,aw.y))*mix(.86,1.,smoothstep(.0,.12,ux)); else if(v_>hi) c=c2_*(v_>hi+.08?.92:.5); else { float m=max(cl_(mx,.020,aw.x),max(cl_(v_-pb,.045,aw.y),cl_(v_-hi,.03,aw.y))); g=1.-m; c=vec3(.40,.41,.42); q_=vec2(x,v_-.5*(pb+hi)); h_=vec2(bw*.5,.5*(hi-pb)); id=h1(bi*3.17+k2*13.7+sd*91.); if(g>.5&&X9_.x>.5) BG_=1.; } }
  if(O_){ if(!ev&&X9_.x>.5) w_=w_&&tp+GS_*((bi+.5)*bw-s)-abs(GS_)*h.x>y-v_+yc+h.y+.25; // no window that the slope of the gable would cut
- if(X9_.x>.5&&!gr&&y-v_+yc-h.y<gb+.15) w_=false; // nor one in the ground
+ if(X9_.x>.5&&y-v_+yc-h.y<mix(GE_.x,GE_.y,(bi+.5)*bw/L)+.1) w_=false; // nor one in the ground
  if(X10_.x>0.&&abs((bi+.5)*bw-dp_)<X10_.y*.5+(rib?bw*.5:h.x)+.1&&y-v_+yc-h.y<gb+dh_+.3) w_=false; }
  if((fl&262144)!=0&&w_&&!gr&&!st&&bt_!=5&&bt_!=3&&bt_!=6&&v_<yc-h.y&&abs(x)<h.x+.07){ c=rgb_(X9_.z)*(.88+.20*h1(floor(x/.12)*3.1+sd))*(1.-.42*cl_((fract(x/.12)-.5)*.12,.008,aw.x)*(1.-smoothstep(.02,.05,px))); wn=vec3(0.); }
  if(w_&&!rib){ float ud=yc-h.y-v_,ax=abs(x),nz=texture2D(tW,vec2(s*1.7+sd*5.,k2*.31+.1*ud)).b; if(ud>0.) c*=1.-(mt==2?.06:mix(.05,.28,wo_)*(.4+1.2*h1(bi*7.7+k2*3.1+sd*19.)))*max(smoothstep(.13,.0,abs(ax-h.x-.04))*smoothstep(mix(.5,2.2,nz),0.,ud),step(ax,h.x)*smoothstep(1.2,.05,ud)*.55*nz);
@@ -256,7 +256,7 @@ const FM = `
   if(y<gh&&!up){ if(a2.x>-.5&&(!blank||a11.y>.5)&&tp>gh-.4&&(y>gb||a11.y>.5&&y>gb-2.)){ S=a2; z=2; pf=a11.y>.5&&fk<.5; } else if(gh-a1.w>.15&&y<gb+(blank?.38:.85)) z=4; }
   else if(!blank&&k<nl){ z=1; if(ev&&nl>2.5&&k>nl-1.5) S=ft(r_,4); }
   else if(!blank&&ev&&!up&&y<tp+.03){ vec4 a5=ft(r_,5); if(a5.x>-.5){ S=a5; z=3; } }
-  if(pf){ shop=true; z=5; cc=front_(s,y-gb,gh-gb,L,a2.w,a2.z,a11,col,a8.w>.5?rgb_(a8.w):vec3(-1.),pr,aw,px,smoothstep(.35,1.2,px),g,pe,ro,wn); wn*=near; } else if(dh&&!up){ plain=true; z=1; if(a8.x<-.5){ O_=true; X9_=ft(r_,9); X10_=ft(r_,10); if(X9_.x>.5){ X3_=ft(r_,3); X4_=ft(r_,4); } GS_=!gable?0.:abs(gx_.y)>1e-5?gx_.x/gx_.y:abs(gy_.y)>1e-5?gy_.x/gy_.y:0.; DL_=ft(r_,11).y; } cc=house_(vec2(s,y),gh,gb,fh,nl,L,tp,a13,ft(r_,14),a13.x>2048.5||(int(a13.x-.5)&32)!=0?ft(r_,5):vec4(0.),col,a7.z,sd,mt,ev&&!gable,pr,aw,px,dist,g,wq,wh,wid,ro,wn); win=g>.01; }
+  if(pf){ shop=true; z=5; cc=front_(s,y-gb,gh-gb,L,a2.w,a2.z,a11,col,a8.w>.5?rgb_(a8.w):vec3(-1.),pr,aw,px,smoothstep(.35,1.2,px),g,pe,ro,wn); wn*=near; } else if(dh&&!up){ plain=true; z=1; if(a8.x<-.5){ O_=true; GE_=a8.yz; X9_=ft(r_,9); X10_=ft(r_,10); if(X9_.x>.5){ X3_=ft(r_,3); X4_=ft(r_,4); } GS_=!gable?0.:abs(gx_.y)>1e-5?gx_.x/gx_.y:abs(gy_.y)>1e-5?gy_.x/gy_.y:0.; DL_=ft(r_,11).y; } cc=house_(vec2(s,y),gh,gb,fh,nl,L,tp,a13,ft(r_,14),a13.x>2048.5||(int(a13.x-.5)&32)!=0?ft(r_,5):vec4(0.),col,a7.z,sd,mt,ev&&!gable,pr,aw,px,dist,g,wq,wh,wid,ro,wn); win=g>.01; }
   else if(!blank&&!up&&!gable&&int(S.x+.5)==GLS_){ plain=dh=win=true; z=1; cc=curt_(vec2(s,y),gh,gb,fh,nl,L,tp,col,sd,pr,aw,px,g,wq,wh,wid,ro,wn); win=wid>0.; }
   else if(!blank&&!up&&!gable&&int(S.x+.5)==PRK_){ plain=dh=true; cc=park_(vec2(s,y),gb,L,tp,col,sd,pr,aw,px,ro,wn,em_); } else {
   dh=false; plain=(z==0||z==4)&&fk<.5; int mi=int(S.x+.5); vec4 m0=ft(MOD+mi,0),m1=ft(MOD+mi,1),m2=ft(MOD+mi,2);

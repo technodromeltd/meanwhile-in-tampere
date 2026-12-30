@@ -1,4 +1,5 @@
 import { controls } from './motion.js'
+import { key } from './keyname.js'
 import { QUAL } from './quality.js'
 import { LEN, KEYS, BACK } from './tramway.js'
 import {
@@ -1334,7 +1335,11 @@ export class Ride {
       this.S.speed = 0
       this.S.idle = 5
       this.look(1)
-    } else this.look(0)
+    } else {
+      this.look(0)
+      // in place of how to drive, which would be left standing
+      this.toast('Passenger', `Walk to a door and press ${key('E')} to get off at a stop.`, 5200)
+    }
   }
   walk(dt) {
     if (this.S.cab && this.on) return

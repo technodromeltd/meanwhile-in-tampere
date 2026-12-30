@@ -20,6 +20,7 @@ const h1 = (i, s = 0) => {
     for (; !f() && t > 0; t -= 100) await new Promise((r) => setTimeout(r, 100))
   }
 import { WIND } from './motion.js'
+import { ahead } from './berth.js'
 const HULLS = [
     [1, 1, 1],
     [1, 0.98, 0.93],
@@ -35,7 +36,7 @@ let bed_
 export const beds = () =>
   (bed_ ||= fetch('photo/lakes/bed.json')
     .then((r) => (r.ok ? r.json() : {}))
-    .catch(() => ({}))) // ground that must lie under water, by square
+    .catch(() => ({}))) // ground that must lie under water, by square; boats: berths of the squares that were wrong, [x, z, right x, z, direction] or [x, z] of a boat without room
 class LakePools extends Pools {
   async make(k) {
     const D = KIT[k]
@@ -191,7 +192,7 @@ export class Lakes {
   async wait() {
     const G = this.O.G
     G.S.lakes = this
-    await until(() => ['ready', 'none'].includes(G.props3d.state) && G.solids.state === 'ready')
+    await until(() => ['ready', 'none'].includes(G.props3d.state) && G.solids.placed)
     const data = await fetch('photo/lakes/lakes.json')
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null)
@@ -223,6 +224,15 @@ export class Lakes {
       put('slabs', [x / n, z / n, v])
     }
     for (const b of J.beach) put('beach', [...b.at, b])
+    // piers of the centre: it is no square that comes and goes, its decks are there for good
+    for (const c of T.keys()) {
+      const [ti, tj] = c.split(',').map(Number),
+        t = { ti, tj, decks: [] }
+      if (ti < 0 || tj < 0 || ti > 14 || tj > 11) continue
+      this.add(t)
+      this.O.W.patchIn([], t.decks)
+      if (t.lk) this.O.scene.add(t.lk)
+    }
     this.pools = new LakePools(G.props3d)
     this.stand().catch((e) => {
       this.failed = true
@@ -272,15 +282,19 @@ export class Lakes {
       if (b.hut) add(i % 3 ? 'lk_hut' : 'lk_hut2', at(b.hut[0], b.hut[3], b.hut[1], b.hut[2]))
       if (b.lad) add('lk_lad', at(b.lad[0], b.lad[3], b.lad[1], b.lad[2]))
       if (b.tower) add('lk_tower', at(b.tower[0], b.lv, b.tower[1], b.tower[2]))
-      const [rx, rz] = P(-3.5, b.w * 0.34)
-      add('lk_ring', at(rx, this.O.W.height(rx, rz) || b.lv + 0.4, rz, b.a + PI, 1))
-      b.ring = [rx, rz, R.lk_ring.at(-1)]
+      // rg: place of the ring where the usual one is wet or in a house, 0: none; f: how far out the buoys lie, no: buoys that would lie on land; nf: too shallow for the raft
+      if (b.rg !== 0) {
+        const [rx, rz] = b.rg || P(-3.5, b.w * 0.34)
+        add('lk_ring', at(rx, this.O.W.height(rx, rz) || b.lv + 0.4, rz, b.a + PI, 1))
+        b.ring = [rx, rz, R.lk_ring.at(-1)]
+      }
       for (let k = -4; k <= 4; k++) {
-        const [u, v] = P(30, (k / 4) * b.w * 0.62)
+        if (b.no?.includes(k)) continue
+        const [u, v] = P(b.f || 30, (k / 4) * b.w * 0.62)
         add('lk_buoy', at(u, b.lv, v, 0))
       }
-      if (b.w > 26 && !b.tower) {
-        const [u, v] = P(24, b.w * 0.2)
+      if (b.w > 26 && !b.tower && !b.nf) {
+        const [u, v] = P((b.f || 30) - 6, b.w * 0.2)
         add('lk_float', at(u, b.lv, v, b.a))
       }
       return { b, P, i }
@@ -311,7 +325,7 @@ export class Lakes {
     // The hulls live in global pools. Keep their interaction and collision
     // records alive too, even when the berth streams out during a voyage.
     for (const v of J.boats) if (v.r.i !== undefined) this.register(KIND[v[3]], v.r, v.r.i)
-    this.fleet()
+    await this.fleet()
     this.up1 = true
   }
   spot(x, z, i) {
@@ -502,7 +516,7 @@ export class Lakes {
     t.lkS = null
   }
   // ---- what moves: boats on their rounds, bathers
-  fleet() {
+  async fleet() {
     const J = this.J,
       W = this.O.W,
       mk = (k, n) => {
@@ -523,11 +537,12 @@ export class Lakes {
         this.O.scene.add(m)
         return m
       }
-    this.F = []
-    const put = (L, kinds, v0, v1, len, beam) =>
-      L.forEach((P, i) => {
+    const F = [] // known to the others (transport.js) when it is complete
+    const put = async (L, kinds, v0, v1, len, beam) => {
+      for (const [i, P] of L.entries()) {
+        if (i % 4 === 3) await this.O.pause?.()
         const w = new Loop(P)
-        this.F.push({
+        F.push({
           w,
           k: kinds,
           v: v0 + (v1 - v0) * h1(i, 3),
@@ -535,14 +550,15 @@ export class Lakes {
           y: W.water(P[0][0], P[0][1]),
           len,
           beam,
-          id: this.F.length,
+          id: F.length,
           x: 0,
           z: 0,
           a: 0,
           D: 1e9
         })
-      })
-    put(
+      }
+    }
+    await put(
       J.sail.filter((_, i) => i % 3),
       ['sail0', 'sail1'],
       2,
@@ -550,7 +566,7 @@ export class Lakes {
       9.2,
       3
     )
-    put(
+    await put(
       J.sail.filter((_, i) => i % 3 === 0),
       ['day0', 'day1'],
       1.7,
@@ -558,15 +574,18 @@ export class Lakes {
       7.4,
       2.5
     )
-    put(J.motor, ['motor'], 6, 9.5, 5.2, 2.05)
-    put(J.row, ['row'], 0.8, 1.2, 4.5, 1.5)
-    for (const f of this.F) if (!(f.y > 0)) f.y = f.w.q[1] < -560 ? 95.4 : 77.15
+    await put(J.motor, ['motor'], 6, 9.5, 5.2, 2.05)
+    await put(J.row, ['row'], 0.8, 1.2, 4.5, 1.5)
+    for (const f of F) if (!(f.y > 0)) f.y = f.w.q[1] < -560 ? 95.4 : 77.15
     const models = { sail0: 'lk_yacht', day0: 'lk_yacht2', motor: 'lk_open', row: 'boat0' }
-    for (const f of this.F) f.model = models[f.k[0]]
+    for (const f of F) f.model = models[f.k[0]]
     this.M = {}
     const n = {}
-    for (const f of this.F) for (const k of f.k) n[k] = (n[k] || 0) + 1
-    for (const k in n) this.M[k] = mk(k, n[k])
+    for (const f of F) for (const k of f.k) n[k] = (n[k] || 0) + 1
+    for (const k in n) {
+      this.M[k] = mk(k, n[k])
+      await this.O.pause?.()
+    }
     for (const k of ['lk_sw0', 'lk_sw1', 'lk_sw2']) this.M[k] = mk(k, 24)
     const NB = (this.nb = LOW ? 4 : 10),
       NS = (this.ns = 18),
@@ -590,6 +609,18 @@ export class Lakes {
     this.wk.renderOrder = 3
     this.wk.visible = false
     this.O.scene.add(this.wk)
+    this.F = F
+  }
+  held(f, S) {
+    const w = f.len * 0.33,
+      b = S.mount,
+      gap = 4 + f.len * 0.5
+    if (b && !b.land && ahead(f, b, f.len, w, b.L, b.W) < gap) return true
+    for (const o of [S.ferry, S.boat])
+      if (o?.ready && !o.manual && ahead(f, o, f.len, w, 27, 5.6) < gap + 6) return true
+    for (const o of this.F)
+      if (o.id < f.id && o.D < 900 && !o.taken && ahead(f, o, f.len, w, o.len, o.len * 0.33) < gap) return true
+    return false
   }
   folk(on, D) {
     // crews and bathers: standing people whose places are renewed each picture
@@ -684,6 +715,11 @@ export class Lakes {
         f.w.at(f.d0 + T * f.v, f)
         f.D = hypot(f.x - cam.x, f.z - cam.z)
         if (f.D > 2400) continue
+        // waits while the player's boat, the ferry, the cruise or another boat is before its bow
+        if (f.D < 900 && this.held(f, S)) {
+          f.d0 -= f.v * dt
+          f.w.at(f.d0 + T * f.v, f)
+        }
         const wx = sin(WIND) * cos(f.a) - cos(WIND) * sin(f.a),
           bob = sin(T * 1.1 + f.id) * 0.04,
           side = wx > 0 ? 1 : 0

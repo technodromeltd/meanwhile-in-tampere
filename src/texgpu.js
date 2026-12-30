@@ -52,9 +52,10 @@ const local = async (j) => {
   const f = await own
   return f.work(j)
 } // no drawing in workers: on the page
+let addr = null
 const boot = () => {
   clearTimeout(idle)
-  const u = URL.createObjectURL(new Blob([SRC], { type: 'text/javascript' })),
+  const u = (addr ||= URL.createObjectURL(new Blob([SRC], { type: 'text/javascript' }))),
     n = Math.min(
       QUAL.low ? 2 : GQ.on ? 3 : 6 /* the start waits for them; those over three go when the game runs */,
       Math.max(1, (navigator.hardwareConcurrency || 4) - 2)
@@ -69,7 +70,7 @@ const boot = () => {
       const p = done.get(e.data.id)
       done.delete(e.data.id)
       w.n--
-      e.data.err ? p[1](new Error(e.data.err)) : p[0](e.data)
+      if (p) e.data.err ? p[1](new Error(e.data.err)) : p[0](e.data)
       if (GQ.on && !w.n && ws.length > 3) {
         w.terminate()
         ws.splice(ws.indexOf(w), 1)
@@ -77,10 +78,17 @@ const boot = () => {
       feed()
       rest()
     }
+    // a worker that broke takes only its own pictures with it; the others go on with the line
     w.onerror = (e) => {
-      for (const p of done.values()) p[1](new Error('worker: ' + e.message))
-      done.clear()
-      w.n = 0
+      for (const [k, p] of done)
+        if (p[2] === w) {
+          done.delete(k)
+          p[1](new Error('worker: ' + e.message))
+        }
+      w.terminate()
+      if (ws.includes(w)) ws.splice(ws.indexOf(w), 1)
+      if (!ws.length) for (const l of line.splice(0)) l.rej(new Error('worker: ' + e.message))
+      feed()
     }
   }
 }
@@ -110,7 +118,7 @@ const feed = () => {
     for (let i = 1; i < line.length; i++) if (line[i].p < line[k].p) k = i
     const [o] = line.splice(k, 1)
     w.n++
-    done.set(o.j.id, [o.res, o.rej])
+    done.set(o.j.id, [o.res, o.rej, w])
     w.postMessage(
       o.j,
       o.j.src.filter((s) => typeof ImageBitmap !== 'undefined' && s instanceof ImageBitmap)

@@ -1,5 +1,6 @@
 import { clamp, ease, wrap } from './motion.js'
 import { catchPhase } from './parkourholds.js'
+import { button } from './screen.js'
 
 // Follow the same contact phases as the procedural rig. Nothing here changes
 // the player's facing, input yaw, physics or grip coordinates.
@@ -67,7 +68,11 @@ export class ParkourFX {
     }
     const across = pad || touch ? 'Left or right' : 'A/D'
     this.caption.textContent = stalled
-      ? across + ' + ' + key + ' to leap sideways' + (touch ? '' : (pad ? ' · L2' : ' · Ctrl') + ' to descend')
+      ? across +
+        ' + ' +
+        key +
+        ' to leap sideways' +
+        (touch ? '' : (pad ? ' · ' + button(pad, 'L2') : ' · Ctrl') + ' to descend')
       : key + ' to climb · ' + across + ' to shimmy · ' + (pad || touch ? 'Pull back' : 'S') + ' to drop'
     this.caption.classList.add('on')
     this.hints.add(id)

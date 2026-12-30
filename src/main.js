@@ -1,3 +1,6 @@
+import './steady.js'
+import { card, fault, guard, keepPlace, notice, watchCard } from './guard.js'
+import { read, readJSON, write } from './store.js'
 import { open } from './later.js'
 import * as THREE from 'three'
 import { plainShadows } from './plaindepth.js'
@@ -67,7 +70,7 @@ import { finer } from './lids.js'
 import { Ride, TRAMS } from './tramride.js'
 import { Show } from './tramshow.js'
 import { Transport } from './transport.js'
-import { Driving } from './driving.js'
+import { Driving, under } from './driving.js'
 import { Trains } from './trains.js'
 import { HallGate } from './hallgate.js'
 import { PhotoMode } from './photomode.js'
@@ -84,13 +87,22 @@ import { key } from './keyname.js'
 import { Parkour, walkInput } from './parkour.js'
 import { ParkourMap } from './parkourmap.js'
 import { ParkourFX } from './parkourfx.js'
+import { ChaseCam } from './chasecam.js'
 import { curtain } from './curtain.js'
+import { coming } from './packed.js'
 import { StartPage } from './startpage.js'
-import { initControls, helpOn, toggleHelp } from './controls.js'
+import { intro, introProgress, introEnd } from './intro/index.js'
+import { initControls, helpOn, toggleHelp, watch } from './controls.js'
+import { notch, dayText, button } from './screen.js'
+import { driving } from './motion.js'
 const $ = (s) => document.querySelector(s)
 initControls()
 const Q = new URLSearchParams(location.search),
-  prog = (v, k = 0.62) => ($('#bar i').style.width = v * k * 100 + '%'),
+  prog = (v, k = 0.62) => {
+    prog.top = Math.max(prog.top || 0, v * k)
+    $('#bar i').style.width = prog.top * 100 + '%'
+    introProgress(prog.top)
+  },
   tick = () => new Promise((r) => setTimeout(r, 0))
 // Optional test drives use the usual world streaming, vehicle and controls.
 // Explicit coordinates (e.g. after changing graphics settings) take priority.
@@ -107,12 +119,17 @@ if (driveStart) {
   Q.set('x', driveStart.x)
   Q.set('z', driveStart.z)
 }
-const renderer = new THREE.WebGLRenderer({
-  canvas: $('#c'),
-  powerPreference: 'high-performance',
-  antialias: false,
-  depth: false /* everything with a depth is drawn into pictures of its own; the screen gets the last step only */
-})
+const renderer = card(
+  () =>
+    new THREE.WebGLRenderer({
+      canvas: $('#c'),
+      powerPreference: 'high-performance',
+      antialias: false,
+      depth: false /* everything with a depth is drawn into pictures of its own; the screen gets the last step only */
+    })
+)
+let again = () => location.reload() // from the start of the game on: at the same place
+watchCard($('#c'), () => again())
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 renderer.shadowMap.autoUpdate = false
@@ -125,6 +142,7 @@ renderer.debug.checkShaderErrors = import.meta.env.DEV && !Q.has('lean') // aski
 const scene = new THREE.Scene(),
   camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.2, 16000)
 camera.rotation.order = 'YXZ'
+coming.on = (part) => prog(0.05 + 0.25 * part, 1)
 async function boot() {
   await tick()
   GQ.pump()
@@ -340,6 +358,7 @@ async function boot() {
   const far3d = new Far3D(renderer, scene, camera, W, trees3d),
     roofs = new Roofs(scene, camera, W, land)
   const solids = (W.solid = new Solids(W, scene)) // railings, furniture, trunks, cars
+  solids.rails = (x, z) => kerbs.rail(x, z)
   const trains = new Trains(renderer, scene, camera, W)
   // player avatar and car
   const pg = personGeo(),
@@ -451,6 +470,7 @@ async function boot() {
   let pr = Math.min(devicePixelRatio, QUAL.pr)
   const buf = new THREE.Vector2(),
     size = () => {
+      if (!innerWidth || !innerHeight) return // a window that is folded away has no size
       const out = Math.max(pr, Math.min(devicePixelRatio, 2)),
         g = grade.uniforms
       camera.aspect = innerWidth / innerHeight
@@ -479,7 +499,7 @@ async function boot() {
   ready.push(warm(renderer, scene, camera), warmPost(renderer, camera, comp.passes))
   const MS = 0.5,
     chart = new Chart() // the drawn map of the whole area (outer/chart.js); MS: pixels a metre of the round map
-  const found = new Set(JSON.parse(localStorage.getItem('tre-found') || '[]'))
+  const found = new Set(readJSON('tre-found', []))
   let sights = null
   // ---------------------------------------------------------------- state
   const S = {
@@ -528,6 +548,7 @@ async function boot() {
         tp(x, z, yaw, dry)
         if (!S.car.kt && S.mode === 'walk') parkMine()
       })
+    outer.stay() // on the way to a far place, but now it is this one
     freerun?.reset()
     parkourFX?.reset()
     transport?.travel()
@@ -591,12 +612,19 @@ async function boot() {
     till: 0,
     name: QUAL.low ? 'Full graphics' : 'Lighter graphics',
     go() {
-      try {
-        localStorage.setItem(LITE, QUAL.low ? '0' : '1')
-      } catch {}
+      write(LITE, QUAL.low ? '0' : '1')
+      this.again(true)
+    },
+    // the page once more, where one stands; other: with the other graphics
+    again(other) {
+      const u = this.here()
+      if (other) u.searchParams.delete('q')
+      location.replace(u)
+    },
+    // the address of this place, hour, weather and season
+    here() {
       const u = new URL(location.href),
         s = u.searchParams
-      s.delete('q')
       if (S.play) {
         for (const [k, v] of [
           ['x', S.p.x],
@@ -611,7 +639,7 @@ async function boot() {
       } else s.set('h', S.hour.toFixed(2))
       S.snow ? s.set('winter', '') : s.delete('winter')
       S.frost ? s.set('frost', '') : s.delete('frost')
-      location.replace(u)
+      return u
     },
     ask(h, ms = 8000) {
       const n = performance.now()
@@ -624,6 +652,7 @@ async function boot() {
       )
     }
   }
+  again = () => gfx.again()
   if (!TOUCH) {
     const b = $('#gfx')
     b.hidden = false
@@ -631,17 +660,42 @@ async function boot() {
     b.onclick = () => gfx.go()
   }
   const mapOn = () => $('#map').classList.contains('on')
+  // the mouse pointer: caught while one plays, free on every page that has something to click
+  const lock = () => {
+    if (S.play && !input.touch && !input.pad && !document.pointerLockElement)
+      $('#c')
+        .requestPointerLock?.()
+        ?.catch?.(() => {})
+  }
+  // what the player steers stands still while the map or the page of keys is open; whoever is carried rides on
+  const resting = () => (mapOn() || helpOn()) && !['tram', 'boat', 'park'].includes(S.mode)
+  const letGo = () => Object.keys(K).forEach((k) => (K[k] = false))
+  watch.help = (open) => {
+    letGo()
+    open ? document.exitPointerLock?.() : lock()
+    if (open && !S.play) $('#help .close').focus()
+  }
+  const PAGE = { ArrowUp: -60, ArrowDown: 60, PageUp: -400, PageDown: 400 },
+    QUIET = /^(Shift|Control|Alt|Meta|Caps|Tab|F\d)/
+  let flown = false // how to fly is told once
   const K = {},
     press = (c) => {
+      if (helpOn() && c !== 'KeyH') {
+        // the page of keys can be moved; every other key closes it and does what the page says
+        if (PAGE[c]) return $('#help').scrollBy(0, PAGE[c])
+        if (QUIET.test(c)) return
+        toggleHelp(false)
+        if (c === 'Escape') return
+      }
       if (hall.in && hall.key(c)) return // inside the market hall
       if (transport.open) return transport.key(c)
-      if (foto.press(c)) return
+      if (!mapOn() && foto.press(c)) return
       if (c === 'KeyB' && !hall.in && !$('#map').classList.contains('on')) return transport.toggle()
       if (c === 'KeyM' || (c === 'Escape' && mapOn())) {
         map.toggle()
         if (mapOn()) {
           document.exitPointerLock?.()
-          for (const k in K) K[k] = false
+          letGo()
         }
         return
       }
@@ -655,7 +709,7 @@ async function boot() {
         if (S.mode === 'tram') ride.cycle()
         else if (S.mode === 'boat') vessel().cycle()
         else if (S.mode === 'park') park.cycle()
-        else {
+        else if (S.mode !== 'fly' && S.mode !== 'lift') {
           S.cam = (S.cam + 1) % 2
           if (S.mount || trains.driver) {
             S.yaw = S.mount?.a ?? S.roof?.a ?? trains.a
@@ -666,7 +720,6 @@ async function boot() {
         }
       }
       if (c === 'KeyH') toggleHelp()
-      if (c === 'Escape' && helpOn()) toggleHelp(false)
       if (c === 'KeyF') {
         freerun.reset()
         parkourFX.reset()
@@ -677,10 +730,21 @@ async function boot() {
         }
         if (S.mode === 'fly') {
           S.mode = 'walk'
-          S.vy = 0
+          S.vy = S.speed = S.wet = 0
+          if (freerun.blocked(S.p.x, S.p.y, S.p.z)) outside() // one can fly through a house, but not land in it
         } else if (S.mode !== 'tram' && S.mode !== 'boat' && S.mode !== 'park') {
           S.mode = 'fly'
           S.p.y += 2
+          if (!flown && !input.touch && !(S.told > performance.now())) {
+            flown = true
+            toast(
+              'Flying',
+              input.pad
+                ? `${button(input.pad, 'R2')} climbs, ${button(input.pad, 'L2')} sinks, ${button(input.pad, 'R1')} is faster. ${key('F')} lands.`
+                : 'Space climbs, C sinks, Shift is faster, the mouse wheel sets the speed. F lands.',
+              6500
+            )
+          }
         }
       }
       if (c === 'KeyN') {
@@ -704,6 +768,7 @@ async function boot() {
       }
       if (c === 'KeyT' || c === 'KeyG') S.hour = (S.hour + (c === 'KeyT' ? 1 : 23)) % 24
       if (c === 'KeyL' && !TOUCH) gfx.ask()
+      if (c === 'KeyX') toast(sound.mute() ? 'Sound off' : 'Sound on', '', 1600)
       if (c === 'KeyO') assist.toggle()
       if (c === 'KeyC') dash.toggle()
       if (c === 'KeyJ') job.start()
@@ -711,33 +776,79 @@ async function boot() {
       if (c === 'KeyE') use()
     }
   addEventListener('keydown', (e) => {
-    if (e.metaKey || (e.ctrlKey && !e.code.startsWith('Control'))) return
+    // a Mac does not tell when a key is let go while Cmd is down: everything is let go when Cmd comes
+    if (e.metaKey) return letGo()
+    // Ctrl lowers from a ledge and flies down, so the keys that move must work beside it
+    if (e.ctrlKey && !e.code.startsWith('Control') && !(S.play && MOVES.test(e.code))) return
     if (!e.repeat && S.play) press(e.code)
-    if (S.play) K[e.code] = !mapOn()
+    if (S.play) K[e.code] = !mapOn() && !helpOn()
     else if (e.code === 'Escape') toggleHelp(false)
-    if (S.play && ['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault()
+    else if (
+      e.code === 'Enter' &&
+      !e.repeat &&
+      document.activeElement === document.body &&
+      !helpOn() &&
+      !$('dialog[open]') &&
+      $('#go').style.display === 'flex'
+    )
+      return $('#trip').requestSubmit()
+    // Tab would leave the picture for the bars of the browser, and then no key works
+    if (S.play && (MOVES.test(e.code) || ['Tab', 'Slash', 'Quote'].includes(e.code))) e.preventDefault()
   })
-  addEventListener('keyup', (e) => (K[e.code] = false))
-  addEventListener('blur', () => Object.keys(K).forEach((k) => (K[k] = false)))
+  const MOVES = /^(Key[WASD]|Space|Arrow.*)$/
+  addEventListener('keyup', (e) => {
+    K[e.code] = false
+    if (/^(Meta|OS)/.test(e.code)) letGo() // a Mac does not tell of keys that are let go while Cmd is down
+  })
+  addEventListener('blur', () => {
+    letGo()
+    drag = false
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return
+    letGo()
+    drag = false
+  })
+  // Ctrl + W closes the window and cannot be caught: ask first when Ctrl is held for climbing or flying down
+  addEventListener('beforeunload', (e) => {
+    if (S.play && (K.ControlLeft || K.ControlRight) && (S.mode === 'walk' || S.mode === 'fly')) e.preventDefault()
+  })
+  // the pointer is gone (Esc, another window) or the browser did not give it: say how to look around
+  const free = $('#free')
+  let lost = 0,
+    drag = false
+  document.addEventListener('pointerlockchange', () => (lost = document.pointerLockElement ? 0 : 1))
+  document.addEventListener('pointerlockerror', () => (lost = 2))
+  const pointer = () => {
+    const on = lost && !input.touch && !input.pad && !mapOn() && !helpOn() && !transport.open && !foto.on
+    free.classList.toggle('on', !!on)
+    if (on)
+      free.textContent =
+        lost > 1 ? 'Hold the mouse button and move the mouse to look around' : 'Click to look around with the mouse'
+  }
   addEventListener('mousemove', (e) => {
+    if (drag && !e.buttons) drag = false // let go outside the window
     if (document.pointerLockElement || drag) {
       S.yaw -= e.movementX * 0.0021
       S.pitch = Math.max(-1.5, Math.min(1.5, S.pitch - e.movementY * 0.0021))
       S.idle = 0
     }
   })
-  let drag = false
   $('#c').addEventListener('mousedown', () => {
     drag = true
-    if (S.play && !input.touch)
-      $('#c')
-        .requestPointerLock?.()
-        ?.catch?.(() => {})
+    toggleHelp(false)
+    lock()
   })
+  $('#c').addEventListener('contextmenu', (e) => S.play && e.preventDefault())
   addEventListener('mouseup', () => (drag = false))
-  addEventListener('wheel', (e) => {
-    S.fly = Math.max(4, Math.min(260, S.fly * (e.deltaY > 0 ? 0.9 : 1.1)))
-  })
+  addEventListener(
+    'wheel',
+    (e) => {
+      if (S.play && e.ctrlKey) e.preventDefault() // two fingers on a trackpad would enlarge the page
+      if (S.mode === 'fly' && !resting() && !foto.on) S.fly = Math.max(4, Math.min(260, S.fly * 0.9 ** notch(e)))
+    },
+    { passive: false }
+  )
   initTouch({
     K,
     S,
@@ -807,7 +918,11 @@ async function boot() {
   }
   const use = () => {
     const n = nearest()
-    if (!n) return
+    if (!n) {
+      if (driving(S) && !hall.in && Math.abs(transport.speed) > 0.85)
+        toast('Stop first', `You can get out when the vehicle stands still. ${key('Space')} brakes.`, 2600)
+      return
+    }
     if (n.t === 'hall') return hall.use(n)
     if (n.t === 'transport') return transport.use(n)
     if (n.t === 'ride') ride.use(n)
@@ -857,6 +972,7 @@ async function boot() {
       const l = M.sights.find((s) => s[0] === 'Laukontori')
       this.set(l[1], l[2] - 14, 1)
       toast('Mustamakkara run', 'Pick up hot black sausage at Laukontori, then deliver it before it goes cold.', 7000)
+      S.told = performance.now() + 7000
     },
     set(x, z, st) {
       ;[x, z] = spot(x, z)
@@ -880,10 +996,10 @@ async function boot() {
       if (!this.st) return
       const d = Math.hypot(this.x - S.p.x, this.z - S.p.z)
       if (this.st === 2) {
-        this.t -= dt
+        if (!S.rest && !transport.open) this.t -= dt // nobody can move meanwhile
         if (this.t < 0) {
-          const b = Math.max(this.n, +(localStorage.getItem('tre-best') || 0))
-          localStorage.setItem('tre-best', b)
+          const b = Math.max(this.n, +read('tre-best') || 0)
+          write('tre-best', b)
           this.st = 0
           beam.visible = false
           $('#job').textContent = ''
@@ -931,7 +1047,7 @@ async function boot() {
     net: () => people.net,
     found: (n) => {
       found.add(n)
-      localStorage.setItem('tre-found', JSON.stringify([...found]))
+      write('tre-found', JSON.stringify([...found]))
     },
     day: () => 1 - Math.min(1, Math.abs(S.hour - 13) / 9)
   }))
@@ -1084,7 +1200,12 @@ async function boot() {
       p.z += (S.mz || 0) * S.speed * dt
       body(p, dt)
       W.collide(p, 0.38, p.y)
-      if (W.inside(p.x, p.z, p.y + 0.4)) {
+      // a pier that lies low on the water stops a swimmer, and pressing against it climbs up (way); from under one the way out is free
+      const pier = (x, z) => {
+        const g = W.ground(x, z, w - 0.3)
+        return g > w + 0.15 && g > W.height(x, z) + 0.5
+      }
+      if (W.inside(p.x, p.z, p.y + 0.4) || (pier(p.x, p.z) && !pier(ox, oz))) {
         p.x = ox
         p.z = oz
       }
@@ -1125,6 +1246,13 @@ async function boot() {
       S.wet = 0
     }
   }
+  // from inside a house, where nobody can walk, to the street beside it
+  const outside = () => {
+    const p = S.p,
+      q = solids.stand(p.x, p.z, W.ground(p.x, p.z), 0.32, 0.5, 90, 60)
+    if (q) p.set(...q)
+    S.vy = 0
+  }
   const way = (dt, moved, on, w, swim) => {
     const p = S.p,
       wet = !S.snow || river(p.x, p.z) ? w - p.y : 0,
@@ -1146,12 +1274,22 @@ async function boot() {
     if (S.wet > (river(p.x, p.z) ? 5 : 25)) {
       q = S.dry && Math.hypot(S.dry[0] - p.x, S.dry[2] - p.z) < 90 ? S.dry : solids.shore(people.net, p.x, p.z)
       toast('Back on dry land', 'Somebody gave you a hand.', 2600)
+    } else if (S.held > 1 && freerun.blocked(p.x, p.y, p.z)) {
+      S.held = 0
+      outside()
     } else if (S.held > 3) {
       S.held = 0
-      let open = false
-      for (let i = 0; i < 8 && !open; i++)
-        open = solids.way(p.x, p.z, p.x + Math.sin(i * 0.785) * 0.8, p.z + Math.cos(i * 0.785) * 0.8, p.y)
-      if (!open) q = solids.stand(p.x, p.z, p.y, 0.32, 0.5, 30, 2.5)
+      let open = false,
+        deep = solid(p.x, p.z, p.y)
+      for (let i = 0; i < 8; i++) {
+        const x = p.x + Math.sin(i * 0.785) * 0.8,
+          z = p.z + Math.cos(i * 0.785) * 0.8
+        open ||= solids.way(p.x, p.z, x, z, p.y)
+        if (solid(x, z, p.y) < p.y + 0.61) deep = 0
+      }
+      if (deep > p.y + 0.61)
+        q = [p.x, deep, p.z] // the ground lies over him on all sides
+      else if (!open) q = solids.stand(p.x, p.z, p.y, 0.32, 0.5, 30, 2.5)
     }
     if (q) {
       p.set(...q)
@@ -1209,9 +1347,10 @@ async function boot() {
     else if (trains.driver) trains.eye(S, cp, third)
     else if (S.mode === 'walk') {
       const b = S.on ? Math.min(1, S.speed / 5) : 0
-      if (!S.cam) cp.set(p.x, p.y + eye + Math.abs(Math.sin(S.ph)) * 0.045 * b, p.z)
-      else third(3.4, 1.62, 0.45)
+      cp.set(p.x, p.y + eye + Math.abs(Math.sin(S.ph)) * 0.045 * b, p.z)
+      if (S.cam) chase.update(cp, dt, 3.4, 1.62, 0.45)
       roll = parkourFX.update(cp, mapOn() || transport.open ? 0 : dt)
+      if (parkourFX.distance !== undefined) S.close = false // on walls and roofs that camera finds its own place
     } else if (S.mode === 'drive') {
       if (seat.eye(cp)) roll = 0
       else if (!S.cam && crowd.cars.me?.kt?.bus)
@@ -1231,7 +1370,7 @@ async function boot() {
     else if (S.mode === 'park') park.eye(cp, dt)
     else if (S.mode === 'lift') {
       const l = S.lift
-      const lx = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0) + (input.pad ? input.x : 0)
+      const lx = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0) + (input.pad ? input.x : 0)
       S.la += lx * dt * 0.6
       S.yaw -= lx * dt * 0.6
       cp.set(l.x + Math.cos(S.la) * l.r, S.lb + l.h + 1.7, l.z + Math.sin(S.la) * l.r)
@@ -1243,7 +1382,14 @@ async function boot() {
       S.shake *= Math.exp(-dt * 7)
     }
     camera.rotation.set(
-      S.pitch + (S.mount ? transport.riding.extraPitch : S.mode === 'walk' ? parkourFX.pitch : 0),
+      S.pitch +
+        (S.mount
+          ? transport.riding.extraPitch
+          : S.mode === 'walk'
+            ? parkourFX.pitch
+            : S.mode === 'drive' && S.cam === 1
+              ? dv.flat || 0
+              : 0),
       S.yaw + (S.mode === 'walk' ? parkourFX.yaw : 0),
       S.mode === 'tram' ? ride.roll : S.mode === 'boat' ? boat.roll : roll
     )
@@ -1266,6 +1412,8 @@ async function boot() {
       camera.updateProjectionMatrix()
     }
   }
+  const chase = new ChaseCam({ S, W, solids })
+  // vehicles from outside; on foot: chasecam.js
   const third = (d, h, side) => {
     const cx = Math.cos(S.pitch),
       dx = Math.sin(S.yaw) * cx,
@@ -1279,8 +1427,9 @@ async function boot() {
     for (; k < d; k += 0.25) {
       const x = ox + dx * k,
         y = oy + dy * k,
-        z = oz + dz * k
-      if (W.ground(x, z, S.p.y + 1) > y - 0.25 || W.inside(x, z, y - 0.3) || !!W.house(x, z, y - 0.3) !== hall) break
+        z = oz + dz * k,
+        g = W.ground(x, z, S.p.y + 1)
+      if (g > y - 0.25 || under(W, x, z, y, g) || W.inside(x, z, y - 0.3) || !!W.house(x, z, y - 0.3) !== hall) break
     }
     k = Math.max(0.5, k - 0.25)
     S.td = Math.min(k, (S.td ?? k) + 0.12)
@@ -1425,6 +1574,8 @@ async function boot() {
     tp,
     toast,
     quit: () => hall.quit(),
+    closed: lock,
+    goal: () => job.st && [job.x, job.z, job.st === 1 ? 'Pick up' : 'Deliver'],
     park: parkMine
   })
   signposts(scene, W)
@@ -1435,6 +1586,7 @@ async function boot() {
     slow = 0,
     ft = 16,
     hudT = 0,
+    freeT = 0,
     orbit = 0
   // off the streets of the centre: the sight one stands at
   const atSight = () => {
@@ -1461,14 +1613,21 @@ async function boot() {
   }) // not before the cars are there, or without them
   let community = null // details that people have added to the map (src/community)
   const frame = (dt) => {
+    EYE.read()
     if (S.mode !== 'walk') {
       K.jumpTap = K.lowerTap = false
       if (S.parkour || freerun.holding) freerun.reset()
       if (parkourFX.move || parkourFX.caption?.classList.contains('on')) parkourFX.reset()
     }
     pad.update(dt)
+    S.rest = resting()
+    if ((freeT -= dt) < 0) {
+      freeT = 0.2
+      pointer()
+    }
     if (hall.frame(dt)) return
     if (foto.on) dt = foto.tick(dt) // the world stands still
+    beam.visible = !!job.st && !foto.on
     S.time += dt
     U.uTime.value = S.time
     if (S.play) S.hour = (S.hour + dt / 150) % 24
@@ -1482,12 +1641,7 @@ async function boot() {
     U.uWet.value = S.snow ? 0 : damp
     U.uRain.value = S.snow ? 0 : wet
     U.uWind.value = 0.6 + cloud * 0.9
-    if (
-      S.play &&
-      !foto.on &&
-      !transport.open &&
-      !(mapOn() && (S.mode === 'walk' || S.mode === 'drive' || S.mode === 'fly'))
-    ) {
+    if (S.play && !foto.on && !transport.open && !S.rest) {
       if (S.mount) transport.riding.step(dt)
       else if (trains.driver) trains.drive(dt, S, K, input)
       else if (S.mode === 'walk') walk(dt)
@@ -1496,10 +1650,10 @@ async function boot() {
       else if (S.mode === 'boat') vessel().walk(dt)
       else if (S.mode === 'fly') {
         const ip = input.pad ? 1 : 0,
-          f = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0) - ip * input.y,
-          s = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0) + ip * input.x,
-          u = (K.Space ? 1 : 0) - (K.KeyC || K.ControlLeft ? 1 : 0) + ip * (input.th || 0),
-          v = S.fly * (K.ShiftLeft ? 4 : 1) * dt
+          f = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0) - ip * input.y,
+          s = (K.KeyD || K.ArrowRight ? 1 : 0) - (K.KeyA || K.ArrowLeft ? 1 : 0) + ip * input.x,
+          u = (K.Space ? 1 : 0) - (K.KeyC || K.ControlLeft || K.ControlRight ? 1 : 0) + ip * (input.th || 0),
+          v = S.fly * (K.ShiftLeft || K.ShiftRight ? 4 : 1) * dt
         tmp.set(s, 0, -f).applyEuler(camera.rotation)
         S.p.addScaledVector(tmp, v)
         S.p.y += u * v
@@ -1531,7 +1685,7 @@ async function boot() {
     if (foto.on) foto.cam()
     else if (S.play || veil || Q.has('x')) cam(dt)
     else {
-      orbit += dt * 0.025
+      orbit += dt * 0.025 * Math.min(1, Math.max(0, performance.now() - intro.ended - 1500) / 3000) // still while the model of the loading screen fades (intro)
       const a = -0.75 + Math.sin(orbit) * 0.5
       camera.position.set(40 + Math.sin(a) * 330, 178, 60 + Math.cos(a) * 420)
       camera.lookAt(-20, 96, -190)
@@ -1575,7 +1729,7 @@ async function boot() {
       o.visible = d < o.userData.d
       if (l) ((o.geometry = l[d > 45 ? 1 : 0]), (o.castShadow = d < 130))
     }
-    av.visible = S.mode === 'walk' && S.cam === 1 && S.play && crowd.folk.state === 'none'
+    av.visible = S.mode === 'walk' && S.cam === 1 && !S.close && S.play && crowd.folk.state === 'none'
     /* only when the real people cannot be had */ if (av.visible) {
       const m = new THREE.Matrix4().compose(S.p, q0.setFromAxisAngle(up, S.face ?? S.yaw), one)
       av.setMatrixAt(0, m)
@@ -1636,8 +1790,7 @@ async function boot() {
       const h = Math.floor(S.hour),
         m = Math.floor((S.hour % 1) * 60)
       $('#clock b').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-      $('#clock span').textContent =
-        `${S.snow ? '14 February' : S.frost ? '11 October' : '15 July'}, ${['clear', 'overcast', S.snow ? 'snow' : 'rain'][S.weather]}`
+      $('#clock span').textContent = `${dayText(S)}, ${['clear', 'overcast', S.snow ? 'snow' : 'rain'][S.weather]}`
       const n = nearest(),
         e = $('#prompt')
       e.classList.toggle('on', !!n)
@@ -1772,6 +1925,8 @@ async function boot() {
   if (Q.has('x')) await outer.reach(S.p.x, S.p.z, 12000, true)
   veil = false
   prog(1, 1)
+  frame(0) // the city stands behind the model before that fades
+  introEnd()
   $('#start').classList.remove('load')
   $('#bar').style.display = 'none'
   $('#go').style.display = 'flex'
@@ -1814,11 +1969,9 @@ async function boot() {
       sound.start()
     } catch (e) {
       console.warn('no sound', e)
+      sound.x = null // half of it would throw in every picture
     }
-    if (!input.touch && !input.pad)
-      $('#c')
-        .requestPointerLock?.()
-        ?.catch?.(() => {})
+    lock()
   }
   $('#trip').onsubmit = (e) => {
     e.preventDefault()
@@ -1868,9 +2021,53 @@ async function boot() {
     const dt = Math.min(0.05, (n - last) / 1000)
     ft += (n - last - ft) * 0.05
     last = n
-    if (!window.__hold) frame(dt)
+    if (!window.__hold && !renderer.getContext().isContextLost())
+      try {
+        frame(dt)
+      } catch (e) {
+        fault('frame', e)
+      } finally {
+        placed()
+      }
     pace?.done(n)
   }
+  // what can be left out of a picture when it fails (guard.js)
+  for (const [n, o, k] of [
+    ['traffic', traffic],
+    ['people', people],
+    ['job', job],
+    ['boat', boat],
+    ['ferry', ferry],
+    ['park', park],
+    ['tour', tour],
+    ['theatre', stage],
+    ['dashcam', dash, 'view'],
+    ['crash', crash, 'view'],
+    ['seat', seat],
+    ['outer', outer],
+    ['ground maps', W.maps],
+    ['kerbs', kerbs],
+    ['marks', marks],
+    ['landmarks', land],
+    ['fronts', facades],
+    ['trees', trees3d],
+    ['plants', flora],
+    ['furniture', props3d],
+    ['river', river3d],
+    ['far land', far3d],
+    ['trains', trains],
+    ['roofs', roofs],
+    ['crowd', crowd],
+    ['damage', wreck],
+    ['splashes', splash],
+    ['sound', sound],
+    ['sights', sights, 'look']
+  ])
+    guard(n, o, k)
+  const placed = keepPlace(S, (at) => {
+    dv.reset()
+    tp(at.x, at.z, at.yaw)
+  })
   GQ.on = true
   fresh.on = true
   loop()
@@ -1889,7 +2086,7 @@ async function boot() {
     }
     chk()
     setInterval(chk, 30000)
-    $('#upd').onclick = () => location.reload()
+    $('#upd').onclick = () => location.replace(gfx.here())
   }
   import('./community/index.js')
     .then(({ Community }) => {
@@ -1972,4 +2169,13 @@ async function boot() {
 boot().catch((e) => {
   console.error(e)
   $('#msg').textContent = 'Could not start: ' + e.message
+  if (renderer.getContext().isContextLost()) return // watchCard has said so
+  notice(
+    'The city could not be loaded',
+    navigator.onLine === false
+      ? 'There is no connection to the network.'
+      : 'Something was missing on the way. What has arrived already will not be loaded again.',
+    'Try again',
+    () => location.reload()
+  )
 })

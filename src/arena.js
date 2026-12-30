@@ -29,6 +29,7 @@ import { Match, SPOTS, GOAL_X } from './hockey.js'
 import { loadBodies, pose, glyphs, MAN_V, MAN_F, NB, ROWS } from './hockeyman.js'
 import { Stand, CARD_V, CARD_F } from './arenacrowd.js'
 import { ArenaSound } from './arenasound.js'
+import { key, pad } from './keyname.js'
 import { CABL } from './people3d.js'
 import { U } from './shared.js'
 
@@ -748,6 +749,8 @@ export class Arena {
       p = at(DOOR_S, HALL.d1 - 1.3)
     this.lp = { x: p.x, z: p.z }
     this.view = 'walk'
+    this.tv = 0
+    this.fy = undefined
     S.yaw = this.toYaw(-p.nx, -p.nz)
     S.pitch = 0
     S.speed = 0
@@ -1085,7 +1088,7 @@ export class Arena {
     this.toast(
       `You skate for ${t ? 'Ilves' : 'Tappara'}`,
       me
-        ? 'Left stick skates, R2 is full speed, A shoots (hold for a slap shot), Y passes, X changes the camera. Come back to the gate between the benches to leave.'
+        ? `Left stick skates, ${pad('R2')} is full speed, ${pad('A')} shoots (hold for a slap shot), ${pad('Y')} passes, ${pad('X')} changes the camera. Come back to the gate between the benches to leave.`
         : 'W A S D skates, Shift is full speed, Space or the mouse button shoots (hold for a slap shot), E passes, V changes the camera. Come back to the gate between the benches to leave.',
       11000
     )
@@ -1223,7 +1226,7 @@ export class Arena {
         this.told = 1
         this.toast(
           'Your seat',
-          `${this.input.pad ? 'X' : 'V'} shows the television picture, ${this.input.pad ? 'Y' : 'E'} stands up${this.input.pad ? '' : ', hold Shift to look closer'}.`,
+          `${key('V')} shows the television picture, ${key('E')} stands up${this.input.pad ? '' : ', hold Shift to look closer'}.`,
           6500
         )
       }

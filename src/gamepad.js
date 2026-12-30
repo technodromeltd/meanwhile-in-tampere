@@ -2,33 +2,32 @@ import { showControls, helpOn, toggleHelp } from './controls.js'
 import { input } from './touch.js'
 import { driving } from './motion.js'
 import { feel } from './driving.js'
+import { button } from './screen.js'
 // Game controllers. R2 accelerates, L2 brakes and then reverses, both by how far they are pressed.
 // input.pad holds the name of the "use" button while a controller is in use, so prompts can show it.
 const $ = (s) => document.querySelector(s),
   DEAD = 0.14
-const list = (ps) => {
-  const [a, b, x, y] = ps ? ['✕', '○', '□', '△'] : ['A', 'B', 'X', 'Y']
-  return [
+const list = (p) =>
+  [
     ['R2', 'accelerate, run'],
     ['L2', 'lower from ledge, brake'],
     ['Left stick', 'move or steer'],
     ['Right stick', 'look'],
-    [a, 'jump or handbrake'],
-    [y, 'drive, ride, take lift'],
-    ['L3', 'vehicles or take controls'],
-    [x, 'change camera'],
-    ['L1', 'fly (R2 up, L2 down)'],
+    ['A', 'jump or handbrake'],
+    ['Y', 'drive, ride, take lift'],
+    ['L3', 'vehicles or take controls (press the left stick)'],
+    ['X', 'change camera'],
+    ['L1', `fly (${button(p, 'R2')} up, ${button(p, 'L2')} down)`],
     ['R1', 'handbrake, fast flight'],
-    [ps ? 'Share' : 'View', 'map and travel'],
+    ['Share', 'map and travel'],
     ['D-pad ↑', 'time forward'],
     ['D-pad ←', 'weather'],
-    ['D-pad →', 'summer or winter'],
+    ['D-pad →', 'next season'],
     ['D-pad ↓', 'delivery job'],
-    [b, 'city walk, 10 sights'],
+    ['B', 'city walk, 10 sights'],
     ['R3', 'photo mode (press the right stick)'],
-    [ps ? 'Options' : 'Menu', 'show buttons']
-  ]
-}
+    ['Options', 'show buttons']
+  ].map(([n, t]) => [button(p, n), t])
 const stick = (x = 0, y = 0) => {
   const l = Math.hypot(x, y)
   if (l < DEAD) return [0, 0]
@@ -115,22 +114,28 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
     input.th = 0
     moving = run = false
   }
+  // all lists of keys follow what the player has in his hands now: these buttons, or the keyboard again
+  const names = (on) => {
+    const q = list(id)
+    showControls(on && q, on ? [5, 6, 10, 17].map((i) => q[i]) : [])
+    if (on) play.dataset.pad = button(id, 'A')
+    else delete play.dataset.pad
+  }
   const show = (g) => {
-    const ps = /054c|dualsense|dualshock|playstation/i.test(g.id),
-      q = list(ps)
-    id = ps ? '△' : 'Y'
-    showControls(q)
-    play.dataset.pad = ps ? '✕' : 'A'
-    toast('Controller connected', 'R2 accelerates and L2 brakes. Press Menu to see all buttons.')
+    id = /054c|dualsense|dualshock|playstation/i.test(g.id) ? '△' : 'Y'
+    names(true)
+    toast(
+      'Controller connected',
+      `${button(id, 'R2')} accelerates and ${button(id, 'L2')} brakes. ${button(id, 'Options')} shows all buttons.`
+    )
   }
   const gone = () => {
     free()
     prev = null
     input.pad = ''
     S.map?.pad({ l: [0, 0], r: [0, 0], l2: 0, r2: 0 }, () => false, 0, '', press)
-    showControls()
-    delete play.dataset.pad
-    toast('Controller disconnected', '')
+    names(false)
+    toast('Controller disconnected', 'Keyboard and mouse work as before.')
   }
   for (const n of ['keydown', 'pointerdown'])
     addEventListener(
@@ -139,6 +144,7 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
         if (input.pad) {
           free()
           input.pad = ''
+          names(false)
         }
       },
       true
@@ -170,10 +176,26 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
     } // the press that wakes the controller does nothing else
     const hit = (n) => b[n] && !prev[n],
       any = p.l[0] || p.l[1] || p.r[0] || p.r[1] || p.l2 || p.r2 || Object.values(b).some(Boolean)
-    if (any) input.pad = id
+    if (any && !input.pad) {
+      input.pad = id
+      names(true)
+    }
+    // a page of text over the game or the start page: read it, close it, nothing else
+    const credits = $('dialog[open]')
+    if (credits || helpOn()) {
+      free()
+      const page = credits?.querySelector('.body') || $('#help')
+      page.scrollTop += ((b.down ? 1 : 0) - (b.up ? 1 : 0) + p.l[1] + p.r[1]) * dt * 900
+      if (['a', 'b', 'y', 'menu'].some(hit)) credits ? credits.close() : toggleHelp(false)
+      prev = b
+      return
+    }
     if (!S.play) {
-      if ((hit('a') || hit('menu')) && $('#go').style.display === 'flex') play.click()
-      else S.startPage?.pad((n) => +!!hit(n))
+      if ($('#go').style.display === 'flex') {
+        if (hit('a')) play.click()
+        else if (hit('menu')) toggleHelp(true)
+        else S.startPage?.pad((n) => +!!hit(n))
+      }
       prev = b
       return
     }
@@ -247,7 +269,7 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
       ['down', 'KeyJ']
     ])
       if (hit(n)) press(c)
-    if (hit('b')) helpOn() ? toggleHelp(false) : press('KeyK')
+    if (hit('b')) press('KeyK')
     if (hit('r3')) press('KeyP')
     const s = S.shake || 0
     if (s > shake + 0.04 && !car) feel.kick(Math.min(1, s * 2), 0.4, 0.17)

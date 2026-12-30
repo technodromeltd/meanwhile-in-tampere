@@ -1,4 +1,5 @@
 // The worker of the outer world. O.work('part.name', ...args) (pool.js) runs the function `name` that <part>.work.js exports.
+import '../steady.js'
 import * as tile from './tile.work.js'
 import * as houses from './houses.work.js'
 import * as trees from './trees.work.js'

@@ -102,6 +102,10 @@ export class People {
         no.add(c)
         continue
       }
+      if (!c.in && W.inside(c.x, c.z, c.y + 0.5)) {
+        no.add(c) // his house came after him
+        continue
+      }
       if (!c.dy) c.y = W.ground(c.x, c.z, c.y + 0.6)
     }
     if (no.size) {

@@ -2,30 +2,32 @@
 // It runs by itself in summer; the player gets on at either pier, walks about on deck as on the harbour cruise (boatride.js) and gets off where it lies.
 import { BoatTrip, SHIP_L, SHIP_B, SHIP_F, SHIP_Y } from './boatride.js'
 import { key } from './keyname.js'
+import { giveWay } from './berth.js'
 import { kit } from './places.js'
 const { min, max, abs, hypot, sqrt, floor, sin, cos, PI } = Math,
   cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v),
   wrap = (a) => a - Math.round(a / (2 * PI)) * 2 * PI
-// out of the berth, the river, the lake; the middle of the lake comes from the search for deep water of tools/lakes.py
+// out of the berth, the river, the lake; the middle of the lake comes from the search for deep water of tools/lakes.py.
+// In the narrow water between the harbour and the lake both boats keep to the right, out along the western side, home along the eastern
 const GO = [
   [0, 392.5],
-  [3.3, 417],
-  [5.5, 434],
-  [2, 452],
-  [-8, 470],
-  [-24, 487],
-  [-49, 511],
-  [-80, 535],
-  [-105, 550],
-  [-134, 561],
-  [-163, 575],
-  [-187, 597],
-  [-203, 627],
-  [-213, 667],
-  [-224, 717],
-  [-229, 770],
-  [-226, 830],
-  [-219, 900],
+  [2.4, 411],
+  [2.6, 425],
+  [0, 441],
+  [-7, 457],
+  [-20, 476],
+  [-51.9, 505.6],
+  [-78.6, 528.3],
+  [-107, 544.9],
+  [-135.7, 555.8],
+  [-165.5, 569.3],
+  [-190.6, 593.3],
+  [-207.2, 625.5],
+  [-217.4, 666],
+  [-228.5, 716.4],
+  [-232.5, 769.9],
+  [-231.5, 830.3],
+  [-225.5, 890.4],
   [-224, 965],
   [-252, 1025],
   [-318, 1072],
@@ -43,10 +45,10 @@ const GO = [
   [-3120, 1548],
   [-3210, 1596],
   [-3266, 1612],
-  [-3296, 1611],
-  [-3313, 1600],
-  [-3319, 1588],
-  [-3319.2, 1578],
+  [-3295, 1612],
+  [-3311, 1601],
+  [-3317, 1589],
+  [-3318.2, 1578],
   [-3317.8, 1567]
 ]
 const HOME = [
@@ -71,19 +73,19 @@ const HOME = [
   [-450, 1060],
   [-340, 1036],
   [-268, 990],
-  [-244, 930],
-  [-242, 870],
-  [-241, 810],
-  [-240, 760],
-  [-234, 715],
-  [-223, 664],
-  [-212, 624],
-  [-195, 594],
-  [-167, 571],
-  [-136, 557],
-  [-107, 545],
-  [-83, 530],
-  [-58, 508],
+  [-232, 945],
+  [-216.5, 889.6],
+  [-222.5, 829.7],
+  [-223.5, 770.1],
+  [-219.5, 717.6],
+  [-208.6, 668],
+  [-198.8, 628.5],
+  [-183.4, 598.7],
+  [-160.5, 576.7],
+  [-132.3, 564.2],
+  [-103, 553.1],
+  [-73.4, 535.7],
+  [-46.1, 512.4],
   [-42, 480],
   [-36, 455],
   [-34, 436],
@@ -285,6 +287,10 @@ export class Ferry extends BoatTrip {
       let vm = this.vm[min(this.n, floor(this.d))]
       for (let k = 8; k < 60; k += 8) vm = min(vm, sqrt(this.vm[min(this.n, floor(this.d) + k)] ** 2 + 2 * 0.16 * k))
       vm = min(vm, sqrt(2 * 0.12 * max(0, end)) + 0.08)
+      // waits for the harbour cruise, but not for ever
+      const held = b && !b.manual && b.st === 'sail' ? giveWay(this, b) : 1e9
+      this.held = held < 0.5 ? (this.held || 0) + dt : max(0, (this.held || 0) - dt)
+      if (this.held < 40) vm = min(vm, held)
       if (this.pause > 0) {
         this.pause -= dt
         vm = 0

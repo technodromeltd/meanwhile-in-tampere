@@ -1,5 +1,6 @@
 // Runs in the workers of the outer world (work.js): one tile file -> everything the page needs, ready for the graphics card.
 // Container 'OTL1': u32 n, n x {tag, offset, bytes, bytes unpacked or 0 = stored plainly}; the sections are listed in v20/CONTRACT.md
+import { gone, mend, nodes, roof } from './mend.js'
 const unz = async (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 export async function sections(buf) {
   const D = new DataView(buf),
@@ -102,7 +103,7 @@ function mesh(H, st, side = []) {
     }
   return { P, N, lo, hi }
 }
-function ground(b, ti = 99, tj = 99, bed = null) {
+function ground(b, ti = 99, tj = 99, bed = null, m = null) {
   const D = new DataView(b),
     H = new Uint16Array(b.slice(0, 8978)),
     nl = D.getUint8(8978)
@@ -126,7 +127,8 @@ function ground(b, ti = 99, tj = 99, bed = null) {
       D.getUint8(o + 10) / 255,
       D.getUint8(o + 11) / 255,
       D.getUint8(o + 12) / 255,
-      D.getUint8(o + 13) / 255
+      D.getUint8(o + 13) / 255,
+      D.getUint8(o + 8) & 127
     ])
   if (bed && nl)
     for (let q = 0; q < bed.length; q += 2) {
@@ -160,8 +162,9 @@ function ground(b, ti = 99, tj = 99, bed = null) {
           v < 64 &&
           !Q.some((r) => !r[5] && r[0] <= u * 4 && r[2] >= u * 4 + 4 && r[1] <= v * 4 && r[3] >= v * 4 + 4)
         )
-          Q.push([u * 4, v * 4, u * 4 + 4, v * 4 + 4, wy[k], 0, 0, 0, 0, 0])
+          Q.push([u * 4, v * 4, u * 4 + 4, v * 4 + 4, wy[k], 0, 0, 0, 0, 0, k])
     }
+  nodes(m, H)
   return {
     H,
     wy,
@@ -174,8 +177,59 @@ function ground(b, ti = 99, tj = 99, bed = null) {
         tj === -1 && ti >= 0 && ti < 15
       ])
     ),
-    W: sheets(H, Q)
+    W: sheets(H, apart(Q, wl))
   }
+}
+// Lake sheets that lie on each other or do not end on the 4 m grid. Of several sheets over one place only that of the lake which the nodes name stays (two sheets a few centimetres apart are a dark, flickering
+// strip), and a sheet that ends between two nodes is cut at the grid: sheets() gives a depth only to whole cells, and the rest was a hard-edged patch of deep water in a shallow pond.
+export function apart(Q, wl) {
+  const L = Q.filter((q) => !q[5] && !(q[6] + q[7] + q[8] + q[9])),
+    N = 128,
+    own = new Uint16Array(N * N),
+    at = (v) => Math.max(0, Math.min(N, Math.round(v / 2))),
+    says = (i, j, k) => (wl[(j >> 1) * 65 + (i >> 1)] === k) + (wl[((j + 1) >> 1) * 65 + ((i + 1) >> 1)] === k)
+  let odd = L.some((q) => q[0] % 4 || q[1] % 4 || q[2] % 4 || q[3] % 4)
+  L.forEach((q, n) => {
+    for (let j = at(q[1]); j < at(q[3]); j++)
+      for (let i = at(q[0]); i < at(q[2]); i++) {
+        const o = own[j * N + i]
+        if (o) odd = true
+        if (!o || says(i, j, q[10]) > says(i, j, L[o - 1][10])) own[j * N + i] = n + 1
+      }
+  })
+  if (!odd) return Q
+  const R = Q.filter((q) => !L.includes(q))
+  L.forEach((q, n) => {
+    const a = at(q[0]),
+      b = at(q[1]),
+      c = at(q[2]),
+      d = at(q[3]),
+      mine = (i0, j0, i1, j1) => {
+        for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) if (own[j * N + i] !== n + 1) return false
+        return true
+      },
+      put = (i0, j0, i1, j1) => R.push([i0 * 2, j0 * 2, i1 * 2, j1 * 2, q[4], 0, 0, 0, 0, 0, q[10]])
+    // the whole cells in the middle stay one sheet where nobody else is
+    const A = a + (a & 1),
+      B = b + (b & 1),
+      C = c - (c & 1),
+      D = d - (d & 1),
+      all = C > A && D > B && mine(A, B, C, D)
+    if (all) put(A, B, C, D)
+    for (let j = b & ~1; j < d; j += 2)
+      for (let i = a & ~1; i < c; i += 2) {
+        if (all && i >= A && i < C && j >= B && j < D) continue
+        const i0 = Math.max(a, i),
+          j0 = Math.max(b, j),
+          i1 = Math.min(c, i + 2),
+          j1 = Math.min(d, j + 2)
+        if (mine(i0, j0, i1, j1)) put(i0, j0, i1, j1)
+        else
+          for (let v = j0; v < j1; v++)
+            for (let u = i0; u < i1; u++) if (mine(u, v, u + 1, v + 1)) put(u, v, u + 1, v + 1)
+      }
+  })
+  return R
 }
 // Water sheets [x0, z0, x1, z1 (metres from the corner), level, river, foam NW NE SW SE]. A lake becomes cells of 4 m where it is less than 3 m deep; there aF.x = (depth - 3) / 3, below 0: water.js lets the bed through. The cells are cut like the ground, so the depth is exact everywhere
 function sheets(H, Q) {
@@ -184,8 +238,20 @@ function sheets(H, Q) {
   if (!Q.length) return null
   for (const q of Q) {
     const [x0, z0, x1, z1, y, r] = q
-    if (r || q[6] + q[7] + q[8] + q[9] > 0 || x0 % 4 || z0 % 4 || x1 % 4 || z1 % 4) {
+    if (r || q[6] + q[7] + q[8] + q[9] > 0) {
       R.push(q)
+      continue
+    }
+    if (x0 % 4 || z0 % 4 || x1 % 4 || z1 % 4) {
+      // a piece of a cell, from apart()
+      const e = [
+        y - high(H, x0 - 128, z0 - 128),
+        y - high(H, x1 - 128, z0 - 128),
+        y - high(H, x0 - 128, z1 - 128),
+        y - high(H, x1 - 128, z1 - 128)
+      ]
+      if (Math.max(...e) >= -0.4)
+        R.push([x0, z0, x1, z1, y, 0, ...e.map((v) => Math.max(-1.6, Math.min(0, (v - 3) / 3)))])
       continue
     }
     const a = x0 / 4,
@@ -275,7 +341,8 @@ function sheets(H, Q) {
   return { V, N, I, lo, hi }
 }
 // records of world.bin (32 bytes: position, normal, uv, aD, aC) with x, z from the middle of the tile -> one buffer for each attribute; pieces of ground (kind 21, aD.y = 1) go apart and get the ground's own material
-function build(b, H) {
+// decks: the planes of the square; out(P, a, b, c, kind): does a triangle stay out (mend.js)
+function build(b, H, decks = [], out = null) {
   const D = new DataView(b),
     nv = D.getUint32(0, true),
     ni = D.getUint32(4, true)
@@ -304,10 +371,25 @@ function build(b, H) {
       A8[v * 4] = Math.max(0, Math.min(255, Math.round((f[i + 1] - high(H, f[i], f[i + 2])) * 10)))
   }
   const I = [],
-    J = []
+    J = [],
+    C8 = new Uint8Array(C.buffer),
+    // the street, paving and grass over an underpass look like the ground beside them
+    top = (q, v) => {
+      if (decks.length === 0 || N8[v + 1] < 60) return false
+      const c = C8[v]
+      if (!(A8[v + 2] === 10 && !A8[v + 3] && c === 104) && !(A8[v + 2] === 5 && (c === 126 || c === 78))) return false
+      const e = [0, 1, 2].map((k) => I0[q + k] * 3)
+      return roof(
+        decks,
+        e.map((o) => P[o]),
+        e.map((o) => P[o + 1]),
+        e.map((o) => P[o + 2])
+      )
+    }
   for (let q = 0; q < ni; q += 3) {
     const v = I0[q] * 4
-    ;(A8[v + 2] === 21 && A8[v + 1] === 1 ? J : I).push(I0[q], I0[q + 1], I0[q + 2])
+    if (out?.(P, I0[q], I0[q + 1], I0[q + 2], A8[v + 2])) continue
+    ;((A8[v + 2] === 21 && A8[v + 1] === 1) || top(q, v) ? J : I).push(I0[q], I0[q + 1], I0[q + 2])
   }
   const ball = (Q) => {
     const lo = [1e9, 1e9, 1e9],
@@ -461,18 +543,52 @@ function unfloat(b, meta, ti, tj) {
     b.I = new b.I.constructor(I)
   }
 }
-export async function open(url, bed = null) {
+// the railings of a square, solid once it stands (things.js): [x, z, y, x, z, y, height, ...]; each of them has two leaves
+export function bars(b, ox, oz) {
+  const D = new Uint8Array(b.D),
+    P = b.P,
+    seen = new Set(),
+    out = []
+  for (let q = 0; q < b.I.length; q += 3) {
+    const v = b.I[q]
+    if (D[v * 4 + 2] !== 9 || v % 4) continue
+    const p = [P[v * 3] + ox, P[v * 3 + 2] + oz, P[v * 3 + 1], P[v * 3 + 3] + ox, P[v * 3 + 5] + oz, P[v * 3 + 4]],
+      k = ((p[0] + p[3]) * 20) | 0,
+      l = ((p[1] + p[4]) * 20) | 0,
+      id = k + ',' + l + ',' + ((p[2] + p[5]) | 0)
+    if (seen.has(id) || Math.hypot(p[3] - p[0], p[4] - p[1]) < 0.1) continue
+    seen.add(id)
+    out.push(...p, P[v * 3 + 7] - p[5])
+  }
+  return new Float32Array(out)
+}
+export async function open(url, bed = null, fix = null) {
   const r = await fetch(url)
   if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error(url + ' ' + r.status)
   const sec = await sections(await r.arrayBuffer()),
     m = /(-?\d+)_(-?\d+)\.tile/.exec(url) || [],
-    g = ground(sec.GRND, +(m[1] ?? 99), +(m[2] ?? 99), bed),
+    g = ground(sec.GRND, +(m[1] ?? 99), +(m[2] ?? 99), bed, fix),
     meta = sec.META ? JSON.parse(new TextDecoder().decode(sec.META)) : {},
     life = sec.LIFE ? lifeTile(sec.LIFE) : {},
-    b = sec.BULD ? build(sec.BULD, g.H) : null
+    ox = -1728 + +(m[1] ?? 99) * 256,
+    oz = -1504 + +(m[2] ?? 99) * 256,
+    B = mend(fix, meta, sec.BULD, ox, oz),
+    b = B
+      ? build(
+          B,
+          g.H,
+          (meta.decks || []).map((p) => [
+            p[0],
+            p[1],
+            p[2] + p[0] * ox + p[1] * oz,
+            ...p.slice(3).map((v, i) => v - (i & 1 ? oz : ox))
+          ]),
+          gone(fix, ox, oz)
+        )
+      : null
   unfloat(b, meta, +(m[1] ?? 99), +(m[2] ?? 99))
   for (const k of ['GRND', 'META', 'LIFE', 'BULD']) delete sec[k]
-  return { sec, meta, life, g, b }
+  return { sec, meta, life, g, b, bars: b && bars(b, ox, oz) }
 }
 // open water without a file: one level, the bed 5 m below
 export function lake(y) {

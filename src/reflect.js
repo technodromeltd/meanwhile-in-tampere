@@ -17,6 +17,8 @@ export class Reflect {
       magFilter: THREE.LinearFilter,
       depthBuffer: false
     })
+    // The middle of a point of this half-size picture is the corner of four points of the big one. Reading the depth there gave one or the other by chance: on a lake from above
+    // metres too near, so the water mirrored itself in dark patches with straight edges. On one surface the four are averaged (exact on a plane), at an edge one of them is taken
     this.m = new THREE.ShaderMaterial({
       depthTest: false,
       depthWrite: false,
@@ -24,7 +26,7 @@ export class Reflect {
       uniforms: { tC: { value: null }, tZ: { value: null }, n: { value: 0.2 }, f: { value: 16000 } },
       vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:
-        'uniform sampler2D tC,tZ; uniform float n,f; varying vec2 v; void main(){ float z=texture2D(tZ,v).r*2.-1.; float d=2.*n*f/(f+n-z*(f-n)); gl_FragColor=vec4(min(texture2D(tC,v).rgb,vec3(40.)),min(d,60000.)); }'
+        'uniform sampler2D tC,tZ; uniform float n,f; varying vec2 v; float D(float z){ return 2.*n*f/(f+n-(z*2.-1.)*(f-n)); } void main(){ ivec2 m=textureSize(tZ,0)-1,i=clamp(ivec2(floor(v*vec2(m+1)-.5)),ivec2(0),m),j=min(i+1,m); float a=texelFetch(tZ,i,0).r,b=texelFetch(tZ,j,0).r,c=texelFetch(tZ,ivec2(i.x,j.y),0).r,e=texelFetch(tZ,ivec2(j.x,i.y),0).r,d=D(a),l=D(min(min(a,b),min(c,e))),h=D(max(max(a,b),max(c,e))); if(h-l<.12*l) d=D((a+b+c+e)*.25); gl_FragColor=vec4(min(texture2D(tC,v).rgb,vec3(40.)),min(d,60000.)); }'
     })
     this.q = new FullScreenQuad(this.m)
     this.pv = new THREE.Matrix4()
@@ -61,14 +63,15 @@ export const ssrFD = `uniform sampler2D tPrev; uniform mat4 uPV; uniform float u
 // at the edge of a thin thing the smoothed distance is a mix of near and far where nothing is: only trust it where the exact texel agrees
 bool ssrOk(vec2 u,float d,float w0){ float z=texelFetch(tPrev,ivec2(u*vec2(textureSize(tPrev,0))),0).a; return z>w0&&abs(z-d)<.06*d+.25; }
 // w0: how far the mirror itself is. A mirrored ray leads away from the eye, so whatever stands nearer than that (a chair in front of the lake) is not in the reflection
-vec4 ssr(vec3 p,vec3 r){ if(uSSR<.5||r.y<.0) return vec4(0.); float w0=(uPV*vec4(p,1.)).w*.985-.12; float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float t=.6+jt*.8,st=.9; 
+vec4 ssr(vec3 p,vec3 r){ if(uSSR<.5||r.y<.0) return vec4(0.); float w0=(uPV*vec4(p,1.)).w*.985-.12; float jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float t=.6+jt*.8+w0*.003,st=.9; 
  for(int i=0;i<34;i++){ vec3 q=p+r*t; vec4 c=uPV*vec4(q,1.); if(c.w<.3) break; vec2 u=c.xy/c.w*.5+.5; if(u.x<0.||u.x>1.||u.y>1.||u.y<0.) break; float d=texture2D(tPrev,u).a; float e=c.w-d;
   if(e>0.&&e<st*2.2+1.+c.w*.02&&ssrOk(u,d,w0)){ float a=t-st,b=t; for(int k=0;k<4;k++){ float m=(a+b)*.5; c=uPV*vec4(p+r*m,1.); u=c.xy/c.w*.5+.5; if(c.w>texture2D(tPrev,u).a) b=m; else a=m; } 
    vec2 ed=smoothstep(vec2(0.),vec2(.08),u)*smoothstep(vec2(1.),vec2(.92),u); vec4 T_=texture2D(tPrev,u); if(ssrOk(u,T_.a,w0)){ ssrT=b; return vec4(T_.rgb,ed.x*ed.y); } }
   st=min(st*1.17,60.); t+=st; } return vec4(0.); }`
 // open water: the way of the ray is found on a flat mirror, so neighbouring points agree on what they hit, and the waves then only move the place in the picture they show,
 // drawn out up and down by sp, the slopes too small to see. Banks, houses and chimneys stay whole and end in long soft streaks instead of single points
-export const ssrSoftFD = `vec4 ssrSoft(vec3 p,vec3 V,vec3 r,float sp){ if(uSSR<.5) return vec4(0.); vec3 f=vec3(V.x,abs(V.y)+.002,V.z); ssrT=140.; vec4 h=ssr(p,f); if(h.a<.01) ssrT=140.; float w0=(uPV*vec4(p,1.)).w*.985-.12,jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),wa=0.; vec3 a=vec3(0.);
+// (a ray that meets nothing sees the sky: the place looked up for it lies far behind the point itself, or one would find the water between the two: a dark band across the lake)
+export const ssrSoftFD = `vec4 ssrSoft(vec3 p,vec3 V,vec3 r,float sp){ if(uSSR<.5) return vec4(0.); vec3 f=vec3(V.x,abs(V.y)+.002,V.z); ssrT=140.; vec4 h=ssr(p,f); if(h.a<.01) ssrT=max(140.,8.*length(p-cameraPosition)); float w0=(uPV*vec4(p,1.)).w*.985-.12,jt=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),wa=0.; vec3 a=vec3(0.);
  for(int i=0;i<4;i++){ vec4 c=uPV*vec4(p+normalize(vec3(r.x,max(r.y+(float(i)+mix(.5,jt,.65)-2.)*sp,.002),r.z))*ssrT,1.); if(c.w<.3) continue; vec2 u=c.xy/c.w*.5+.5,e=smoothstep(vec2(0.),vec2(.06),u)*smoothstep(vec2(1.),vec2(.92,.72),u); float w=e.x*e.y; if(w<=0.) continue; vec4 q=texture2D(tPrev,u); w*=step(w0,q.a); a+=min(q.rgb,vec3(8.))*w; wa+=w; }
  wa*=.25; if(wa<.01) return h; return vec4(mix(h.rgb,a*.25/wa,max(wa,1.-h.a)),max(wa,h.a*.5)); }`
 export const ssrPost = `{ vec3 V_=normalize(vW-cameraPosition); vec3 N_=normalize(vec3(gN.x*.55,1.,gN.z*.55)); float nv=max(dot(-V_,N_),0.); vec3 R_=reflect(V_,N_); R_.y=abs(R_.y)+.004; vec4 s_=ssr(vW,normalize(R_)); float F_=.02+.98*pow(1.-nv,5.); outgoingLight+=(s_.rgb*F_-reflectedLight.indirectSpecular)*s_.a*(1.-smoothstep(.2,.6,gR)); }`

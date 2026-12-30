@@ -1,4 +1,5 @@
 // Draws the close sheets of the map away from the game: file, unpacking, outlines and picture. Drawn by the processor, so that the graphics card stays with the city.
+import '../steady.js'
 import { CELL, PX, cells, ink } from './chartink.js'
 let cell = null,
   shade = null

@@ -71,6 +71,20 @@ export class Kerb {
     for (const s of this.open) if (s.for && s.for.wish !== s) s.for = null
     if (this.open.length < 7) this.leave_(p)
   }
+  // room to drive out of the row to the front (k = 1), or into it from behind (-1): no other parked car close by there
+  gap_(c, k) {
+    const s = -sin(c.a) * k,
+      q = -cos(c.a) * k,
+      D = (c.kt?.L || 4.4) / 2 + (k > 0 ? 5 : 11)
+    for (const o of this.T.parked) {
+      const x = o.x - c.x,
+        z = o.z - c.z
+      if (o === c || o.hide || x > 20 || x < -20 || z > 20 || z < -20) continue
+      const f = x * s + z * q - (o.kt?.L || 4.4) / 2
+      if (f > -4 && f < D && abs(z * s - x * q) < 1.9) return false
+    }
+    return true
+  }
   back(s) {
     if (!s.p.ot || this.T.parked.includes(s.p)) {
       s.p.hide = false
@@ -93,6 +107,7 @@ export class Kerb {
       const D = hypot(c.x - p.x, c.z - p.z)
       if (D < 14 || D > 190) continue
       m++
+      if (!this.gap_(c, 1)) continue
       q = c
       b = this.spot(c)
     }
@@ -167,7 +182,7 @@ export class Kerb {
     e.cars.push(c)
     q.hide = true
     T.dirty = true
-    this.open.push({ p: q, e, d, r })
+    this.open.push({ p: q, e, d, r, in: this.gap_(q, -1) })
     this.stat.out++
   }
   // it blinks and waits for a gap; true = stands still
@@ -209,7 +224,7 @@ export class Kerb {
   // somebody passes a free place: some want it. Called for each car now and then; then how fast it may go on its way there
   want(c, e) {
     for (const s of this.open)
-      if (s.e === e && !s.for && s.d - c.d > 26 && s.d - c.d < 70 && this.T.r() < 0.4) {
+      if (s.e === e && s.in && !s.for && s.d - c.d > 26 && s.d - c.d < 70 && this.T.r() < 0.4) {
         s.for = c
         c.wish = s
         return
@@ -219,7 +234,7 @@ export class Kerb {
     const s = c.wish,
       T = this.T,
       g = s.d - c.d
-    if (s.e !== e || !s.p.hide || g < -1.5) {
+    if (s.e !== e || !s.p.hide || g < -1.5 || (c.idle > 6 && g > 0.5)) {
       c.wish = null
       s.for = null
       c.pull = 0
@@ -269,7 +284,10 @@ export class Kerb {
     q.m = c.m.slice()
     q.d = { m: q.m, e: q.e_ }
     const W = this.D.W.solid
-    if (q.parkId !== undefined && W?.move) W.move(q.parkId, q.x, q.z, q.a, q.y - 0.3, q.y + 1.45)
+    if (q.parkId !== undefined && W?.move) {
+      W.move(q.parkId, q.x, q.z, q.a, q.y - 0.3, q.y + 1.45)
+      W.fit(q.parkId, q.kt)
+    }
     T.dirty = true
     this.stat.in++
     this.open.splice(this.open.indexOf(s), 1)

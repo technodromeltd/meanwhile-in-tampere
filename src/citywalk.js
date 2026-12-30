@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { ARRIVE } from './arrive.js'
 import { key } from './keyname.js'
+import { readJSON, write } from './store.js'
 // A guided walk through the middle of the town, from the station to the harbour. Key K starts it, stops it and goes on where it was left.
 export const STOPS = [
   [
@@ -59,12 +60,7 @@ export class CityWalk {
   // o: S, W, M, scene, toast, bell(), line(text) writes the line at the top, busy() true while another task uses that line, net() the footpaths
   constructor(o) {
     Object.assign(this, o)
-    let q = {}
-    try {
-      q = JSON.parse(localStorage.getItem('tre-walk') || '{}')
-    } catch {
-      /* starts anew */
-    }
+    const q = readJSON('tre-walk', {})
     this.i = Math.min(STOPS.length, Math.max(0, q.i | 0))
     this.on = false
     this.path = []
@@ -105,7 +101,7 @@ export class CityWalk {
     return this.on ? STOPS[this.i]?.[0] : null
   }
   save() {
-    localStorage.setItem('tre-walk', JSON.stringify({ i: this.i }))
+    write('tre-walk', JSON.stringify({ i: this.i }))
   }
   stop(i) {
     const n = STOPS[i][0],
@@ -139,6 +135,7 @@ export class CityWalk {
         : `Stop ${this.i + 1} of ${STOPS.length} is ${n}. Follow the yellow dots.`,
       8000
     )
+    this.S.told = performance.now() + 8000 // names of other sights wait until this is read (sights.js)
   }
   // every corner of the footpaths and of the quieter streets is a node; what is not joined to the big net (yards, islands) is left out
   graph() {
@@ -369,7 +366,7 @@ export class CityWalk {
     this.save()
     this.found?.(q.n)
     this.bell()
-    this.hold = 13
+    this.S.told = performance.now() + 13000
     this.toast(q.n, t + (last ? '' : ` Next: ${STOPS[this.i][0]}.`), 13000)
     if (last) {
       this.on = false

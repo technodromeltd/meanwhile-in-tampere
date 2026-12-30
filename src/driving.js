@@ -1,6 +1,7 @@
 import { clamp, controls, direction, ease, wrap } from './motion.js'
 import { Chassis } from './chassis.js'
 import { Road } from './road.js'
+import { ROOF } from './townlist.js'
 
 const G = 9.81
 const ss = (a, b, x) => {
@@ -11,6 +12,8 @@ const GEAR = [3.7, 2.15, 1.45, 1.08, 0.84, 0.69],
   FINAL = 4,
   WHEEL = 0.34,
   RPM = (FINAL / WHEEL) * 9.549
+// Is the point at the height y in or over a bridge whose road lies above g, the ground of the one who is looked at? 0.9: a deck and its beams.
+export const under = (W, x, z, y, g) => W.ground(x, z, y - 0.8) > g + 1.9
 const torque = (n) =>
   clamp(0.62 + 0.38 * Math.sin(clamp((n - 900) / 5200, 0, 1) * 2.6), 0, 1) *
   (n > 6100 ? clamp((6700 - n) / 600, 0, 1) : 1)
@@ -224,7 +227,10 @@ export class Driving {
       S.wheels = null
       return !!crash.wet
     }
-    if (y - car.y > 0.85 || crash.step1(y, ox, oz) || !W.open(car.x, car.z) || W.inside(car.x, car.z, car.y + 0.5)) {
+    if (!W.open(car.x, car.z)) {
+      crash.edge(ox, oz)
+      y = over(ox, oz, ref, s, q)
+    } else if (y - car.y > 0.85 || crash.step1(y, ox, oz) || W.inside(car.x, car.z, car.y + 0.5)) {
       crash.stop(ox, oz, h)
       y = over(ox, oz, ref, s, q)
     }
@@ -340,6 +346,7 @@ export class Driving {
     if (this.cy === null || Math.hypot(c.x - this.px, c.z - this.pz) > 12) {
       this.cy = c.y
       this.td = null
+      this.flat = 0
       this.d = L / 2 + 4 + tall * 1.6
       this.gs = this.gp
     }
@@ -358,21 +365,29 @@ export class Driving {
     this.d +=
       (L / 2 + 3.75 + tall * 1.6 + Math.min(1.5, av * 0.045) + clamp(this.ax * 0.09, -0.45, 0.4) - this.d) *
       ease(2.6, dt)
+    let pitch = S.pitch
     const h = 1.2 + tall * 0.75,
       ox = c.x,
       oy = this.cy + h,
       oz = c.z,
-      free = (a, D) => {
-        const cx = Math.cos(S.pitch),
+      free = (a, D, q = pitch) => {
+        const cx = Math.cos(q),
           dx = Math.sin(a) * cx,
-          dy = -Math.sin(S.pitch),
+          dy = -Math.sin(q),
           dz = Math.cos(a) * cx
         let k = 0.6
         for (; k < D; k += 0.2) if (this.wall(ox + dx * k, oy + dy * k + 0.1, oz + dz * k, k)) break
         return k >= D ? D : Math.max(0.5, k - 0.45)
       }
     this.hall = !!W.house(ox, oz, oy)
-    const m = free(S.yaw, this.d),
+    this.behind(ox, oz, c.y)
+    // under a bridge or a roof it stays behind the car, lower, instead of coming into it
+    const m0 = free(S.yaw, this.d),
+      low = pitch < -0.02 && m0 < this.d - 0.5 && free(S.yaw, this.d, -0.02) > m0 + 1.5
+    this.flat += ((low ? -0.02 - pitch : 0) - this.flat) * ease(low ? 8 : 1.6, dt)
+    if (this.flat < 1e-3) this.flat = 0
+    pitch += this.flat
+    const m = this.flat ? free(S.yaw, this.d) : m0,
       a = m,
       l = Math.min(this.d, free(S.yaw + 0.16, this.d) + 0.9),
       r = Math.min(this.d, free(S.yaw - 0.16, this.d) + 0.9),
@@ -381,9 +396,9 @@ export class Driving {
     this.td += (goal - this.td) * ease(goal < this.td ? 9 : 2.2, dt)
     if (this.td > a) this.td = a // in at once when there is a wall, out again slowly
     const k = this.td,
-      cx = Math.cos(S.pitch),
+      cx = Math.cos(pitch),
       up = clamp((3.6 - k) * 0.42, 0, 1.1)
-    cp.set(ox + Math.sin(S.yaw) * cx * k, oy - Math.sin(S.pitch) * k + 0.1, oz + Math.cos(S.yaw) * cx * k)
+    cp.set(ox + Math.sin(S.yaw) * cx * k, oy - Math.sin(pitch) * k + 0.1, oz + Math.cos(S.yaw) * cx * k)
     if (up && !this.wall(cp.x, cp.y + up, cp.z, k)) cp.y += up
     const g = W.ground(cp.x, cp.z, c.y + 0.6) + 0.35
     if (cp.y < g) cp.y = g
@@ -395,11 +410,42 @@ export class Driving {
       cp.z -= Math.sin(S.yaw) * sway
     }
   }
+  // buses, lorries, vans and trams close to the car and open roofs over the street, seven numbers each: the camera does not go into them
+  behind(x, z, y) {
+    const T = this.crash.T,
+      L = (this.tall ||= [])
+    L.length = 0
+    const put = (X, Z, a, w, l) => {
+      if (Math.abs(X - x) < 18 && Math.abs(Z - z) < 18) L.push(X, Z, a, w, l, y - 3, y + 3.6)
+    }
+    for (const r of ROOF)
+      if (Math.abs(r[0] - x) < 50 && Math.abs(r[1] - z) < 50) {
+        const g = this.W.ground(r[0], r[1], y + 1)
+        L.push(r[0], r[1], r[2], r[3], r[4], g + r[5], g + r[6])
+      }
+    for (const c of T?.cars || [])
+      if ((c.e || c.hit) && c.kt && Math.abs(c.y - y) < 3 && (c.kt.bus || c.kt.name === 'van' || c.kt.name === 'truck'))
+        put(c.mx ?? c.x, c.mz ?? c.z, c.a, c.kt.W / 2 + 0.3, c.kt.L / 2 + 0.3)
+    for (const t of T?.trams || [])
+      if (t.trail)
+        for (const m of t.m)
+          if (Math.abs(m.position.y - y) < 3) put(m.position.x, m.position.z, m.rotation.y, 1.63, 4.1)
+  }
   // is there something solid here, or closer to it than the picture's near edge?
   wall(x, y, z, k) {
     const W = this.W,
       r = Math.min(0.32, 0.1 + k * 0.1)
-    if (W.ground(x, z, this.S.car.y + 1) > y - 0.28) return true
+    const g = W.ground(x, z, this.S.car.y + 1)
+    if (g > y - 0.28 || under(W, x, z, y, g)) return true
+    const T = this.tall
+    for (let i = 0; i < T.length; i += 7)
+      if (y > T[i + 5] && y < T[i + 6]) {
+        const X = x - T[i],
+          Z = z - T[i + 1],
+          s = Math.sin(T[i + 2]),
+          q = Math.cos(T[i + 2])
+        if (Math.abs(X * q - Z * s) < T[i + 3] && Math.abs(X * s + Z * q) < T[i + 4]) return true
+      }
     for (let i = 0; i < 5; i++) {
       const X = x + (i === 1 ? r : i === 2 ? -r : 0),
         Z = z + (i === 3 ? r : i === 4 ? -r : 0)

@@ -1200,13 +1200,19 @@ export class Vehicles3D {
       s.v = c.v
     } else if (dt > 0) {
       const along = (p.X - cx) * -sa + (p.Z - cz) * -ca,
-        q = lane(c.d + clamp(2.4 + c.v * 0.5 + Math.max(0, c.v - 12) * 0.5, 3, 26) + (t.bus ? 1.5 : 0), this.o2),
+        re = c.v < 0, // backwards it steers for a point behind
+        q = lane(
+          re
+            ? Math.max(0.1, c.d - rf - 4)
+            : c.d + clamp(2.4 + c.v * 0.5 + Math.max(0, c.v - 12) * 0.5, 3, 26) + (t.bus ? 1.5 : 0),
+          this.o2
+        ),
         dx = q.X - s.x,
         dz = q.Z - s.z,
-        al = clamp(wrap(Math.atan2(-dx, -dz) - s.a), -1.5, 1.5),
+        al = re ? Math.atan2(-dx, -dz) - s.a : clamp(wrap(Math.atan2(-dx, -dz) - s.a), -1.5, 1.5),
         want = clamp(Math.atan((2 * t.wb * Math.sin(al)) / Math.max(1, Math.hypot(dx, dz))), -0.64, 0.64)
       s.steer += clamp(want - s.steer, -1.5 * dt, 1.5 * dt)
-      const v = c.v < 0.05 ? 0 : Math.max(0, c.v + clamp(along * 0.9, -0.4 * c.v, 0.4 * c.v + 0.4))
+      const v = re ? c.v : c.v < 0.05 ? 0 : Math.max(0, c.v + clamp(along * 0.9, -0.4 * c.v, 0.4 * c.v + 0.4))
       s.a += (v / t.wb) * Math.tan(s.steer) * dt
       s.x -= Math.sin(s.a) * v * dt
       s.z -= Math.cos(s.a) * v * dt

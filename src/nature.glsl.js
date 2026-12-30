@@ -58,10 +58,14 @@ ${AUT ? `  if(out_&&B>.2&&dist<120.&&nc_<2.5){ float pa_=smoothstep(.42,.70,ma.b
 `,
   // trodden paths: earth and needles, roots across, wet places
   path: `
-  if(out_&&(nc_>19.5&&nc_<22.5||nc_>100.)&&max(mi.r,mi.g)<.6){ /* > 100: the gravel reaches a little over the cells of the path */ vec4 e,en; lay2(p*1.3,L_NEEDLES,gx*1.3,gy*1.3,e,en); float wo_=nc_<20.5||nc_>100.?1.:0.,mu_=nc_>21.5&&nc_<22.5?1.:smoothstep(.45,.8,na_.b); e.rgb=mix(vec3(dot(e.rgb,vec3(.3,.59,.11))),e.rgb,mix(.45,.9,wo_))*mix(vec3(1.25,1.12,1.02),vec3(.98,.86,.76),wo_)*(.85+.3*fine); vec4 gs_=pdg(p*1.9,L_GRAVEL,gx*1.9,gy*1.9); e.rgb=mix(e.rgb,gs_.rgb*vec3(.52,.44,.37),.35*smoothstep(.45,.62,mb.r));
+  float pw_=0.,wo_=0.,wp_=0.;
+  if(out_&&gk>.01&&dist<700.&&max(mi.r,mi.g)<.6){ /* how many of the four cells round the place are path, by nearness: the gravel reaches a little over the cells of the path, and no edge of a cell may show on it */
+   vec2 pc_=fract(su)*1024.-.5,pf_=fract(pc_); ivec2 pi_=ivec2(floor(pc_)); for(int i=0;i<4;i++){ ivec2 o_=ivec2(i&1,i>>1); float c_=floor(texelFetch(tOv,(pi_+o_)&1023,0).a*255.+.5),k_=(o_.x==1?pf_.x:1.-pf_.x)*(o_.y==1?pf_.y:1.-pf_.y); float a_=step(19.5,c_)*step(c_,22.5)+step(100.,c_); pw_+=k_*a_; wo_+=k_*a_*(1.-step(20.5,c_)*step(c_,22.5)); wp_+=k_*step(21.5,c_)*step(c_,22.5); }
+   wo_/=max(pw_,1e-3); wp_/=max(pw_,1e-3); pw_=smoothstep(.03,.38,pw_+(mid-.5)*.10*step(.001,pw_)); }
+  if(pw_>.004){ vec4 e,en; lay2(p*1.3,L_NEEDLES,gx*1.3,gy*1.3,e,en); float mu_=max(wp_,smoothstep(.45,.8,na_.b)); e.rgb=mix(vec3(dot(e.rgb,vec3(.3,.59,.11))),e.rgb,mix(.45,.9,wo_))*mix(vec3(1.25,1.12,1.02),vec3(.98,.86,.76),wo_)*(.85+.3*fine); vec4 gs_=pdg(p*1.9,L_GRAVEL,gx*1.9,gy*1.9); e.rgb=mix(e.rgb,gs_.rgb*vec3(.52,.44,.37),.35*smoothstep(.45,.62,mb.r));
    float mw_=mu_*smoothstep(.48,.62,ma.b*.6+mb.b*.4); e.rgb*=1.-.45*mw_; e.a=mix(e.a,.45,mw_*.8);
-   if(wo_>.5&&dist<45.){ float r1=texture2D(tW,p*vec2(.11,.17)+.13).a,r2=texture2D(tW,p.yx*vec2(.15,.09)+.61).a,w1=abs(r1-.5),w2=abs(r2-.47),gr1=length(vec2(dFdx(r1),dFdy(r1)))/pxl,gr2=length(vec2(dFdx(r2),dFdy(r2)))/pxl; float t1=w1/max(gr1,.04),t2=w2/max(gr2,.04),ro_=max(1.-smoothstep(.020,.036+pxl,t1),1.-smoothstep(.014,.028+pxl,t2))*smoothstep(.40,.56,mb.g+.1*fine)*min(1.,.05/pxl)*smoothstep(45.,25.,dist)*(1.-mw_); e.rgb=mix(e.rgb,vec3(.120,.098,.080)*(.55+.9*fine),ro_*.9); en.z=mix(en.z,1.,ro_); e.rgb*=1.-.35*(1.-ro_)*(1.-smoothstep(.04,.10,min(t1,t2)))*smoothstep(.40,.56,mb.g+.1*fine); }
-   float w_=gk*.93; d=mix(d,e,w_); n=mix(n,en,w_); mm=mix(mm,LM[L_NEEDLES]*mix(1.1,.9,wo_),w_); nm_=mm; nt_=w_*Y; gv_*=1.-w_; }
+   if(wo_>.5&&dist<45.){ float r1=texture2D(tW,p*vec2(.11,.17)+.13).a,r2=texture2D(tW,p.yx*vec2(.15,.09)+.61).a,w1=abs(r1-.5),w2=abs(r2-.47),gr1=length(vec2(dFdx(r1),dFdy(r1)))/pxl,gr2=length(vec2(dFdx(r2),dFdy(r2)))/pxl; float t1=w1/max(gr1,.04),t2=w2/max(gr2,.04),ro_=max(1.-smoothstep(.014,.030+pxl,t1),1.-smoothstep(.010,.024+pxl,t2))*smoothstep(.52,.66,mb.g+.1*fine)*min(1.,.05/pxl)*smoothstep(45.,25.,dist)*(1.-mw_); e.rgb=mix(e.rgb,vec3(.082,.062,.048)*(.55+.9*fine),ro_*.8); en.z=mix(en.z,1.,ro_); e.rgb*=1.-.35*(1.-ro_)*(1.-smoothstep(.04,.10,min(t1,t2)))*smoothstep(.52,.66,mb.g+.1*fine); }
+   float w_=gk*.93*pw_; d=mix(d,e,w_); n=mix(n,en,w_); mm=mix(mm,LM[L_NEEDLES]*mix(1.1,.9,wo_),w_); nm_=mm; nt_=w_*Y; gv_*=1.-w_; }
 `,
   far: 'if(nt_>.001) og=mix(og,nm_*clamp(.6*pt+.4,.72,1.28),nt_);'
 }

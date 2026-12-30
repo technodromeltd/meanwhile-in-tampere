@@ -36,6 +36,7 @@ export class FirstUse {
     Object.assign(this, { r, scene: null, on: false, todo: [], wait: [], look: [], let: [], n: 0, late: 0, sent: 0 })
     const f = r.renderBufferDirect,
       me = this
+    r.first = this
     r.renderBufferDirect = (cam, sc, g, m, o, k) => {
       if (me.scene && (sc === null || sc === me.scene)) {
         const q = kind(o, g),
@@ -78,6 +79,14 @@ export class FirstUse {
       })
     }
     return false
+  }
+  // Would this mesh be drawn now, or left out until its shader is there? Asking starts the translation: whoever changes one model
+  // for another (wreck.js) shows the old one until the new one is ready.
+  ready(o) {
+    const m = o.material,
+      q = kind(o, o.geometry),
+      t = (m[KIND] ||= new Uint8Array(64))
+    return !this.scene || t[q] === 2 || this.ask(t, q, o, m, this.scene)
   }
   step() {
     const { r, scene } = this,

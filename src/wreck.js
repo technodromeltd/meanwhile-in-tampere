@@ -6,6 +6,7 @@ import { body, glass, material, EX } from './vehicles3d.js'
 import { Loose } from './wreckloose.js'
 import { Crackle } from './wrecksound.js'
 import { TyreTracks } from './tyretracks.js'
+import { haulage } from './motion.js'
 // What a crash looks like. A car that was hit gets a body of its own: its nearest level of detail with finer triangles, bent
 // once per blow on the processor, so cars without damage cost nothing. Debris, sparks, dust and steam fly on the graphics
 // card: each piece is written once and its whole path, bounces included, follows from the time in the vertex shader.
@@ -21,7 +22,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
   rr = (a, b) => a + (b - a) * R(),
   sq = (x) => x * x
 const MASS = { van: 2200, truck: 3200, bus: 12000, suv_large: 2100, suv_mid: 1700, hatch: 1150, hatch_old: 950 },
-  kg = (t) => MASS[t?.name] || 1450
+  kg = (t) => (t?.haul ? haulage(t) : MASS[t?.name] || 1450)
 
 // ---------------------------------------------------------------- how sheet metal gives way
 // Zigzags instead of waves: folds in sheet metal are flat faces that meet in sharp lines.
@@ -659,7 +660,7 @@ class Body {
     }
   }
   show(d, dist, vis, cast) {
-    if (dist > SEEN || !this.ok) return false
+    if (dist > SEEN || !this.ok || !(this.go ||= this.wk.drawn(this))) return false
     if (vis) {
       this.P.vis.push(d)
       this.G?.vis.push(d)
@@ -926,7 +927,6 @@ class Body {
         p.geo.deleteAttribute('aK')
         p.geo.dispose()
       }
-    this.d.w = null
   }
 }
 
@@ -1099,6 +1099,7 @@ export class Wreck {
     Object.assign(this, o, {
       T: 0,
       list: [],
+      old: [],
       late: [],
       state: 'waiting',
       bases: new Map(),
@@ -1218,10 +1219,12 @@ export class Wreck {
     if (this.list.length >= SLOTS) {
       let far = null,
         fd = 12
-      const P = this.camera.position
+      const P = this.camera.position,
+        see = this.cars.view
       for (const w of this.list) {
         if (w.d === this.cars.me.d) continue
-        const e = Math.hypot(w.d.m[12] - P.x, w.d.m[14] - P.z)
+        const m = w.d.m,
+          e = Math.hypot(m[12] - P.x, m[14] - P.z) + (see.has(m[12], m[13] + 1, m[14], 3) ? 0 : 1e4) // one behind one's back first
         if (e > fd) {
           fd = e
           far = w
@@ -1237,16 +1240,28 @@ export class Wreck {
     this.info.made++
     return w
   }
+  // are the shaders of both meshes there? Until then the whole car is drawn (firstuse.js would leave the damaged one out)
+  drawn(w) {
+    const f = this.renderer.first
+    if (!f) return true
+    const a = f.ready(w.P.m),
+      b = !w.G || f.ready(w.G.m)
+    return a && b
+  }
+  // The car is whole again from the next picture on. Its body goes in flush(), when that has the whole car in it: never a picture without either.
   drop(w) {
     const i = this.list.indexOf(w)
     if (i >= 0) {
       this.list.splice(i, 1)
-      w.free()
+      if (w.d.w === w) w.d.w = null
+      this.old.push(w)
     }
   }
   repair(car) {
     const d = this.rec(car)
-    if (d?.w) this.drop(d.w)
+    if (!d) return
+    if (d.w) this.drop(d.w)
+    if (this.late.length) this.late = this.late.filter((l) => l.d !== d) // no dent for the next one that drives with this record
   }
   swap(c) {
     this.repair(this.S.car)
@@ -1260,6 +1275,18 @@ export class Wreck {
     w.car = this.S.car
     w.was = null
   } // the player takes a car over with its dents
+  // and the one he leaves stands there with its own: c is what is parked in its place (transport.js)
+  leave(c) {
+    const me = this.rec(this.S.car),
+      w = me?.w
+    if (!w || !c.d) return
+    if (c.d.w) this.drop(c.d.w)
+    me.w = null
+    c.d.w = w
+    w.d = c.d
+    w.car = c
+    w.was = null
+  }
 
   // ---------------------------------------------------------------- a blow
   hit(e) {
@@ -1803,7 +1830,7 @@ export class Wreck {
     const l = this.late[0]
     if (l) {
       const b = this.bases.get(this.type(l.car))
-      if (b || this.T - l.t > 4) {
+      if (b || this.T - l.t > 20) {
         this.late.shift()
         if (b && this.rec(l.car) === l.d) this.dent(l.car, l.e, l.side, l.v, l.m)
       }
@@ -1916,6 +1943,7 @@ export class Wreck {
   }
   flush() {
     for (const w of this.list) w.flush()
+    while (this.old.length) this.old.pop().free()
   }
   // light street furniture that was hit flies and tumbles (wreckloose.js)
   loose(i, vx, vy, vz, wy) {

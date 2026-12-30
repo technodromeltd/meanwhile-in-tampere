@@ -19,6 +19,7 @@ import { LampFill } from './lampfill.js'
 import { Nature } from './nature.js'
 import { YardFile, Yards } from './yards.js'
 import { Lakes, beds } from '../lakes.js'
+import { moor } from '../berth.js'
 export const AREA = { x0: -12096, z0: -5216, x1: 9152, z1: 8608, w: 21248, h: 13824, ti: [-40, 42], tj: [-14, 39] }
 const X0 = -1856,
   Z0 = -1632,
@@ -34,6 +35,12 @@ const rect = (ti, tj, x, z) => {
   return Math.hypot(Math.max(a - x, x - a - 256, 0), Math.max(b - z, z - b - 256, 0))
 } // metres from a place to a tile
 const nap = (t) => new Promise((r) => setTimeout(r, t))
+// repairs of the ground, the bridges and the underpasses, by square (mend.js)
+let mend_ = null
+const mends = () =>
+  (mend_ ||= fetch(URL_ + 'mend.json', { cache: 'no-cache' })
+    .then((r) => (r.ok && !/html/.test(r.headers.get('content-type') || '') ? r.json() : {}))
+    .catch(() => ({})))
 export class Outer {
   constructor(renderer, scene, camera, W, G = {}) {
     Object.assign(this, {
@@ -47,6 +54,7 @@ export class Outer {
       R,
       tiles: new Map(),
       fade: new Map(),
+      fail: new Map() /* how often the file of a tile did not come */,
       lane: new Lane(1),
       pause,
       work,
@@ -77,9 +85,9 @@ export class Outer {
     this.use(new Rails(this))
     for (const P of [
       YardFile,
-      Houses,
-      Trees,
       LampFill,
+      Houses /* moves what stands in its walls: after the lists, before those who build from them */,
+      Trees,
       Things,
       Yards,
       Signs,
@@ -198,14 +206,15 @@ export class Outer {
   brake(S) {
     const c = S.car,
       v = Math.abs(S.v)
-    if (v < 8 || !this.index) return
+    if (v < 3 || !this.index) return
     const s = Math.sign(S.v),
       dx = -Math.sin(c.a) * s,
       dz = -Math.cos(c.a) * s
     if (c.x > X0 + 400 && c.x < X1 - 400 && c.z > Z0 + 400 && c.z < Z1 - 400) return
     let d = 0
     for (; d < v * 3 + 40; d += 32) if (!this.ok(c.x + dx * d, c.z + dz * d)) break
-    const m = Math.max(8, (d - 24) / 3)
+    // at the end of the map it comes to a stand, before a tile that is on its way it keeps rolling
+    const m = Math.max(this.built(c.x + dx * d, c.z + dz * d) ? 8 : 2.6, (d - 24) / 3)
     if (v > m) {
       S.v += (s * m - S.v) * 0.12
       this.stat.slow++
@@ -244,16 +253,30 @@ export class Outer {
     this.tiles.set(k, t)
     const t0 = performance.now()
     try {
-      const d =
-        kind === 't'
-          ? await work('tile.open', this.file(ti, tj), (await beds())[ti + ',' + tj] || null)
+      const bed = kind === 't' ? await beds() : null,
+        d = bed
+          ? await work(
+              'tile.open',
+              this.file(ti, tj),
+              bed[ti + ',' + tj] || null,
+              (await mends())[ti + ',' + tj] || null
+            )
           : await work('tile.lake', this.index.level[k] ?? 77.15)
       if (t.dead) return
       Object.assign(t, d)
+      this.fail.delete(k)
+      if (bed?.boats?.[ti + ',' + tj] && t.life.props?.boat)
+        t.life.props.boat = moor(t.life.props.boat, bed.boats[ti + ',' + tj])
       await pause()
+      if (t.dead) return
     } catch (e) {
+      if (t.dead) return
       this.bad('file', t, e)
       t.state = 'none'
+      // a hole in the city is not for ever: `plan` asks again after 4 s, 8 s ... a minute
+      const n = (this.fail.get(k) || 0) + 1
+      this.fail.set(k, n)
+      t.again = performance.now() + Math.min(60e3, 2000 * 2 ** n)
       return
     }
     for (const p of this.parts)
@@ -345,7 +368,7 @@ export class Outer {
     t.off = []
     if (tiles[t.n] === t) tiles[t.n] = null
     if (this.tiles.get(t.k) === t) this.tiles.delete(t.k)
-    this.fade.delete(t.k)
+    if (!this.tiles.has(t.k)) this.fade.delete(t.k) // a new one may have taken its place already
     this.dirty = true
     t.state = 'gone'
     if (was) this.stat.gone++
@@ -383,7 +406,7 @@ export class Outer {
       want = []
     for (const t of [...this.tiles.values()]) {
       const d = rect(t.ti, t.tj, g.x, g.z)
-      if (d > r + KEEP) this.drop(t, this.goal || d > 1200)
+      if (d > r + KEEP || (t.state === 'none' && t.again < performance.now())) this.drop(t, this.goal || d > 1200)
       else if (t.going) t.going = false
     }
     if (g.x > X0 + r + 330 && g.x < X1 - r - 330 && g.z > Z0 + r + 330 && g.z < Z1 - r - 330) return // deep in the centre
@@ -550,14 +573,22 @@ export class Outer {
     const near = !(x > X0 + 300 && x < X1 - 300 && z > Z0 + 300 && z < Z1 - 300)
     if (!near) return true
     const id = (this.gid = (this.gid || 0) + 1),
-      g = { x, z },
-      old = [GQ.ms, GQ.bytes, GQ.slice]
+      g = { x, z }
+    // two journeys at a time: the first must not remember the haste of the second as the usual pace, or every picture stays slow
+    if (!this.pace) {
+      this.pace = [GQ.ms, GQ.bytes, GQ.slice]
+      ;[GQ.ms, GQ.bytes, GQ.slice] = [14, 12e6, 14]
+    }
     this.goal = g
-    ;[GQ.ms, GQ.bytes, GQ.slice] = [14, 12e6, 14]
     const t0 = performance.now()
     let n = t0
     try {
-      while (performance.now() - t0 < ms && !this.settled(x, z, all) && id === this.gid) {
+      // on a slow line longer, until at least the square of the place is there
+      while (
+        performance.now() - t0 < (this.W.core(x, z) || this.at(x, z) ? ms : ms * 3) &&
+        !this.settled(x, z, all) &&
+        id === this.gid
+      ) {
         if (!GQ.on) {
           const q = performance.now()
           this.update(g, Math.min(0.05, (q - n) / 1000))
@@ -566,15 +597,27 @@ export class Outer {
         await nap(12)
       }
     } finally {
-      ;[GQ.ms, GQ.bytes, GQ.slice] = old
-      if (id === this.gid) this.goal = null
-      if (this.last) {
-        this.last.x = x
-        this.last.z = z
+      if (id === this.gid) {
+        ;[GQ.ms, GQ.bytes, GQ.slice] = this.pace
+        this.pace = this.goal = null
+        if (this.last) {
+          this.last.x = x
+          this.last.z = z
+        }
+        this.v.set(0, 0)
       }
-      this.v.set(0, 0)
     }
-    return this.W.core(x, z) || !!this.at(x, z)
+    return id === this.gid && (this.W.core(x, z) || !!this.at(x, z))
+  }
+  // somebody goes somewhere else before the place is there
+  stay() {
+    if (!this.away) return
+    this.away = 0
+    this.trip++
+    this.gid = (this.gid || 0) + 1
+    if (this.pace) [GQ.ms, GQ.bytes, GQ.slice] = this.pace
+    this.pace = this.goal = null
+    this.dark.style.opacity = 0
   }
   // for travel (transport): loads the place; fulfilled when the tile under x, z and its neighbours stand. The caller darkens the picture and moves the player
   jump(x, z) {
@@ -585,16 +628,22 @@ export class Outer {
     const d = (this.dark ||= Object.assign(document.body.appendChild(document.createElement('div')), {
       style: 'position:fixed;inset:0;background:#0b1013;opacity:0;transition:opacity .22s;pointer-events:none;z-index:3'
     }))
+    const id = (this.away = this.trip = (this.trip || 0) + 1) // only the last of several journeys arrives
     d.style.opacity = 1
     await nap(240)
     let ok = false
     try {
-      ok = await this.reach(x, z)
+      if (id === this.trip) ok = await this.reach(x, z)
+      if (id !== this.trip) return false
+      this.away = 0
       if (ok) then?.()
       else this.G.toast?.('Not there yet', 'This part of the city could not be loaded.', 3000)
     } finally {
       await nap(ok ? 260 : 0)
-      d.style.opacity = 0
+      if (id === this.trip) {
+        this.away = 0
+        d.style.opacity = 0
+      }
     }
     return ok
   }

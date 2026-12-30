@@ -283,7 +283,7 @@ export async function moreClips(F, g, sex, step) {
   const bar = (x, y, z) => hold(x, y + 0.045, z - 0.08)
   for (const [nm, gx, gy, gz] of [
     ['bike', 0.25, 0.985, 0.215],
-    ['bike1', 0.262, 1.115, 0.17],
+    ['bike1', 0.285, 1.13, 0.225],
     ['bike2', 0.19, 0.975, 0.18]
   ])
     await make(

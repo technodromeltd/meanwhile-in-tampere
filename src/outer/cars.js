@@ -1,5 +1,5 @@
 // Parked cars of the outer tiles (t.life.cars, rows [x, z, turn, type, paint]): they join the parked cars of the centre in traffic.parked and are drawn, borrowed and bumped into like those.
-import { CAR } from '../solids.js'
+import { CAR, tall } from '../solids.js'
 const abs = Math.abs,
   clamp = (v, a, b) => (v < a ? a : v > b ? b : v)
 const mat = (m, x, y, z, a, p, r) => {
@@ -152,7 +152,10 @@ export class Cars {
     c.d = { m: c.m, e: c.e_ }
     c.s = 0
     const S = W.solid
-    if (S?.drop) c.parkId = S.add(CAR, c.x, c.z, c.a, 0.78, 2.05, 0.1, c.y - 0.3, c.y + 1.45, 0, c)
+    if (S?.drop) {
+      const t = c.kt
+      c.parkId = S.add(CAR, c.x, c.z, c.a, t.W / 2 - 0.12, t.L / 2 - 0.12, 0.1, c.y - 0.3, c.y + tall(t), 0, c)
+    }
     this.T.parked.push(c)
     t.cars.push(c)
     st.put++
@@ -180,7 +183,7 @@ export class Cars {
         const i = l.findIndex((o) => abs(o.x - c.x) < 3 && abs(o.z - c.z) < 3)
         if (i >= 0) l.splice(i, 1)
       }
-      if (c.bd) this.T.crash?.drop?.(c)
+      if (c.bd) this.T.crash?.forget?.(c)
     }
     this.V.near = this.V.near.filter((c) => !G.has(c))
     void clamp

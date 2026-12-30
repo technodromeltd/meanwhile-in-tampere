@@ -89,7 +89,7 @@ export class Crackle {
     const u = U.uSnow.value > 0.5 ? 'snow' : U.uWet.value > 0.5 ? 'wet' : 'dry',
       c = this.wk.S.car
     for (const k of ['dry', 'wet', 'snow']) {
-      const v = k === u ? this.sk : 0
+      const v = k === u && !this.wk.S.rest ? this.sk : 0
       if (v > 0.004 || s.lp['skid_' + k])
         s.loop('skid_' + k, 'crash_skid_' + k, v, {
           pos: ((this.cp ||= [0, 0, 0]), (this.cp[0] = c.x), (this.cp[1] = c.y + 0.3), (this.cp[2] = c.z), this.cp),

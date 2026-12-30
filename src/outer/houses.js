@@ -6,63 +6,12 @@ import { prime } from '../texgpu.js'
 import { propMat } from '../models.js'
 import { balcGeo, balcKind, balcTint } from '../facades3d.js'
 import { roofMaterial } from '../roofs.js'
+import { ask, settle } from './room.js'
 const LOW = QUAL.low,
   ROW = 85,
   NT = 15,
   nap = (t) => new Promise((r) => setTimeout(r, t))
 // what stands in the gardens already: no wooden terrace is built through a table. And the streets and footways (five numbers): no container on them
-// a tree does not grow through a wall: stems in or at a house go, crowns end near the wall
-const trim = (t, walls) => {
-  const L = t.life,
-    n = L?.nt || 0
-  if (!n || !walls.length || t.has.has('trees')) return
-  const A = L.trees,
-    D = new DataView(A.buffer, A.byteOffset, A.length),
-    B = walls.map((w) => {
-      let a = 1e9,
-        b = -1e9,
-        c = 1e9,
-        d = -1e9
-      for (let i = 1; i < w.length; i += 2) {
-        a = Math.min(a, w[i])
-        b = Math.max(b, w[i])
-        c = Math.min(c, w[i + 1])
-        d = Math.max(d, w[i + 1])
-      }
-      return [a - 4, b + 4, c - 4, d + 4, w]
-    }),
-    O = new Uint8Array(n * 10)
-  let m = 0
-  for (let i = 0; i < n; i++) {
-    const o = i * 10,
-      x = t.x0 + D.getUint16(o, true) / 16,
-      z = t.z0 + D.getUint16(o + 2, true) / 16,
-      h = A[o + 4] / 7,
-      r = A[o + 5] / 25
-    let e = 9
-    for (const [a, b, c, d, w] of B) {
-      if (x < a || x > b || z < c || z > d) continue
-      let on = false,
-        q = 9
-      for (let k = 1, j = w.length - 2; k < w.length; j = k, k += 2) {
-        const u = w[j],
-          v = w[j + 1],
-          dx = w[k] - u,
-          dz = w[k + 1] - v,
-          f = Math.max(0, Math.min(1, ((x - u) * dx + (z - v) * dz) / (dx * dx + dz * dz || 1)))
-        q = Math.min(q, Math.hypot(x - u - dx * f, z - v - dz * f))
-        if (v > z !== w[k + 1] > z && x < u + (dx * (z - v)) / dz) on = !on
-      }
-      e = Math.min(e, on ? -q : q)
-    }
-    if (e < (A[o + 6] === 6 ? 0.35 : h > 3 ? 0.9 : 0.45)) continue
-    O.set(A.subarray(o, o + 10), m * 10)
-    if (h > 3 && r > e + 0.5) O[m * 10 + 5] = Math.max(r * 0.55, e + 0.5) * 25
-    m++
-  }
-  L.trees = O.subarray(0, m * 10)
-  L.nt = m
-}
 const spots = (t) => {
   const L = []
   for (const k of ['table', 'grill', 'bench', 'pot', 'tramp', 'wood', 'bin6', 'trailer', 'swing', 'lines', 'carpet'])
@@ -151,16 +100,19 @@ export class Houses {
     if (!t.sec.HOUS || t.sec.HOUS.byteLength < 24) return
     const { O } = this,
       me = (t.houses = { mesh: [], geo: [], line: -1, n: 0, vis: [] })
-    const sg = await O.signs?.data(t)
+    const sg = await O.signs?.data(t),
+      [life, back] = ask(t)
     let r = await O.work(
       'houses.build',
       t.sec.HOUS,
       t.g.H,
       !this.on,
       sg?.f || sg?.x ? { f: sg.f, x: sg.x } : null,
-      spots(t)
+      spots(t),
+      life
     )
     if (t.dead) return
+    settle(t, back, r.room)
     let y = -1,
       n = 0
     if (this.on && r.rows) {
@@ -286,7 +238,6 @@ export class Houses {
     }
     if (r.stay?.length && t.life?.cars) t.life.cars = t.life.cars.concat(r.stay)
     t.doors_ = r.glow
-    trim(t, r.coll.concat(r.pads || []))
     for (const w of r.coll) t.walls.push(w)
     me.stat = r.stat
     await cut()

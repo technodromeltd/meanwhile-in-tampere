@@ -73,8 +73,17 @@ export class Parkour {
     return this.props.floor(x, z, y + step, g)
   }
 
-  blocked(x, y, z) {
-    return !!this.W.inside(x, z, y + 0.4) && (this.map.roof(x, z)?.y ?? Infinity) > y + 0.42
+  // The floor under somebody at this very place. The ground answers with every deck up to 1.7 m above the feet, so who
+  // walked up a slope or jumped under a low bridge came to stand on top of it.
+  under(x, y, z, step = 0.42) {
+    const g = this.floor(x, z, y, step)
+    return g > y + 0.61 ? this.floor(x, z, y - 1.1, step + 1.1) : g
+  }
+
+  // step: how far above the feet a roof may lie to be stepped on, the same as in floor(). Were it more here, somebody
+  // in the air could pass the edge of a roof a little below its top and fall into the house.
+  blocked(x, y, z, step = 0.42) {
+    return !!this.W.inside(x, z, y + step - 0.02) && (this.map.roof(x, z)?.y ?? Infinity) > y + step
   }
 
   clear(x, y, z, ignored, tall) {
@@ -174,7 +183,7 @@ export class Parkour {
       p = S.p,
       m = S.parkour,
       rolling = m?.kind === 'roll' && m.phase < 0.77
-    const g = this.floor(p.x, p.z, p.y)
+    const g = this.under(p.x, p.y, p.z)
     if (p.y > g + 0.52) {
       this.launch((S.mx || 0) * S.speed, (S.mz || 0) * S.speed, Math.min(0, S.vy), 'drop', p.y - g)
       return
@@ -223,7 +232,7 @@ export class Parkour {
     this.move(x * S.speed * h, z * S.speed * h, h, !active)
     if (S.down) return
     if ((p.x - ox) * x + (p.z - oz) * z < S.speed * h * 0.2) S.speed *= Math.exp(-h * 24)
-    const floor = this.floor(p.x, p.z, p.y)
+    const floor = this.under(p.x, p.y, p.z)
     if (floor < p.y - 0.5) {
       this.launch(x * S.speed, z * S.speed, 0, 'drop', p.y - floor)
       this.grace = 0.12
@@ -244,20 +253,27 @@ export class Parkour {
     this.body(p, h)
     // The street solver uses the ridge height for a whole building.
     // Once above the eaves use the local roof plane on both sides.
-    const elevated = p.y > this.solid(ox, oz, p.y) + 1
-    if (!elevated || this.blocked(p.x, p.y, p.z)) W.collide(p, 0.35, p.y)
+    const elevated = p.y > this.solid(ox, oz, p.y) + 1,
+      step = S.on ? 0.42 : 0.12
+    if (!elevated || this.blocked(p.x, p.y, p.z, step)) W.collide(p, 0.35, p.y)
     this.outer.hold(p, ox, oz)
     const g = this.floor(p.x, p.z, p.y)
     if (
       !Number.isFinite(p.x + p.z) ||
-      this.blocked(p.x, p.y, p.z) ||
-      g > p.y + 0.61 ||
+      this.blocked(p.x, p.y, p.z, step) ||
+      (g > p.y + 0.61 && !this.back(ox, oz)) ||
       (guard && S.on && p.y - g > 2.3)
     ) {
       p.x = ox
       p.z = oz
       if (S.on) S.speed *= Math.exp(-h * 16)
     }
+  }
+
+  // beneath a deck that has become too low there is only the way down again
+  back(ox, oz) {
+    const p = this.S.p
+    return this.floor(ox, oz, p.y) > p.y + 0.61 && this.under(p.x, p.y, p.z) < p.y - 1e-4
   }
 
   leap(x, z) {
@@ -316,7 +332,7 @@ export class Parkour {
     if (u.held && !this.lock && this.attach(u, true)) return
     this.move(this.vx * h, this.vz * h, h, false)
     if (S.down) return
-    const floor = this.floor(p.x, p.z, p.y, 0.12)
+    const floor = this.under(p.x, p.y, p.z, 0.12)
     p.y += h * (S.vy - GRAVITY * h * 0.5)
     S.vy -= GRAVITY * h
     S.speed = Math.hypot(this.vx, this.vz)

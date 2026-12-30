@@ -2,6 +2,7 @@ import { craft, Riding } from './riding.js'
 import { driving } from './motion.js'
 import { CAR } from './solids.js'
 import { mat4 } from './vehicles3d.js'
+import { key, pad } from './keyname.js'
 
 const { abs, sin, cos, hypot } = Math
 const title = {
@@ -275,8 +276,11 @@ export class Transport {
     const { x, y, z, a, p, r } = S.car
     const m = new Float32Array(16)
     mat4(m, x, y, z, a, p, r)
+    // the others drive round what is left in a lane (crash.js inWay)
+    const left = (traffic.left ||= [])
     if (this.slot?.P) {
       solids.parkRide(this.slot, m, S.snow)
+      left.push({ x, y, z, a, kt: me.kt, ref: this.slot })
       return
     }
     const t = me.kt,
@@ -297,7 +301,10 @@ export class Transport {
       e_: [me.e_[0].slice(), new Float32Array(4)]
     })
     c.e_[0][3] += 1
+    if (c.d?.w) crowd.cars.wr?.repair(c)
     c.d = { m: c.m, e: c.e_ }
+    crowd.cars.wr?.leave(c)
+    left.push(c)
     const top = y + (t.bus ? 3.1 : t.q?.dims_m?.[1] || 1.5)
     if (!this.slot || c.parkId === undefined) {
       traffic.parked.push(c)
@@ -311,6 +318,9 @@ export class Transport {
     if (!q.own) {
       this.parkPrevious()
       let c = q.car
+      const { left } = traffic
+      if (left)
+        for (let i = left.length - 1; i >= 0; i--) if (q.ref ? left[i].ref === q.ref : left[i] === c) left.splice(i, 1)
       if (q.ref) {
         const r = q.ref,
           e = r.P.items.bus[r.i]
@@ -397,13 +407,13 @@ export class Transport {
     S.climb = S.dry = S.dry1 = null
     this.traffic.dirty = true
     const [go, slow, steer] = this.input.pad
-      ? ['R2', 'L2', 'Left stick']
+      ? [pad('R2'), pad('L2'), 'Left stick']
       : this.input.touch
         ? ['Push up', 'down', 'Left or right']
         : ['W', 'S', 'A / D']
     const action =
       { bike: 'pedal', row: 'row', sail: 'sail', ship: 'power ahead', cruise: 'power ahead' }[q.kind] || 'accelerate'
-    const brake = this.input.pad ? 'R1' : this.input.touch ? 'Brake' : 'Space'
+    const brake = this.input.pad ? pad('R1') : this.input.touch ? 'Brake' : 'Space'
     const use = this.input.pad || (this.input.touch ? 'Use' : 'E')
     const touch = this.input.touch && !this.input.pad
     const hint =
@@ -421,7 +431,7 @@ export class Transport {
             ' to shift sideways. ' +
             brake +
             ' to stop. ' +
-            (touch ? 'Tap Cab' : this.input.pad ? 'L3' : 'B') +
+            (touch ? 'Tap Cab' : key('B')) +
             ' for the cab.'
           : S.cab
             ? (touch
@@ -469,7 +479,15 @@ export class Transport {
     if (S.mode === 'tram') return S.cab ? this.ride.cab(false) : this.use({ cab: true, kind: 'tram' })
     if (S.mode === 'boat' && S.vessel?.line) return S.vessel.helm()
     if (S.mode === 'boat') return this.use({ cruise: true, kind: 'cruise' })
-    if (S.mode !== 'walk' || S.climb || S.down) return
+    if (S.climb || S.down) return
+    if (S.mode !== 'walk')
+      return this.toast(
+        'One at a time',
+        S.mode === 'fly'
+          ? `Land with ${key('F')}, then choose a vehicle.`
+          : `Get ${S.mode === 'lift' ? 'down' : 'out'} with ${key('E')}, then choose another vehicle.`,
+        2600
+      )
     this.menu.hidden = false
     document.exitPointerLock?.()
     this.refresh()
@@ -585,7 +603,7 @@ export class Transport {
     $('#pilot').hidden = !passenger || (this.input.touch && !this.input.pad)
     if (passenger)
       $('#pilot').textContent =
-        (this.input.pad ? 'L3' : 'B') +
+        key('B') +
         (S.mode === 'train'
           ? S.roof
             ? ' · Return to cab'

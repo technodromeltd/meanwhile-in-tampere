@@ -111,11 +111,25 @@ export class Assist {
     D.set(c, best[0], best[1])
     this.goal = this.aim || (this.tour?.()?.next ? this.place(this.tour().next) : null)
     this.far = this.goal && this.cost(this.goal)
-    this.path = { raw: [], e: [], cx: [], cz: [], nx: [], nz: [], l0: [], l1: [], end: false }
+    this.path = {
+      raw: [],
+      e: [],
+      cx: [],
+      cz: [],
+      nx: [],
+      nz: [],
+      l0: [],
+      l1: [],
+      u0: [],
+      u1: [],
+      y: [],
+      shut: [],
+      end: false
+    }
     this.i = 0
     this.add(best[0], Math.max(0, best[1] - 3))
     this.wish = 0
-    this.no = this.back = this.pause = 0
+    this.no = this.back = this.pause = this.still = 0
     this.uturn = null
     this.by = null
     if (own) {
@@ -256,7 +270,8 @@ export class Assist {
         }
         return s / 7
       }
-    for (let i = max(0, P.cx.length - 8); i <= M; i++) {
+    const from = max(0, P.cx.length - 14)
+    for (let i = from; i <= M; i++) {
       P.cx[i] = S(i, 0)
       P.cz[i] = S(i, 1)
       const a = max(0, i - 1),
@@ -268,12 +283,63 @@ export class Assist {
       P.nz[i] = dx / l
       P.l0[i] = W(i, 0)
       P.l1[i] = W(i, 1)
+      P.y[i] = this.traffic.W.ground(P.cx[i], P.cz[i], P.y[i - 1] ?? this.c.y)
+      P.shut[i] = false
+      P.u1[i] = this.room(i, P.l1[i])
+      P.u0[i] = R[i][2].q.two ? this.room(i, P.l0[i]) : P.u1[i]
     }
+    // the way bends round posts, kerbside cars and corners of houses some metres before and after them
+    for (let i = from; i <= M; i++)
+      for (const [u, l] of [
+        [P.u0, P.l0],
+        [P.u1, P.l1]
+      ]) {
+        let a = 0
+        for (let j = -7; j <= 7; j++) {
+          const w = (u[i + j] || 0) * (1 - abs(j) / 8)
+          if (abs(w) > abs(a)) a = w
+        }
+        l[i] += a
+      }
   }
-  at(i, o) {
+  // metres sideways, + to the right, from l beside the middle to where the vehicle touches nothing that stands there
+  room(i, l) {
+    const P = this.path,
+      G = this.traffic.crash?.solids
+    if (!G) return 0
+    const x = P.cx[i] + P.nx[i] * l,
+      z = P.cz[i] + P.nz[i] * l,
+      y = P.y[i],
+      kt = this.c.bk ? null : this.crowd.cars.me?.kt,
+      r = this.c.bk ? 0.5 : (kt?.W || 1.84) / 2 + (kt?.bus ? 0.4 : 0.28)
+    if (this.fits(G, x, z, y, r)) return 0
+    for (let u = 0.2; u < 1.9; u += 0.2)
+      for (const v of l > 0.6 ? [-u, u] : [u, -u]) if (this.fits(G, x + P.nx[i] * v, z + P.nz[i] * v, y, r)) return v
+    // too narrow for comfort: the best there is, or no way through at all
+    const q = r - (this.c.bk ? 0.15 : 0.4)
+    for (let u = 0; u < 1.9; u += 0.2)
+      for (const v of l > 0.6 ? [-u, u] : [u, -u]) if (this.fits(G, x + P.nx[i] * v, z + P.nz[i] * v, y, q)) return v
+    P.shut[i] = true
+    return 0
+  }
+  fits(G, x, z, y, r) {
+    for (let n = G.near(x, z, r), j = 0; j < n; j++) {
+      const k = G.buf[j]
+      if (!G.ref[k]?.hide && G.touch(G.D, k * 11, x, z, r, y, 1.6, 0.3) > 0) return false
+    }
+    for (const s of this.traffic.W.segs(x, z)) {
+      if (s[4] < y + 0.5) continue
+      const dx = s[2] - s[0],
+        dz = s[3] - s[1],
+        t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1)
+      if (hypot(x - s[0] - dx * t, z - s[1] - dz * t) < r) return false
+    }
+    return true
+  }
+  at(i, o, u = 0) {
     const P = this.path,
       c = this.c,
-      l = P.l0[i] * (1 - c.lf) + P.l1[i] * c.lf + (c.off || 0) + (c.mt || 0)
+      l = P.l0[i] * (1 - c.lf) + P.l1[i] * c.lf + (c.off || 0) + (c.mt || 0) + u
     o.x = P.cx[i] + P.nx[i] * l
     o.z = P.cz[i] + P.nz[i] * l
     return o
@@ -364,6 +430,11 @@ export class Assist {
         }
       }
     if (P.end) hold(M - k - hl - 1.5, 0, 'end')
+    for (let i = 0; i < reach; i++)
+      if (P.shut[k + i] && i > hl) {
+        hold(i - hl - 1.2, 0, 'shut')
+        break
+      }
     for (let i = 2; i < reach; i += 2) {
       const j = k + i
       this.at(max(0, j - 3), A)
@@ -373,14 +444,22 @@ export class Assist {
       if (t > 0.012) hold(i - 2, sqrt((bike ? 1.9 : 2.3) / t), 'bend')
     }
     this.face = false
+    this.wreck = null
+    const aside = c.sw ? c.sw - (c.off || 0) : 0 // on the way round something that stands in the lane
     const seen = (x, z, r, far, u, o, y) => {
       if (abs(x - b.x) > 60 || abs(z - b.z) > 60) return
       for (let i = 0; i < min(reach, 62) + 6; i++) {
         const j = k + i
         if (j > M) return
-        this.at(j, A)
+        this.at(j, A, clamp(aside, -i * 0.45, i * 0.45))
         if ((A.x - x) ** 2 + (A.z - z) ** 2 < r * r) {
           if (i > hl - 0.5) hold(i - hl - far, max(0, u), y)
+          if (y === 'wreck' && v < 0.3 && i > hl - 0.5 && i < hl + 9) {
+            const l = (x - A.x) * P.nx[j] + (z - A.z) * P.nz[j] + (c.off || 0),
+              q = (this.wreck ||= { on: true, v: 0, x, z, lo: l, hi: l })
+            q.lo = min(q.lo, l)
+            q.hi = max(q.hi, l)
+          }
           return
         }
       }
@@ -390,9 +469,10 @@ export class Assist {
       const h = L / 2 - 0.8,
         s = sin(a),
         q = cos(a)
-      for (const f of [-h, 0, h]) seen(x + s * f, z + q * f, bike ? 1.3 : 1.75, 2.6, 0, null, y)
+      for (const f of [-h, 0, h]) seen(x + s * f, z + q * f, bike ? 1.3 : 1.75, 3.6, 0, null, y)
     }
     for (const o of T.cars) if (o.hit) body(o.mx ?? o.x, o.mz ?? o.z, o.a, o.kt?.L || 4.4, 'wreck')
+    for (const o of T.left || []) if (!o.hide && abs(o.y - b.y) < 3) body(o.x, o.z, o.a, o.kt?.L || 4.4, 'wreck')
     for (const s of T.crash?.sets || [])
       for (const q of s)
         if (q.o !== S.car && !q.o?.hide && !q.o?.hit && abs(q.y - b.y) < 3)
@@ -416,10 +496,11 @@ export class Assist {
         for (const p of l || []) if (abs(p.y - b.y) < 2) seen(p.x, p.z, bike ? 0.85 : 1.35, 2.2, 0, null, 'people')
     c.why = why
     if (c.free > 0) c.free -= dt
-    this.stay = v < 0.2 && why === 'way' ? (this.stay || 0) + dt : 0
+    if (this.wreck && !bike && !c.sw) this.past(c, e, dt, kt)
+    this.stay = v < 0.2 && (why === 'way' || why === 'guard') ? (this.stay || 0) + dt : 0
     if (this.stay > 9 && !(c.free > 0) && this.tick % 15 === 0) {
       c.idle = this.stay
-      if (D.quiet(c)) {
+      if (why === 'guard' || D.quiet(c)) {
         c.free = 2.6
         T.rules?.leave(c)
       }
@@ -437,10 +518,24 @@ export class Assist {
       T.rules?.leave(c)
       return none
     }
+    if (P.end && P.goal && M - k < hl + 4 && v < 0.4) {
+      const to = this.tour?.()?.next
+      if (!to || this.aim || this.place(to)?.[0] === this.goal?.[0] || !this.find(b))
+        this.stop('This is the end of the way. You have the wheel.')
+      return none
+    }
+    // it does not wait for ever: a red light or a queue passes, whatever stands here after a minute does not
+    this.still = v < 0.3 && vt < 0.5 && !(this.back > 0) ? (this.still || 0) + dt : v > 1.5 ? 0 : this.still || 0
+    if (this.still > (why === 'shut' ? 4 : why === 'wreck' || why === 'people' ? 30 : 75)) {
+      this.still = 0
+      this.stop('Something is in the way. You have the wheel.')
+      return by
+    }
+    if (abs(aside) > 0.5) vt = min(vt, 1.7)
     // steering towards a point ahead on the way
     const Ld = clamp(bike ? 2 + v * 0.45 : 3.4 + v * 0.55 + (kt?.bus ? 3 : 0), 2.2, 22),
       j = min(M, k + Math.round(Ld))
-    this.at(j, A)
+    this.at(j, A, clamp(aside, -(j - k) * 0.6, (j - k) * 0.6)) // round something: the wheel turns before the car moves over
     const X = A.x - b.x,
       Z = A.z - b.z,
       fx = -sin(b.a),
@@ -496,6 +591,23 @@ export class Assist {
     } else if (throttle < 0 && v < 0.6) throttle = 0
     return { steer, throttle, brake }
   }
+  // past a wreck or the car the player has left in the lane, on the side with less to go, when nobody comes
+  past(c, e, dt, kt) {
+    const D = this.traffic.drive,
+      q = this.wreck
+    this.held = this.lastw && hypot(this.lastw.x - q.x, this.lastw.z - q.z) < 1 ? (this.held || 0) + dt : 0
+    this.lastw = q
+    if (this.held < 3 || this.tick % 15) return
+    const w = max(1.85, 1.2 + (kt?.W || 1.84) / 2),
+      at = D.mid(c, e, c.d)
+    for (const u of q.lo + q.hi < -0.8 ? [q.hi + w, q.lo - w] : [q.lo - w, q.hi + w])
+      if (D.free(c, at + u, 30)) {
+        c.sw = u
+        c.pas = q
+        this.held = 0
+        return
+      }
+  }
   // the street ends: turn round in as many moves as its width asks for
   round(dt, b, v, hl) {
     const U = this.uturn,
@@ -544,7 +656,8 @@ export class Assist {
     const keep = P.e[n]
     if (!keep) return
     P.raw.length = max(0, Math.round(keep.at))
-    for (const l of [P.cx, P.cz, P.nx, P.nz, P.l0, P.l1]) l.length = min(l.length, max(0, P.raw.length - 8))
+    for (const l of [P.cx, P.cz, P.nx, P.nz, P.l0, P.l1, P.u0, P.u1, P.y, P.shut])
+      l.length = min(l.length, max(0, P.raw.length - 8))
     P.e.length = n
     P.last = P.e[n - 1].e
     P.end = false
