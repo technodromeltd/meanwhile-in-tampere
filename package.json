@@ -1,0 +1,32 @@
+{
+  "name": "meanwhile-in-tampere",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A walkable, drivable 3D model of Tampere, Finland, in the browser. Anyone can add details to the map.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite --port 5199 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "node --test tests/*.test.js",
+    "detail": "node tools/detail.mjs",
+    "check": "node tools/detail.mjs check",
+    "format": "prettier --write src tests tools community index.html vite.config.js",
+    "format:check": "prettier --check src tests tools community index.html vite.config.js",
+    "credits": "python3 tools/build_credits.py"
+  },
+  "dependencies": {
+    "n8ao": "^2.1.2",
+    "postprocessing": "^6.39.6",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.55.0",
+    "prettier": "^3.6.0",
+    "vite": "^8.4.5"
+  }
+}

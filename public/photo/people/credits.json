@@ -1,0 +1,110 @@
+[
+ {
+  "file": "photo/people/coat_f0.bin",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/coat_f1.bin",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/coat_f2.bin",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/coat_m0.bin",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/coat_m1.bin",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/coat_m2.bin",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/item_f0.bin",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/item_f1.bin",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/item_m0.bin",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/item_m1.bin",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/wear.json",
+  "title": "Clothes and things people carry",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project"
+ },
+ {
+  "file": "photo/people/mask.webp",
+  "title": "Hair and skin masks of the people",
+  "author": "Meanwhile in Tampere, from Microsoft Rocketbox avatar textures (Microsoft Corporation)",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "hair and skin found by colour on the textures that are already in the game"
+ }
+]

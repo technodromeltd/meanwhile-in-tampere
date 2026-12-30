@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "name": "Picnic table in Sorsapuisto (example)",
+  "about": "An example for contributors that uses only simple shapes: a wooden picnic table with a lantern. It is not a survey of the real park.",
+  "author": "technodromeltd",
+  "licence": "CC0 1.0",
+  "sources": [
+    {
+      "what": "Made up for this example",
+      "licence": "own work"
+    }
+  ],
+  "place": {
+    "x": 1051,
+    "z": 122,
+    "turn": 20
+  },
+  "view": {
+    "x": 1055,
+    "z": 127,
+    "height": 1.7,
+    "look": 321,
+    "tilt": -12
+  },
+  "items": [
+    {
+      "shape": "box",
+      "size": [1.8, 0.05, 0.14],
+      "at": [0, 0.7, -0.32],
+      "colour": "#8a5a34"
+    },
+    {
+      "shape": "box",
+      "size": [1.8, 0.05, 0.14],
+      "at": [0, 0.7, -0.16],
+      "colour": "#83542f"
+    },
+    {
+      "shape": "box",
+      "size": [1.8, 0.05, 0.14],
+      "at": [0, 0.7, 0],
+      "colour": "#8f6039"
+    },
+    {
+      "shape": "box",
+      "size": [1.8, 0.05, 0.14],
+      "at": [0, 0.7, 0.16],
+      "colour": "#865731"
+    },
+    {
+      "shape": "box",
+      "size": [1.8, 0.05, 0.14],
+      "at": [0, 0.7, 0.32],
+      "colour": "#8a5a34"
+    },
+    {
+      "shape": "box",
+      "size": [1.8, 0.05, 0.26],
+      "at": [0, 0.42, -0.78],
+      "colour": "#83542f"
+    },
+    {
+      "shape": "box",
+      "size": [1.8, 0.05, 0.26],
+      "at": [0, 0.42, 0.78],
+      "colour": "#8f6039"
+    },
+    {
+      "shape": "box",
+      "size": [0.09, 0.07, 1.5],
+      "at": [-0.65, 0.35, 0],
+      "colour": "#6d4527"
+    },
+    {
+      "shape": "box",
+      "size": [0.09, 0.07, 1.5],
+      "at": [0.65, 0.35, 0],
+      "colour": "#6d4527"
+    },
+    {
+      "shape": "box",
+      "size": [0.09, 0.82, 0.09],
+      "at": [-0.65, -0.05, -0.5],
+      "tilt": [25, 0],
+      "colour": "#6d4527"
+    },
+    {
+      "shape": "box",
+      "size": [0.09, 0.82, 0.09],
+      "at": [-0.65, -0.05, 0.5],
+      "tilt": [-25, 0],
+      "colour": "#6d4527"
+    },
+    {
+      "shape": "box",
+      "size": [0.09, 0.82, 0.09],
+      "at": [0.65, -0.05, -0.5],
+      "tilt": [25, 0],
+      "colour": "#6d4527"
+    },
+    {
+      "shape": "box",
+      "size": [0.09, 0.82, 0.09],
+      "at": [0.65, -0.05, 0.5],
+      "tilt": [-25, 0],
+      "colour": "#6d4527"
+    },
+    {
+      "shape": "cylinder",
+      "radius": 0.07,
+      "height": 0.02,
+      "at": [0.3, 0.75, 0],
+      "colour": "#2a2d2f"
+    },
+    {
+      "shape": "cylinder",
+      "radius": 0.055,
+      "height": 0.15,
+      "at": [0.3, 0.77, 0],
+      "colour": "#ffd9a0",
+      "glow": 0.6
+    },
+    {
+      "shape": "cone",
+      "radius": 0.08,
+      "height": 0.07,
+      "at": [0.3, 0.92, 0],
+      "colour": "#2a2d2f"
+    }
+  ],
+  "solid": [
+    {
+      "at": [0, 0],
+      "size": [1.8, 0.75, 1.7]
+    }
+  ]
+}

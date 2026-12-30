@@ -1,0 +1,38 @@
+[
+ {
+  "file": "trees.bin",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "tree positions, heights and crowns measured from laser scans and combined with the city tree register and OpenStreetMap"
+ },
+ {
+  "file": "trees.bin",
+  "title": "City of Tampere open data (tree register, land cover)",
+  "author": "City of Tampere",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://data.tampere.fi/",
+  "changes": "tree positions, heights and crowns measured from laser scans and combined with the city tree register and OpenStreetMap"
+ },
+ {
+  "file": "props.json",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "positions of street furniture derived from map data"
+ },
+ {
+  "file": "props.json",
+  "title": "City of Tampere open data (tree register, land cover)",
+  "author": "City of Tampere",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://data.tampere.fi/",
+  "changes": "positions of street furniture derived from map data"
+ }
+]

@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.bin binary
+*.glb binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.mp3 binary
+*.ogg binary
+public/** -diff linguist-generated
+community/*/check.json linguist-generated

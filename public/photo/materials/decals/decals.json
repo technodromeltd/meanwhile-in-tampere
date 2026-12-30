@@ -1,0 +1,926 @@
+{
+ "conventions": {
+  "color": "sRGB + straight (not premultiplied) alpha, edge colours are padded into the transparent area",
+  "nr": "linear: R nx, G ny (OpenGL +Y, n = tex*2-1, z = sqrt(1-x*x-y*y)), B roughness",
+  "rects": "uv = [u0,v0,u1,v1] with v up; px = [x,y,w,h] from the top left; size_m = [width,height]. rects null = whole image"
+ },
+ "asphalt_damage": {
+  "rects": [
+   {
+    "name": "worn_patch",
+    "px": [
+     4,
+     4,
+     480,
+     480
+    ],
+    "uv": [
+     0.00391,
+     0.52734,
+     0.47266,
+     0.99609
+    ],
+    "size_m": [
+     2.0,
+     2.0
+    ]
+   },
+   {
+    "name": "spall_strip",
+    "px": [
+     4,
+     492,
+     736,
+     186
+    ],
+    "uv": [
+     0.00391,
+     0.33789,
+     0.72266,
+     0.51953
+    ],
+    "size_m": [
+     2.0,
+     0.5
+    ]
+   },
+   {
+    "name": "spall_strip",
+    "px": [
+     4,
+     692,
+     712,
+     168
+    ],
+    "uv": [
+     0.00391,
+     0.16016,
+     0.69922,
+     0.32422
+    ],
+    "size_m": [
+     1.93,
+     0.46
+    ]
+   },
+   {
+    "name": "spall_strip",
+    "px": [
+     492,
+     4,
+     366,
+     184
+    ],
+    "uv": [
+     0.48047,
+     0.81641,
+     0.83789,
+     0.99609
+    ],
+    "size_m": [
+     0.99,
+     0.5
+    ]
+   },
+   {
+    "name": "spall_strip",
+    "px": [
+     492,
+     196,
+     356,
+     178
+    ],
+    "uv": [
+     0.48047,
+     0.63477,
+     0.82812,
+     0.80859
+    ],
+    "size_m": [
+     0.97,
+     0.48
+    ]
+   },
+   {
+    "name": "pothole_0",
+    "px": [
+     748,
+     388,
+     220,
+     220
+    ],
+    "uv": [
+     0.73047,
+     0.40625,
+     0.94531,
+     0.62109
+    ],
+    "size_m": [
+     0.55,
+     0.55
+    ]
+   },
+   {
+    "name": "pothole_1",
+    "px": [
+     748,
+     620,
+     220,
+     216
+    ],
+    "uv": [
+     0.73047,
+     0.18359,
+     0.94531,
+     0.39453
+    ],
+    "size_m": [
+     0.55,
+     0.54
+    ]
+   }
+  ],
+  "files": {
+   "color": "decals/asphalt_damage_color.webp",
+   "nr": "decals/asphalt_damage_nr.webp"
+  },
+  "px": [
+   1024,
+   1024
+  ],
+  "size_m": null,
+  "description": "spalled strips, worn patch, shallow potholes for asphalt; multiply the colour by ~0.8 on dark asphalt",
+  "source_ids": [
+   "ac:AsphaltDamageSet001",
+   "ac:AsphaltDamageSet002",
+   "ac:AsphaltDamage001"
+  ],
+  "generated_parts": "edge mask of worn_patch is generated"
+ },
+ "road_paint": {
+  "rects": [
+   {
+    "name": "line_good",
+    "px": [
+     4,
+     0,
+     248,
+     1024
+    ],
+    "uv": [
+     0.00781,
+     0.0,
+     0.49219,
+     1.0
+    ],
+    "size_m": [
+     0.53,
+     4.0
+    ]
+   },
+   {
+    "name": "line_worn",
+    "px": [
+     260,
+     0,
+     248,
+     1024
+    ],
+    "uv": [
+     0.50781,
+     0.0,
+     0.99219,
+     1.0
+    ],
+    "size_m": [
+     0.53,
+     4.0
+    ]
+   }
+  ],
+  "files": {
+   "color": "decals/road_paint_color.webp",
+   "nr": "decals/road_paint_nr.webp"
+  },
+  "px": [
+   512,
+   1024
+  ],
+  "size_m": null,
+  "description": "white road paint bars, long axis = v. Zebra bar 0.5 x 4 m, or scale to a 0.1-0.2 m line. Tiles in v",
+  "source_ids": [
+   "ac:RoadLines003",
+   "ac:RoadLines004"
+  ],
+  "generated_parts": null
+ },
+ "paint_wear": {
+  "rects": null,
+  "files": {
+   "mask": "decals/paint_wear.webp"
+  },
+  "px": [
+   1024,
+   1024
+  ],
+  "size_m": 2.0,
+  "description": "tileable coverage of road paint, linear data: R lightly worn, G medium, B heavily worn; multiply the paint alpha by one channel (align with the asphalt uv: same 2 m tile as layer 0, so paint goes from the stone tops first)",
+  "source_ids": [
+   "ac:Asphalt031"
+  ],
+  "generated_parts": "large scale wear pattern is noise"
+ },
+ "covers": {
+  "rects": [
+   {
+    "name": "round_concrete_iron",
+    "px": [
+     6,
+     6,
+     500,
+     500
+    ],
+    "uv": [
+     0.00586,
+     0.50586,
+     0.49414,
+     0.99414
+    ],
+    "size_m": [
+     0.78,
+     0.78
+    ]
+   },
+   {
+    "name": "round_cast_iron",
+    "px": [
+     518,
+     6,
+     500,
+     500
+    ],
+    "uv": [
+     0.50586,
+     0.50586,
+     0.99414,
+     0.99414
+    ],
+    "size_m": [
+     0.7,
+     0.7
+    ]
+   },
+   {
+    "name": "round_in_setts",
+    "px": [
+     6,
+     518,
+     500,
+     500
+    ],
+    "uv": [
+     0.00586,
+     0.00586,
+     0.49414,
+     0.49414
+    ],
+    "size_m": [
+     1.32,
+     1.32
+    ]
+   },
+   {
+    "name": "double_rect_concrete",
+    "px": [
+     518,
+     518,
+     500,
+     264
+    ],
+    "uv": [
+     0.50586,
+     0.23633,
+     0.99414,
+     0.49414
+    ],
+    "size_m": [
+     1.32,
+     0.701
+    ]
+   },
+   {
+    "name": "square_concrete",
+    "px": [
+     518,
+     774,
+     244,
+     244
+    ],
+    "uv": [
+     0.50586,
+     0.00586,
+     0.74414,
+     0.24414
+    ],
+    "size_m": [
+     0.62,
+     0.62
+    ]
+   }
+  ],
+  "files": {
+   "color": "decals/covers_color.webp",
+   "nr": "decals/covers_nr.webp"
+  },
+  "px": [
+   1024,
+   1024
+  ],
+  "size_m": null,
+  "description": "manhole and service covers, top view",
+  "source_ids": [
+   "ac:ManholeCover003",
+   "ac:ManholeCover005",
+   "ac:ManholeCover004",
+   "ac:ManholeCover007",
+   "ac:ManholeCover011"
+  ],
+  "generated_parts": null
+ },
+ "leaves": {
+  "rects": [
+   {
+    "name": "maple",
+    "px": [
+     36,
+     5,
+     183,
+     246
+    ],
+    "uv": [
+     0.03516,
+     0.75488,
+     0.21387,
+     0.99512
+    ],
+    "size_m": [
+     0.097,
+     0.13
+    ]
+   },
+   {
+    "name": "maple",
+    "px": [
+     274,
+     5,
+     220,
+     246
+    ],
+    "uv": [
+     0.26758,
+     0.75488,
+     0.48242,
+     0.99512
+    ],
+    "size_m": [
+     0.116,
+     0.13
+    ]
+   },
+   {
+    "name": "maple",
+    "px": [
+     574,
+     5,
+     131,
+     246
+    ],
+    "uv": [
+     0.56055,
+     0.75488,
+     0.68848,
+     0.99512
+    ],
+    "size_m": [
+     0.069,
+     0.13
+    ]
+   },
+   {
+    "name": "maple",
+    "px": [
+     812,
+     5,
+     167,
+     246
+    ],
+    "uv": [
+     0.79297,
+     0.75488,
+     0.95605,
+     0.99512
+    ],
+    "size_m": [
+     0.088,
+     0.13
+    ]
+   },
+   {
+    "name": "maple",
+    "px": [
+     45,
+     261,
+     166,
+     246
+    ],
+    "uv": [
+     0.04395,
+     0.50488,
+     0.20605,
+     0.74512
+    ],
+    "size_m": [
+     0.088,
+     0.13
+    ]
+   },
+   {
+    "name": "maple",
+    "px": [
+     289,
+     261,
+     190,
+     246
+    ],
+    "uv": [
+     0.28223,
+     0.50488,
+     0.46777,
+     0.74512
+    ],
+    "size_m": [
+     0.1,
+     0.13
+    ]
+   },
+   {
+    "name": "maple_red",
+    "px": [
+     577,
+     261,
+     125,
+     246
+    ],
+    "uv": [
+     0.56348,
+     0.50488,
+     0.68555,
+     0.74512
+    ],
+    "size_m": [
+     0.066,
+     0.13
+    ]
+   },
+   {
+    "name": "maple_red",
+    "px": [
+     773,
+     261,
+     246,
+     246
+    ],
+    "uv": [
+     0.75488,
+     0.50488,
+     0.99512,
+     0.74512
+    ],
+    "size_m": [
+     0.13,
+     0.13
+    ]
+   },
+   {
+    "name": "birch_yellow",
+    "px": [
+     76,
+     517,
+     103,
+     246
+    ],
+    "uv": [
+     0.07422,
+     0.25488,
+     0.1748,
+     0.49512
+    ],
+    "size_m": [
+     0.023,
+     0.055
+    ]
+   },
+   {
+    "name": "birch_yellow",
+    "px": [
+     335,
+     517,
+     98,
+     246
+    ],
+    "uv": [
+     0.32715,
+     0.25488,
+     0.42285,
+     0.49512
+    ],
+    "size_m": [
+     0.022,
+     0.055
+    ]
+   },
+   {
+    "name": "birch_yellow",
+    "px": [
+     583,
+     517,
+     113,
+     245
+    ],
+    "uv": [
+     0.56934,
+     0.25586,
+     0.67969,
+     0.49512
+    ],
+    "size_m": [
+     0.025,
+     0.055
+    ]
+   },
+   {
+    "name": "birch_yellow",
+    "px": [
+     841,
+     517,
+     110,
+     245
+    ],
+    "uv": [
+     0.82129,
+     0.25586,
+     0.92871,
+     0.49512
+    ],
+    "size_m": [
+     0.025,
+     0.055
+    ]
+   },
+   {
+    "name": "birch_brown",
+    "px": [
+     63,
+     773,
+     130,
+     246
+    ],
+    "uv": [
+     0.06152,
+     0.00488,
+     0.18848,
+     0.24512
+    ],
+    "size_m": [
+     0.029,
+     0.055
+    ]
+   },
+   {
+    "name": "birch_brown",
+    "px": [
+     317,
+     773,
+     134,
+     246
+    ],
+    "uv": [
+     0.30957,
+     0.00488,
+     0.44043,
+     0.24512
+    ],
+    "size_m": [
+     0.03,
+     0.055
+    ]
+   },
+   {
+    "name": "birch_brown",
+    "px": [
+     590,
+     773,
+     99,
+     246
+    ],
+    "uv": [
+     0.57617,
+     0.00488,
+     0.67285,
+     0.24512
+    ],
+    "size_m": [
+     0.022,
+     0.055
+    ]
+   },
+   {
+    "name": "birch_green",
+    "px": [
+     834,
+     773,
+     124,
+     245
+    ],
+    "uv": [
+     0.81445,
+     0.00586,
+     0.93555,
+     0.24512
+    ],
+    "size_m": [
+     0.028,
+     0.055
+    ]
+   }
+  ],
+  "files": {
+   "color": "decals/leaves_color.webp",
+   "nr": "decals/leaves_nr.webp"
+  },
+  "px": [
+   1024,
+   1024
+  ],
+  "size_m": null,
+  "description": "single fallen leaves, 4x4 cells of 256 px. birch_* are scans of another small serrated oval leaf used as birch stand-ins",
+  "source_ids": [
+   "ac:LeafSet021",
+   "ac:LeafSet028",
+   "ac:LeafSet007",
+   "ac:LeafSet008",
+   "ac:LeafSet006"
+  ],
+  "generated_parts": null
+ },
+ "leaf_litter": {
+  "rects": null,
+  "files": {
+   "color": "decals/leaf_litter_color.webp"
+  },
+  "px": [
+   1024,
+   1024
+  ],
+  "size_m": 2.2,
+  "description": "tileable scatter of fallen leaves, contact shadow baked into alpha",
+  "source_ids": [
+   "ac:LeafSet021",
+   "ac:LeafSet028",
+   "ac:LeafSet007",
+   "ac:LeafSet008",
+   "ac:LeafSet006"
+  ],
+  "generated_parts": "placement is generated from the scanned leaves"
+ },
+ "leaf_drift": {
+  "rects": null,
+  "files": {
+   "color": "decals/leaf_drift_color.webp"
+  },
+  "px": [
+   2048,
+   512
+  ],
+  "size_m": [
+   5.6,
+   1.4
+  ],
+  "description": "leaf drift along a kerb: tiles in u, dense at the bottom edge (v=0 = kerb side), fades to nothing at the top",
+  "source_ids": [
+   "ac:LeafSet021",
+   "ac:LeafSet028",
+   "ac:LeafSet007",
+   "ac:LeafSet008",
+   "ac:LeafSet006"
+  ],
+  "generated_parts": "placement is generated from the scanned leaves"
+ },
+ "grime": {
+  "rects": [
+   {
+    "name": "moss_drip_top",
+    "px": [
+     0,
+     0,
+     1024,
+     512
+    ],
+    "uv": [
+     0.0,
+     0.5,
+     1.0,
+     1.0
+    ],
+    "size_m": [
+     3.0,
+     1.5
+    ]
+   },
+   {
+    "name": "dirt_base_a",
+    "px": [
+     0,
+     514,
+     1024,
+     254
+    ],
+    "uv": [
+     0.0,
+     0.25,
+     1.0,
+     0.49805
+    ],
+    "size_m": [
+     3.0,
+     0.75
+    ]
+   },
+   {
+    "name": "dirt_base_b",
+    "px": [
+     0,
+     770,
+     1024,
+     254
+    ],
+    "uv": [
+     0.0,
+     0.0,
+     1.0,
+     0.24805
+    ],
+    "size_m": [
+     3.0,
+     0.75
+    ]
+   }
+  ],
+  "files": {
+   "color": "decals/grime_color.webp"
+  },
+  "px": [
+   1024,
+   1024
+  ],
+  "size_m": null,
+  "description": "wall grime strips, all tile in u: moss_drip_top hangs from the top edge (under cornices, window sills), dirt_base_* rise from the ground. Keep v inside the rect",
+  "source_ids": [
+   "ac:Leaking003",
+   "ac:Leaking007",
+   "ac:Leaking008"
+  ],
+  "generated_parts": null
+ },
+ "streaks": {
+  "rects": [
+   {
+    "name": "rust_streak",
+    "px": [
+     4,
+     6,
+     248,
+     1012
+    ],
+    "uv": [
+     0.00521,
+     0.00586,
+     0.32812,
+     0.99414
+    ],
+    "size_m": [
+     0.5,
+     2.0
+    ]
+   },
+   {
+    "name": "dark_streak_wide",
+    "px": [
+     260,
+     6,
+     248,
+     1012
+    ],
+    "uv": [
+     0.33854,
+     0.00586,
+     0.66146,
+     0.99414
+    ],
+    "size_m": [
+     0.5,
+     2.0
+    ]
+   },
+   {
+    "name": "dark_streak",
+    "px": [
+     516,
+     6,
+     248,
+     1012
+    ],
+    "uv": [
+     0.67188,
+     0.00586,
+     0.99479,
+     0.99414
+    ],
+    "size_m": [
+     0.5,
+     2.0
+    ]
+   }
+  ],
+  "files": {
+   "color": "decals/streaks_color.webp"
+  },
+  "px": [
+   768,
+   1024
+  ],
+  "size_m": null,
+  "description": "vertical run-off streaks under scuppers, bolts and sills",
+  "source_ids": [
+   "ac:Leaking006",
+   "ac:Leaking010C",
+   "ac:Leaking011C"
+  ],
+  "generated_parts": "the pipe mouth at the top of the two dark streaks is masked out"
+ },
+ "gum": {
+  "rects": null,
+  "files": {
+   "color": "decals/gum_color.webp"
+  },
+  "px": [
+   512,
+   512
+  ],
+  "size_m": 2.0,
+  "description": "tileable old chewing gum spots for busy pavements, colour darkened",
+  "source_ids": [
+   "ac:ChewingGum001"
+  ],
+  "generated_parts": null
+ },
+ "kerb_strip": {
+  "rects": null,
+  "files": {
+   "color": "decals/kerb_strip_color.webp",
+   "nr": "decals/kerb_strip_nr.webp"
+  },
+  "px": [
+   2048,
+   64
+  ],
+  "size_m": [
+   6.0,
+   0.19
+  ],
+  "description": "granite kerb stones seen from above, tiles in u, 6 stones",
+  "source_ids": [
+   "ac:PavingEdge002"
+  ],
+  "generated_parts": null
+ },
+ "tram_track": {
+  "rects": null,
+  "files": {
+   "color": "decals/tram_track_color.webp",
+   "normal": "decals/tram_track_normal.webp",
+   "arm": "decals/tram_track_arm.webp"
+  },
+  "px": [
+   1024,
+   1024
+  ],
+  "size_m": 2.449,
+  "description": "tram track embedded in concrete, rails run along u, tiles in u (and v). arm = AO, roughness, metalness. Size is set so that the gauge is 1.435 m: running edges at v(image, from top)=0.210 and 0.796, rail heads 0.177-0.210 and 0.796-0.830. The source photo has a different gauge, so the aggregate and the rail heads (about 80 mm) are ~20-40 % too large",
+  "source_ids": [
+   "ac:Rails001"
+  ],
+  "generated_parts": "steel recoloured to polished grey, flange grooves and lips rebuilt",
+  "track_center_v_from_top": 0.503
+ }
+}

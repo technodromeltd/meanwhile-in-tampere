@@ -1,0 +1,65 @@
+[
+ {
+  "file": "photo/nature/moss_*.webp",
+  "title": "Moss001 (ambientCG)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Moss001",
+  "changes": "recoloured and resized"
+ },
+ {
+  "file": "photo/nature/needles_*.webp",
+  "title": "Ground068 (ambientCG)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Ground068",
+  "changes": "recoloured and resized"
+ },
+ {
+  "file": "photo/nature/litter_*.webp",
+  "title": "Ground023 (ambientCG)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Ground023",
+  "changes": "recoloured and resized"
+ },
+ {
+  "file": "photo/nature/flora3.webp",
+  "title": "Reeds, crops and flowers",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "drawn for this project"
+ },
+ {
+  "author": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "file": "photo/nature/*.bin, ski.json, pitches.json",
+  "title": "Fields, woods, wetland, rocks, pitches and ski tracks",
+  "changes": "classes for every 2 m of the ground"
+ },
+ {
+  "file": "photo/nature/*.bin",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "terrain and topographic map: rocks and wetland"
+ },
+ {
+  "file": "photo/nature/*.bin",
+  "title": "Forest stand register (Metsävarakuviot)",
+  "author": "Finnish Forest Centre (Metsäkeskus)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.metsakeskus.fi/en/open-forest-and-nature-information",
+  "changes": "kind of wood read for every 2 m of the ground"
+ }
+]

@@ -1,0 +1,56 @@
+[
+ {
+  "title": "People of the ice hockey match, from Microsoft Rocketbox avatars",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "file": "photo/arena/people.webp",
+  "changes": "simplified, dressed for the match and drawn from several sides"
+ },
+ {
+  "title": "People of the ice hockey match, from Microsoft Rocketbox avatars",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "file": "photo/arena/people.json",
+  "changes": "simplified, dressed for the match and drawn from several sides"
+ },
+ {
+  "title": "People of the ice hockey match, from Microsoft Rocketbox avatars",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "file": "photo/arena/faces.webp",
+  "changes": "simplified, dressed for the match and drawn from several sides"
+ },
+ {
+  "title": "People of the ice hockey match, from Microsoft Rocketbox avatars",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "file": "photo/arena/body.bin",
+  "changes": "simplified, dressed for the match and drawn from several sides"
+ },
+ {
+  "title": "People of the ice hockey match, from Microsoft Rocketbox avatars",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "file": "photo/arena/body.json",
+  "changes": "simplified, dressed for the match and drawn from several sides"
+ },
+ {
+  "file": "photo/arena/door.webp",
+  "title": "Nokia Arena entrance",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "drawn for this project"
+ }
+]

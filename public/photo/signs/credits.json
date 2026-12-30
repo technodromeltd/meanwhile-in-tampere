@@ -1,0 +1,11 @@
+[
+ {
+  "author": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "file": "photo/signs/*.json",
+  "title": "Names of streets, shops, stops and districts",
+  "changes": "placed on houses and beside roads"
+ }
+]

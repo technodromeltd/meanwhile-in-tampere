@@ -1,0 +1,137 @@
+[
+ {
+  "file": "cabin.glb",
+  "title": "Interior of the Tampere tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled for this project; photos of the real interior were used only for comparing"
+ },
+ {
+  "file": "cabin_1k.webp",
+  "title": "Surfaces of the tram interior",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "drawn by the script tools/acquire/models/cabin.mjs"
+ },
+ {
+  "file": "cabin_2k.webp",
+  "title": "Surfaces of the tram interior",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "drawn by the script tools/acquire/models/cabin.mjs"
+ },
+ {
+  "file": "sound/bell.mp3",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/bell.ogg",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/ding.mp3",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/ding.ogg",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/door_open.mp3",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/door_open.ogg",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/door_shut.mp3",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/door_shut.ogg",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/gong.mp3",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/gong.ogg",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/warn.mp3",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ },
+ {
+  "file": "sound/warn.ogg",
+  "title": "Chimes and doors of the tram",
+  "author": "Meanwhile in Tampere project",
+  "licence": "own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "synthesised for this project"
+ }
+]

@@ -1,0 +1,1973 @@
+[
+ {
+  "file": "00_asphalt_color.webp",
+  "title": "Asphalt031 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt031",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "00_asphalt_normal.webp",
+  "title": "Asphalt031 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt031",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "00_asphalt_orm.webp",
+  "title": "Asphalt031 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt031",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "2k/00_asphalt_color.webp",
+  "title": "Asphalt031 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt031",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "2k/00_asphalt_normal.webp",
+  "title": "Asphalt031 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt031",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "01_pavers_color.webp",
+  "title": "PavingStones136 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones136",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "01_pavers_normal.webp",
+  "title": "PavingStones136 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones136",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "01_pavers_orm.webp",
+  "title": "PavingStones136 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones136",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "2k/01_pavers_color.webp",
+  "title": "PavingStones136 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones136",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "2k/01_pavers_normal.webp",
+  "title": "PavingStones136 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones136",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "02_lawn_color.webp",
+  "title": "Grass004 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Grass004",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "02_lawn_normal.webp",
+  "title": "Grass004 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Grass004",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "02_lawn_orm.webp",
+  "title": "Grass004 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Grass004",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "03_gravel_color.webp",
+  "title": "Stadium Limestone Gravel Floor (Poly Haven)",
+  "author": "Dimitrios Savva",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/stadium_limestone_gravel_floor",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "03_gravel_normal.webp",
+  "title": "Stadium Limestone Gravel Floor (Poly Haven)",
+  "author": "Dimitrios Savva",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/stadium_limestone_gravel_floor",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "03_gravel_orm.webp",
+  "title": "Stadium Limestone Gravel Floor (Poly Haven)",
+  "author": "Dimitrios Savva",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/stadium_limestone_gravel_floor",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "04_red_brick_color.webp",
+  "title": "Bricks101 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks101",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "04_red_brick_normal.webp",
+  "title": "Bricks101 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks101",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "04_red_brick_orm.webp",
+  "title": "Bricks101 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks101",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "2k/04_red_brick_color.webp",
+  "title": "Bricks101 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks101",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "2k/04_red_brick_normal.webp",
+  "title": "Bricks101 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks101",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "05_granite_ashlar_color.webp",
+  "title": "Medieval Blocks 03 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/medieval_blocks_03",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "05_granite_ashlar_normal.webp",
+  "title": "Medieval Blocks 03 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/medieval_blocks_03",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "05_granite_ashlar_orm.webp",
+  "title": "Medieval Blocks 03 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/medieval_blocks_03",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "06_plaster_color.webp",
+  "title": "Painted Plaster Wall (Poly Haven)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "06_plaster_normal.webp",
+  "title": "Painted Plaster Wall (Poly Haven)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "06_plaster_orm.webp",
+  "title": "Painted Plaster Wall (Poly Haven)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "07_forest_floor_color.webp",
+  "title": "Forest Leaves 02 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/forest_leaves_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "07_forest_floor_normal.webp",
+  "title": "Forest Leaves 02 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/forest_leaves_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "07_forest_floor_orm.webp",
+  "title": "Forest Leaves 02 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/forest_leaves_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "08_sett_color.webp",
+  "title": "PavingStones070 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones070",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "08_sett_normal.webp",
+  "title": "PavingStones070 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones070",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "08_sett_orm.webp",
+  "title": "PavingStones070 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones070",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "2k/08_sett_color.webp",
+  "title": "PavingStones070 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones070",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "2k/08_sett_normal.webp",
+  "title": "PavingStones070 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones070",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "09_red_clinker_color.webp",
+  "title": "PavingStones152 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones152",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "09_red_clinker_normal.webp",
+  "title": "PavingStones152 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones152",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "09_red_clinker_orm.webp",
+  "title": "PavingStones152 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones152",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "2k/09_red_clinker_color.webp",
+  "title": "PavingStones152 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones152",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "2k/09_red_clinker_normal.webp",
+  "title": "PavingStones152 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones152",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "10_bedrock_color.webp",
+  "title": "Mossy Rock (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/mossy_rock",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "10_bedrock_normal.webp",
+  "title": "Mossy Rock (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/mossy_rock",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "10_bedrock_orm.webp",
+  "title": "Mossy Rock (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/mossy_rock",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "11_concrete_color.webp",
+  "title": "Concrete Wall 008 (Poly Haven)",
+  "author": "Dario Barresi, Charlotte Baglioni",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/concrete_wall_008",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "11_concrete_normal.webp",
+  "title": "Concrete Wall 008 (Poly Haven)",
+  "author": "Dario Barresi, Charlotte Baglioni",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/concrete_wall_008",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "11_concrete_orm.webp",
+  "title": "Concrete Wall 008 (Poly Haven)",
+  "author": "Dario Barresi, Charlotte Baglioni",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/concrete_wall_008",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "12_bitumen_roof_color.webp",
+  "title": "Asphalt023S (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt023S",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: lap seams, end joints and bitumen bleed are generated; granule surface is the scan"
+ },
+ {
+  "file": "12_bitumen_roof_normal.webp",
+  "title": "Asphalt023S (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt023S",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: lap seams, end joints and bitumen bleed are generated; granule surface is the scan"
+ },
+ {
+  "file": "12_bitumen_roof_orm.webp",
+  "title": "Asphalt023S (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt023S",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: lap seams, end joints and bitumen bleed are generated; granule surface is the scan"
+ },
+ {
+  "file": "13_metal_roof_color.webp",
+  "title": "SurfaceImperfections014 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/SurfaceImperfections014",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry is generated; dirt and streak maps are from the listed assets"
+ },
+ {
+  "file": "13_metal_roof_color.webp",
+  "title": "Leaking003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking003",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry is generated; dirt and streak maps are from the listed assets"
+ },
+ {
+  "file": "13_metal_roof_normal.webp",
+  "title": "SurfaceImperfections014 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/SurfaceImperfections014",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry is generated; dirt and streak maps are from the listed assets"
+ },
+ {
+  "file": "13_metal_roof_normal.webp",
+  "title": "Leaking003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking003",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry is generated; dirt and streak maps are from the listed assets"
+ },
+ {
+  "file": "13_metal_roof_orm.webp",
+  "title": "SurfaceImperfections014 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/SurfaceImperfections014",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry is generated; dirt and streak maps are from the listed assets"
+ },
+ {
+  "file": "13_metal_roof_orm.webp",
+  "title": "Leaking003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking003",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry is generated; dirt and streak maps are from the listed assets"
+ },
+ {
+  "file": "14_clay_tile_color.webp",
+  "title": "Roof 09 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/roof_09",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "14_clay_tile_normal.webp",
+  "title": "Roof 09 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/roof_09",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "14_clay_tile_orm.webp",
+  "title": "Roof 09 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/roof_09",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "15_painted_wood_color.webp",
+  "title": "WoodSiding009 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/WoodSiding009",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "15_painted_wood_normal.webp",
+  "title": "WoodSiding009 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/WoodSiding009",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "15_painted_wood_orm.webp",
+  "title": "WoodSiding009 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/WoodSiding009",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "16_snow_color.webp",
+  "title": "Snow 02 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/snow_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "16_snow_normal.webp",
+  "title": "Snow 02 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/snow_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "16_snow_orm.webp",
+  "title": "Snow 02 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/snow_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "17_snow_trampled_color.webp",
+  "title": "Snow013 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Snow013",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "17_snow_trampled_normal.webp",
+  "title": "Snow013 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Snow013",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "17_snow_trampled_orm.webp",
+  "title": "Snow013 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Snow013",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "18_ice_color.webp",
+  "title": "Ice003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Ice003",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: Ice003 is a procedural ambientCG material; snow drift mask is generated"
+ },
+ {
+  "file": "18_ice_color.webp",
+  "title": "Snow006 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Snow006",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: Ice003 is a procedural ambientCG material; snow drift mask is generated"
+ },
+ {
+  "file": "18_ice_normal.webp",
+  "title": "Ice003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Ice003",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: Ice003 is a procedural ambientCG material; snow drift mask is generated"
+ },
+ {
+  "file": "18_ice_normal.webp",
+  "title": "Snow006 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Snow006",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: Ice003 is a procedural ambientCG material; snow drift mask is generated"
+ },
+ {
+  "file": "18_ice_orm.webp",
+  "title": "Ice003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Ice003",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: Ice003 is a procedural ambientCG material; snow drift mask is generated"
+ },
+ {
+  "file": "18_ice_orm.webp",
+  "title": "Snow006 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Snow006",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: Ice003 is a procedural ambientCG material; snow drift mask is generated"
+ },
+ {
+  "file": "19_ballast_color.webp",
+  "title": "Gravel035 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Gravel035",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "19_ballast_normal.webp",
+  "title": "Gravel035 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Gravel035",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "19_ballast_orm.webp",
+  "title": "Gravel035 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Gravel035",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "20_sand_color.webp",
+  "title": "Ground054 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Ground054",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "20_sand_normal.webp",
+  "title": "Ground054 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Ground054",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "20_sand_orm.webp",
+  "title": "Ground054 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Ground054",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "21_meadow_color.webp",
+  "title": "Grass Texture",
+  "author": "wwarby",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "source_url": "https://www.flickr.com/photos/26782864@N00/5106742995",
+  "changes": "cropped from the photo, made tileable, shading and colour levelled; normal, roughness, height and AO are estimated from the photo"
+ },
+ {
+  "file": "21_meadow_normal.webp",
+  "title": "Grass Texture",
+  "author": "wwarby",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "source_url": "https://www.flickr.com/photos/26782864@N00/5106742995",
+  "changes": "cropped from the photo, made tileable, shading and colour levelled; normal, roughness, height and AO are estimated from the photo"
+ },
+ {
+  "file": "21_meadow_orm.webp",
+  "title": "Grass Texture",
+  "author": "wwarby",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "source_url": "https://www.flickr.com/photos/26782864@N00/5106742995",
+  "changes": "cropped from the photo, made tileable, shading and colour levelled; normal, roughness, height and AO are estimated from the photo"
+ },
+ {
+  "file": "22_bark_pine_color.webp",
+  "title": "Pine Bark (Poly Haven)",
+  "author": "Dimitrios Savva",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/pine_bark",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "22_bark_pine_normal.webp",
+  "title": "Pine Bark (Poly Haven)",
+  "author": "Dimitrios Savva",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/pine_bark",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "22_bark_pine_orm.webp",
+  "title": "Pine Bark (Poly Haven)",
+  "author": "Dimitrios Savva",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/pine_bark",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "23_bark_birch_color.webp",
+  "title": "Birch",
+  "author": "Jevgenijs Slihto",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "source_url": "https://www.flickr.com/photos/101181388@N07/16142573094",
+  "changes": "cropped from the photo, made tileable, shading and colour levelled; normal, roughness, height and AO are estimated from the photo"
+ },
+ {
+  "file": "23_bark_birch_normal.webp",
+  "title": "Birch",
+  "author": "Jevgenijs Slihto",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "source_url": "https://www.flickr.com/photos/101181388@N07/16142573094",
+  "changes": "cropped from the photo, made tileable, shading and colour levelled; normal, roughness, height and AO are estimated from the photo"
+ },
+ {
+  "file": "23_bark_birch_orm.webp",
+  "title": "Birch",
+  "author": "Jevgenijs Slihto",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "source_url": "https://www.flickr.com/photos/101181388@N07/16142573094",
+  "changes": "cropped from the photo, made tileable, shading and colour levelled; normal, roughness, height and AO are estimated from the photo"
+ },
+ {
+  "file": "24_asphalt_cracked_color.webp",
+  "title": "Asphalt 02 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/asphalt_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "24_asphalt_cracked_normal.webp",
+  "title": "Asphalt 02 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/asphalt_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "24_asphalt_cracked_orm.webp",
+  "title": "Asphalt 02 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/asphalt_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "25_granite_kerb_color.webp",
+  "title": "Granite002A (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Granite002A",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: colour is a procedural ambientCG granite toned down with scanned pits"
+ },
+ {
+  "file": "25_granite_kerb_color.webp",
+  "title": "Concrete040 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete040",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: colour is a procedural ambientCG granite toned down with scanned pits"
+ },
+ {
+  "file": "25_granite_kerb_normal.webp",
+  "title": "Granite002A (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Granite002A",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: colour is a procedural ambientCG granite toned down with scanned pits"
+ },
+ {
+  "file": "25_granite_kerb_normal.webp",
+  "title": "Concrete040 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete040",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: colour is a procedural ambientCG granite toned down with scanned pits"
+ },
+ {
+  "file": "25_granite_kerb_orm.webp",
+  "title": "Granite002A (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Granite002A",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: colour is a procedural ambientCG granite toned down with scanned pits"
+ },
+ {
+  "file": "25_granite_kerb_orm.webp",
+  "title": "Concrete040 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete040",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: colour is a procedural ambientCG granite toned down with scanned pits"
+ },
+ {
+  "file": "26_yellow_brick_color.webp",
+  "title": "Bricks053 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks053",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "26_yellow_brick_normal.webp",
+  "title": "Bricks053 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks053",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "26_yellow_brick_orm.webp",
+  "title": "Bricks053 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks053",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "27_plaster_coarse_color.webp",
+  "title": "White Stucco 02 (Poly Haven)",
+  "author": "Dimitrios Savva",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/white_stucco_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "27_plaster_coarse_normal.webp",
+  "title": "White Stucco 02 (Poly Haven)",
+  "author": "Dimitrios Savva",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/white_stucco_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "27_plaster_coarse_orm.webp",
+  "title": "White Stucco 02 (Poly Haven)",
+  "author": "Dimitrios Savva",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/white_stucco_02",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "28_concrete_aggregate_color.webp",
+  "title": "Concrete025 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete025",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "28_concrete_aggregate_normal.webp",
+  "title": "Concrete025 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete025",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "28_concrete_aggregate_orm.webp",
+  "title": "Concrete025 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete025",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "29_concrete_smooth_color.webp",
+  "title": "Concrete040 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete040",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "29_concrete_smooth_normal.webp",
+  "title": "Concrete040 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete040",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "29_concrete_smooth_orm.webp",
+  "title": "Concrete040 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete040",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "30_copper_roof_color.webp",
+  "title": "SurfaceImperfections014 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/SurfaceImperfections014",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry and patina tint are generated"
+ },
+ {
+  "file": "30_copper_roof_color.webp",
+  "title": "Leaking003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking003",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry and patina tint are generated"
+ },
+ {
+  "file": "30_copper_roof_normal.webp",
+  "title": "SurfaceImperfections014 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/SurfaceImperfections014",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry and patina tint are generated"
+ },
+ {
+  "file": "30_copper_roof_normal.webp",
+  "title": "Leaking003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking003",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry and patina tint are generated"
+ },
+ {
+  "file": "30_copper_roof_orm.webp",
+  "title": "SurfaceImperfections014 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/SurfaceImperfections014",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry and patina tint are generated"
+ },
+ {
+  "file": "30_copper_roof_orm.webp",
+  "title": "Leaking003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking003",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: seam geometry and patina tint are generated"
+ },
+ {
+  "file": "31_rusty_steel_color.webp",
+  "title": "Rust Coarse 01 (Poly Haven)",
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/rust_coarse_01",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "31_rusty_steel_normal.webp",
+  "title": "Rust Coarse 01 (Poly Haven)",
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/rust_coarse_01",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "31_rusty_steel_orm.webp",
+  "title": "Rust Coarse 01 (Poly Haven)",
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/rust_coarse_01",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "32_bark_spruce_color.webp",
+  "title": "Bark014 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark014",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "32_bark_spruce_normal.webp",
+  "title": "Bark014 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark014",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "32_bark_spruce_orm.webp",
+  "title": "Bark014 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark014",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "33_bark_maple_color.webp",
+  "title": "Bark012 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark012",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "33_bark_maple_normal.webp",
+  "title": "Bark012 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark012",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "33_bark_maple_orm.webp",
+  "title": "Bark012 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark012",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "34_leaves_autumn_color.webp",
+  "title": "ScatteredLeaves008 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ScatteredLeaves008",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "34_leaves_autumn_normal.webp",
+  "title": "ScatteredLeaves008 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ScatteredLeaves008",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "34_leaves_autumn_orm.webp",
+  "title": "ScatteredLeaves008 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ScatteredLeaves008",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "35_snow_slush_color.webp",
+  "title": "Snow013 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Snow013",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: two scans mixed by height and generated mask"
+ },
+ {
+  "file": "35_snow_slush_color.webp",
+  "title": "Asphalt031 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt031",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: two scans mixed by height and generated mask"
+ },
+ {
+  "file": "35_snow_slush_normal.webp",
+  "title": "Snow013 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Snow013",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: two scans mixed by height and generated mask"
+ },
+ {
+  "file": "35_snow_slush_normal.webp",
+  "title": "Asphalt031 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt031",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: two scans mixed by height and generated mask"
+ },
+ {
+  "file": "35_snow_slush_orm.webp",
+  "title": "Snow013 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Snow013",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: two scans mixed by height and generated mask"
+ },
+ {
+  "file": "35_snow_slush_orm.webp",
+  "title": "Asphalt031 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt031",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image; generated parts: two scans mixed by height and generated mask"
+ },
+ {
+  "file": "36_sett_fan_color.webp",
+  "title": "PavingStones041 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones041",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "36_sett_fan_normal.webp",
+  "title": "PavingStones041 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones041",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "36_sett_fan_orm.webp",
+  "title": "PavingStones041 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingStones041",
+  "changes": "resampled, colour levelled to remove low-frequency blotches, brightness/tint adjusted, normal map flattened at low frequency, AO/roughness/height packed into one image"
+ },
+ {
+  "file": "macro.webp",
+  "title": "Aerial Asphalt 01 (Poly Haven)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/aerial_asphalt_01",
+  "changes": "levelled, blurred, luminance only in R; G and B are generated noise"
+ },
+ {
+  "file": "sky/cumulus_bg.webp",
+  "title": "Kloofendal 48d Partly Cloudy (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/cumulus_env.hdr",
+  "title": "Kloofendal 48d Partly Cloudy (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+  "changes": "reduced to 512x256, sun disc removed, lower hemisphere replaced by a ground colour"
+ },
+ {
+  "file": "sky/cumulus_bg8k.webp",
+  "title": "Kloofendal 48d Partly Cloudy (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/clear_bg.webp",
+  "title": "Autumn Field (Pure Sky) (Poly Haven)",
+  "author": "Jarod Guest, Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/autumn_field_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/clear_env.hdr",
+  "title": "Autumn Field (Pure Sky) (Poly Haven)",
+  "author": "Jarod Guest, Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/autumn_field_puresky",
+  "changes": "reduced to 512x256, sun disc removed, lower hemisphere replaced by a ground colour"
+ },
+ {
+  "file": "sky/altocumulus_bg.webp",
+  "title": "Evening Road 01 (Pure Sky) (Poly Haven)",
+  "author": "Jarod Guest, Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/evening_road_01_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/altocumulus_env.hdr",
+  "title": "Evening Road 01 (Pure Sky) (Poly Haven)",
+  "author": "Jarod Guest, Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/evening_road_01_puresky",
+  "changes": "reduced to 512x256, sun disc removed, lower hemisphere replaced by a ground colour"
+ },
+ {
+  "file": "sky/altocumulus_bg8k.webp",
+  "title": "Evening Road 01 (Pure Sky) (Poly Haven)",
+  "author": "Jarod Guest, Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/evening_road_01_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/dramatic_bg.webp",
+  "title": "Farm Field (Pure Sky) (Poly Haven)",
+  "author": "Dimitrios Savva, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/farm_field_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/dramatic_env.hdr",
+  "title": "Farm Field (Pure Sky) (Poly Haven)",
+  "author": "Dimitrios Savva, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/farm_field_puresky",
+  "changes": "reduced to 512x256, sun disc removed, lower hemisphere replaced by a ground colour"
+ },
+ {
+  "file": "sky/dramatic_bg8k.webp",
+  "title": "Farm Field (Pure Sky) (Poly Haven)",
+  "author": "Dimitrios Savva, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/farm_field_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/overcast_bg.webp",
+  "title": "Mud Road (Pure Sky) (Poly Haven)",
+  "author": "Sergey Rudavin, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/mud_road_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/overcast_env.hdr",
+  "title": "Mud Road (Pure Sky) (Poly Haven)",
+  "author": "Sergey Rudavin, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/mud_road_puresky",
+  "changes": "reduced to 512x256, sun disc removed, lower hemisphere replaced by a ground colour"
+ },
+ {
+  "file": "sky/golden_bg.webp",
+  "title": "Kloppenheim 06 (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/kloppenheim_06_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/golden_env.hdr",
+  "title": "Kloppenheim 06 (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/kloppenheim_06_puresky",
+  "changes": "reduced to 512x256, sun disc removed, lower hemisphere replaced by a ground colour"
+ },
+ {
+  "file": "sky/golden_bg8k.webp",
+  "title": "Kloppenheim 06 (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/kloppenheim_06_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/sunset_bg.webp",
+  "title": "Belfast Sunset (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Dimitrios Savva, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/belfast_sunset_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/sunset_env.hdr",
+  "title": "Belfast Sunset (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Dimitrios Savva, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/belfast_sunset_puresky",
+  "changes": "reduced to 512x256, sun disc removed, lower hemisphere replaced by a ground colour"
+ },
+ {
+  "file": "sky/sunset_bg8k.webp",
+  "title": "Belfast Sunset (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Dimitrios Savva, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/belfast_sunset_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/dusk_bg.webp",
+  "title": "Qwantani Dusk 2 (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/dusk_env.hdr",
+  "title": "Qwantani Dusk 2 (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
+  "changes": "reduced to 512x256, sun disc removed, lower hemisphere replaced by a ground colour"
+ },
+ {
+  "file": "sky/night_bg.webp",
+  "title": "Kloppenheim 02 (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/kloppenheim_02_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/night_env.hdr",
+  "title": "Kloppenheim 02 (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/kloppenheim_02_puresky",
+  "changes": "reduced to 512x256, sun disc removed, lower hemisphere replaced by a ground colour"
+ },
+ {
+  "file": "sky/night_bg8k.webp",
+  "title": "Kloppenheim 02 (Pure Sky) (Poly Haven)",
+  "author": "Greg Zaal, Jarod Guest",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/kloppenheim_02_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/snow_bg.webp",
+  "title": "Snow Field (Pure Sky) (Poly Haven)",
+  "author": "Jarod Guest, Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/snow_field_puresky",
+  "changes": "exposure scaled, cropped to -11.25 deg, area below the horizon replaced by blurred horizon colour, encoded to 8 bit"
+ },
+ {
+  "file": "sky/snow_env.hdr",
+  "title": "Snow Field (Pure Sky) (Poly Haven)",
+  "author": "Jarod Guest, Sergej Majboroda",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/snow_field_puresky",
+  "changes": "reduced to 512x256, sun disc removed, lower hemisphere replaced by a ground colour"
+ },
+ {
+  "file": "decals/asphalt_damage_color.webp",
+  "title": "AsphaltDamageSet001 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/AsphaltDamageSet001",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; edge mask of worn_patch is generated"
+ },
+ {
+  "file": "decals/asphalt_damage_color.webp",
+  "title": "AsphaltDamageSet002 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/AsphaltDamageSet002",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; edge mask of worn_patch is generated"
+ },
+ {
+  "file": "decals/asphalt_damage_color.webp",
+  "title": "AsphaltDamage001 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/AsphaltDamage001",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; edge mask of worn_patch is generated"
+ },
+ {
+  "file": "decals/asphalt_damage_nr.webp",
+  "title": "AsphaltDamageSet001 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/AsphaltDamageSet001",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; edge mask of worn_patch is generated"
+ },
+ {
+  "file": "decals/asphalt_damage_nr.webp",
+  "title": "AsphaltDamageSet002 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/AsphaltDamageSet002",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; edge mask of worn_patch is generated"
+ },
+ {
+  "file": "decals/asphalt_damage_nr.webp",
+  "title": "AsphaltDamage001 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/AsphaltDamage001",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; edge mask of worn_patch is generated"
+ },
+ {
+  "file": "decals/road_paint_color.webp",
+  "title": "RoadLines003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/RoadLines003",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/road_paint_color.webp",
+  "title": "RoadLines004 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/RoadLines004",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/road_paint_nr.webp",
+  "title": "RoadLines003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/RoadLines003",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/road_paint_nr.webp",
+  "title": "RoadLines004 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/RoadLines004",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/paint_wear.webp",
+  "title": "Asphalt031 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Asphalt031",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; large scale wear pattern is noise"
+ },
+ {
+  "file": "decals/covers_color.webp",
+  "title": "ManholeCover003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ManholeCover003",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; foundry lettering inpainted"
+ },
+ {
+  "file": "decals/covers_color.webp",
+  "title": "ManholeCover005 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ManholeCover005",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; foundry lettering inpainted"
+ },
+ {
+  "file": "decals/covers_color.webp",
+  "title": "ManholeCover004 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ManholeCover004",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; foundry lettering inpainted"
+ },
+ {
+  "file": "decals/covers_color.webp",
+  "title": "ManholeCover007 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ManholeCover007",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; foundry lettering inpainted"
+ },
+ {
+  "file": "decals/covers_color.webp",
+  "title": "ManholeCover011 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ManholeCover011",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; foundry lettering inpainted"
+ },
+ {
+  "file": "decals/covers_nr.webp",
+  "title": "ManholeCover003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ManholeCover003",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; foundry lettering inpainted"
+ },
+ {
+  "file": "decals/covers_nr.webp",
+  "title": "ManholeCover005 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ManholeCover005",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; foundry lettering inpainted"
+ },
+ {
+  "file": "decals/covers_nr.webp",
+  "title": "ManholeCover004 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ManholeCover004",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; foundry lettering inpainted"
+ },
+ {
+  "file": "decals/covers_nr.webp",
+  "title": "ManholeCover007 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ManholeCover007",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; foundry lettering inpainted"
+ },
+ {
+  "file": "decals/covers_nr.webp",
+  "title": "ManholeCover011 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ManholeCover011",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; foundry lettering inpainted"
+ },
+ {
+  "file": "decals/leaves_color.webp",
+  "title": "LeafSet021 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet021",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/leaves_color.webp",
+  "title": "LeafSet028 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet028",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/leaves_color.webp",
+  "title": "LeafSet007 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/leaves_color.webp",
+  "title": "LeafSet008 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet008",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/leaves_color.webp",
+  "title": "LeafSet006 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet006",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/leaves_nr.webp",
+  "title": "LeafSet021 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet021",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/leaves_nr.webp",
+  "title": "LeafSet028 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet028",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/leaves_nr.webp",
+  "title": "LeafSet007 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/leaves_nr.webp",
+  "title": "LeafSet008 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet008",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/leaves_nr.webp",
+  "title": "LeafSet006 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet006",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/leaf_litter_color.webp",
+  "title": "LeafSet021 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet021",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; placement is generated from the scanned leaves"
+ },
+ {
+  "file": "decals/leaf_litter_color.webp",
+  "title": "LeafSet028 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet028",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; placement is generated from the scanned leaves"
+ },
+ {
+  "file": "decals/leaf_litter_color.webp",
+  "title": "LeafSet007 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; placement is generated from the scanned leaves"
+ },
+ {
+  "file": "decals/leaf_litter_color.webp",
+  "title": "LeafSet008 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet008",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; placement is generated from the scanned leaves"
+ },
+ {
+  "file": "decals/leaf_litter_color.webp",
+  "title": "LeafSet006 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet006",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; placement is generated from the scanned leaves"
+ },
+ {
+  "file": "decals/leaf_drift_color.webp",
+  "title": "LeafSet021 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet021",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; placement is generated from the scanned leaves"
+ },
+ {
+  "file": "decals/leaf_drift_color.webp",
+  "title": "LeafSet028 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet028",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; placement is generated from the scanned leaves"
+ },
+ {
+  "file": "decals/leaf_drift_color.webp",
+  "title": "LeafSet007 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; placement is generated from the scanned leaves"
+ },
+ {
+  "file": "decals/leaf_drift_color.webp",
+  "title": "LeafSet008 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet008",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; placement is generated from the scanned leaves"
+ },
+ {
+  "file": "decals/leaf_drift_color.webp",
+  "title": "LeafSet006 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet006",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; placement is generated from the scanned leaves"
+ },
+ {
+  "file": "decals/grime_color.webp",
+  "title": "Leaking003 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking003",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/grime_color.webp",
+  "title": "Leaking007 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking007",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/grime_color.webp",
+  "title": "Leaking008 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking008",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/streaks_color.webp",
+  "title": "Leaking006 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking006",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; the pipe mouth at the top of the two dark streaks is masked out"
+ },
+ {
+  "file": "decals/streaks_color.webp",
+  "title": "Leaking010C (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking010C",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; the pipe mouth at the top of the two dark streaks is masked out"
+ },
+ {
+  "file": "decals/streaks_color.webp",
+  "title": "Leaking011C (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Leaking011C",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; the pipe mouth at the top of the two dark streaks is masked out"
+ },
+ {
+  "file": "decals/gum_color.webp",
+  "title": "ChewingGum001 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/ChewingGum001",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/kerb_strip_color.webp",
+  "title": "PavingEdge002 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingEdge002",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/kerb_strip_nr.webp",
+  "title": "PavingEdge002 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PavingEdge002",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted"
+ },
+ {
+  "file": "decals/tram_track_color.webp",
+  "title": "Rails001 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Rails001",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; steel recoloured to polished grey, flange grooves and lips rebuilt"
+ },
+ {
+  "file": "decals/tram_track_normal.webp",
+  "title": "Rails001 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Rails001",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; steel recoloured to polished grey, flange grooves and lips rebuilt"
+ },
+ {
+  "file": "decals/tram_track_arm.webp",
+  "title": "Rails001 (ambientCG)",
+  "author": "ambientCG.com",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Rails001",
+  "changes": "cropped, resampled, arranged in an atlas, colours adjusted; steel recoloured to polished grey, flange grooves and lips rebuilt"
+ },
+ {
+  "file": "materials.json",
+  "title": "Surface material table",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "sizes, average colours and layer order measured from the textures credited in this file"
+ },
+ {
+  "file": "sky/sky.json",
+  "title": "Sky table",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "light values and directions measured from the Poly Haven skies credited in this file"
+ },
+ {
+  "file": "decals/decals.json",
+  "title": "Decal table",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "positions and sizes in the decal images credited in this file"
+ }
+]

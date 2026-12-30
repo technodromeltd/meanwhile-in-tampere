@@ -1,0 +1,668 @@
+[
+ {
+  "file": "tex/boards_arm.webp",
+  "title": "Wood Siding 009 (ambient occlusion / roughness / metalness map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/WoodSiding009",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/boards_c.webp",
+  "title": "Wood Siding 009 (colour map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/WoodSiding009",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/boards_n.webp",
+  "title": "Wood Siding 009 (normal map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/WoodSiding009",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/brick_red_arm.webp",
+  "title": "Medieval Red Brick (ambient occlusion / roughness / metalness map)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/medieval_red_brick",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/brick_red_c.webp",
+  "title": "Medieval Red Brick (colour map)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/medieval_red_brick",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/brick_red_n.webp",
+  "title": "Medieval Red Brick (normal map)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/medieval_red_brick",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/brick_station_arm.webp",
+  "title": "Bricks 101 (ambient occlusion / roughness / metalness map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks101",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/brick_station_c.webp",
+  "title": "Bricks 101 (colour map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks101",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/brick_station_n.webp",
+  "title": "Bricks 101 (normal map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bricks101",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/concrete_arm.webp",
+  "title": "Concrete Wall 008 (ambient occlusion / roughness / metalness map)",
+  "author": "Charlotte Baglioni, Dario Barresi",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/concrete_wall_008",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/concrete_c.webp",
+  "title": "Concrete Wall 008 (colour map)",
+  "author": "Charlotte Baglioni, Dario Barresi",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/concrete_wall_008",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/concrete_n.webp",
+  "title": "Concrete Wall 008 (normal map)",
+  "author": "Charlotte Baglioni, Dario Barresi",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/concrete_wall_008",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/granite_arm.webp",
+  "title": "Medieval Blocks 03 (ambient occlusion / roughness / metalness map)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/medieval_blocks_03",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; individual stones retoned"
+ },
+ {
+  "file": "tex/granite_c.webp",
+  "title": "Medieval Blocks 03 (colour map)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/medieval_blocks_03",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; individual stones retoned"
+ },
+ {
+  "file": "tex/granite_n.webp",
+  "title": "Medieval Blocks 03 (normal map)",
+  "author": "Rob Tuytel",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/medieval_blocks_03",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; individual stones retoned"
+ },
+ {
+  "file": "tex/interior_c.webp",
+  "title": "interior colour",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "generated by script, no third-party source"
+ },
+ {
+  "file": "tex/interior_e.webp",
+  "title": "interior night emission",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "generated by script, no third-party source"
+ },
+ {
+  "file": "tex/ktile_arm.webp",
+  "title": "Painted Plaster Wall (ambient occlusion / roughness / metalness map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural ceramic tile joints added"
+ },
+ {
+  "file": "tex/ktile_c.webp",
+  "title": "Painted Plaster Wall (colour map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural ceramic tile joints added"
+ },
+ {
+  "file": "tex/ktile_n.webp",
+  "title": "Painted Plaster Wall (normal map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural ceramic tile joints added"
+ },
+ {
+  "file": "tex/louvre_arm.webp",
+  "title": "louvre ambient occlusion / roughness / metalness",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "generated by script, no third-party source"
+ },
+ {
+  "file": "tex/louvre_c.webp",
+  "title": "louvre colour",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "generated by script, no third-party source"
+ },
+ {
+  "file": "tex/louvre_n.webp",
+  "title": "louvre normal",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "generated by script, no third-party source"
+ },
+ {
+  "file": "tex/plaster_arm.webp",
+  "title": "Painted Plaster Wall (ambient occlusion / roughness / metalness map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/plaster_c.webp",
+  "title": "Painted Plaster Wall (colour map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/plaster_n.webp",
+  "title": "Painted Plaster Wall (normal map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/rustic_arm.webp",
+  "title": "Painted Plaster Wall (ambient occlusion / roughness / metalness map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural rustication joints added"
+ },
+ {
+  "file": "tex/rustic_c.webp",
+  "title": "Painted Plaster Wall (colour map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural rustication joints added"
+ },
+ {
+  "file": "tex/rustic_n.webp",
+  "title": "Painted Plaster Wall (normal map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural rustication joints added"
+ },
+ {
+  "file": "tex/seam_arm.webp",
+  "title": "Painted Plaster 017 (ambient occlusion / roughness / metalness map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PaintedPlaster017",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; only the grain is used, standing seams are procedural"
+ },
+ {
+  "file": "tex/seam_c.webp",
+  "title": "Painted Plaster 017 (colour map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PaintedPlaster017",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; only the grain is used, standing seams are procedural"
+ },
+ {
+  "file": "tex/seam_n.webp",
+  "title": "Painted Plaster 017 (normal map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/PaintedPlaster017",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; only the grain is used, standing seams are procedural"
+ },
+ {
+  "file": "tex/slip_arm.webp",
+  "title": "Concrete 048 (ambient occlusion / roughness / metalness map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete048",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural lift lines added"
+ },
+ {
+  "file": "tex/slip_c.webp",
+  "title": "Concrete 048 (colour map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete048",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural lift lines added"
+ },
+ {
+  "file": "tex/slip_n.webp",
+  "title": "Concrete 048 (normal map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Concrete048",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural lift lines added"
+ },
+ {
+  "file": "tex/stone_arm.webp",
+  "title": "Granite 002 A (ambient occlusion / roughness / metalness map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Granite002A",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/stone_c.webp",
+  "title": "Granite 002 A (colour map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Granite002A",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/stone_n.webp",
+  "title": "Granite 002 A (normal map)",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Granite002A",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/tile_red_arm.webp",
+  "title": "Clay Roof Tiles 03 (ambient occlusion / roughness / metalness map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/clay_roof_tiles_03",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/tile_red_c.webp",
+  "title": "Clay Roof Tiles 03 (colour map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/clay_roof_tiles_03",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/tile_red_n.webp",
+  "title": "Clay Roof Tiles 03 (normal map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/clay_roof_tiles_03",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP"
+ },
+ {
+  "file": "tex/torni_arm.webp",
+  "title": "Concrete Wall 009 (ambient occlusion / roughness / metalness map)",
+  "author": "Charlotte Baglioni",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/concrete_wall_009",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural panel joints added"
+ },
+ {
+  "file": "tex/torni_c.webp",
+  "title": "Concrete Wall 009 (colour map)",
+  "author": "Charlotte Baglioni",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/concrete_wall_009",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural panel joints added"
+ },
+ {
+  "file": "tex/torni_n.webp",
+  "title": "Concrete Wall 009 (normal map)",
+  "author": "Charlotte Baglioni",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/concrete_wall_009",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural panel joints added"
+ },
+ {
+  "file": "tex/wtile_arm.webp",
+  "title": "Painted Plaster Wall (ambient occlusion / roughness / metalness map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural ceramic tile joints added"
+ },
+ {
+  "file": "tex/wtile_c.webp",
+  "title": "Painted Plaster Wall (colour map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural ceramic tile joints added"
+ },
+ {
+  "file": "tex/wtile_n.webp",
+  "title": "Painted Plaster Wall (normal map)",
+  "author": "Amal Kumar",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/painted_plaster_wall",
+  "changes": "resized to 1K, tone adjusted, maps packed, WebP; procedural ceramic tile joints added"
+ },
+ {
+  "file": "glb/cathedral.glb",
+  "title": "Tampere Cathedral (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/cityhall.glb",
+  "title": "Tampere City Hall (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/oldchurch.glb",
+  "title": "Tampere Old Church (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/belltower.glb",
+  "title": "Old Church Bell Tower (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/nasinneula.glb",
+  "title": "Näsinneula observation tower (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/siperia.glb",
+  "title": "Finlayson Siperia mill (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/plevna.glb",
+  "title": "Finlayson Plevna mill and gate (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/chimney.glb",
+  "title": "Finlayson factory chimney (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/vapriikki.glb",
+  "title": "Vapriikki (Tampella works) (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/torni.glb",
+  "title": "Hotel tower (Torni) (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/station.glb",
+  "title": "Tampere railway station (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/kaleva.glb",
+  "title": "Kaleva Church (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/metso.glb",
+  "title": "Main Library Metso (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/arena.glb",
+  "title": "Nokia Arena (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/tamperetalo.glb",
+  "title": "Tampere-talo concert hall (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "index.json",
+  "title": "Landmark index: building ids and outlines from OpenStreetMap",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ids, outlines and extents of 15 buildings selected and moved to the game grid; file names, sizes and materials of the project models added"
+ },
+ {
+  "file": "materials.json",
+  "title": "Material table",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "colours and surface values set for the project models"
+ },
+ {
+  "file": "glb/alexander.glb",
+  "title": "Alexander Church (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/orthodox.glb",
+  "title": "Orthodox Church (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/pyynikki.glb",
+  "title": "Pyynikki observation tower (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/ratina.glb",
+  "title": "Ratina Stadium, open stands (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/ratina_a.glb",
+  "title": "Ratina Stadium, main stand (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/veturi_n.glb",
+  "title": "Engine shed, north half (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/veturi_s.glb",
+  "title": "Engine shed, south half (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/veturi_m.glb",
+  "title": "House with a stepped gable tower between the engine sheds (3D model)",
+  "author": "this project; footprint © OpenStreetMap contributors; heights: National Land Survey of Finland laser scanning data",
+  "licence": "model: project work; footprint data: ODbL 1.0; laser scanning data: CC BY 4.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.openstreetmap.org/copyright ; https://www.maanmittauslaitos.fi/en/maps-and-spatial-data",
+  "changes": "modelled by script from outline and measured heights; facade details modelled by eye from openly licensed Wikimedia Commons photos, no photo pixels included; signs and logos left out"
+ },
+ {
+  "file": "glb/patsaat.glb",
+  "title": "Microsoft Rocketbox avatars (heads and hands of the bridge statues)",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "modelled by script after photos of the statues; head and hand shapes adapted from the library"
+ },
+ {
+  "file": "solid.json",
+  "title": "Buttresses and columns for walking, cut from the models",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": ""
+ }
+]

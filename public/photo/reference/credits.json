@@ -1,0 +1,596 @@
+[
+ {
+  "file": "photo/reference/audio/rapids_tammerkoski.ogg",
+  "title": "The Bridges of Tammerkoski, Tampere .webm",
+  "author": "Video recorder, sound recorder, photographer: Laura Vaara (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:The_Bridges_of_Tammerkoski,_Tampere_.webm",
+  "changes": "Cut 73.6-95.0 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/rapids_tammerkoski.mp3",
+  "title": "The Bridges of Tammerkoski, Tampere .webm",
+  "author": "Video recorder, sound recorder, photographer: Laura Vaara (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:The_Bridges_of_Tammerkoski,_Tampere_.webm",
+  "changes": "Cut 73.6-95.0 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/rapids_roar_near.ogg",
+  "title": "Merikoski Dam Oulu 20221119.webm",
+  "author": "Estormiz",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Merikoski_Dam_Oulu_20221119.webm",
+  "changes": "Cut 1.5-18 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/rapids_roar_near.mp3",
+  "title": "Merikoski Dam Oulu 20221119.webm",
+  "author": "Estormiz",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Merikoski_Dam_Oulu_20221119.webm",
+  "changes": "Cut 1.5-18 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/river_calm.ogg",
+  "title": "Juopulinkoski Ylikiiminki Oulu 20230507.webm",
+  "author": "Estormiz",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Juopulinkoski_Ylikiiminki_Oulu_20230507.webm",
+  "changes": "Cut 1-20 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/river_calm.mp3",
+  "title": "Juopulinkoski Ylikiiminki Oulu 20230507.webm",
+  "author": "Estormiz",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Juopulinkoski_Ylikiiminki_Oulu_20230507.webm",
+  "changes": "Cut 1-20 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/city_hum.ogg",
+  "title": "Tampere Bus Station.webm",
+  "author": "Sounds of Changes / Työväenmuseo Werstas / Sound, video, photo: Antti Makkonen.",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Tampere_Bus_Station.webm",
+  "changes": "Cut 12-44 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/city_hum.mp3",
+  "title": "Tampere Bus Station.webm",
+  "author": "Sounds of Changes / Työväenmuseo Werstas / Sound, video, photo: Antti Makkonen.",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Tampere_Bus_Station.webm",
+  "changes": "Cut 12-44 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/city_quiet_winter.ogg",
+  "title": "The Bridges of Tammerkoski, Tampere .webm",
+  "author": "Video recorder, sound recorder, photographer: Laura Vaara (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:The_Bridges_of_Tammerkoski,_Tampere_.webm",
+  "changes": "Cut 20-44 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/city_quiet_winter.mp3",
+  "title": "The Bridges of Tammerkoski, Tampere .webm",
+  "author": "Video recorder, sound recorder, photographer: Laura Vaara (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:The_Bridges_of_Tammerkoski,_Tampere_.webm",
+  "changes": "Cut 20-44 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/crowd_square.ogg",
+  "title": "Laukontori, Tampere, 2018.webm",
+  "author": "Sound recorder, video recorder, photographer: Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Laukontori,_Tampere,_2018.webm",
+  "changes": "Cut 10-42 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/crowd_square.mp3",
+  "title": "Laukontori, Tampere, 2018.webm",
+  "author": "Sound recorder, video recorder, photographer: Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Laukontori,_Tampere,_2018.webm",
+  "changes": "Cut 10-42 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/road_traffic.ogg",
+  "title": "European route E63 (Pyhäjärventie), Tampere, Finland.webm",
+  "author": "Sound recorder, video recorder, photographer: Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:European_route_E63_(Pyh%C3%A4j%C3%A4rventie),_Tampere,_Finland.webm",
+  "changes": "Cut 14-46 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/road_traffic.mp3",
+  "title": "European route E63 (Pyhäjärventie), Tampere, Finland.webm",
+  "author": "Sound recorder, video recorder, photographer: Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:European_route_E63_(Pyh%C3%A4j%C3%A4rventie),_Tampere,_Finland.webm",
+  "changes": "Cut 14-46 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/bike_gravel.ogg",
+  "title": "Bicycling on a Gravel Road, Sorsapuisto (park), Tampere, Finland.webm",
+  "author": "Video recorder, sound recorder, photographer: Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Bicycling_on_a_Gravel_Road,_Sorsapuisto_(park),_Tampere,_Finland.webm",
+  "changes": "Cut 22-46 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/bike_gravel.mp3",
+  "title": "Bicycling on a Gravel Road, Sorsapuisto (park), Tampere, Finland.webm",
+  "author": "Video recorder, sound recorder, photographer: Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Bicycling_on_a_Gravel_Road,_Sorsapuisto_(park),_Tampere,_Finland.webm",
+  "changes": "Cut 22-46 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/bus_idle.ogg",
+  "title": "Tampere Bus Station.webm",
+  "author": "Sounds of Changes / Työväenmuseo Werstas / Sound, video, photo: Antti Makkonen.",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Tampere_Bus_Station.webm",
+  "changes": "Cut 44-58 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/bus_idle.mp3",
+  "title": "Tampere Bus Station.webm",
+  "author": "Sounds of Changes / Työväenmuseo Werstas / Sound, video, photo: Antti Makkonen.",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Tampere_Bus_Station.webm",
+  "changes": "Cut 44-58 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/boat_engine.ogg",
+  "title": "Hopealinjat ship, Laukontori, Tampere.webm",
+  "author": "Sound recorder, video recorder, photographer: Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Hopealinjat_ship,_Laukontori,_Tampere.webm",
+  "changes": "Cut 20-34 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/boat_engine.mp3",
+  "title": "Hopealinjat ship, Laukontori, Tampere.webm",
+  "author": "Sound recorder, video recorder, photographer: Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Hopealinjat_ship,_Laukontori,_Tampere.webm",
+  "changes": "Cut 20-34 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/birds_blackbird.ogg",
+  "title": "27940 Aubevoye, France - Blackbird",
+  "author": "Vincent Duseigne",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_33600_38660",
+  "changes": "Cut 28-72 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/birds_blackbird.mp3",
+  "title": "27940 Aubevoye, France - Blackbird",
+  "author": "Vincent Duseigne",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_33600_38660",
+  "changes": "Cut 28-72 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/wind_trees.ogg",
+  "title": "The noise of the wind in the forest, Russia, The White Sea. - The noise of the wind in the forest.",
+  "author": "Nikolaj Terent'ev",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_29932_34421",
+  "changes": "Cut 14-44 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/wind_trees.mp3",
+  "title": "The noise of the wind in the forest, Russia, The White Sea. - The noise of the wind in the forest.",
+  "author": "Nikolaj Terent'ev",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_29932_34421",
+  "changes": "Cut 14-44 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/rain_yard.ogg",
+  "title": "rain_and_faint_sounds_of_life_on_an_inner_yard_surrounded_by_apartments_-_2019-07-04",
+  "author": "kxxvii",
+  "licence": "CC0 1.0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://archive.org/details/rain_and_faint_sounds_of_life",
+  "changes": "Cut 24-54 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/rain_yard.mp3",
+  "title": "rain_and_faint_sounds_of_life_on_an_inner_yard_surrounded_by_apartments_-_2019-07-04",
+  "author": "kxxvii",
+  "licence": "CC0 1.0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://archive.org/details/rain_and_faint_sounds_of_life",
+  "changes": "Cut 24-54 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/rain_drops_ledge.ogg",
+  "title": "rain: Severodvinsk, Russia - rain",
+  "author": "Nikolaj Terent'ev",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_23011_26727",
+  "changes": "Cut 30-55 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/rain_drops_ledge.mp3",
+  "title": "rain: Severodvinsk, Russia - rain",
+  "author": "Nikolaj Terent'ev",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_23011_26727",
+  "changes": "Cut 30-55 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/tram_depart.ogg",
+  "title": "37000 Tours, France - Tram into the main street",
+  "author": "Vincent Duseigne",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_37651_43106",
+  "changes": "Cut 61.8-85 s, filtered, levelled, faded in and out; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/tram_depart.mp3",
+  "title": "37000 Tours, France - Tram into the main street",
+  "author": "Vincent Duseigne",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_37651_43106",
+  "changes": "Cut 61.8-85 s, filtered, levelled, faded in and out; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/tram_arrive.ogg",
+  "title": "37000 Tours, France - Tram into the main street",
+  "author": "Vincent Duseigne",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_37651_43106",
+  "changes": "Cut 26-45 s, filtered, levelled, faded in and out; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/tram_arrive.mp3",
+  "title": "37000 Tours, France - Tram into the main street",
+  "author": "Vincent Duseigne",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_37651_43106",
+  "changes": "Cut 26-45 s, filtered, levelled, faded in and out; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/tram_roll.ogg",
+  "title": "37000 Tours, France - Tram into the main street",
+  "author": "Vincent Duseigne",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_37651_43106",
+  "changes": "Cut 66-73.5 s, filtered, levelled, cross-faded into a seamless loop; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/tram_roll.mp3",
+  "title": "37000 Tours, France - Tram into the main street",
+  "author": "Vincent Duseigne",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_37651_43106",
+  "changes": "Cut 66-73.5 s, filtered, levelled, cross-faded into a seamless loop; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/car_pass.ogg",
+  "title": "European route E63 (Pyhäjärventie), Tampere, Finland.webm",
+  "author": "Sound recorder, video recorder, photographer: Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:European_route_E63_(Pyh%C3%A4j%C3%A4rventie),_Tampere,_Finland.webm",
+  "changes": "Cut 93.0-98.4 s, filtered, levelled, faded in and out; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/car_pass.mp3",
+  "title": "European route E63 (Pyhäjärventie), Tampere, Finland.webm",
+  "author": "Sound recorder, video recorder, photographer: Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:European_route_E63_(Pyh%C3%A4j%C3%A4rventie),_Tampere,_Finland.webm",
+  "changes": "Cut 93.0-98.4 s, filtered, levelled, faded in and out; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/train_pass.ogg",
+  "title": "Train stopping at the Tampere train station 2018.webm",
+  "author": "Video recorder, sound recorder, photographer: Laura Vaara (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Train_stopping_at_the_Tampere_train_station_2018.webm",
+  "changes": "Cut 122-146 s, filtered, levelled, faded in and out; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/train_pass.mp3",
+  "title": "Train stopping at the Tampere train station 2018.webm",
+  "author": "Video recorder, sound recorder, photographer: Laura Vaara (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Train_stopping_at_the_Tampere_train_station_2018.webm",
+  "changes": "Cut 122-146 s, filtered, levelled, faded in and out; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/steps_snow.ogg",
+  "title": "Freeze in Tampere Central Square.webm",
+  "author": "Sounds of Changes / Työväenmuseo Werstas / Video recorder, sound recorder, photographer: Laura Vaara.",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Freeze_in_Tampere_Central_Square.webm",
+  "changes": "Cut 0.5-19 s, filtered, levelled, single steps picked and faded; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/steps_snow.mp3",
+  "title": "Freeze in Tampere Central Square.webm",
+  "author": "Sounds of Changes / Työväenmuseo Werstas / Video recorder, sound recorder, photographer: Laura Vaara.",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Freeze_in_Tampere_Central_Square.webm",
+  "changes": "Cut 0.5-19 s, filtered, levelled, single steps picked and faded; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/steps_gravel.ogg",
+  "title": "SSE Library: FOOTSTEPS",
+  "author": "USC Cinema / Sunset Editorial collection (no creator given)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://archive.org/details/SSE_Library_FOOTSTEPS",
+  "changes": "Cut 0.2-16.4 s, filtered, levelled, single steps picked and faded; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/steps_gravel.mp3",
+  "title": "SSE Library: FOOTSTEPS",
+  "author": "USC Cinema / Sunset Editorial collection (no creator given)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://archive.org/details/SSE_Library_FOOTSTEPS",
+  "changes": "Cut 0.2-16.4 s, filtered, levelled, single steps picked and faded; converted to mp3"
+ },
+ {
+  "file": "photo/reference/audio/steps_hard.ogg",
+  "title": "Tainan Station,台南市東區 - Footsteps",
+  "author": "Wu,Tsan-Cheng",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_35087_40326",
+  "changes": "Cut 36-72 s, filtered, levelled, single steps picked and faded; converted to ogg"
+ },
+ {
+  "file": "photo/reference/audio/steps_hard.mp3",
+  "title": "Tainan Station,台南市東區 - Footsteps",
+  "author": "Wu,Tsan-Cheng",
+  "licence": "CC BY 3.0",
+  "licence_url": "http://creativecommons.org/licenses/by/3.0/",
+  "source_url": "https://archive.org/details/aporee_35087_40326",
+  "changes": "Cut 36-72 s, filtered, levelled, single steps picked and faded; converted to mp3"
+ },
+ {
+  "file": "photo/reference/water/calm_normal_8x4_256.webp",
+  "title": "The Bridges of Tammerkoski, Tampere .webm",
+  "author": "Video recorder, sound recorder, photographer: Laura Vaara (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:The_Bridges_of_Tammerkoski,_Tampere_.webm",
+  "changes": "Ripple normals derived by shape-from-shading from seconds 57.4-60.1, made seamless in space and time"
+ },
+ {
+  "file": "photo/reference/water/calm_normal_8x4_512.webp",
+  "title": "The Bridges of Tammerkoski, Tampere .webm",
+  "author": "Video recorder, sound recorder, photographer: Laura Vaara (Sounds of Changes / Työväenmuseo Werstas)",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:The_Bridges_of_Tammerkoski,_Tampere_.webm",
+  "changes": "Ripple normals derived by shape-from-shading from seconds 57.4-60.1, made seamless in space and time"
+ },
+ {
+  "file": "photo/reference/water/foam_mask_512.mp4",
+  "title": "Merikoski Dam Oulu 20221119.webm",
+  "author": "Estormiz",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Merikoski_Dam_Oulu_20221119.webm",
+  "changes": "Rectified, lighting evened out, converted to a grey foam mask, made seamless in space and time"
+ },
+ {
+  "file": "photo/reference/water/foam_mask_512.webm",
+  "title": "Merikoski Dam Oulu 20221119.webm",
+  "author": "Estormiz",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Merikoski_Dam_Oulu_20221119.webm",
+  "changes": "Rectified, lighting evened out, converted to a grey foam mask, made seamless in space and time"
+ },
+ {
+  "file": "photo/reference/water/foam_mask_8x4_256.webp",
+  "title": "Merikoski Dam Oulu 20221119.webm",
+  "author": "Estormiz",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Merikoski_Dam_Oulu_20221119.webm",
+  "changes": "Rectified, lighting evened out, converted to a grey foam mask, made seamless in space and time"
+ },
+ {
+  "file": "photo/reference/water/foam_mask_8x4_512.webp",
+  "title": "Merikoski Dam Oulu 20221119.webm",
+  "author": "Estormiz",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Merikoski_Dam_Oulu_20221119.webm",
+  "changes": "Rectified, lighting evened out, converted to a grey foam mask, made seamless in space and time"
+ },
+ {
+  "file": "photo/reference/water/river_normal_8x4_256.webp",
+  "title": "Juopulinkoski Ylikiiminki Oulu 20230507.webm",
+  "author": "Estormiz",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Juopulinkoski_Ylikiiminki_Oulu_20230507.webm",
+  "changes": "Rectified to the water plane, normals derived by shape-from-shading, made seamless in space and time"
+ },
+ {
+  "file": "photo/reference/water/river_normal_8x4_512.webp",
+  "title": "Juopulinkoski Ylikiiminki Oulu 20230507.webm",
+  "author": "Estormiz",
+  "licence": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Juopulinkoski_Ylikiiminki_Oulu_20230507.webm",
+  "changes": "Rectified to the water plane, normals derived by shape-from-shading, made seamless in space and time"
+ },
+ {
+  "file": "photo/reference/index.json",
+  "title": "Sound and water loop table",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "loop points, levels and use of the clips credited in this file"
+ },
+ {
+  "file": "photo/reference/grading_targets.json",
+  "title": "Colour grading targets",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "brightness and colour statistics measured from openly licensed photographs; no photograph is included"
+ },
+ {
+  "file": "photo/reference/audio/car_idle.ogg",
+  "title": "Petrol engine at idle",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "filtered, levelled and crossfaded for looping"
+ },
+ {
+  "file": "photo/reference/audio/car_idle.mp3",
+  "title": "Petrol engine at idle",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "filtered, levelled and crossfaded for looping"
+ },
+ {
+  "file": "photo/reference/audio/car_drive.ogg",
+  "title": "Petrol engine under load",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "filtered, levelled and crossfaded for looping"
+ },
+ {
+  "file": "photo/reference/audio/car_drive.mp3",
+  "title": "Petrol engine under load",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "filtered, levelled and crossfaded for looping"
+ },
+ {
+  "file": "photo/reference/audio/car_road.ogg",
+  "title": "Tires on asphalt",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "filtered, levelled and crossfaded for looping"
+ },
+ {
+  "file": "photo/reference/audio/car_road.mp3",
+  "title": "Tires on asphalt",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "filtered, levelled and crossfaded for looping"
+ },
+ {
+  "file": "photo/reference/audio/car_wet.ogg",
+  "title": "Tire spray",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "filtered, levelled and crossfaded for looping"
+ },
+ {
+  "file": "photo/reference/audio/car_wet.mp3",
+  "title": "Tire spray",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "filtered, levelled and crossfaded for looping"
+ },
+ {
+  "file": "photo/reference/audio/car_snow.ogg",
+  "title": "Tires on packed snow",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "filtered, levelled and crossfaded for looping"
+ },
+ {
+  "file": "photo/reference/audio/car_snow.mp3",
+  "title": "Tires on packed snow",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "filtered, levelled and crossfaded for looping"
+ },
+ {
+  "file": "photo/reference/audio/footsteps.ogg",
+  "title": "Walking and running on six surfaces",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and packed"
+ },
+ {
+  "file": "photo/reference/audio/footsteps.mp3",
+  "title": "Walking and running on six surfaces",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and packed"
+ }
+]

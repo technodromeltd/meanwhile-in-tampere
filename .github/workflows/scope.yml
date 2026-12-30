@@ -1,0 +1,30 @@
+# May this pull request touch what it touches? Runs the rules of the main branch and only reads the list of changed files:
+# nothing from the pull request is executed here. Do not add a step that installs, builds or runs its code.
+name: scope
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+permissions:
+  contents: read
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: tools/ci
+          persist-credentials: false
+      - name: Compare with the main branch
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_USER: ${{ github.event.pull_request.user.login }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          git fetch --no-tags --filter=blob:none origin "pull/$NUMBER/head"
+          node tools/ci/scope.mjs "$BASE_SHA" "$HEAD_SHA"

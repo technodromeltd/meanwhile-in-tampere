@@ -1,0 +1,17 @@
+node_modules
+dist
+public
+package-lock.json
+*.md
+# lists made by a program, one row a line
+src/housedata.js
+src/blocks.wasm.js
+src/tramlines.js
+src/townlist.js
+src/stairs.js
+src/crowdparked.js
+src/tornadocourse.js
+src/outer/gates.js
+src/outer/lmskip.js
+src/outer/sightlist.js
+src/outer/crossings.js

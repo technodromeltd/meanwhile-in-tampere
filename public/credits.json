@@ -1,0 +1,3071 @@
+{
+ "version": 1,
+ "built": "2026-12-30",
+ "folders": [
+  "aerial",
+  "arena",
+  "church",
+  "citymodel",
+  "crash",
+  "facades",
+  "far",
+  "g4",
+  "g5",
+  "hall",
+  "lakes",
+  "landmarks2",
+  "materials",
+  "models",
+  "nature",
+  "people",
+  "reference",
+  "river",
+  "signs",
+  "streets",
+  "tramride",
+  "trams",
+  "trees",
+  "yards"
+ ],
+ "sections": [
+  {
+   "id": "map",
+   "title": "Map, terrain and city data",
+   "groups": [
+    {
+     "author": "© OpenStreetMap contributors",
+     "licence": {
+      "name": "ODbL 1.0",
+      "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+     },
+     "changed": "Streets, buildings, water, rail and names selected, simplified and turned into 3D shapes, masks and lists. Also used for the aerial images, the landmark models and the building fronts.",
+     "works": [
+      {
+       "title": "OpenStreetMap map data, downloaded 12/2026",
+       "url": "https://www.openstreetmap.org/copyright"
+      }
+     ]
+    },
+    {
+     "author": "National Land Survey of Finland (Maanmittauslaitos)",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40"
+     },
+     "changed": "Laser points filtered and turned into ground, roof shapes, bridge decks, water levels and single trees. Also used for the aerial images, the landmark models and the building fronts.",
+     "works": [
+      {
+       "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+       "url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p"
+      }
+     ]
+    },
+    {
+     "author": "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved",
+     "licence": {
+      "name": "Copernicus DEM licence (GLO-30, free of charge)",
+      "url": "https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf"
+     },
+     "changed": "Smoothed and thinned for the distant landscape; also the height of a few buildings.",
+     "works": [
+      {
+       "title": "Copernicus DEM GLO-30",
+       "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM"
+      }
+     ]
+    },
+    {
+     "author": "City of Tampere (Tampereen kaupunki)",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "changed": "Joined to the map outlines; only year and wall material kept, no ids or addresses. Also used for the building fronts.",
+     "works": [
+      {
+       "title": "Tampereen rakennukset (building register points)",
+       "url": "https://data.tampere.fi/data/fi/dataset/tampereen-rakennukset"
+      }
+     ]
+    },
+    {
+     "author": "City of Tampere (Tampereen kaupunki)",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "changed": "Reduced to a mask that tells conifers from broadleaved trees.",
+     "works": [
+      {
+       "title": "Tampereen infrapunailmakuva 2011",
+       "url": "https://data.tampere.fi/data/fi/dataset/tampereen-infrapunailmakuva-2011"
+      }
+     ]
+    },
+    {
+     "author": "© Tampere 2025; background data: © Maanmittauslaitos, maastotietokanta 2025; © Väylävirasto, Digiroad 2025",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "changed": "Reduced to a list of mapped buildings that no longer stand. Also used for the building fronts.",
+     "works": [
+      {
+       "title": "Tampereen maanpeiteaineisto 2025, building areas and 3D building parts",
+       "url": "https://www.paikkatietohakemisto.fi/geonetwork/srv/fin/catalog.search#/metadata/47c5c754-1821-409c-b75a-02504102d104",
+       "note": "Licence stated for the data service of the city as a whole, not for each layer."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aerial",
+   "title": "Aerial images",
+   "groups": [
+    {
+     "author": "City of Tampere (Tampereen kaupunki)",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Maanpeite (city land cover, WMS layer)",
+       "url": "https://georaster.tampere.fi/geoserver/wms",
+       "note": "Licence stated for the map service of the city as a whole."
+      },
+      {
+       "title": "Raitiotie_ortokoonti (tramway drone orthomosaics)",
+       "url": "https://georaster.tampere.fi/geoserver/wms",
+       "note": "Licence stated for the map service of the city as a whole."
+      },
+      {
+       "title": "Tampere orthophoto 2015 (2015v_kantak_tre_midas)",
+       "url": "https://georaster.tampere.fi/geoserver/wms",
+       "note": "Licence stated for the map service of the city as a whole."
+      },
+      {
+       "title": "Tampere orthophoto 2025 (tampere_2025_3878)",
+       "url": "https://georaster.tampere.fi/geoserver/wms",
+       "note": "Licence stated for the map service of the city as a whole."
+      },
+      {
+       "title": "Tampereen ilmakuva 2020",
+       "url": "https://www.paikkatietohakemisto.fi/geonetwork/srv/fin/catalog.search#/metadata/a02be1a2-d225-4f9f-8171-3c961db39db5",
+       "note": "Licence stated for the map service of the city as a whole."
+      },
+      {
+       "title": "Tampereen ilmakuva 2022",
+       "url": "https://www.paikkatietohakemisto.fi/geonetwork/srv/fin/catalog.search#/metadata/8a843ebc-02b8-43ea-a6c2-fec5aa34446e"
+      }
+     ]
+    }
+   ],
+   "changed": "Fused from several surveys; shadows, vehicles, people and tree crowns removed, gaps filled, colours evened, moved to the game grid.",
+   "all": true
+  },
+  {
+   "id": "facades",
+   "title": "Building fronts",
+   "groups": [
+    {
+     "author": "Tiia Monto",
+     "licence": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+     },
+     "works": [
+      {
+       "title": "Hatanpään Valtatie 2, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Hatanp%C3%A4%C3%A4n_Valtatie_2,_Tampere.jpg"
+      },
+      {
+       "title": "Hämeenkatu 22",
+       "url": "https://commons.wikimedia.org/wiki/File:H%C3%A4meenkatu_22.jpg"
+      },
+      {
+       "title": "Hämeenkatu 28, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:H%C3%A4meenkatu_28,_Tampere.jpg"
+      },
+      {
+       "title": "Sokos Tampere, Finland, July 2015",
+       "url": "https://commons.wikimedia.org/wiki/File:Sokos_Tampere,_Finland,_July_2015.jpg"
+      },
+      {
+       "title": "Tammerkoski7",
+       "url": "https://commons.wikimedia.org/wiki/File:Tammerkoski7.jpg"
+      },
+      {
+       "title": "Tampere - Hatanpään valtatie 24",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_Hatanp%C3%A4%C3%A4n_valtatie_24.jpg"
+      },
+      {
+       "title": "Tampere - Hämeenpuisto 33",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_H%C3%A4meenpuisto_33.jpg"
+      },
+      {
+       "title": "Tampere - Kalevanrinne",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_Kalevanrinne.jpg"
+      },
+      {
+       "title": "Tampere - Koskikatu 7",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_Koskikatu_7.jpg"
+      },
+      {
+       "title": "Tampere Hämeenkatu 30",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_H%C3%A4meenkatu_30.jpg"
+      },
+      {
+       "title": "Tampere railway station2",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_railway_station2.jpg"
+      },
+      {
+       "title": "Tampereen Säästöpankki",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampereen_S%C3%A4%C3%A4st%C3%B6pankki.jpg"
+      },
+      {
+       "title": "Teatteri Frenckell",
+       "url": "https://commons.wikimedia.org/wiki/File:Teatteri_Frenckell.jpg"
+      },
+      {
+       "title": "Technopolis Yliopistonrinne 2017",
+       "url": "https://commons.wikimedia.org/wiki/File:Technopolis_Yliopistonrinne_2017.jpg"
+      },
+      {
+       "title": "Tirkkosen talo, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Tirkkosen_talo,_Tampere.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Tiia Monto",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Finlayson Tampere 4",
+       "url": "https://commons.wikimedia.org/wiki/File:Finlayson_Tampere_4.jpg"
+      },
+      {
+       "title": "Katuvapriikki",
+       "url": "https://commons.wikimedia.org/wiki/File:Katuvapriikki.jpg"
+      },
+      {
+       "title": "Keskikosken Voimalaitos",
+       "url": "https://commons.wikimedia.org/wiki/File:Keskikosken_Voimalaitos.jpg"
+      },
+      {
+       "title": "Kymmenenmiehen talo Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Kymmenenmiehen_talo_Tampere.jpg"
+      },
+      {
+       "title": "Plevna 2018",
+       "url": "https://commons.wikimedia.org/wiki/File:Plevna_2018.jpg"
+      },
+      {
+       "title": "Puistolinna 2017",
+       "url": "https://commons.wikimedia.org/wiki/File:Puistolinna_2017.jpg"
+      },
+      {
+       "title": "Satakunnankatu Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Satakunnankatu_Tampere.jpg"
+      },
+      {
+       "title": "Sumeliuksen talo 2017",
+       "url": "https://commons.wikimedia.org/wiki/File:Sumeliuksen_talo_2017.jpg"
+      },
+      {
+       "title": "Tampere - Hämeenkatu 14",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_H%C3%A4meenkatu_14.jpg"
+      },
+      {
+       "title": "Tampere - Hämeenkatu 20",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_H%C3%A4meenkatu_20.jpg"
+      },
+      {
+       "title": "Tampere - Hämeenkatu 30",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_H%C3%A4meenkatu_30.jpg"
+      },
+      {
+       "title": "Tampere - Hämeenkatu 8",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_H%C3%A4meenkatu_8.jpg"
+      },
+      {
+       "title": "Tampere - Kalevan puistotie 11",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_Kalevan_puistotie_11.jpg"
+      },
+      {
+       "title": "Tampere Cathedral",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_Cathedral.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Iljanne",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Aamulehden talo, Hallituskatu 14, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Aamulehden_talo,_Hallituskatu_14,_Tampere.jpg"
+      },
+      {
+       "title": "Centrumin talo, Hämeenkatu 11, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Centrumin_talo,_H%C3%A4meenkatu_11,_Tampere.jpg"
+      },
+      {
+       "title": "Huberin talo, Hallituskatu 3, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Huberin_talo,_Hallituskatu_3,_Tampere.jpg"
+      },
+      {
+       "title": "Hämeenkatu 7 vuonna 2021",
+       "url": "https://commons.wikimedia.org/wiki/File:H%C3%A4meenkatu_7_vuonna_2021.jpg"
+      },
+      {
+       "title": "Kauppakartanon asuin- ja liikerakennus Tampereen keskustassa",
+       "url": "https://commons.wikimedia.org/wiki/File:Kauppakartanon_asuin-_ja_liikerakennus_Tampereen_keskustassa.jpg"
+      },
+      {
+       "title": "Lähteenlinna, Aaltosenkatu 47–49, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:L%C3%A4hteenlinna,_Aaltosenkatu_47%E2%80%9349,_Tampere.jpg"
+      },
+      {
+       "title": "Näsilinnankatu 33 A",
+       "url": "https://commons.wikimedia.org/wiki/File:N%C3%A4silinnankatu_33_A.jpg"
+      },
+      {
+       "title": "Otavallanhovi, Otavalankatu 8, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Otavallanhovi,_Otavalankatu_8,_Tampere.jpg"
+      },
+      {
+       "title": "Puhelinosuuskunnan talo, Hallituskatu 8, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Puhelinosuuskunnan_talo,_Hallituskatu_8,_Tampere.jpg"
+      },
+      {
+       "title": "Puutarhakadun liiketalo, Näsilinnankatu 22, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Puutarhakadun_liiketalo,_N%C3%A4silinnankatu_22,_Tampere.jpg"
+      },
+      {
+       "title": "Suomen Työväen Säästöpankin talo Tampereen Keskustorilla",
+       "url": "https://commons.wikimedia.org/wiki/File:Suomen_Ty%C3%B6v%C3%A4en_S%C3%A4%C3%A4st%C3%B6pankin_talo_Tampereen_Keskustorilla.jpg"
+      },
+      {
+       "title": "Vakuutusyhtiö Turvan talo, Hämeenkatu 25",
+       "url": "https://commons.wikimedia.org/wiki/File:Vakuutusyhti%C3%B6_Turvan_talo,_H%C3%A4meenkatu_25.jpg"
+      },
+      {
+       "title": "Yhdyspankintalo, Hämeenkatu 24",
+       "url": "https://commons.wikimedia.org/wiki/File:Yhdyspankintalo,_H%C3%A4meenkatu_24.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Vihruli",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Finlaysonin tehdasalue, Tampere, uusi asuinrakennus",
+       "url": "https://commons.wikimedia.org/wiki/File:Finlaysonin_tehdasalue,_Tampere,_uusi_asuinrakennus.jpg"
+      },
+      {
+       "title": "Finlaysonin tehdasalue, Tampere, vanha kutomo TR 4",
+       "url": "https://commons.wikimedia.org/wiki/File:Finlaysonin_tehdasalue,_Tampere,_vanha_kutomo_TR_4.jpg"
+      },
+      {
+       "title": "Finlaysonin tehdasalue, Tampere. Höyrykonehuone TR 36 ja kehräämö Siperia TR 37",
+       "url": "https://commons.wikimedia.org/wiki/File:Finlaysonin_tehdasalue,_Tampere._H%C3%B6yrykonehuone_TR_36_ja_kehr%C3%A4%C3%A4m%C3%B6_Siperia_TR_37.jpg"
+      },
+      {
+       "title": "Tampellan pellavatehdas vuodelta 1858 Tammerkosken suunnasta, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampellan_pellavatehdas_vuodelta_1858_Tammerkosken_suunnasta,_Tampere.jpg"
+      },
+      {
+       "title": "Tampellan tehdasalue, Tampere, kutomorakennus vuodelta 1891",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampellan_tehdasalue,_Tampere,_kutomorakennus_vuodelta_1891.jpg"
+      },
+      {
+       "title": "Tampellan vanha pääkonttori vuodelta 1884, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampellan_vanha_p%C3%A4%C3%A4konttori_vuodelta_1884,_Tampere.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Brylie Christopher Oxley",
+     "licence": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+     },
+     "works": [
+      {
+       "title": "FI-Tampere-20131021 162818 HDR-pcss",
+       "url": "https://commons.wikimedia.org/wiki/File:FI-Tampere-20131021_162818_HDR-pcss.jpg"
+      },
+      {
+       "title": "FI-Tampere-20131021 164206 HDR-pcss",
+       "url": "https://commons.wikimedia.org/wiki/File:FI-Tampere-20131021_164206_HDR-pcss.jpg"
+      },
+      {
+       "title": "FI-Tampere-20131021 164634 HDR-pcss",
+       "url": "https://commons.wikimedia.org/wiki/File:FI-Tampere-20131021_164634_HDR-pcss.jpg"
+      },
+      {
+       "title": "FI-Tampere-20131021 164722 HDR-pcss",
+       "url": "https://commons.wikimedia.org/wiki/File:FI-Tampere-20131021_164722_HDR-pcss.jpg"
+      },
+      {
+       "title": "FI-Tampere-20131021 165341 HDR-pcss",
+       "url": "https://commons.wikimedia.org/wiki/File:FI-Tampere-20131021_165341_HDR-pcss.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Mikkoau",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Commercen talo",
+       "url": "https://commons.wikimedia.org/wiki/File:Commercen_talo.jpg"
+      },
+      {
+       "title": "Hämeenkatu Otra",
+       "url": "https://commons.wikimedia.org/wiki/File:H%C3%A4meenkatu_Otra.jpg"
+      },
+      {
+       "title": "Hämeenpuisto Puistolinna",
+       "url": "https://commons.wikimedia.org/wiki/File:H%C3%A4meenpuisto_Puistolinna.jpg"
+      },
+      {
+       "title": "Palanderin talo Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Palanderin_talo_Tampere.jpg"
+      },
+      {
+       "title": "Tampere vanha kirjastotalo",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_vanha_kirjastotalo.jpg"
+      }
+     ]
+    },
+    {
+     "author": "MrsDickowski",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Näsilinnankatu 33 A, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:N%C3%A4silinnankatu_33_A,_Tampere.jpg"
+      },
+      {
+       "title": "Satamakatu 7, pääty, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Satamakatu_7,_p%C3%A4%C3%A4ty,_Tampere.jpg"
+      },
+      {
+       "title": "Satamakatu 7, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Satamakatu_7,_Tampere.jpg"
+      },
+      {
+       "title": "Säästöpankintalo, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:S%C3%A4%C3%A4st%C3%B6pankintalo,_Tampere.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Haltiamieli",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Hämeenkatu 29, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:H%C3%A4meenkatu_29,_Tampere.jpg"
+      },
+      {
+       "title": "Tempon talo",
+       "url": "https://commons.wikimedia.org/wiki/File:Tempon_talo.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Arkkipuudeli",
+     "licence": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+     },
+     "works": [
+      {
+       "title": "Tampereen kauppahallin virastotalo",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampereen_kauppahallin_virastotalo.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Arto J",
+     "licence": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+     },
+     "works": [
+      {
+       "title": "Tampere - Ratinanranta - panoramio",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_Ratinanranta_-_panoramio.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Brylie Oxley",
+     "licence": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+     },
+     "works": [
+      {
+       "title": "FI-Tampere-20131013 153413 HDR",
+       "url": "https://commons.wikimedia.org/wiki/File:FI-Tampere-20131013_153413_HDR.JPG"
+      }
+     ]
+    },
+    {
+     "author": "Clemens Pohl",
+     "licence": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+     },
+     "works": [
+      {
+       "title": "Tampere city hall - panoramio",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_city_hall_-_panoramio.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Harri Hedman",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "\"radiokulman\"kulmassa,Tampereella Laukontorin laidassa - panoramio",
+       "url": "https://commons.wikimedia.org/wiki/File:%22radiokulman%22kulmassa,Tampereella_Laukontorin_laidassa_-_panoramio.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Henrik Heino",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "Kaleva church - panoramio",
+       "url": "https://commons.wikimedia.org/wiki/File:Kaleva_church_-_panoramio.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Jorge Franganillo",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "Tampella (113496601)",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampella_(113496601).jpeg"
+      }
+     ]
+    },
+    {
+     "author": "Lasse Keskinen",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Tammelan stadion, Tammela Stadium Salhojankatu Tammelankatu (Tampere, Finland) Sep 15, 2026",
+       "url": "https://commons.wikimedia.org/wiki/File:Tammelan_stadion,_Tammela_Stadium_Salhojankatu_Tammelankatu_(Tampere,_Finland)_Sep_15,_2026.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Laura Jokisalo",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Tampereen kauppahalli",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampereen_kauppahalli.jpg"
+      }
+     ]
+    },
+    {
+     "author": "MatteoTRphoto",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Tampereen Tuomiokirkko",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampereen_Tuomiokirkko.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Mikko J. Putkonen (Methem)",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Telakka building in Tampere 20260629 002",
+       "url": "https://commons.wikimedia.org/wiki/File:Telakka_building_in_Tampere_20260629_002.jpg"
+      }
+     ]
+    },
+    {
+     "author": "MOs810",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Vanha kirkko Tampere 2021 (2)",
+       "url": "https://commons.wikimedia.org/wiki/File:Vanha_kirkko_Tampere_2021_(2).jpg"
+      }
+     ]
+    },
+    {
+     "author": "PtG",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Tammeron talo",
+       "url": "https://commons.wikimedia.org/wiki/File:Tammeron_talo.JPG"
+      }
+     ]
+    },
+    {
+     "author": "Tohtorin Tassu",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "TyöväentaloTampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Ty%C3%B6v%C3%A4entaloTampere.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Visa580",
+     "licence": {
+      "name": "CC BY 2.5",
+      "url": "https://creativecommons.org/licenses/by/2.5/"
+     },
+     "works": [
+      {
+       "title": "Selinin talo1",
+       "url": "https://commons.wikimedia.org/wiki/File:Selinin_talo1.jpg"
+      }
+     ]
+    },
+    {
+     "author": "Brylie Oxley",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "FI-Tampere-20131006 151513 HDR",
+       "url": "https://commons.wikimedia.org/wiki/File:FI-Tampere-20131006_151513_HDR.JPG"
+      },
+      {
+       "title": "FI-Tampere-20131007 164702 HDR",
+       "url": "https://commons.wikimedia.org/wiki/File:FI-Tampere-20131007_164702_HDR.JPG"
+      },
+      {
+       "title": "FI-Tampere-20131016 144806 HDR",
+       "url": "https://commons.wikimedia.org/wiki/File:FI-Tampere-20131016_144806_HDR.JPG"
+      },
+      {
+       "title": "FI-Tampere-20131016 150509 HDR",
+       "url": "https://commons.wikimedia.org/wiki/File:FI-Tampere-20131016_150509_HDR.JPG"
+      },
+      {
+       "title": "Suomen Pankin talo Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Suomen_Pankin_talo_Tampere.jpg"
+      }
+     ]
+    }
+   ],
+   "changed": "Cropped, straightened, retouched and evened in light; people, vehicles, trees and signs painted out where possible; some turned into repeating tiles with hand-drawn window masks.",
+   "all": true
+  },
+  {
+   "id": "landmarks",
+   "title": "Landmark buildings",
+   "groups": [
+    {
+     "author": "Made for this project",
+     "licence": {
+      "name": "Own work",
+      "url": ""
+     },
+     "works": [
+      {
+       "title": "Alexander Church"
+      },
+      {
+       "title": "Engine shed, north half"
+      },
+      {
+       "title": "Engine shed, south half"
+      },
+      {
+       "title": "Finlayson factory chimney"
+      },
+      {
+       "title": "Finlayson Plevna mill and gate"
+      },
+      {
+       "title": "Finlayson Siperia mill"
+      },
+      {
+       "title": "Hotel tower (Torni)"
+      },
+      {
+       "title": "House with a stepped gable tower between the engine sheds"
+      },
+      {
+       "title": "Kaleva Church"
+      },
+      {
+       "title": "Main Library Metso"
+      },
+      {
+       "title": "Nokia Arena"
+      },
+      {
+       "title": "Näsinneula observation tower"
+      },
+      {
+       "title": "Old Church Bell Tower"
+      },
+      {
+       "title": "Orthodox Church"
+      },
+      {
+       "title": "Pyynikki observation tower"
+      },
+      {
+       "title": "Ratina Stadium, main stand"
+      },
+      {
+       "title": "Ratina Stadium, open stands"
+      },
+      {
+       "title": "Tampere Cathedral"
+      },
+      {
+       "title": "Tampere City Hall"
+      },
+      {
+       "title": "Tampere Old Church"
+      },
+      {
+       "title": "Tampere railway station"
+      },
+      {
+       "title": "Tampere-talo concert hall"
+      },
+      {
+       "title": "Vapriikki (Tampella works)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "models",
+   "title": "People, vehicles and street objects",
+   "groups": [
+    {
+     "author": "Daniel Zhabotinsky",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Ace '11 - Low Poly model",
+       "url": "https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd"
+      },
+      {
+       "title": "Kiri '10 - Low poly model",
+       "url": "https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6"
+      },
+      {
+       "title": "LCT 3000 '07- Low poly model",
+       "url": "https://sketchfab.com/3d-models/3be03b6a43aa41898c9ca806b8787052"
+      },
+      {
+       "title": "Milano '95 - Low poly model",
+       "url": "https://sketchfab.com/3d-models/122a22d210234596ad23623588d0d166"
+      },
+      {
+       "title": "Sigil '07 - Low poly model",
+       "url": "https://sketchfab.com/3d-models/22abe5284d4c4b55920b8462eb24a8c1"
+      },
+      {
+       "title": "Urban '10 - Low poly model",
+       "url": "https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d"
+      }
+     ],
+     "changed": "Badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three levels of detail."
+    },
+    {
+     "author": "razor24",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "2011 Dacia (Renault) Duster",
+       "url": "https://sketchfab.com/3d-models/30bc2e09de66426bb67be72c95fa2476"
+      },
+      {
+       "title": "2014 Fiat Ducato",
+       "url": "https://sketchfab.com/3d-models/8a651ad182414bb0a8b6c6d8d5bd7c01"
+      },
+      {
+       "title": "2015 Audi Q7",
+       "url": "https://sketchfab.com/3d-models/65917c52e0b24f1289126128600ed7aa"
+      },
+      {
+       "title": "2015 Hyundai Tucson",
+       "url": "https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589"
+      },
+      {
+       "title": "2017 Mini Countryman",
+       "url": "https://sketchfab.com/3d-models/8d5fd459a54d4a529c2be4c7ac444b01"
+      }
+     ],
+     "changed": "Badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three levels of detail."
+    },
+    {
+     "author": "matousekfoto",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Brutal outdoor concrete hexagon flower pot",
+       "url": "https://sketchfab.com/3d-models/e408169d3d3944f0a2e4488b3be25570"
+      },
+      {
+       "title": "Concrete trash bin",
+       "url": "https://sketchfab.com/3d-models/8166f60247344c47b9354b6b3730e38d"
+      },
+      {
+       "title": "Dual Brutal outdoor concrete hexagon flower pot",
+       "url": "https://sketchfab.com/3d-models/200bbe2356674613bbbcb9d7f06be69f"
+      }
+     ],
+     "changed": "Re-baked from the scan, scaled to metres, simplified to three levels of detail, textures packed and converted to WebP."
+    },
+    {
+     "author": "_Tempus_",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "City Trash Can",
+       "url": "https://sketchfab.com/3d-models/f336a10e46084212ab33de0ff811bd78"
+      }
+     ]
+    },
+    {
+     "author": "Anserkon",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Generic USA/EU Station wagon",
+       "url": "https://sketchfab.com/3d-models/c14f271c9d414b8e8d25e7cec3bb44f5"
+      }
+     ],
+     "changed": "Badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three levels of detail."
+    },
+    {
+     "author": "Ethian74",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Wooden Boat Remake",
+       "url": "https://sketchfab.com/3d-models/a6b2312774ee4caca96519b44c3143d1"
+      }
+     ]
+    },
+    {
+     "author": "J.J.West",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Rowing Boat",
+       "url": "https://sketchfab.com/3d-models/748e9f5262a24a489d10af0d87e0e9f7"
+      }
+     ]
+    },
+    {
+     "author": "Microsoft Corporation",
+     "licence": {
+      "name": "MIT",
+      "url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md"
+     },
+     "works": [
+      {
+       "title": "Microsoft Rocketbox: Business Female 02, Business Male 04, Female Adult 01, Female Adult 04, Female Adult 05, Female Adult 06, Female Adult 07, Female Adult 09, Female Adult 11, Female Adult 14, Female Adult 15, Male Adult 02, Male Adult 03, Male Adult 05, Male Adult 07, Male Adult 08, Male Adult 12, Male Adult 18, Male Adult 20, animations",
+       "url": "https://github.com/microsoft/Microsoft-Rocketbox"
+      }
+     ],
+     "changed": "Scaled to metres, simplified to three levels of detail, textures packed into one atlas and converted to WebP, roughness map derived from the specular map. Made to loop in place, resampled, stored as bone matrices and as glTF clips."
+    },
+    {
+     "author": "Niilo Poutanen",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Tier scooter",
+       "url": "https://sketchfab.com/3d-models/9479a6d3f1474971afde26b33fe96c55"
+      }
+     ],
+     "changed": "Operator name, code and web address removed, scaled to metres, simplified to three levels of detail, textures packed and converted to WebP."
+    },
+    {
+     "author": "oksana_grym",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Bike Ardis Verona 28\"",
+       "url": "https://sketchfab.com/3d-models/99d6dce2e49e4ba185ac108ab044524d"
+      }
+     ]
+    },
+    {
+     "author": "RBG_illustrations",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Park Bench",
+       "url": "https://sketchfab.com/3d-models/2ee2bc87756d4bf0932d83ab860ddb8f"
+      }
+     ]
+    },
+    {
+     "author": "SDC PERFORMANCE™️",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Low poly boat",
+       "url": "https://sketchfab.com/3d-models/1e71ba6166ed49fdbaa508c1e593a386"
+      }
+     ]
+    },
+    {
+     "author": "SomeKevin",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Fancy Bench",
+       "url": "https://sketchfab.com/3d-models/82cadef8dfb24c0784eefff7be71610c"
+      }
+     ]
+    },
+    {
+     "author": "Tidominer",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Old Bicycle",
+       "url": "https://sketchfab.com/3d-models/17ab00cb733443a2b552a2b620a68087"
+      }
+     ]
+    },
+    {
+     "author": "Tomaso",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Audi A4 B5.5 Avant",
+       "url": "https://sketchfab.com/3d-models/2f6aea1435bd4ad093146c019c8e0fb6"
+      }
+     ],
+     "changed": "Badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three levels of detail."
+    },
+    {
+     "author": "VladNeko",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Vintage Bicycle",
+       "url": "https://sketchfab.com/3d-models/1795f6e907634afda88fdaf45f67b279"
+      }
+     ]
+    },
+    {
+     "author": "yorre.detavernier",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Prop Restaurant Umbrella",
+       "url": "https://sketchfab.com/3d-models/a6b585d582234ecab447bccfbe522277"
+      }
+     ]
+    },
+    {
+     "author": "Republic of Finland",
+     "licence": {
+      "name": "Public domain (Finnish government work)",
+      "url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov"
+     },
+     "works": [
+      {
+       "title": "Finland road sign A25",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_A25.svg"
+      },
+      {
+       "title": "Finland road sign B1",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_B1.svg"
+      },
+      {
+       "title": "Finland road sign B5",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_B5.svg"
+      },
+      {
+       "title": "Finland road sign B6",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_B6.svg"
+      },
+      {
+       "title": "Finland road sign C1",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C1.svg"
+      },
+      {
+       "title": "Finland road sign C17",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C17.svg"
+      },
+      {
+       "title": "Finland road sign C2",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C2.svg"
+      },
+      {
+       "title": "Finland road sign C32-30",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C32-30.svg"
+      },
+      {
+       "title": "Finland road sign C32-40",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C32-40.svg"
+      },
+      {
+       "title": "Finland road sign C37",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C37.svg"
+      },
+      {
+       "title": "Finland road sign C38",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C38.svg"
+      },
+      {
+       "title": "Finland road sign D2",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_D2.svg"
+      },
+      {
+       "title": "Finland road sign D3.1",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_D3.1.svg"
+      },
+      {
+       "title": "Finland road sign D4",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_D4.svg"
+      },
+      {
+       "title": "Finland road sign D5",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_D5.svg"
+      },
+      {
+       "title": "Finland road sign D6",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_D6.svg"
+      },
+      {
+       "title": "Finland road sign E1",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E1-1.svg"
+      },
+      {
+       "title": "Finland road sign E2",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E2.svg"
+      },
+      {
+       "title": "Finland road sign E24",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E24.svg"
+      },
+      {
+       "title": "Finland road sign E26",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E26.svg"
+      },
+      {
+       "title": "Finland road sign E6",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E6.svg"
+      },
+      {
+       "title": "Finland road sign E7",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E7.svg"
+      },
+      {
+       "title": "Finland road sign E8",
+       "url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E8.svg"
+      }
+     ],
+     "changed": "Rasterised and resized."
+    },
+    {
+     "author": "James Ray Cock",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "outdoor table chair set 01",
+       "url": "https://polyhaven.com/a/outdoor_table_chair_set_01"
+      },
+      {
+       "title": "planter box 01",
+       "url": "https://polyhaven.com/a/planter_box_01"
+      },
+      {
+       "title": "planter box 02",
+       "url": "https://polyhaven.com/a/planter_box_02"
+      }
+     ],
+     "changed": "Simplified to three levels of detail, textures packed and converted to WebP."
+    },
+    {
+     "author": "Fabi_G",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "plastic crate 02",
+       "url": "https://polyhaven.com/a/plastic_crate_02"
+      }
+     ],
+     "changed": "Simplified to three levels of detail, textures packed and converted to WebP."
+    },
+    {
+     "author": "Josh Dean",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "street lamp 01",
+       "url": "https://polyhaven.com/a/street_lamp_01"
+      }
+     ],
+     "changed": "Simplified to three levels of detail, textures packed and converted to WebP."
+    },
+    {
+     "author": "ParzivalCG",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "standing chalkboard 01",
+       "url": "https://polyhaven.com/a/standing_chalkboard_01"
+      }
+     ],
+     "changed": "Simplified to three levels of detail, textures packed and converted to WebP."
+    },
+    {
+     "author": "Rico Cilliers",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "potted plant 01",
+       "url": "https://polyhaven.com/a/potted_plant_01"
+      }
+     ],
+     "changed": "Simplified to three levels of detail, textures packed and converted to WebP."
+    },
+    {
+     "author": "Stuart Attenborrow",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "modular street seating",
+       "url": "https://polyhaven.com/a/modular_street_seating"
+      }
+     ],
+     "changed": "Simplified to three levels of detail, textures packed and converted to WebP."
+    },
+    {
+     "author": "Ulan Cabanilla",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "wooden picnic table",
+       "url": "https://polyhaven.com/a/wooden_picnic_table"
+      }
+     ],
+     "changed": "Simplified to three levels of detail, textures packed and converted to WebP."
+    },
+    {
+     "author": "Made for this project",
+     "licence": {
+      "name": "Own work",
+      "url": ""
+     },
+     "works": [
+      {
+       "title": "Articulated tram"
+      },
+      {
+       "title": "City bus"
+      },
+      {
+       "title": "Finnish road sign plates"
+      },
+      {
+       "title": "Street furniture kit"
+      }
+     ]
+    }
+   ],
+   "changed": "Scaled to metres, simplified to three levels of detail, textures packed and converted to WebP.",
+   "all": false
+  },
+  {
+   "id": "surfaces",
+   "title": "Surfaces, plants and sky",
+   "groups": [
+    {
+     "author": "Ilkka Alavalkama",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "L1000935-Panorama-5w",
+       "url": "https://commons.wikimedia.org/wiki/File:L1000935-Panorama-5w.jpg"
+      },
+      {
+       "title": "L1020035-HDL",
+       "url": "https://commons.wikimedia.org/wiki/File:L1020035-HDL.jpg"
+      },
+      {
+       "title": "L1020051-HDL",
+       "url": "https://commons.wikimedia.org/wiki/File:L1020051-HDL.jpg"
+      },
+      {
+       "title": "L1020056-HDL",
+       "url": "https://commons.wikimedia.org/wiki/File:L1020056-HDL.jpg"
+      },
+      {
+       "title": "L1020076-HDL",
+       "url": "https://commons.wikimedia.org/wiki/File:L1020076-HDL.jpg"
+      },
+      {
+       "title": "L1020081-HDL",
+       "url": "https://commons.wikimedia.org/wiki/File:L1020081-HDL.jpg"
+      },
+      {
+       "title": "L1020101-HDL",
+       "url": "https://commons.wikimedia.org/wiki/File:L1020101-HDL.jpg"
+      },
+      {
+       "title": "L1020111-HDL",
+       "url": "https://commons.wikimedia.org/wiki/File:L1020111-HDL.jpg"
+      },
+      {
+       "title": "L1030881-HDR-Panw",
+       "url": "https://commons.wikimedia.org/wiki/File:L1030881-HDR-Panw.jpg"
+      },
+      {
+       "title": "Tampere Cathedral, stained glass south window on the balcony",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_Cathedral,_stained_glass_south_window_on_the_balcony.jpg"
+      }
+     ],
+     "changed": "Cut out, straightened, light evened, put into one picture sheet."
+    },
+    {
+     "author": "kallerna",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Tampereen kauppahalli 1",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampereen_kauppahalli_1.jpg"
+      },
+      {
+       "title": "Tampereen kauppahalli 2",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampereen_kauppahalli_2.jpg"
+      },
+      {
+       "title": "Tampereen kauppahalli 3",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampereen_kauppahalli_3.jpg"
+      },
+      {
+       "title": "Tampereen kauppahalli 5",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampereen_kauppahalli_5.jpg"
+      }
+     ],
+     "changed": "Parts cut out, straightened, colours evened, put into one picture sheet."
+    },
+    {
+     "author": "M62",
+     "licence": {
+      "name": "CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+     },
+     "works": [
+      {
+       "title": "Tampereen tuomiokirkko 11",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampereen_tuomiokirkko_11.JPG"
+      },
+      {
+       "title": "Tampereen tuomiokirkko 3",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampereen_tuomiokirkko_3.JPG"
+      }
+     ],
+     "changed": "Cut out, straightened, light evened, put into one picture sheet."
+    },
+    {
+     "author": "Microsoft Corporation",
+     "licence": {
+      "name": "MIT",
+      "url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md"
+     },
+     "works": [
+      {
+       "title": "Microsoft Rocketbox avatars (heads and hands of the bridge statues)",
+       "url": "https://github.com/microsoft/Microsoft-Rocketbox"
+      },
+      {
+       "title": "People of the ice hockey match, from Microsoft Rocketbox avatars",
+       "url": "https://github.com/microsoft/Microsoft-Rocketbox"
+      }
+     ],
+     "changed": "Simplified, dressed for the match and drawn from several sides. Modelled by script after photos of the statues; head and hand shapes adapted from the library."
+    },
+    {
+     "author": "City of Tampere",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "City of Tampere open data (tree register, land cover)",
+       "url": "https://data.tampere.fi/"
+      }
+     ],
+     "changed": "Tree positions, heights and crowns measured from laser scans and combined with the city tree register and OpenStreetMap. Positions of street furniture derived from map data."
+    },
+    {
+     "author": "City of Tampere (Tampereen kaupunki)",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Plot register of the City of Tampere",
+       "url": "https://data.tampere.fi/"
+      }
+     ],
+     "changed": "Plot borders only, without numbers or owners."
+    },
+    {
+     "author": "David Adam Kess",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "(artisan bread) at Harina Panadería in Madrid, Spain",
+       "url": "https://commons.wikimedia.org/wiki/File:(artisan_bread)_at_Harina_Panader%C3%ADa_in_Madrid,_Spain.JPG"
+      }
+     ],
+     "changed": "Parts cut out, straightened, colours evened, put into one picture sheet."
+    },
+    {
+     "author": "European Union / ESA / Copernicus",
+     "licence": {
+      "name": "Copernicus Sentinel data terms (free, full and open)",
+      "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+     },
+     "works": [
+      {
+       "title": "Sentinel-2 L2A, 17 July 2025 (contains modified Copernicus Sentinel data 2025)",
+       "url": "https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+      }
+     ],
+     "changed": "Colour reference for the orthophoto, and the picture beyond it. Near infrared used to tell water from land. Share of evergreens, built and bare ground. Evergreen or broadleaved."
+    },
+    {
+     "author": "Finnish Forest Centre",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Canopy height model 1 m, 2023",
+       "url": "https://avoin.metsakeskus.fi/aineistot/Latvusmalli/"
+      }
+     ],
+     "changed": "Height of the woods added beyond 200 to 700 m. Share of ground under trees. Heights of the houses. One tree for each top of the canopy."
+    },
+    {
+     "author": "Finnish Forest Centre (Metsäkeskus)",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Forest stand register (Metsävarakuviot)",
+       "url": "https://www.metsakeskus.fi/en/open-forest-and-nature-information"
+      }
+     ],
+     "changed": "Kind of wood read for every 2 m of the ground."
+    },
+    {
+     "author": "Jevgenijs Slihto",
+     "licence": {
+      "name": "CC BY 2.0",
+      "url": "https://creativecommons.org/licenses/by/2.0/"
+     },
+     "works": [
+      {
+       "title": "Birch",
+       "url": "https://www.flickr.com/photos/101181388@N07/16142573094"
+      }
+     ],
+     "changed": "Cropped from the photo, made tileable, shading and colour levelled; normal, roughness, height and AO are estimated from the photo."
+    },
+    {
+     "author": "Meanwhile in Tampere, from Microsoft Rocketbox avatar textures (Microsoft Corporation)",
+     "licence": {
+      "name": "MIT",
+      "url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md"
+     },
+     "works": [
+      {
+       "title": "Hair and skin masks of the people",
+       "url": "https://github.com/microsoft/Microsoft-Rocketbox"
+      }
+     ],
+     "changed": "Hair and skin found by colour on the textures that are already in the game."
+    },
+    {
+     "author": "Onsilla / Wikimedia Commons",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Mustamakkara2019",
+       "url": "https://commons.wikimedia.org/wiki/File:Mustamakkara2019.jpg"
+      }
+     ],
+     "changed": "Parts cut out, straightened, colours evened, put into one picture sheet."
+    },
+    {
+     "author": "Phyrexian",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Tampere - Kauppahalli 0365",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_-_Kauppahalli_0365.JPG"
+      }
+     ],
+     "changed": "Parts cut out, straightened, colours evened, put into one picture sheet."
+    },
+    {
+     "author": "QueenCityCebu",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Fresh Fish Varieties on Ice",
+       "url": "https://commons.wikimedia.org/wiki/File:Fresh_Fish_Varieties_on_Ice.jpg"
+      }
+     ],
+     "changed": "Parts cut out, straightened, colours evened, put into one picture sheet."
+    },
+    {
+     "author": "Sailko",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "Tampere, cattedrale, int., pittura di magnus enckell e hugo simberg 01",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere,_cattedrale,_int.,_pittura_di_magnus_enckell_e_hugo_simberg_01.JPG"
+      }
+     ],
+     "changed": "Cut out, straightened, light evened, put into one picture sheet."
+    },
+    {
+     "author": "Sounds of Changes / Työväenmuseo Werstas; Video recorder: Kalle Pajula, Sound recorder: Henri Pyöriä, Photographer: Leena Ahonen",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "Tampere Market Hall at Christmas Time",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_Market_Hall_at_Christmas_Time.webm"
+      }
+     ],
+     "changed": "Parts of two still pictures, straightened, colours evened."
+    },
+    {
+     "author": "Wilfredo Rodríguez (Wilfredor)",
+     "licence": {
+      "name": "CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+     },
+     "works": [
+      {
+       "title": "Salmon fillets in the counter of an IGA store",
+       "url": "https://commons.wikimedia.org/wiki/File:Salmon_fillets_in_the_counter_of_an_IGA_store.jpg"
+      }
+     ],
+     "changed": "Parts cut out, straightened, colours evened, put into one picture sheet."
+    },
+    {
+     "author": "wwarby",
+     "licence": {
+      "name": "CC BY 2.0",
+      "url": "https://creativecommons.org/licenses/by/2.0/"
+     },
+     "works": [
+      {
+       "title": "Grass Texture",
+       "url": "https://www.flickr.com/photos/26782864@N00/5106742995"
+      }
+     ],
+     "changed": "Cropped from the photo, made tileable, shading and colour levelled; normal, roughness, height and AO are estimated from the photo."
+    },
+    {
+     "author": "YleArkisto (Freesound)",
+     "licence": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+     },
+     "works": [
+      {
+       "title": "Kolari, autokolari / Car crash, head-on collision, cars approaching, brakes, other car honks, crash, metal banging, glass breaking, mix",
+       "url": "https://freesound.org/people/YleArkisto/sounds/270297"
+      }
+     ],
+     "changed": "Cut, filtered, levelled."
+    },
+    {
+     "author": "Hugo Simberg",
+     "licence": {
+      "name": "Public domain",
+      "url": ""
+     },
+     "works": [
+      {
+       "title": "Kattofresko Tampereen tuomiokirkko",
+       "url": "https://commons.wikimedia.org/wiki/File:Kattofresko_Tampereen_tuomiokirkko.jpg"
+      },
+      {
+       "title": "Kuoleman puutarha Tampereen tuomiokirkko",
+       "url": "https://commons.wikimedia.org/wiki/File:Kuoleman_puutarha_Tampereen_tuomiokirkko.jpg"
+      },
+      {
+       "title": "Simberg Freskomaalaus",
+       "url": "https://commons.wikimedia.org/wiki/File:Simberg_Freskomaalaus.jpg"
+      }
+     ],
+     "changed": "Cut out, straightened, light evened, put into one picture sheet."
+    },
+    {
+     "author": "ambientCG",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Asphalt023S",
+       "url": "https://ambientcg.com/a/Asphalt023S"
+      },
+      {
+       "title": "Asphalt031",
+       "url": "https://ambientcg.com/a/Asphalt031"
+      },
+      {
+       "title": "AsphaltDamage001",
+       "url": "https://ambientcg.com/a/AsphaltDamage001"
+      },
+      {
+       "title": "AsphaltDamageSet001",
+       "url": "https://ambientcg.com/a/AsphaltDamageSet001"
+      },
+      {
+       "title": "AsphaltDamageSet002",
+       "url": "https://ambientcg.com/a/AsphaltDamageSet002"
+      },
+      {
+       "title": "Bark 001",
+       "url": "https://ambientcg.com/a/Bark001"
+      },
+      {
+       "title": "Bark 014",
+       "url": "https://ambientcg.com/a/Bark014"
+      },
+      {
+       "title": "Bark012",
+       "url": "https://ambientcg.com/a/Bark012"
+      },
+      {
+       "title": "Bricks 101",
+       "url": "https://ambientcg.com/a/Bricks101"
+      },
+      {
+       "title": "Bricks053",
+       "url": "https://ambientcg.com/a/Bricks053"
+      },
+      {
+       "title": "ChewingGum001",
+       "url": "https://ambientcg.com/a/ChewingGum001"
+      },
+      {
+       "title": "Concrete 048",
+       "url": "https://ambientcg.com/a/Concrete048"
+      },
+      {
+       "title": "Concrete025",
+       "url": "https://ambientcg.com/a/Concrete025"
+      },
+      {
+       "title": "Concrete040",
+       "url": "https://ambientcg.com/a/Concrete040"
+      },
+      {
+       "title": "Granite 002 A",
+       "url": "https://ambientcg.com/a/Granite002A"
+      },
+      {
+       "title": "Grass004",
+       "url": "https://ambientcg.com/a/Grass004"
+      },
+      {
+       "title": "Gravel035",
+       "url": "https://ambientcg.com/a/Gravel035"
+      },
+      {
+       "title": "Ground023",
+       "url": "https://ambientcg.com/a/Ground023"
+      },
+      {
+       "title": "Ground054",
+       "url": "https://ambientcg.com/a/Ground054"
+      },
+      {
+       "title": "Ground068",
+       "url": "https://ambientcg.com/a/Ground068"
+      },
+      {
+       "title": "Ice003",
+       "url": "https://ambientcg.com/a/Ice003"
+      },
+      {
+       "title": "Leaf Set 004",
+       "url": "https://ambientcg.com/a/LeafSet004"
+      },
+      {
+       "title": "Leaf Set 005",
+       "url": "https://ambientcg.com/a/LeafSet005"
+      },
+      {
+       "title": "Leaf Set 007",
+       "url": "https://ambientcg.com/a/LeafSet007"
+      },
+      {
+       "title": "Leaf Set 010",
+       "url": "https://ambientcg.com/a/LeafSet010"
+      },
+      {
+       "title": "Leaf Set 014",
+       "url": "https://ambientcg.com/a/LeafSet014"
+      },
+      {
+       "title": "Leaf Set 024",
+       "url": "https://ambientcg.com/a/LeafSet024"
+      },
+      {
+       "title": "Leaf Set 027",
+       "url": "https://ambientcg.com/a/LeafSet027"
+      },
+      {
+       "title": "LeafSet006",
+       "url": "https://ambientcg.com/a/LeafSet006"
+      },
+      {
+       "title": "LeafSet008",
+       "url": "https://ambientcg.com/a/LeafSet008"
+      },
+      {
+       "title": "LeafSet021",
+       "url": "https://ambientcg.com/a/LeafSet021"
+      },
+      {
+       "title": "LeafSet028",
+       "url": "https://ambientcg.com/a/LeafSet028"
+      },
+      {
+       "title": "Leaking003",
+       "url": "https://ambientcg.com/a/Leaking003"
+      },
+      {
+       "title": "Leaking006",
+       "url": "https://ambientcg.com/a/Leaking006"
+      },
+      {
+       "title": "Leaking007",
+       "url": "https://ambientcg.com/a/Leaking007"
+      },
+      {
+       "title": "Leaking008",
+       "url": "https://ambientcg.com/a/Leaking008"
+      },
+      {
+       "title": "Leaking010C",
+       "url": "https://ambientcg.com/a/Leaking010C"
+      },
+      {
+       "title": "Leaking011C",
+       "url": "https://ambientcg.com/a/Leaking011C"
+      },
+      {
+       "title": "ManholeCover003",
+       "url": "https://ambientcg.com/a/ManholeCover003"
+      },
+      {
+       "title": "ManholeCover004",
+       "url": "https://ambientcg.com/a/ManholeCover004"
+      },
+      {
+       "title": "ManholeCover005",
+       "url": "https://ambientcg.com/a/ManholeCover005"
+      },
+      {
+       "title": "ManholeCover007",
+       "url": "https://ambientcg.com/a/ManholeCover007"
+      },
+      {
+       "title": "ManholeCover011",
+       "url": "https://ambientcg.com/a/ManholeCover011"
+      },
+      {
+       "title": "Moss001",
+       "url": "https://ambientcg.com/a/Moss001"
+      },
+      {
+       "title": "Painted Plaster 017",
+       "url": "https://ambientcg.com/a/PaintedPlaster017"
+      },
+      {
+       "title": "PavingEdge002",
+       "url": "https://ambientcg.com/a/PavingEdge002"
+      },
+      {
+       "title": "PavingStones041",
+       "url": "https://ambientcg.com/a/PavingStones041"
+      },
+      {
+       "title": "PavingStones070",
+       "url": "https://ambientcg.com/a/PavingStones070"
+      },
+      {
+       "title": "PavingStones136",
+       "url": "https://ambientcg.com/a/PavingStones136"
+      },
+      {
+       "title": "PavingStones152",
+       "url": "https://ambientcg.com/a/PavingStones152"
+      },
+      {
+       "title": "Rails001",
+       "url": "https://ambientcg.com/a/Rails001"
+      },
+      {
+       "title": "RoadLines003",
+       "url": "https://ambientcg.com/a/RoadLines003"
+      },
+      {
+       "title": "RoadLines004",
+       "url": "https://ambientcg.com/a/RoadLines004"
+      },
+      {
+       "title": "ScatteredLeaves008",
+       "url": "https://ambientcg.com/a/ScatteredLeaves008"
+      },
+      {
+       "title": "Snow006",
+       "url": "https://ambientcg.com/a/Snow006"
+      },
+      {
+       "title": "Snow013",
+       "url": "https://ambientcg.com/a/Snow013"
+      },
+      {
+       "title": "SurfaceImperfections014",
+       "url": "https://ambientcg.com/a/SurfaceImperfections014"
+      },
+      {
+       "title": "Wood Siding 009",
+       "url": "https://ambientcg.com/a/WoodSiding009"
+      }
+     ]
+    },
+    {
+     "author": "Rob Tuytel",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Aerial Asphalt 01",
+       "url": "https://polyhaven.com/a/aerial_asphalt_01"
+      },
+      {
+       "title": "Asphalt 02",
+       "url": "https://polyhaven.com/a/asphalt_02"
+      },
+      {
+       "title": "Forest Leaves 02",
+       "url": "https://polyhaven.com/a/forest_leaves_02"
+      },
+      {
+       "title": "Medieval Blocks 03",
+       "url": "https://polyhaven.com/a/medieval_blocks_03"
+      },
+      {
+       "title": "Medieval Red Brick",
+       "url": "https://polyhaven.com/a/medieval_red_brick"
+      },
+      {
+       "title": "Mossy Rock",
+       "url": "https://polyhaven.com/a/mossy_rock"
+      },
+      {
+       "title": "Roof 09",
+       "url": "https://polyhaven.com/a/roof_09"
+      },
+      {
+       "title": "Snow 02",
+       "url": "https://polyhaven.com/a/snow_02"
+      },
+      {
+       "title": "tree bark 03",
+       "url": "https://polyhaven.com/a/tree_bark_03"
+      }
+     ]
+    },
+    {
+     "author": "Greg Zaal, Jarod Guest",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+       "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky"
+      },
+      {
+       "title": "Kloppenheim 02 (Pure Sky)",
+       "url": "https://polyhaven.com/a/kloppenheim_02_puresky"
+      },
+      {
+       "title": "Kloppenheim 06 (Pure Sky)",
+       "url": "https://polyhaven.com/a/kloppenheim_06_puresky"
+      },
+      {
+       "title": "Qwantani Dusk 2 (Pure Sky)",
+       "url": "https://polyhaven.com/a/qwantani_dusk_2_puresky"
+      }
+     ]
+    },
+    {
+     "author": "Dimitrios Savva",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Pine Bark",
+       "url": "https://polyhaven.com/a/pine_bark"
+      },
+      {
+       "title": "Stadium Limestone Gravel Floor",
+       "url": "https://polyhaven.com/a/stadium_limestone_gravel_floor"
+      },
+      {
+       "title": "White Stucco 02",
+       "url": "https://polyhaven.com/a/white_stucco_02"
+      }
+     ]
+    },
+    {
+     "author": "Jarod Guest, Sergej Majboroda",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Autumn Field (Pure Sky)",
+       "url": "https://polyhaven.com/a/autumn_field_puresky"
+      },
+      {
+       "title": "Evening Road 01 (Pure Sky)",
+       "url": "https://polyhaven.com/a/evening_road_01_puresky"
+      },
+      {
+       "title": "Snow Field (Pure Sky)",
+       "url": "https://polyhaven.com/a/snow_field_puresky"
+      }
+     ]
+    },
+    {
+     "author": "kyles (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "bicycle impact floor or ground fall metal hit rattly.flac",
+       "url": "https://freesound.org/people/kyles/sounds/453764/"
+      },
+      {
+       "title": "metal heavy drag concrete oil drum.wav",
+       "url": "https://freesound.org/people/kyles/sounds/452647/"
+      },
+      {
+       "title": "sled inuit drag across snow.wav",
+       "url": "https://freesound.org/people/kyles/sounds/450847/"
+      }
+     ]
+    },
+    {
+     "author": "Amal Kumar",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Clay Roof Tiles 03",
+       "url": "https://polyhaven.com/a/clay_roof_tiles_03"
+      },
+      {
+       "title": "Painted Plaster Wall",
+       "url": "https://polyhaven.com/a/painted_plaster_wall"
+      }
+     ]
+    },
+    {
+     "author": "craigsmith (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "S36-09 Metal foley for car crash; much crunching.wav",
+       "url": "https://freesound.org/people/craigsmith/sounds/675475"
+      },
+      {
+       "title": "S41-13 Small glass breaks.wav",
+       "url": "https://freesound.org/people/craigsmith/sounds/675854/"
+      }
+     ]
+    },
+    {
+     "author": "Daderot",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Cheese display, Cambridge MA - DSC05391",
+       "url": "https://commons.wikimedia.org/wiki/File:Cheese_display,_Cambridge_MA_-_DSC05391.jpg"
+      },
+      {
+       "title": "Cheeses - Luxembourg City - DSC06136",
+       "url": "https://commons.wikimedia.org/wiki/File:Cheeses_-_Luxembourg_City_-_DSC06136.JPG"
+      }
+     ]
+    },
+    {
+     "author": "magnuswaker (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Car Crash (with Glass)",
+       "url": "https://freesound.org/people/magnuswaker/sounds/592388/"
+      },
+      {
+       "title": "Glass Smash 2",
+       "url": "https://freesound.org/people/magnuswaker/sounds/523063/"
+      }
+     ]
+    },
+    {
+     "author": "mickyman5000 (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Car Door Hit.wav",
+       "url": "https://freesound.org/people/mickyman5000/sounds/340539/"
+      },
+      {
+       "title": "Steel Sheet Banging.wav",
+       "url": "https://freesound.org/people/mickyman5000/sounds/340495/"
+      }
+     ]
+    },
+    {
+     "author": "SamsterBirdies (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Dropping sheet metal",
+       "url": "https://freesound.org/people/SamsterBirdies/sounds/587442/"
+      },
+      {
+       "title": "Scrap metal dropping / crashing",
+       "url": "https://freesound.org/people/SamsterBirdies/sounds/587443/"
+      }
+     ]
+    },
+    {
+     "author": "1sticky8 (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Bike Wreck.wav",
+       "url": "https://freesound.org/people/1sticky8/sounds/78483/"
+      }
+     ]
+    },
+    {
+     "author": "Andy Li",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Bread and baked food shelve in Jumbo 2024-12-01",
+       "url": "https://commons.wikimedia.org/wiki/File:Bread_and_baked_food_shelve_in_Jumbo_2024-12-01.jpg"
+      }
+     ]
+    },
+    {
+     "author": "audible-edge (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Chrysler LHS tire squeal 04 (04-25-2009).wav",
+       "url": "https://freesound.org/people/audible-edge/sounds/71739/"
+      }
+     ]
+    },
+    {
+     "author": "boedie (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "boedie alfa romeo MiTo honking car horn.wav",
+       "url": "https://freesound.org/people/boedie/sounds/457425/"
+      }
+     ]
+    },
+    {
+     "author": "Charlotte Baglioni",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Concrete Wall 009",
+       "url": "https://polyhaven.com/a/concrete_wall_009"
+      }
+     ]
+    },
+    {
+     "author": "Charlotte Baglioni, Dario Barresi",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Concrete Wall 008",
+       "url": "https://polyhaven.com/a/concrete_wall_008"
+      }
+     ]
+    },
+    {
+     "author": "cookies+policy (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Water Puddle Splash",
+       "url": "https://freesound.org/people/cookies+policy/sounds/563021/"
+      }
+     ]
+    },
+    {
+     "author": "dbspin (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Foley man hitting a car bonnet various.wav",
+       "url": "https://freesound.org/people/dbspin/sounds/396686/"
+      }
+     ]
+    },
+    {
+     "author": "deleted_user_2104797 (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Body fall_01.wav",
+       "url": "https://freesound.org/people/deleted_user_2104797/sounds/346695/"
+      }
+     ]
+    },
+    {
+     "author": "deleted_user_7146007 (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Metal Scraping on Concrete",
+       "url": "https://freesound.org/people/deleted_user_7146007/sounds/383794"
+      }
+     ]
+    },
+    {
+     "author": "DeVern (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Car Horn Honk.wav",
+       "url": "https://freesound.org/people/DeVern/sounds/349922/"
+      }
+     ]
+    },
+    {
+     "author": "Dimitrios Savva, Jarod Guest",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Farm Field (Pure Sky)",
+       "url": "https://polyhaven.com/a/farm_field_puresky"
+      }
+     ]
+    },
+    {
+     "author": "Dimitrios Savva, Rico Cilliers",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Rust Coarse 01",
+       "url": "https://polyhaven.com/a/rust_coarse_01"
+      }
+     ]
+    },
+    {
+     "author": "Greg Zaal, Dimitrios Savva, Jarod Guest",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Belfast Sunset (Pure Sky)",
+       "url": "https://polyhaven.com/a/belfast_sunset_puresky"
+      }
+     ]
+    },
+    {
+     "author": "happy_boozer (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Foldable metal chair falling.wav",
+       "url": "https://freesound.org/people/happy_boozer/sounds/411525/"
+      }
+     ]
+    },
+    {
+     "author": "HoBoTrails (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Car Accident with Squeal and Crash",
+       "url": "https://freesound.org/people/HoBoTrails/sounds/426021/"
+      }
+     ]
+    },
+    {
+     "author": "keweldog (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "car horn.wav",
+       "url": "https://freesound.org/people/keweldog/sounds/182474/"
+      }
+     ]
+    },
+    {
+     "author": "knoptop (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Small Plastic Break Sounds SFX.wav",
+       "url": "https://freesound.org/people/knoptop/sounds/504585/"
+      }
+     ]
+    },
+    {
+     "author": "Kurt Kaiser",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Bakery bread in Boston",
+       "url": "https://commons.wikimedia.org/wiki/File:Bakery_bread_in_Boston.jpg"
+      }
+     ]
+    },
+    {
+     "author": "lmbubec (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Ice Cube Tray Crack.wav",
+       "url": "https://freesound.org/people/lmbubec/sounds/119452"
+      }
+     ]
+    },
+    {
+     "author": "Logicogonist (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "kicking chairs 1",
+       "url": "https://freesound.org/people/Logicogonist/sounds/811115/"
+      }
+     ]
+    },
+    {
+     "author": "LPA134 (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Hood Impact",
+       "url": "https://freesound.org/people/LPA134/sounds/329516/"
+      }
+     ]
+    },
+    {
+     "author": "marcelweiss (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "S63 AMG Horn Honking",
+       "url": "https://freesound.org/people/marcelweiss/sounds/505322/"
+      }
+     ]
+    },
+    {
+     "author": "MicktheMicGuy (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Car Honking",
+       "url": "https://freesound.org/people/MicktheMicGuy/sounds/434878/"
+      }
+     ]
+    },
+    {
+     "author": "MioMeg (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Bike falling over.wav",
+       "url": "https://freesound.org/people/MioMeg/sounds/707010/"
+      }
+     ]
+    },
+    {
+     "author": "mmmtoop (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "230104-013 normalized tire hit.wav",
+       "url": "https://freesound.org/people/mmmtoop/sounds/674021/"
+      }
+     ]
+    },
+    {
+     "author": "Nestra (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Trash can falling",
+       "url": "https://freesound.org/people/Nestra/sounds/498434/"
+      }
+     ]
+    },
+    {
+     "author": "ninjaotter (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Bicycle falling over with wheel spin, 6 takes",
+       "url": "https://freesound.org/people/ninjaotter/sounds/423289/"
+      }
+     ]
+    },
+    {
+     "author": "owhorvath (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "OBJHsehld trashcan knocked Fallen",
+       "url": "https://freesound.org/people/owhorvath/sounds/816400/"
+      }
+     ]
+    },
+    {
+     "author": "Poly Haven",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Weathered Plank Siding, White Planks Clean, Rock Boulder Dry, Concrete Wall 008, Rusty Metal 05, Sand 01, Roof 09, Withered Grass (parts of one atlas)",
+       "url": "https://polyhaven.com/textures"
+      }
+     ]
+    },
+    {
+     "author": "qubodup (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Big Water Splash",
+       "url": "https://freesound.org/people/qubodup/sounds/442773/"
+      }
+     ]
+    },
+    {
+     "author": "ralph.whitehead (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Plate Plastic Ceramic Dropped On Floor Pack.wav",
+       "url": "https://freesound.org/people/ralph.whitehead/sounds/565728/"
+      }
+     ]
+    },
+    {
+     "author": "RavenWolfProds (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Foley - Kicking items in a garage",
+       "url": "https://freesound.org/people/RavenWolfProds/sounds/503664/"
+      }
+     ]
+    },
+    {
+     "author": "reevesps73 (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Road Traffic_wet street.WAV",
+       "url": "https://freesound.org/people/reevesps73/sounds/441224/"
+      }
+     ]
+    },
+    {
+     "author": "Sergey Rudavin, Jarod Guest",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Mud Road (Pure Sky)",
+       "url": "https://polyhaven.com/a/mud_road_puresky"
+      }
+     ]
+    },
+    {
+     "author": "shaundoe91 (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Chair fall down.wav",
+       "url": "https://freesound.org/people/shaundoe91/sounds/575538/"
+      }
+     ]
+    },
+    {
+     "author": "Sheyvan (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Watersplash",
+       "url": "https://freesound.org/people/Sheyvan/sounds/469608/"
+      }
+     ]
+    },
+    {
+     "author": "squareal (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Car Crash",
+       "url": "https://freesound.org/people/squareal/sounds/237375/"
+      }
+     ]
+    },
+    {
+     "author": "thecommondanger (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "BROKEN CAR WINDOW.wav",
+       "url": "https://freesound.org/people/thecommondanger/sounds/587928/"
+      }
+     ]
+    },
+    {
+     "author": "trijohnstone (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "sheet metal sound four: Bang.wav",
+       "url": "https://freesound.org/people/trijohnstone/sounds/547979/"
+      }
+     ]
+    },
+    {
+     "author": "TRP (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "220517 metal garbage can banging falling crashing",
+       "url": "https://freesound.org/people/TRP/sounds/717566/"
+      }
+     ]
+    },
+    {
+     "author": "usernamemoe (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Trash can falling over - multiple times - Mülltonne umkippen.wav",
+       "url": "https://freesound.org/people/usernamemoe/sounds/377888/"
+      }
+     ]
+    },
+    {
+     "author": "vestibule-door (Freesound)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "kicking car window and breaking glass.wav",
+       "url": "https://freesound.org/people/vestibule-door/sounds/669718/"
+      }
+     ]
+    },
+    {
+     "author": "W.carter",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Birch trunk with bark in Norrkila",
+       "url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg"
+      }
+     ]
+    },
+    {
+     "author": "made for this project (tools/acquire/river/dam.py)",
+     "licence": {
+      "name": "Own work",
+      "url": ""
+     },
+     "works": [
+      {
+       "title": "Upper dam of Tammerkoski with gate tower, footbridge and stair"
+      }
+     ]
+    },
+    {
+     "author": "made for this project (tools/acquire/river/hameensilta.py, statues.py)",
+     "licence": {
+      "name": "Own work",
+      "url": ""
+     },
+     "works": [
+      {
+       "title": "Hämeensilta, bridge model with four simplified figures"
+      }
+     ]
+    },
+    {
+     "author": "made for this project (tools/acquire/river/lowerdam.py)",
+     "licence": {
+      "name": "Own work",
+      "url": ""
+     },
+     "works": [
+      {
+       "title": "Lower dam of Tammerkoski"
+      }
+     ]
+    },
+    {
+     "author": "made for this project (tools/acquire/river/quays.py)",
+     "licence": {
+      "name": "Own work",
+      "url": ""
+     },
+     "works": [
+      {
+       "title": "Quay walls, railings and stairs of Tammerkoski"
+      }
+     ]
+    },
+    {
+     "author": "made for this project (tools/acquire/river/satakunnansilta.py)",
+     "licence": {
+      "name": "Own work",
+      "url": ""
+     },
+     "works": [
+      {
+       "title": "Satakunnansilta, bridge model"
+      }
+     ]
+    },
+    {
+     "author": "Meanwhile in Tampere project",
+     "licence": {
+      "name": "Own work",
+      "url": ""
+     },
+     "works": [
+      {
+       "title": "Interior of the Tampere tram"
+      }
+     ]
+    }
+   ],
+   "changed": "Resized, cropped, recoloured, joined in atlases or simplified, partly combined with generated detail.",
+   "all": false
+  },
+  {
+   "id": "sounds",
+   "title": "Sounds and moving water",
+   "groups": [
+    {
+     "author": "Mikael Maffei (Sounds of Changes / Työväenmuseo Werstas)",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "Bicycling on a Gravel Road, Sorsapuisto (park), Tampere, Finland",
+       "url": "https://commons.wikimedia.org/wiki/File:Bicycling_on_a_Gravel_Road,_Sorsapuisto_(park),_Tampere,_Finland.webm"
+      },
+      {
+       "title": "European route E63 (Pyhäjärventie), Tampere, Finland",
+       "url": "https://commons.wikimedia.org/wiki/File:European_route_E63_(Pyh%C3%A4j%C3%A4rventie),_Tampere,_Finland.webm"
+      },
+      {
+       "title": "Hopealinjat ship, Laukontori, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:Hopealinjat_ship,_Laukontori,_Tampere.webm"
+      },
+      {
+       "title": "Laukontori, Tampere, 2018",
+       "url": "https://commons.wikimedia.org/wiki/File:Laukontori,_Tampere,_2018.webm"
+      }
+     ],
+     "changed": "Cut, filtered, levelled, cross-faded into a seamless loop, converted. Cut, filtered, levelled, faded in and out, converted."
+    },
+    {
+     "author": "Laura Vaara (Sounds of Changes / Työväenmuseo Werstas)",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "Freeze in Tampere Central Square",
+       "url": "https://commons.wikimedia.org/wiki/File:Freeze_in_Tampere_Central_Square.webm"
+      },
+      {
+       "title": "The Bridges of Tammerkoski, Tampere",
+       "url": "https://commons.wikimedia.org/wiki/File:The_Bridges_of_Tammerkoski,_Tampere_.webm"
+      },
+      {
+       "title": "Train stopping at the Tampere train station 2018",
+       "url": "https://commons.wikimedia.org/wiki/File:Train_stopping_at_the_Tampere_train_station_2018.webm"
+      }
+     ],
+     "changed": "Cut, filtered, levelled, cross-faded into a seamless loop, converted. Ripple normals derived by shape-from-shading, made seamless in space and time. Cut, filtered, levelled, faded in and out, converted. Cut, filtered, levelled, single steps picked and faded, converted."
+    },
+    {
+     "author": "Nikolaj Terent'ev",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "rain: Severodvinsk, Russia - rain",
+       "url": "https://archive.org/details/aporee_23011_26727"
+      },
+      {
+       "title": "The noise of the wind in the forest, Russia, The White Sea. - The noise of the wind in the forest.",
+       "url": "https://archive.org/details/aporee_29932_34421"
+      }
+     ]
+    },
+    {
+     "author": "Vincent Duseigne",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "27940 Aubevoye, France - Blackbird",
+       "url": "https://archive.org/details/aporee_33600_38660"
+      },
+      {
+       "title": "37000 Tours, France - Tram into the main street",
+       "url": "https://archive.org/details/aporee_37651_43106"
+      }
+     ],
+     "changed": "Cut, filtered, levelled, cross-faded into a seamless loop, converted. Cut, filtered, levelled, faded in and out, converted."
+    },
+    {
+     "author": "Antti Makkonen (Sounds of Changes / Työväenmuseo Werstas)",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "Tampere Bus Station",
+       "url": "https://commons.wikimedia.org/wiki/File:Tampere_Bus_Station.webm"
+      }
+     ]
+    },
+    {
+     "author": "Wu,Tsan-Cheng",
+     "licence": {
+      "name": "CC BY 3.0",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+     },
+     "works": [
+      {
+       "title": "Tainan Station,台南市東區 - Footsteps",
+       "url": "https://archive.org/details/aporee_35087_40326"
+      }
+     ],
+     "changed": "Cut, filtered, levelled, single steps picked and faded, converted."
+    },
+    {
+     "author": "Estormiz",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Juopulinkoski Ylikiiminki Oulu 20230507",
+       "url": "https://commons.wikimedia.org/wiki/File:Juopulinkoski_Ylikiiminki_Oulu_20230507.webm"
+      },
+      {
+       "title": "Merikoski Dam Oulu 20221119",
+       "url": "https://commons.wikimedia.org/wiki/File:Merikoski_Dam_Oulu_20221119.webm"
+      }
+     ],
+     "changed": "Cut, filtered, levelled, cross-faded into a seamless loop, converted. Rectified, lighting evened out, converted to a grey foam mask, made seamless in space and time. Rectified to the water plane, normals derived by shape-from-shading, made seamless in space and time."
+    },
+    {
+     "author": "kxxvii",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "rain and faint sounds of life on an inner yard surrounded by apartments - 2019-07-04",
+       "url": "https://archive.org/details/rain_and_faint_sounds_of_life"
+      }
+     ]
+    },
+    {
+     "author": "USC Cinema / Sunset Editorial collection (no creator given)",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "SSE Library: FOOTSTEPS",
+       "url": "https://archive.org/details/SSE_Library_FOOTSTEPS"
+      }
+     ],
+     "changed": "Cut, filtered, levelled, single steps picked and faded, converted."
+    }
+   ],
+   "changed": "Cut, filtered, levelled, cross-faded into a seamless loop, converted.",
+   "all": false
+  },
+  {
+   "id": "software",
+   "title": "Software",
+   "groups": [
+    {
+     "author": "Copyright © 2010-2026 three.js authors",
+     "licence": {
+      "name": "MIT",
+      "url": "https://opensource.org/license/mit"
+     },
+     "works": [
+      {
+       "title": "three.js",
+       "url": "https://threejs.org/"
+      }
+     ]
+    },
+    {
+     "author": "Copyright (C) 2016-2026, by Arseny Kapoulkine",
+     "licence": {
+      "name": "MIT",
+      "url": "https://opensource.org/license/mit"
+     },
+     "works": [
+      {
+       "title": "meshoptimizer decoder",
+       "url": "https://github.com/zeux/meshoptimizer"
+      }
+     ]
+    },
+    {
+     "author": "Copyright © 2015 Raoul van Rüschen",
+     "licence": {
+      "name": "Zlib",
+      "url": "https://opensource.org/license/zlib"
+     },
+     "works": [
+      {
+       "title": "postprocessing",
+       "url": "https://github.com/pmndrs/postprocessing"
+      }
+     ]
+    },
+    {
+     "author": "N8python",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "N8AO",
+       "url": "https://github.com/N8python/n8ao"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "texts": [
+  {
+   "title": "Data made from OpenStreetMap (ODbL 1.0)",
+   "text": "This game contains information from OpenStreetMap, which is made available here under the Open Database License (ODbL) 1.0. Map data © OpenStreetMap contributors.\n\nThe data files that were made from it are offered to you under the same licence. They are the files the game loads from this site:\n• data/ (the centre)\n• outer/ (the tiles round it)\n• map/ (the map)\n• photo/citymodel/ (outlines of the landmarks)\n• photo/landmarks2/ (landmarks of the districts)\n• photo/facades/ (which front belongs to which house; the images have their own licences)\n• photo/aerial/ (canopy.webp, the tree mask)\n• photo/lakes/ (marinas and sea marks)\n• photo/nature/ (fields, woods and pitches)\n• photo/signs/ (names)\n• photo/yards/ (gardens)\n• photo/trams/ (tracks and stops)\n• photo/g4/ (bus lines)\n• photo/g5/ (street lamps)",
+   "links": [
+    {
+     "title": "ODbL 1.0",
+     "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+    },
+    {
+     "title": "OpenStreetMap copyright",
+     "url": "https://www.openstreetmap.org/copyright"
+    }
+   ]
+  },
+  {
+   "title": "Edited photographs under share-alike licences",
+   "text": "The images of building fronts are adaptations: the source photographs were cropped, straightened and retouched. Each edited image is offered to you under the same licence and version as its source photograph (CC BY-SA 3.0 or CC BY-SA 4.0).\n\nThe images are in photo/facades/. The list there names the source photograph, author and licence of every image.",
+   "links": [
+    {
+     "title": "List of images",
+     "url": "photo/facades/credits.json"
+    },
+    {
+     "title": "CC BY-SA 3.0",
+     "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+     "title": "CC BY-SA 4.0",
+     "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+   ]
+  },
+  {
+   "title": "MIT License",
+   "text": "Applies to:\n• Microsoft Rocketbox (people in the game): Copyright (c) 2020 Microsoft\n• three.js: Copyright © 2010-2026 three.js authors\n• meshoptimizer decoder: Copyright (C) 2016-2026, by Arseny Kapoulkine\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+  },
+  {
+   "title": "Zlib licence of postprocessing",
+   "text": "Copyright © 2015 Raoul van Rüschen\n\nThis software is provided 'as-is', without any express or implied warranty. In no event will the authors be held liable for any damages arising from the use of this software.\n\nPermission is granted to anyone to use this software for any purpose, including commercial applications, and to alter it and redistribute it freely, subject to the following restrictions:\n\n1. The origin of this software must not be misrepresented; you must not claim    that you wrote the original software. If you use this software in a product,    an acknowledgment in the product documentation would be appreciated but is    not required.\n\n2. Altered source versions must be plainly marked as such, and must not be    misrepresented as being the original software.\n\n3. This notice may not be removed or altered from any source distribution."
+  }
+ ]
+}

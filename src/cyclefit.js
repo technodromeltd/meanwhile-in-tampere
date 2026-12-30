@@ -1,0 +1,45 @@
+// Measurements of the three street bikes, in metres in the model's +Z frame.
+// Shared by the visible hardware, tyre contact model and player skeleton.
+export const fits = {
+  bike0: {
+    x: 0,
+    radius: 0.3415,
+    rear: -0.553,
+    front: 0.568,
+    crank: [0.33, -0.095],
+    seat: [0.866, -0.24],
+    grip: [0.25, 0.985, 0.215]
+  },
+  bike1: {
+    x: 0.017,
+    radius: 0.35,
+    rear: -0.564,
+    front: 0.569,
+    crank: [0.299, -0.092],
+    seat: [0.899, -0.256],
+    grip: [0.262, 1.115, 0.17]
+  },
+  bike2: {
+    x: 0,
+    radius: 0.337,
+    rear: -0.56,
+    front: 0.566,
+    crank: [0.302, -0.092],
+    seat: [0.93, -0.265],
+    grip: [0.19, 0.975, 0.18]
+  }
+}
+export const crankLength = 0.166,
+  pedalWidth = 0.116,
+  rake = 0.32
+export const pedalAngle = (b, s) => 2 * Math.PI * b.phase + (s === 1 ? 0 : Math.PI)
+export function pedalPosition(b, s, p) {
+  const { x, crank } = b.fit,
+    a = pedalAngle(b, s)
+  return p.set(x + s * pedalWidth, crank[0] + crankLength * Math.cos(a), crank[1] + crankLength * Math.sin(a))
+}
+// The head tube passes just behind the front axle. Both bar ends turn
+// around this same inclined axis, so the outside hand reaches forward.
+export function steeringPivot(fit, p) {
+  return p.set(fit.x, fit.radius, fit.front - 0.071)
+}

@@ -1,0 +1,38 @@
+[
+ {
+  "file": "photo/streets/marks.bin",
+  "title": "Street paint, signs and street names of central Tampere",
+  "author": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "stop lines, lane lines, arrows, parking bays, signs and name plates placed by rule from lanes, signals, crossings, parking areas and names; bays follow the car positions already read from the city's aerial photographs"
+ },
+ {
+  "file": "photo/streets/marks.json",
+  "title": "Street paint, signs and street names of central Tampere",
+  "author": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "stop lines, lane lines, arrows, parking bays, signs and name plates placed by rule from lanes, signals, crossings, parking areas and names; bays follow the car positions already read from the city's aerial photographs"
+ },
+ {
+  "file": "photo/yards.webp",
+  "title": "Weathered Plank Siding, White Planks Clean, Rock Boulder Dry, Concrete Wall 008, Rusty Metal 05, Sand 01, Roof 09, Withered Grass (parts of one atlas)",
+  "author": "Poly Haven",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/textures",
+  "changes": "cut, evened in brightness and put into one 1024 x 1024 picture with own drawings (rag rugs, washing, firewood, labels) by tools/build_yard_atlas.py"
+ },
+ {
+  "file": "photo/yards.json",
+  "title": "Positions of recycling points, post boxes, parcel lockers, cycle parkings, playgrounds and yards",
+  "author": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "worked out by tools/build_yards.py"
+ }
+]

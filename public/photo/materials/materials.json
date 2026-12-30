@@ -1,0 +1,1750 @@
+{
+ "conventions": {
+  "color": "sRGB webp, albedo without shading; decode to linear before use",
+  "normal": "tangent space, OpenGL +Y (green = up in the image), linear 8 bit, n = tex*2-1",
+  "orm": "linear: R ambient occlusion, G roughness, B height 0..1 (1 = high); height_range_m is the metric span of B",
+  "uv": "u = metres_x / size_m, v = metres_y / size_m, v up (bottom image row = v 0)",
+  "tint": "albedo = target_linear * tex_linear / mean_albedo_linear for tintable layers",
+  "metal": "13 metal_roof and 30 copper_roof: treat as painted/patinated, metalness 0; no other layer is metal",
+  "walls": "for brick, wood, ashlar, bark, roofs the image up direction is up the wall / up the roof slope / up the trunk",
+  "anisotropy": "use 8-16x"
+ },
+ "layer_order": [
+  "asphalt",
+  "pavers",
+  "lawn",
+  "gravel",
+  "red_brick",
+  "granite_ashlar",
+  "plaster",
+  "forest_floor",
+  "sett",
+  "red_clinker",
+  "bedrock",
+  "concrete",
+  "bitumen_roof",
+  "metal_roof",
+  "clay_tile",
+  "painted_wood",
+  "snow",
+  "snow_trampled",
+  "ice",
+  "ballast",
+  "sand",
+  "meadow",
+  "bark_pine",
+  "bark_birch"
+ ],
+ "extra_order": [
+  "asphalt_cracked",
+  "granite_kerb",
+  "yellow_brick",
+  "plaster_coarse",
+  "concrete_aggregate",
+  "concrete_smooth",
+  "copper_roof",
+  "rusty_steel",
+  "bark_spruce",
+  "bark_maple",
+  "leaves_autumn",
+  "snow_slush",
+  "sett_fan"
+ ],
+ "macro": {
+  "file": "macro.webp",
+  "size_m": 37,
+  "channels": "linear, mean .5 each: R mineral surfaces (from an aerial asphalt scan, tyre marks and patches), G organic surfaces (generated patchiness), B puddle/damp rank field 0..1 with uniform histogram: wet where B < wet_fraction",
+  "use": "c *= 1 + (texture(macro, m/37.).r + texture(macro, m.yx/11.3+.3).r - 1.) * .8;"
+ },
+ "materials": [
+  {
+   "name": "asphalt",
+   "layer": 0,
+   "files": {
+    "color": "00_asphalt_color.webp",
+    "normal": "00_asphalt_normal.webp",
+    "orm": "00_asphalt_orm.webp",
+    "color_2k": "2k/00_asphalt_color.webp",
+    "normal_2k": "2k/00_asphalt_normal.webp"
+   },
+   "size_m": 2.0,
+   "mean_albedo_linear": [
+    0.1375,
+    0.1348,
+    0.13
+   ],
+   "mean_albedo_srgb": "#686765",
+   "mean_roughness": 0.84,
+   "height_range_m": 0.0026,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "ground",
+    "road",
+    "worn",
+    "exposed-aggregate"
+   ],
+   "source_ids": [
+    "ac:Asphalt031"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0053,
+    "blotch_rms_after": 0.0027,
+    "normal_vs_height_corr_x": 0.96,
+    "normal_vs_height_corr_y": 0.96,
+    "normal_integrability": [
+     0.96,
+     0.96
+    ],
+    "bytes": 2905326
+   },
+   "scan_mean_roughness": 0.524,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.524",
+   "layer_group": "core",
+   "bytes": 3116240
+  },
+  {
+   "name": "pavers",
+   "layer": 1,
+   "files": {
+    "color": "01_pavers_color.webp",
+    "normal": "01_pavers_normal.webp",
+    "orm": "01_pavers_orm.webp",
+    "color_2k": "2k/01_pavers_color.webp",
+    "normal_2k": "2k/01_pavers_normal.webp"
+   },
+   "size_m": 2.4,
+   "mean_albedo_linear": [
+    0.2749,
+    0.2698,
+    0.2573
+   ],
+   "mean_albedo_srgb": "#8f8e8b",
+   "mean_roughness": 0.78,
+   "height_range_m": 0.0053,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "ground",
+    "sidewalk",
+    "concrete",
+    "slab",
+    "300mm"
+   ],
+   "source_ids": [
+    "ac:PavingStones136"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0241,
+    "blotch_rms_after": 0.0214,
+    "normal_vs_height_corr_x": 0.83,
+    "normal_vs_height_corr_y": 0.83,
+    "normal_integrability": [
+     0.94,
+     0.94
+    ],
+    "bytes": 526976
+   },
+   "scan_mean_roughness": 0.502,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.502",
+   "layer_group": "core",
+   "bytes": 586614
+  },
+  {
+   "name": "lawn",
+   "layer": 2,
+   "files": {
+    "color": "02_lawn_color.webp",
+    "normal": "02_lawn_normal.webp",
+    "orm": "02_lawn_orm.webp"
+   },
+   "size_m": 1.2,
+   "mean_albedo_linear": [
+    0.0683,
+    0.0957,
+    0.0282
+   ],
+   "mean_albedo_srgb": "#4a572f",
+   "mean_roughness": 0.78,
+   "height_range_m": 0.0041,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "ground",
+    "grass",
+    "mown"
+   ],
+   "source_ids": [
+    "ac:Grass004"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0121,
+    "blotch_rms_after": 0.0037,
+    "normal_vs_height_corr_x": 0.68,
+    "normal_vs_height_corr_y": 0.68,
+    "normal_integrability": [
+     0.84,
+     0.84
+    ],
+    "bytes": 1368012
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 1527458
+  },
+  {
+   "name": "gravel",
+   "layer": 3,
+   "files": {
+    "color": "03_gravel_color.webp",
+    "normal": "03_gravel_normal.webp",
+    "orm": "03_gravel_orm.webp"
+   },
+   "size_m": 2.0,
+   "mean_albedo_linear": [
+    0.262,
+    0.2491,
+    0.2239
+   ],
+   "mean_albedo_srgb": "#8c8982",
+   "mean_roughness": 0.967,
+   "height_range_m": 0.0135,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "ground",
+    "path",
+    "stone-dust",
+    "kivituhka"
+   ],
+   "source_ids": [
+    "ph:stadium_limestone_gravel_floor"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0121,
+    "blotch_rms_after": 0.0038,
+    "normal_vs_height_corr_x": 0.78,
+    "normal_vs_height_corr_y": 0.78,
+    "normal_integrability": [
+     0.94,
+     0.94
+    ],
+    "bytes": 907474
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 1015420
+  },
+  {
+   "name": "red_brick",
+   "layer": 4,
+   "files": {
+    "color": "04_red_brick_color.webp",
+    "normal": "04_red_brick_normal.webp",
+    "orm": "04_red_brick_orm.webp",
+    "color_2k": "2k/04_red_brick_color.webp",
+    "normal_2k": "2k/04_red_brick_normal.webp"
+   },
+   "size_m": 1.8,
+   "mean_albedo_linear": [
+    0.2226,
+    0.1146,
+    0.0785
+   ],
+   "mean_albedo_srgb": "#825f4f",
+   "mean_roughness": 0.82,
+   "height_range_m": 0.0051,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "wall",
+    "mill",
+    "brick"
+   ],
+   "source_ids": [
+    "ac:Bricks101"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0184,
+    "blotch_rms_after": 0.0087,
+    "normal_vs_height_corr_x": 0.93,
+    "normal_vs_height_corr_y": 0.96,
+    "normal_integrability": [
+     0.96,
+     0.98
+    ],
+    "bytes": 1057950
+   },
+   "scan_mean_roughness": 0.627,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.627",
+   "layer_group": "core",
+   "bytes": 1168490
+  },
+  {
+   "name": "granite_ashlar",
+   "layer": 5,
+   "files": {
+    "color": "05_granite_ashlar_color.webp",
+    "normal": "05_granite_ashlar_normal.webp",
+    "orm": "05_granite_ashlar_orm.webp"
+   },
+   "size_m": 2.0,
+   "mean_albedo_linear": [
+    0.2364,
+    0.2295,
+    0.2158
+   ],
+   "mean_albedo_srgb": "#858480",
+   "mean_roughness": 0.938,
+   "height_range_m": 0.0439,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "wall",
+    "plinth",
+    "granite",
+    "block"
+   ],
+   "source_ids": [
+    "ph:medieval_blocks_03"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0848,
+    "blotch_rms_after": 0.0328,
+    "normal_vs_height_corr_x": 0.91,
+    "normal_vs_height_corr_y": 0.89,
+    "normal_integrability": [
+     0.96,
+     0.97
+    ],
+    "bytes": 917946
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 971346
+  },
+  {
+   "name": "plaster",
+   "layer": 6,
+   "files": {
+    "color": "06_plaster_color.webp",
+    "normal": "06_plaster_normal.webp",
+    "orm": "06_plaster_orm.webp"
+   },
+   "size_m": 2.0,
+   "mean_albedo_linear": [
+    0.5828,
+    0.5801,
+    0.5705
+   ],
+   "mean_albedo_srgb": "#c9c8c7",
+   "mean_roughness": 0.919,
+   "height_range_m": 0.0015,
+   "tintable": true,
+   "stochastic_ok": false,
+   "tags": [
+    "wall",
+    "fine",
+    "render",
+    "tintable"
+   ],
+   "source_ids": [
+    "ph:painted_plaster_wall"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0103,
+    "blotch_rms_after": 0.0028,
+    "normal_vs_height_corr_x": 0.92,
+    "normal_vs_height_corr_y": 0.91,
+    "normal_integrability": [
+     0.93,
+     0.92
+    ],
+    "bytes": 545620
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 617182
+  },
+  {
+   "name": "forest_floor",
+   "layer": 7,
+   "files": {
+    "color": "07_forest_floor_color.webp",
+    "normal": "07_forest_floor_normal.webp",
+    "orm": "07_forest_floor_orm.webp"
+   },
+   "size_m": 3.0,
+   "mean_albedo_linear": [
+    0.083,
+    0.077,
+    0.0317
+   ],
+   "mean_albedo_srgb": "#514e32",
+   "mean_roughness": 0.933,
+   "height_range_m": 0.1164,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "ground",
+    "moss",
+    "needles",
+    "twigs",
+    "roots"
+   ],
+   "source_ids": [
+    "ph:forest_leaves_02"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.1368,
+    "blotch_rms_after": 0.0307,
+    "normal_vs_height_corr_x": 0.87,
+    "normal_vs_height_corr_y": 0.86,
+    "normal_integrability": [
+     0.9,
+     0.89
+    ],
+    "bytes": 1187232
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 1315332
+  },
+  {
+   "name": "sett",
+   "layer": 8,
+   "files": {
+    "color": "08_sett_color.webp",
+    "normal": "08_sett_normal.webp",
+    "orm": "08_sett_orm.webp",
+    "color_2k": "2k/08_sett_color.webp",
+    "normal_2k": "2k/08_sett_normal.webp"
+   },
+   "size_m": 1.6,
+   "mean_albedo_linear": [
+    0.1695,
+    0.1645,
+    0.1563
+   ],
+   "mean_albedo_srgb": "#72716e",
+   "mean_roughness": 0.74,
+   "height_range_m": 0.0212,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "ground",
+    "road",
+    "granite",
+    "nupukivi",
+    "noppakivi"
+   ],
+   "source_ids": [
+    "ac:PavingStones070"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0384,
+    "blotch_rms_after": 0.0247,
+    "normal_vs_height_corr_x": 0.68,
+    "normal_vs_height_corr_y": 0.69,
+    "normal_integrability": [
+     0.93,
+     0.93
+    ],
+    "bytes": 3052404
+   },
+   "scan_mean_roughness": 0.517,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.517",
+   "layer_group": "core",
+   "bytes": 3140600
+  },
+  {
+   "name": "red_clinker",
+   "layer": 9,
+   "files": {
+    "color": "09_red_clinker_color.webp",
+    "normal": "09_red_clinker_normal.webp",
+    "orm": "09_red_clinker_orm.webp",
+    "color_2k": "2k/09_red_clinker_color.webp",
+    "normal_2k": "2k/09_red_clinker_normal.webp"
+   },
+   "size_m": 1.75,
+   "mean_albedo_linear": [
+    0.1606,
+    0.0853,
+    0.0674
+   ],
+   "mean_albedo_srgb": "#705249",
+   "mean_roughness": 0.78,
+   "height_range_m": 0.0118,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "ground",
+    "sidewalk",
+    "Hameenkatu",
+    "brick",
+    "paving"
+   ],
+   "source_ids": [
+    "ac:PavingStones152"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0301,
+    "blotch_rms_after": 0.0241,
+    "normal_vs_height_corr_x": 0.87,
+    "normal_vs_height_corr_y": 0.89,
+    "normal_integrability": [
+     0.97,
+     0.97
+    ],
+    "bytes": 1507450
+   },
+   "scan_mean_roughness": 0.556,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.556",
+   "layer_group": "core",
+   "bytes": 1583958
+  },
+  {
+   "name": "bedrock",
+   "layer": 10,
+   "files": {
+    "color": "10_bedrock_color.webp",
+    "normal": "10_bedrock_normal.webp",
+    "orm": "10_bedrock_orm.webp"
+   },
+   "size_m": 3.0,
+   "mean_albedo_linear": [
+    0.1717,
+    0.1717,
+    0.1478
+   ],
+   "mean_albedo_srgb": "#73736b",
+   "mean_roughness": 0.805,
+   "height_range_m": 0.1186,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "ground",
+    "cliff",
+    "granite",
+    "lichen"
+   ],
+   "source_ids": [
+    "ph:mossy_rock"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.1068,
+    "blotch_rms_after": 0.0488,
+    "normal_vs_height_corr_x": 0.51,
+    "normal_vs_height_corr_y": 0.48,
+    "normal_integrability": [
+     0.95,
+     0.96
+    ],
+    "bytes": 814474
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 960106
+  },
+  {
+   "name": "concrete",
+   "layer": 11,
+   "files": {
+    "color": "11_concrete_color.webp",
+    "normal": "11_concrete_normal.webp",
+    "orm": "11_concrete_orm.webp"
+   },
+   "size_m": 2.7,
+   "mean_albedo_linear": [
+    0.308,
+    0.2993,
+    0.2832
+   ],
+   "mean_albedo_srgb": "#979591",
+   "mean_roughness": 0.82,
+   "height_range_m": 0.0035,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "wall",
+    "formwork",
+    "concrete"
+   ],
+   "source_ids": [
+    "ph:concrete_wall_008"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0023,
+    "blotch_rms_after": 0.0009,
+    "normal_vs_height_corr_x": 0.82,
+    "normal_vs_height_corr_y": 0.84,
+    "normal_integrability": [
+     0.88,
+     0.9
+    ],
+    "bytes": 209034
+   },
+   "scan_mean_roughness": 0.737,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.737",
+   "layer_group": "core",
+   "bytes": 272126
+  },
+  {
+   "name": "bitumen_roof",
+   "layer": 12,
+   "files": {
+    "color": "12_bitumen_roof_color.webp",
+    "normal": "12_bitumen_roof_normal.webp",
+    "orm": "12_bitumen_roof_orm.webp"
+   },
+   "size_m": 3.0,
+   "mean_albedo_linear": [
+    0.0554,
+    0.0551,
+    0.0524
+   ],
+   "mean_albedo_srgb": "#434241",
+   "mean_roughness": 0.922,
+   "height_range_m": 0.0052,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "roof",
+    "felt",
+    "1",
+    "m",
+    "rolls"
+   ],
+   "source_ids": [
+    "ac:Asphalt023S"
+   ],
+   "generated_parts": "lap seams, end joints and bitumen bleed are generated; granule surface is the scan",
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0399,
+    "blotch_rms_after": 0.0387,
+    "normal_vs_height_corr_x": null,
+    "normal_vs_height_corr_y": null,
+    "normal_integrability": [
+     0.96,
+     0.97
+    ],
+    "bytes": 377764
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 417848
+  },
+  {
+   "name": "metal_roof",
+   "layer": 13,
+   "files": {
+    "color": "13_metal_roof_color.webp",
+    "normal": "13_metal_roof_normal.webp",
+    "orm": "13_metal_roof_orm.webp"
+   },
+   "size_m": 2.4,
+   "mean_albedo_linear": [
+    0.3558,
+    0.3607,
+    0.3656
+   ],
+   "mean_albedo_srgb": "#a1a2a3",
+   "mean_roughness": 0.425,
+   "height_range_m": 0.027,
+   "tintable": true,
+   "stochastic_ok": false,
+   "tags": [
+    "roof",
+    "standing",
+    "seam",
+    "konesauma",
+    "tintable"
+   ],
+   "source_ids": [
+    "ac:SurfaceImperfections014",
+    "ac:Leaking003"
+   ],
+   "generated_parts": "seam geometry is generated; dirt and streak maps are from the listed assets",
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0435,
+    "blotch_rms_after": 0.0427,
+    "normal_vs_height_corr_x": null,
+    "normal_vs_height_corr_y": null,
+    "normal_integrability": [
+     0.99,
+     0.99
+    ],
+    "bytes": 155890
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 300326
+  },
+  {
+   "name": "clay_tile",
+   "layer": 14,
+   "files": {
+    "color": "14_clay_tile_color.webp",
+    "normal": "14_clay_tile_normal.webp",
+    "orm": "14_clay_tile_orm.webp"
+   },
+   "size_m": 3.2,
+   "mean_albedo_linear": [
+    0.1988,
+    0.108,
+    0.0761
+   ],
+   "mean_albedo_srgb": "#7b5c4e",
+   "mean_roughness": 0.752,
+   "height_range_m": 0.1566,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "roof",
+    "pantile"
+   ],
+   "source_ids": [
+    "ph:roof_09"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.1482,
+    "blotch_rms_after": 0.0585,
+    "normal_vs_height_corr_x": 0.64,
+    "normal_vs_height_corr_y": 0.65,
+    "normal_integrability": [
+     0.99,
+     0.92
+    ],
+    "bytes": 502304
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 651648
+  },
+  {
+   "name": "painted_wood",
+   "layer": 15,
+   "files": {
+    "color": "15_painted_wood_color.webp",
+    "normal": "15_painted_wood_normal.webp",
+    "orm": "15_painted_wood_orm.webp"
+   },
+   "size_m": 2.3,
+   "mean_albedo_linear": [
+    0.6018,
+    0.6012,
+    0.5827
+   ],
+   "mean_albedo_srgb": "#ccccc9",
+   "mean_roughness": 0.725,
+   "height_range_m": 0.0211,
+   "tintable": true,
+   "stochastic_ok": false,
+   "tags": [
+    "wall",
+    "horizontal",
+    "cladding",
+    "paneeli",
+    "tintable"
+   ],
+   "source_ids": [
+    "ac:WoodSiding009"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0086,
+    "blotch_rms_after": 0.0048,
+    "normal_vs_height_corr_x": 0.43,
+    "normal_vs_height_corr_y": 0.79,
+    "normal_integrability": [
+     0.83,
+     0.96
+    ],
+    "bytes": 276988
+   },
+   "scan_mean_roughness": 0.725,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.725",
+   "layer_group": "core",
+   "bytes": 323656
+  },
+  {
+   "name": "snow",
+   "layer": 16,
+   "files": {
+    "color": "16_snow_color.webp",
+    "normal": "16_snow_normal.webp",
+    "orm": "16_snow_orm.webp"
+   },
+   "size_m": 2.0,
+   "mean_albedo_linear": [
+    0.7733,
+    0.8048,
+    0.8344
+   ],
+   "mean_albedo_srgb": "#e4e8eb",
+   "mean_roughness": 0.796,
+   "height_range_m": 0.0149,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "ground",
+    "winter",
+    "fresh"
+   ],
+   "source_ids": [
+    "ph:snow_02"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0011,
+    "blotch_rms_after": 0.0011,
+    "normal_vs_height_corr_x": 0.38,
+    "normal_vs_height_corr_y": 0.35,
+    "normal_integrability": [
+     0.93,
+     0.93
+    ],
+    "bytes": 346408
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 388360
+  },
+  {
+   "name": "snow_trampled",
+   "layer": 17,
+   "files": {
+    "color": "17_snow_trampled_color.webp",
+    "normal": "17_snow_trampled_normal.webp",
+    "orm": "17_snow_trampled_orm.webp"
+   },
+   "size_m": 2.4,
+   "mean_albedo_linear": [
+    0.5968,
+    0.601,
+    0.5979
+   ],
+   "mean_albedo_srgb": "#cbcccb",
+   "mean_roughness": 0.62,
+   "height_range_m": 0.0141,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "ground",
+    "sidewalk",
+    "winter",
+    "footprints",
+    "tyre",
+    "tracks"
+   ],
+   "source_ids": [
+    "ac:Snow013"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0025,
+    "blotch_rms_after": 0.0012,
+    "normal_vs_height_corr_x": 0.94,
+    "normal_vs_height_corr_y": 0.92,
+    "normal_integrability": [
+     0.96,
+     0.95
+    ],
+    "bytes": 621678
+   },
+   "scan_mean_roughness": 0.336,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.336",
+   "layer_group": "core",
+   "bytes": 733686
+  },
+  {
+   "name": "ice",
+   "layer": 18,
+   "files": {
+    "color": "18_ice_color.webp",
+    "normal": "18_ice_normal.webp",
+    "orm": "18_ice_orm.webp"
+   },
+   "size_m": 6.0,
+   "mean_albedo_linear": [
+    0.2845,
+    0.3034,
+    0.3117
+   ],
+   "mean_albedo_srgb": "#919697",
+   "mean_roughness": 0.28,
+   "height_range_m": 0.008,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "lake",
+    "winter"
+   ],
+   "source_ids": [
+    "ac:Ice003",
+    "ac:Snow006"
+   ],
+   "generated_parts": "Ice003 is a procedural ambientCG material; snow drift mask is generated",
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.1452,
+    "blotch_rms_after": 0.1449,
+    "normal_vs_height_corr_x": null,
+    "normal_vs_height_corr_y": null,
+    "normal_integrability": [
+     1.0,
+     1.0
+    ],
+    "bytes": 131336
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 166300
+  },
+  {
+   "name": "ballast",
+   "layer": 19,
+   "files": {
+    "color": "19_ballast_color.webp",
+    "normal": "19_ballast_normal.webp",
+    "orm": "19_ballast_orm.webp"
+   },
+   "size_m": 1.7,
+   "mean_albedo_linear": [
+    0.1542,
+    0.1497,
+    0.1407
+   ],
+   "mean_albedo_srgb": "#6d6c69",
+   "mean_roughness": 0.86,
+   "height_range_m": 0.0096,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "ground",
+    "railway",
+    "tram",
+    "crushed",
+    "granite"
+   ],
+   "source_ids": [
+    "ac:Gravel035"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0086,
+    "blotch_rms_after": 0.005,
+    "normal_vs_height_corr_x": 0.84,
+    "normal_vs_height_corr_y": 0.83,
+    "normal_integrability": [
+     0.92,
+     0.92
+    ],
+    "bytes": 1114390
+   },
+   "scan_mean_roughness": 0.453,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.453",
+   "layer_group": "core",
+   "bytes": 1235744
+  },
+  {
+   "name": "sand",
+   "layer": 20,
+   "files": {
+    "color": "20_sand_color.webp",
+    "normal": "20_sand_normal.webp",
+    "orm": "20_sand_orm.webp"
+   },
+   "size_m": 1.8,
+   "mean_albedo_linear": [
+    0.3135,
+    0.2661,
+    0.1809
+   ],
+   "mean_albedo_srgb": "#988d76",
+   "mean_roughness": 0.92,
+   "height_range_m": 0.0309,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "ground",
+    "beach",
+    "playground"
+   ],
+   "source_ids": [
+    "ac:Ground054"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0029,
+    "blotch_rms_after": 0.001,
+    "normal_vs_height_corr_x": 0.88,
+    "normal_vs_height_corr_y": 0.89,
+    "normal_integrability": [
+     0.92,
+     0.93
+    ],
+    "bytes": 762952
+   },
+   "scan_mean_roughness": 0.665,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.665",
+   "layer_group": "core",
+   "bytes": 925772
+  },
+  {
+   "name": "meadow",
+   "layer": 21,
+   "files": {
+    "color": "21_meadow_color.webp",
+    "normal": "21_meadow_normal.webp",
+    "orm": "21_meadow_orm.webp"
+   },
+   "size_m": 1.8,
+   "mean_albedo_linear": [
+    0.0824,
+    0.0986,
+    0.0269
+   ],
+   "mean_albedo_srgb": "#51582e",
+   "mean_roughness": 0.866,
+   "height_range_m": 0.05,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "ground",
+    "wild",
+    "grass",
+    "long"
+   ],
+   "source_ids": [
+    "fl:meadow"
+   ],
+   "generated_parts": null,
+   "approx_normals": true,
+   "qa": {
+    "blotch_rms_before": 0.0327,
+    "blotch_rms_after": 0.0175,
+    "normal_vs_height_corr_x": null,
+    "normal_vs_height_corr_y": null,
+    "normal_integrability": [
+     1.0,
+     1.0
+    ],
+    "bytes": 739178
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 802120
+  },
+  {
+   "name": "bark_pine",
+   "layer": 22,
+   "files": {
+    "color": "22_bark_pine_color.webp",
+    "normal": "22_bark_pine_normal.webp",
+    "orm": "22_bark_pine_orm.webp"
+   },
+   "size_m": 2.0,
+   "mean_albedo_linear": [
+    0.1425,
+    0.0975,
+    0.0692
+   ],
+   "mean_albedo_srgb": "#69584a",
+   "mean_roughness": 0.707,
+   "height_range_m": 0.0462,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "trunk",
+    "pine"
+   ],
+   "source_ids": [
+    "ph:pine_bark"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0141,
+    "blotch_rms_after": 0.0094,
+    "normal_vs_height_corr_x": 0.46,
+    "normal_vs_height_corr_y": 0.48,
+    "normal_integrability": [
+     0.92,
+     0.87
+    ],
+    "bytes": 738104
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 822350
+  },
+  {
+   "name": "bark_birch",
+   "layer": 23,
+   "files": {
+    "color": "23_bark_birch_color.webp",
+    "normal": "23_bark_birch_normal.webp",
+    "orm": "23_bark_birch_orm.webp"
+   },
+   "size_m": 0.62,
+   "mean_albedo_linear": [
+    0.4725,
+    0.459,
+    0.4324
+   ],
+   "mean_albedo_srgb": "#b7b4b0",
+   "mean_roughness": 0.685,
+   "height_range_m": 0.0092,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "trunk",
+    "birch"
+   ],
+   "source_ids": [
+    "fl:birch"
+   ],
+   "generated_parts": null,
+   "approx_normals": true,
+   "qa": {
+    "blotch_rms_before": 0.0684,
+    "blotch_rms_after": 0.0645,
+    "normal_vs_height_corr_x": null,
+    "normal_vs_height_corr_y": null,
+    "normal_integrability": [
+     1.0,
+     1.0
+    ],
+    "bytes": 608518
+   },
+   "mean_roughness_note": null,
+   "layer_group": "core",
+   "bytes": 676424
+  },
+  {
+   "name": "asphalt_cracked",
+   "layer": 24,
+   "files": {
+    "color": "24_asphalt_cracked_color.webp",
+    "normal": "24_asphalt_cracked_normal.webp",
+    "orm": "24_asphalt_cracked_orm.webp"
+   },
+   "size_m": 3.0,
+   "mean_albedo_linear": [
+    0.1018,
+    0.0998,
+    0.0963
+   ],
+   "mean_albedo_srgb": "#5a5957",
+   "mean_roughness": 0.77,
+   "height_range_m": 0.007,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "ground",
+    "road",
+    "cracks"
+   ],
+   "source_ids": [
+    "ph:asphalt_02"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0396,
+    "blotch_rms_after": 0.018,
+    "normal_vs_height_corr_x": 0.93,
+    "normal_vs_height_corr_y": 0.93,
+    "normal_integrability": [
+     0.96,
+     0.96
+    ],
+    "bytes": 993050
+   },
+   "mean_roughness_note": null,
+   "layer_group": "extra",
+   "bytes": 1100510
+  },
+  {
+   "name": "granite_kerb",
+   "layer": 25,
+   "files": {
+    "color": "25_granite_kerb_color.webp",
+    "normal": "25_granite_kerb_normal.webp",
+    "orm": "25_granite_kerb_orm.webp"
+   },
+   "size_m": 1.0,
+   "mean_albedo_linear": [
+    0.2773,
+    0.2691,
+    0.2569
+   ],
+   "mean_albedo_srgb": "#908e8b",
+   "mean_roughness": 0.72,
+   "height_range_m": 0.0008,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "kerb",
+    "steps",
+    "granite"
+   ],
+   "source_ids": [
+    "ac:Granite002A",
+    "ac:Concrete040"
+   ],
+   "generated_parts": "colour is a procedural ambientCG granite toned down with scanned pits",
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0229,
+    "blotch_rms_after": 0.0167,
+    "normal_vs_height_corr_x": 0.89,
+    "normal_vs_height_corr_y": 0.89,
+    "normal_integrability": [
+     0.9,
+     0.9
+    ],
+    "bytes": 607116
+   },
+   "mean_roughness_note": null,
+   "layer_group": "extra",
+   "bytes": 683014
+  },
+  {
+   "name": "yellow_brick",
+   "layer": 26,
+   "files": {
+    "color": "26_yellow_brick_color.webp",
+    "normal": "26_yellow_brick_normal.webp",
+    "orm": "26_yellow_brick_orm.webp"
+   },
+   "size_m": 1.4,
+   "mean_albedo_linear": [
+    0.4153,
+    0.3576,
+    0.2203
+   ],
+   "mean_albedo_srgb": "#ada181",
+   "mean_roughness": 0.8,
+   "height_range_m": 0.0188,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "wall",
+    "yellow",
+    "brick"
+   ],
+   "source_ids": [
+    "ac:Bricks053"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0151,
+    "blotch_rms_after": 0.0095,
+    "normal_vs_height_corr_x": 0.75,
+    "normal_vs_height_corr_y": 0.69,
+    "normal_integrability": [
+     0.93,
+     0.94
+    ],
+    "bytes": 470328
+   },
+   "scan_mean_roughness": 0.528,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.528",
+   "layer_group": "extra",
+   "bytes": 513018
+  },
+  {
+   "name": "plaster_coarse",
+   "layer": 27,
+   "files": {
+    "color": "27_plaster_coarse_color.webp",
+    "normal": "27_plaster_coarse_normal.webp",
+    "orm": "27_plaster_coarse_orm.webp"
+   },
+   "size_m": 1.8,
+   "mean_albedo_linear": [
+    0.5504,
+    0.5504,
+    0.5438
+   ],
+   "mean_albedo_srgb": "#c4c4c3",
+   "mean_roughness": 0.888,
+   "height_range_m": 0.0089,
+   "tintable": true,
+   "stochastic_ok": false,
+   "tags": [
+    "wall",
+    "coarse",
+    "render",
+    "tintable"
+   ],
+   "source_ids": [
+    "ph:white_stucco_02"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0038,
+    "blotch_rms_after": 0.0012,
+    "normal_vs_height_corr_x": 0.91,
+    "normal_vs_height_corr_y": 0.93,
+    "normal_integrability": [
+     0.96,
+     0.97
+    ],
+    "bytes": 639538
+   },
+   "mean_roughness_note": null,
+   "layer_group": "extra",
+   "bytes": 713102
+  },
+  {
+   "name": "concrete_aggregate",
+   "layer": 28,
+   "files": {
+    "color": "28_concrete_aggregate_color.webp",
+    "normal": "28_concrete_aggregate_normal.webp",
+    "orm": "28_concrete_aggregate_orm.webp"
+   },
+   "size_m": 1.0,
+   "mean_albedo_linear": [
+    0.3314,
+    0.3187,
+    0.2995
+   ],
+   "mean_albedo_srgb": "#9c9995",
+   "mean_roughness": 0.84,
+   "height_range_m": 0.0202,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "wall",
+    "precast",
+    "exposed",
+    "aggregate",
+    "pesubetoni"
+   ],
+   "source_ids": [
+    "ac:Concrete025"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0164,
+    "blotch_rms_after": 0.0065,
+    "normal_vs_height_corr_x": 0.87,
+    "normal_vs_height_corr_y": 0.87,
+    "normal_integrability": [
+     0.97,
+     0.97
+    ],
+    "bytes": 903736
+   },
+   "scan_mean_roughness": 0.532,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.532",
+   "layer_group": "extra",
+   "bytes": 1001854
+  },
+  {
+   "name": "concrete_smooth",
+   "layer": 29,
+   "files": {
+    "color": "29_concrete_smooth_color.webp",
+    "normal": "29_concrete_smooth_normal.webp",
+    "orm": "29_concrete_smooth_orm.webp"
+   },
+   "size_m": 1.5,
+   "mean_albedo_linear": [
+    0.3058,
+    0.2998,
+    0.2846
+   ],
+   "mean_albedo_srgb": "#969591",
+   "mean_roughness": 0.76,
+   "height_range_m": 0.0011,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "wall",
+    "steps",
+    "smooth",
+    "concrete"
+   ],
+   "source_ids": [
+    "ac:Concrete040"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0032,
+    "blotch_rms_after": 0.0013,
+    "normal_vs_height_corr_x": 0.89,
+    "normal_vs_height_corr_y": 0.89,
+    "normal_integrability": [
+     0.9,
+     0.9
+    ],
+    "bytes": 712748
+   },
+   "scan_mean_roughness": 0.528,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.528",
+   "layer_group": "extra",
+   "bytes": 808738
+  },
+  {
+   "name": "copper_roof",
+   "layer": 30,
+   "files": {
+    "color": "30_copper_roof_color.webp",
+    "normal": "30_copper_roof_normal.webp",
+    "orm": "30_copper_roof_orm.webp"
+   },
+   "size_m": 2.4,
+   "mean_albedo_linear": [
+    0.162,
+    0.2788,
+    0.2241
+   ],
+   "mean_albedo_srgb": "#709082",
+   "mean_roughness": 0.605,
+   "height_range_m": 0.027,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "roof",
+    "standing",
+    "seam",
+    "green",
+    "copper"
+   ],
+   "source_ids": [
+    "ac:SurfaceImperfections014",
+    "ac:Leaking003"
+   ],
+   "generated_parts": "seam geometry and patina tint are generated",
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0361,
+    "blotch_rms_after": 0.036,
+    "normal_vs_height_corr_x": null,
+    "normal_vs_height_corr_y": null,
+    "normal_integrability": [
+     0.99,
+     0.99
+    ],
+    "bytes": 184196
+   },
+   "mean_roughness_note": null,
+   "layer_group": "extra",
+   "bytes": 272310
+  },
+  {
+   "name": "rusty_steel",
+   "layer": 31,
+   "files": {
+    "color": "31_rusty_steel_color.webp",
+    "normal": "31_rusty_steel_normal.webp",
+    "orm": "31_rusty_steel_orm.webp"
+   },
+   "size_m": 2.2,
+   "mean_albedo_linear": [
+    0.1786,
+    0.0632,
+    0.025
+   ],
+   "mean_albedo_srgb": "#75472c",
+   "mean_roughness": 0.777,
+   "height_range_m": 0.0018,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "metal",
+    "rust",
+    "corten"
+   ],
+   "source_ids": [
+    "ph:rust_coarse_01"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.2443,
+    "blotch_rms_after": 0.0293,
+    "normal_vs_height_corr_x": 0.84,
+    "normal_vs_height_corr_y": 0.84,
+    "normal_integrability": [
+     0.89,
+     0.89
+    ],
+    "bytes": 393058
+   },
+   "mean_roughness_note": null,
+   "layer_group": "extra",
+   "bytes": 479706
+  },
+  {
+   "name": "bark_spruce",
+   "layer": 32,
+   "files": {
+    "color": "32_bark_spruce_color.webp",
+    "normal": "32_bark_spruce_normal.webp",
+    "orm": "32_bark_spruce_orm.webp"
+   },
+   "size_m": 1.0,
+   "mean_albedo_linear": [
+    0.1121,
+    0.092,
+    0.0747
+   ],
+   "mean_albedo_srgb": "#5e564d",
+   "mean_roughness": 0.619,
+   "height_range_m": 0.0036,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "trunk",
+    "spruce"
+   ],
+   "source_ids": [
+    "ac:Bark014"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0346,
+    "blotch_rms_after": 0.0172,
+    "normal_vs_height_corr_x": 0.8,
+    "normal_vs_height_corr_y": 0.74,
+    "normal_integrability": [
+     0.94,
+     0.92
+    ],
+    "bytes": 614824
+   },
+   "mean_roughness_note": null,
+   "layer_group": "extra",
+   "bytes": 717100
+  },
+  {
+   "name": "bark_maple",
+   "layer": 33,
+   "files": {
+    "color": "33_bark_maple_color.webp",
+    "normal": "33_bark_maple_normal.webp",
+    "orm": "33_bark_maple_orm.webp"
+   },
+   "size_m": 1.0,
+   "mean_albedo_linear": [
+    0.1291,
+    0.1195,
+    0.098
+   ],
+   "mean_albedo_srgb": "#656158",
+   "mean_roughness": 0.674,
+   "height_range_m": 0.0118,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "trunk",
+    "maple",
+    "linden"
+   ],
+   "source_ids": [
+    "ac:Bark012"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0116,
+    "blotch_rms_after": 0.0084,
+    "normal_vs_height_corr_x": 0.8,
+    "normal_vs_height_corr_y": 0.78,
+    "normal_integrability": [
+     0.95,
+     0.93
+    ],
+    "bytes": 906010
+   },
+   "mean_roughness_note": null,
+   "layer_group": "extra",
+   "bytes": 983616
+  },
+  {
+   "name": "leaves_autumn",
+   "layer": 34,
+   "files": {
+    "color": "34_leaves_autumn_color.webp",
+    "normal": "34_leaves_autumn_normal.webp",
+    "orm": "34_leaves_autumn_orm.webp"
+   },
+   "size_m": 1.4,
+   "mean_albedo_linear": [
+    0.235,
+    0.152,
+    0.0188
+   ],
+   "mean_albedo_srgb": "#856d25",
+   "mean_roughness": 0.68,
+   "height_range_m": 0.0029,
+   "tintable": false,
+   "stochastic_ok": true,
+   "tags": [
+    "ground",
+    "autumn",
+    "birch",
+    "leaves"
+   ],
+   "source_ids": [
+    "ac:ScatteredLeaves008"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0238,
+    "blotch_rms_after": 0.0096,
+    "normal_vs_height_corr_x": 0.86,
+    "normal_vs_height_corr_y": 0.86,
+    "normal_integrability": [
+     0.93,
+     0.93
+    ],
+    "bytes": 737230
+   },
+   "scan_mean_roughness": 0.523,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.523",
+   "layer_group": "extra",
+   "bytes": 817218
+  },
+  {
+   "name": "snow_slush",
+   "layer": 35,
+   "files": {
+    "color": "35_snow_slush_color.webp",
+    "normal": "35_snow_slush_normal.webp",
+    "orm": "35_snow_slush_orm.webp"
+   },
+   "size_m": 2.4,
+   "mean_albedo_linear": [
+    0.2482,
+    0.2392,
+    0.2239
+   ],
+   "mean_albedo_srgb": "#888682",
+   "mean_roughness": 0.52,
+   "height_range_m": 0.034,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "road",
+    "winter",
+    "slush",
+    "wet"
+   ],
+   "source_ids": [
+    "ac:Snow013",
+    "ac:Asphalt031"
+   ],
+   "generated_parts": "two scans mixed by height and generated mask",
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.1151,
+    "blotch_rms_after": 0.115,
+    "normal_vs_height_corr_x": null,
+    "normal_vs_height_corr_y": null,
+    "normal_integrability": [
+     1.0,
+     1.0
+    ],
+    "bytes": 1146972
+   },
+   "scan_mean_roughness": 0.418,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.418",
+   "layer_group": "extra",
+   "bytes": 1242834
+  },
+  {
+   "name": "sett_fan",
+   "layer": 36,
+   "files": {
+    "color": "36_sett_fan_color.webp",
+    "normal": "36_sett_fan_normal.webp",
+    "orm": "36_sett_fan_orm.webp"
+   },
+   "size_m": 3.0,
+   "mean_albedo_linear": [
+    0.1541,
+    0.1497,
+    0.1407
+   ],
+   "mean_albedo_srgb": "#6d6c69",
+   "mean_roughness": 0.74,
+   "height_range_m": 0.0486,
+   "tintable": false,
+   "stochastic_ok": false,
+   "tags": [
+    "ground",
+    "square",
+    "segmental-arc",
+    "setts",
+    "Finlayson"
+   ],
+   "source_ids": [
+    "ac:PavingStones041"
+   ],
+   "generated_parts": null,
+   "approx_normals": false,
+   "qa": {
+    "blotch_rms_before": 0.0291,
+    "blotch_rms_after": 0.0126,
+    "normal_vs_height_corr_x": 0.8,
+    "normal_vs_height_corr_y": 0.8,
+    "normal_integrability": [
+     0.95,
+     0.95
+    ],
+    "bytes": 770578
+   },
+   "scan_mean_roughness": 0.486,
+   "mean_roughness_note": "re-centred for a dry surface, scan mean was 0.486",
+   "layer_group": "extra",
+   "bytes": 873886
+  }
+ ]
+}

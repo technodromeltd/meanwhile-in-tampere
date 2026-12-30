@@ -1,0 +1,869 @@
+{
+ "version": 1,
+ "base": "/photo/reference/",
+ "audio": {
+  "rapids_tammerkoski": {
+   "ogg": "audio/rapids_tammerkoski.ogg",
+   "mp3": "audio/rapids_tammerkoski.mp3",
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 18.65,
+   "seconds": 18.4,
+   "rms_db": -24,
+   "cut": [
+    73.6,
+    95.0
+   ],
+   "use": "Real Tammerkoski weir (Patosilta). Positional, near (-2,-199); audible to ~150 m",
+   "bytes_ogg": 130945,
+   "bytes_mp3": 151724,
+   "tampere": true
+  },
+  "rapids_roar_near": {
+   "ogg": "audio/rapids_roar_near.ogg",
+   "mp3": "audio/rapids_roar_near.mp3",
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 13.75,
+   "seconds": 13.5,
+   "rms_db": -22,
+   "cut": [
+    1.5,
+    18
+   ],
+   "use": "Close roar for camera within ~25 m of the weir foam",
+   "bytes_ogg": 106539,
+   "bytes_mp3": 112556,
+   "tampere": false
+  },
+  "river_calm": {
+   "ogg": "audio/river_calm.ogg",
+   "mp3": "audio/river_calm.mp3",
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 16.25,
+   "seconds": 16.0,
+   "rms_db": -28,
+   "cut": [
+    1,
+    20
+   ],
+   "use": "Moving water by the quays and under bridges",
+   "bytes_ogg": 125697,
+   "bytes_mp3": 132524,
+   "tampere": false
+  },
+  "city_hum": {
+   "ogg": "audio/city_hum.ogg",
+   "mp3": "audio/city_hum.mp3",
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 28.25,
+   "seconds": 28.0,
+   "rms_db": -28,
+   "cut": [
+    12,
+    44
+   ],
+   "use": "Daytime town bed, Tampere bus station 2018",
+   "bytes_ogg": 191845,
+   "bytes_mp3": 228524,
+   "tampere": true
+  },
+  "city_quiet_winter": {
+   "ogg": "audio/city_quiet_winter.ogg",
+   "mp3": "audio/city_quiet_winter.mp3",
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 20.25,
+   "seconds": 20.0,
+   "rms_db": -32,
+   "cut": [
+    20,
+    44
+   ],
+   "use": "Quiet winter / night town bed, Tammerkoski bridges",
+   "bytes_ogg": 144074,
+   "bytes_mp3": 164588,
+   "tampere": true
+  },
+  "crowd_square": {
+   "ogg": "audio/crowd_square.ogg",
+   "mp3": "audio/crowd_square.mp3",
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 28.25,
+   "seconds": 28.0,
+   "rms_db": -26,
+   "cut": [
+    10,
+    42
+   ],
+   "use": "People and terraces at Laukontori in summer; also Keskustori, Tullintori",
+   "bytes_ogg": 198994,
+   "bytes_mp3": 228524,
+   "tampere": true
+  },
+  "road_traffic": {
+   "ogg": "audio/road_traffic.ogg",
+   "mp3": "audio/road_traffic.mp3",
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 28.25,
+   "seconds": 28.0,
+   "rms_db": -26,
+   "cut": [
+    14,
+    46
+   ],
+   "use": "Heavier streets (Hatanpaan valtatie, Paasikiventie, Ratinanranta)",
+   "bytes_ogg": 193809,
+   "bytes_mp3": 228524,
+   "tampere": true
+  },
+  "bike_gravel": {
+   "ogg": "audio/bike_gravel.ogg",
+   "mp3": "audio/bike_gravel.mp3",
+   "kind": "loop",
+   "channels": 1,
+   "loopStart": 0.25,
+   "loopEnd": 22.25,
+   "seconds": 22.0,
+   "rms_db": -27,
+   "cut": [
+    22,
+    46
+   ],
+   "use": "Tyre crunch on gravel park paths (Sorsapuisto); bicycle on gravel",
+   "bytes_ogg": 152147,
+   "bytes_mp3": 135452,
+   "tampere": true
+  },
+  "bus_idle": {
+   "ogg": "audio/bus_idle.ogg",
+   "mp3": "audio/bus_idle.mp3",
+   "kind": "loop",
+   "channels": 1,
+   "loopStart": 0.25,
+   "loopEnd": 12.25,
+   "seconds": 12.0,
+   "rms_db": -25,
+   "cut": [
+    44,
+    58
+   ],
+   "use": "Idling bus or truck at stops: low-passed, vary playbackRate .9-1.4",
+   "bytes_ogg": 42929,
+   "bytes_mp3": 75404,
+   "tampere": true
+  },
+  "boat_engine": {
+   "ogg": "audio/boat_engine.ogg",
+   "mp3": "audio/boat_engine.mp3",
+   "kind": "loop",
+   "channels": 1,
+   "loopStart": 0.25,
+   "loopEnd": 12.25,
+   "seconds": 12.0,
+   "rms_db": -24,
+   "cut": [
+    20,
+    34
+   ],
+   "use": "Lake boats at Laukontori and Mustalahti",
+   "bytes_ogg": 78223,
+   "bytes_mp3": 75404,
+   "tampere": true
+  },
+  "birds_blackbird": {
+   "ogg": "audio/birds_blackbird.ogg",
+   "mp3": "audio/birds_blackbird.mp3",
+   "kind": "loop",
+   "channels": 1,
+   "loopStart": 0.25,
+   "loopEnd": 42.25,
+   "seconds": 42.0,
+   "rms_db": -30,
+   "cut": [
+    28,
+    72
+   ],
+   "use": "Summer dawn/evening parks and trees; positional in crowns",
+   "bytes_ogg": 254663,
+   "bytes_mp3": 255404,
+   "tampere": false
+  },
+  "wind_trees": {
+   "ogg": "audio/wind_trees.ogg",
+   "mp3": "audio/wind_trees.mp3",
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 26.25,
+   "seconds": 26.0,
+   "rms_db": -29,
+   "cut": [
+    14,
+    44
+   ],
+   "use": "Wind in trees; raise with height (Nasinneula) and winter gusts",
+   "bytes_ogg": 195180,
+   "bytes_mp3": 212588,
+   "tampere": false
+  },
+  "rain_yard": {
+   "ogg": "audio/rain_yard.ogg",
+   "mp3": "audio/rain_yard.mp3",
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 26.25,
+   "seconds": 26.0,
+   "rms_db": -26,
+   "cut": [
+    24,
+    54
+   ],
+   "use": "Rain in a street or yard",
+   "bytes_ogg": 148638,
+   "bytes_mp3": 212588,
+   "tampere": false
+  },
+  "rain_drops_ledge": {
+   "ogg": "audio/rain_drops_ledge.ogg",
+   "mp3": "audio/rain_drops_ledge.mp3",
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 22.25,
+   "seconds": 22.0,
+   "rms_db": -28,
+   "cut": [
+    30,
+    55
+   ],
+   "use": "Drops on sheet metal ledges and shelter roofs; layer over rain_yard near walls",
+   "bytes_ogg": 180738,
+   "bytes_mp3": 180524,
+   "tampere": false
+  },
+  "tram_depart": {
+   "ogg": "audio/tram_depart.ogg",
+   "mp3": "audio/tram_depart.mp3",
+   "kind": "oneshot",
+   "channels": 2,
+   "seconds": 23.2,
+   "rms_db": -22,
+   "cut": [
+    61.8,
+    85
+   ],
+   "use": "Modern low-floor tram pulling away and passing",
+   "bytes_ogg": 161722,
+   "bytes_mp3": 186092,
+   "tampere": false
+  },
+  "tram_arrive": {
+   "ogg": "audio/tram_arrive.ogg",
+   "mp3": "audio/tram_arrive.mp3",
+   "kind": "oneshot",
+   "channels": 2,
+   "seconds": 19.0,
+   "rms_db": -22,
+   "cut": [
+    26,
+    45
+   ],
+   "use": "Modern tram arriving and braking",
+   "bytes_ogg": 130072,
+   "bytes_mp3": 152492,
+   "tampere": false
+  },
+  "tram_roll": {
+   "ogg": "audio/tram_roll.ogg",
+   "mp3": "audio/tram_roll.mp3",
+   "kind": "loop",
+   "channels": 1,
+   "loopStart": 0.25,
+   "loopEnd": 6.55,
+   "seconds": 6.3,
+   "rms_db": -22,
+   "cut": [
+    66,
+    73.5
+   ],
+   "use": "Rolling loop, playbackRate .7-1.2 with speed",
+   "bytes_ogg": 45413,
+   "bytes_mp3": 41276,
+   "tampere": false
+  },
+  "car_pass": {
+   "ogg": "audio/car_pass.ogg",
+   "mp3": "audio/car_pass.mp3",
+   "kind": "oneshot",
+   "channels": 1,
+   "seconds": 5.4,
+   "rms_db": -20,
+   "cut": [
+    93.0,
+    98.4
+   ],
+   "use": "Single car passing",
+   "bytes_ogg": 34763,
+   "bytes_mp3": 38204,
+   "tampere": true
+  },
+  "train_pass": {
+   "ogg": "audio/train_pass.ogg",
+   "mp3": "audio/train_pass.mp3",
+   "kind": "oneshot",
+   "channels": 1,
+   "seconds": 24.0,
+   "rms_db": -22,
+   "cut": [
+    122,
+    146
+   ],
+   "use": "Train through Tampere station, x about 590",
+   "bytes_ogg": 144907,
+   "bytes_mp3": 168404,
+   "tampere": true
+  },
+  "steps_snow": {
+   "ogg": "audio/steps_snow.ogg",
+   "mp3": "audio/steps_snow.mp3",
+   "kind": "sprite",
+   "channels": 1,
+   "slices": [
+    [
+     0.0,
+     0.42
+    ],
+    [
+     0.5,
+     0.42
+    ],
+    [
+     1.0,
+     0.42
+    ],
+    [
+     1.5,
+     0.42
+    ],
+    [
+     2.0,
+     0.42
+    ],
+    [
+     2.5,
+     0.42
+    ],
+    [
+     3.0,
+     0.42
+    ],
+    [
+     3.5,
+     0.42
+    ]
+   ],
+   "seconds": 4.0,
+   "rms_db": -21,
+   "cut": [
+    0.5,
+    19
+   ],
+   "use": "Footsteps on snow at -15 C, Tampere Keskustori: pick a random slice",
+   "bytes_ogg": 32680,
+   "bytes_mp3": 32492,
+   "tampere": true
+  },
+  "steps_gravel": {
+   "ogg": "audio/steps_gravel.ogg",
+   "mp3": "audio/steps_gravel.mp3",
+   "kind": "sprite",
+   "channels": 1,
+   "slices": [
+    [
+     0.0,
+     0.42
+    ],
+    [
+     0.5,
+     0.42
+    ],
+    [
+     1.0,
+     0.42
+    ],
+    [
+     1.5,
+     0.42
+    ],
+    [
+     2.0,
+     0.42
+    ],
+    [
+     2.5,
+     0.42
+    ]
+   ],
+   "seconds": 3.0,
+   "rms_db": -23,
+   "cut": [
+    0.2,
+    16.4
+   ],
+   "use": "Footsteps on a dirt and gravel path",
+   "bytes_ogg": 24264,
+   "bytes_mp3": 24428,
+   "tampere": false
+  },
+  "steps_hard": {
+   "ogg": "audio/steps_hard.ogg",
+   "mp3": "audio/steps_hard.mp3",
+   "kind": "sprite",
+   "channels": 1,
+   "slices": [
+    [
+     0.0,
+     0.3
+    ],
+    [
+     0.38,
+     0.3
+    ],
+    [
+     0.76,
+     0.3
+    ],
+    [
+     1.14,
+     0.3
+    ],
+    [
+     1.52,
+     0.3
+    ],
+    [
+     1.9,
+     0.3
+    ],
+    [
+     2.28,
+     0.3
+    ],
+    [
+     2.66,
+     0.3
+    ]
+   ],
+   "seconds": 3.04,
+   "rms_db": -25,
+   "cut": [
+    36,
+    72
+   ],
+   "use": "Footsteps on hard paving (recorded in a station passage; slight reverb)",
+   "bytes_ogg": 23990,
+   "bytes_mp3": 24812,
+   "tampere": false
+  },
+  "car_idle": {
+   "kind": "loop",
+   "channels": 1,
+   "loopStart": 0.25,
+   "loopEnd": 7.1453541666666665,
+   "seconds": 6.8953541666666665,
+   "ogg": "audio/car_idle.ogg",
+   "mp3": "audio/car_idle.mp3"
+  },
+  "car_drive": {
+   "kind": "loop",
+   "channels": 1,
+   "loopStart": 0.25,
+   "loopEnd": 2.9524166666666667,
+   "seconds": 2.7024166666666667,
+   "ogg": "audio/car_drive.ogg",
+   "mp3": "audio/car_drive.mp3"
+  },
+  "car_road": {
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 8.2,
+   "seconds": 7.95,
+   "ogg": "audio/car_road.ogg",
+   "mp3": "audio/car_road.mp3"
+  },
+  "car_wet": {
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 4.35,
+   "seconds": 4.1,
+   "ogg": "audio/car_wet.ogg",
+   "mp3": "audio/car_wet.mp3"
+  },
+  "car_snow": {
+   "kind": "loop",
+   "channels": 2,
+   "loopStart": 0.25,
+   "loopEnd": 2.57,
+   "seconds": 2.32,
+   "ogg": "audio/car_snow.ogg",
+   "mp3": "audio/car_snow.mp3"
+  },
+  "footsteps": {
+   "channels": 1,
+   "kind": "sprite",
+   "takes": {
+    "asphalt": {
+     "walk": [
+      [
+       0.1,
+       0.35
+      ],
+      [
+       0.53,
+       0.35
+      ],
+      [
+       0.96,
+       0.35
+      ],
+      [
+       1.39,
+       0.35
+      ],
+      [
+       1.82,
+       0.35
+      ]
+     ],
+     "run": [
+      [
+       2.25,
+       0.25
+      ],
+      [
+       2.58,
+       0.25
+      ],
+      [
+       2.91,
+       0.25
+      ],
+      [
+       3.24,
+       0.25
+      ],
+      [
+       3.57,
+       0.25
+      ]
+     ]
+    },
+    "stone": {
+     "walk": [
+      [
+       3.9,
+       0.35
+      ],
+      [
+       4.33,
+       0.35
+      ],
+      [
+       4.76,
+       0.35
+      ],
+      [
+       5.19,
+       0.35
+      ],
+      [
+       5.62,
+       0.35
+      ]
+     ],
+     "run": [
+      [
+       6.05,
+       0.25
+      ],
+      [
+       6.38,
+       0.25
+      ],
+      [
+       6.71,
+       0.25
+      ],
+      [
+       7.04,
+       0.25
+      ],
+      [
+       7.37,
+       0.25
+      ]
+     ]
+    },
+    "grass": {
+     "walk": [
+      [
+       7.7,
+       0.35
+      ],
+      [
+       8.13,
+       0.35
+      ],
+      [
+       8.56,
+       0.35
+      ],
+      [
+       8.99,
+       0.35
+      ],
+      [
+       9.42,
+       0.35
+      ]
+     ],
+     "run": [
+      [
+       9.85,
+       0.25
+      ],
+      [
+       10.18,
+       0.25
+      ],
+      [
+       10.51,
+       0.25
+      ],
+      [
+       10.84,
+       0.25
+      ],
+      [
+       11.17,
+       0.25
+      ]
+     ]
+    },
+    "gravel": {
+     "walk": [
+      [
+       11.5,
+       0.35
+      ],
+      [
+       11.93,
+       0.35
+      ],
+      [
+       12.36,
+       0.35
+      ],
+      [
+       12.79,
+       0.35
+      ],
+      [
+       13.22,
+       0.35
+      ]
+     ],
+     "run": [
+      [
+       13.65,
+       0.25
+      ],
+      [
+       13.98,
+       0.25
+      ],
+      [
+       14.31,
+       0.25
+      ],
+      [
+       14.64,
+       0.25
+      ],
+      [
+       14.97,
+       0.25
+      ]
+     ]
+    },
+    "wet": {
+     "walk": [
+      [
+       15.3,
+       0.35
+      ],
+      [
+       15.73,
+       0.35
+      ],
+      [
+       16.16,
+       0.35
+      ],
+      [
+       16.59,
+       0.35
+      ],
+      [
+       17.02,
+       0.35
+      ]
+     ],
+     "run": [
+      [
+       17.45,
+       0.25
+      ],
+      [
+       17.78,
+       0.25
+      ],
+      [
+       18.11,
+       0.25
+      ],
+      [
+       18.44,
+       0.25
+      ],
+      [
+       18.77,
+       0.25
+      ]
+     ]
+    },
+    "snow": {
+     "walk": [
+      [
+       19.1,
+       0.35
+      ],
+      [
+       19.53,
+       0.35
+      ],
+      [
+       19.96,
+       0.35
+      ],
+      [
+       20.39,
+       0.35
+      ],
+      [
+       20.82,
+       0.35
+      ]
+     ],
+     "run": [
+      [
+       21.25,
+       0.25
+      ],
+      [
+       21.58,
+       0.25
+      ],
+      [
+       21.91,
+       0.25
+      ],
+      [
+       22.24,
+       0.25
+      ],
+      [
+       22.57,
+       0.25
+      ]
+     ]
+    }
+   },
+   "ogg": "audio/footsteps.ogg",
+   "mp3": "audio/footsteps.mp3"
+  }
+ },
+ "water": {
+  "calm_normal": {
+   "atlas_512": "water/calm_normal_8x4_512.webp",
+   "atlas_256": "water/calm_normal_8x4_256.webp",
+   "cols": 8,
+   "rows": 4,
+   "frames": 32,
+   "order": "row by row from top left",
+   "fps": 25,
+   "loop_s": 1.28,
+   "tile_m": 2.0,
+   "use": "Tammerkoski and lake ripples; also at 9 m tile, rotated, for swell",
+   "encoding": "linear (NoColorSpace), OpenGL normal: +x right, +y image up, z out of the water; rms slope 0.12",
+   "motion": "mean flow removed: scroll the UV yourself; crests lie along image x, flow is toward image down (-v)"
+  },
+  "river_normal": {
+   "atlas_512": "water/river_normal_8x4_512.webp",
+   "atlas_256": "water/river_normal_8x4_256.webp",
+   "cols": 8,
+   "rows": 4,
+   "frames": 32,
+   "order": "row by row from top left",
+   "fps": 20,
+   "loop_s": 1.6,
+   "tile_m": 4.8,
+   "use": "faster water below the weir and under the bridges",
+   "encoding": "linear (NoColorSpace), same axes; rms slope 0.18",
+   "motion": "camera pan removed, real flow left in: about 3 px down and 2 px left per source frame"
+  },
+  "foam_mask": {
+   "atlas_512": "water/foam_mask_8x4_512.webp",
+   "atlas_256": "water/foam_mask_8x4_256.webp",
+   "cols": 8,
+   "rows": 4,
+   "frames": 32,
+   "order": "row by row from top left",
+   "fps": 12.5,
+   "loop_s": 2.56,
+   "tile_m": 5.0,
+   "use": "boiling foam below the weir",
+   "encoding": "linear grey 0..1, 1 = dense foam",
+   "motion": "no mean flow; add UV scroll",
+   "video": {
+    "mp4": "water/foam_mask_512.mp4",
+    "webm": "water/foam_mask_512.webm",
+    "size": [
+     512,
+     512
+    ],
+    "frames": 64,
+    "fps": 25,
+    "loop_s": 2.56
+   }
+  }
+ },
+ "grading": "grading_targets.json",
+ "credits": "credits.json",
+ "notes": "tile_m values are estimates, not measured. Loops: set loopStart and loopEnd on the AudioBufferSourceNode; 0.25 s of wrapped audio is on each side so mp3 padding does not click."
+}

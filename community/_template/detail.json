@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "name": "Short name of what you added",
+  "about": "One or two sentences: what it is and why it belongs here.",
+  "author": "your-github-name",
+  "licence": "CC BY-SA 4.0",
+  "sources": [
+    { "what": "REPLACE: how you know what stands there, such as an own photo and its month", "licence": "own work" }
+  ],
+  "place": { "x": 0, "z": 0, "turn": 0 },
+  "view": { "x": 0, "z": 8, "height": 1.7, "look": 0, "tilt": -5 },
+  "items": [{ "shape": "box", "size": [1.8, 0.45, 0.5], "at": [0, 0, 0], "colour": "#8a5a34" }]
+}

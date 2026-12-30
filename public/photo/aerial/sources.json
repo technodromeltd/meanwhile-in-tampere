@@ -1,0 +1,57 @@
+{
+ "short": "Aerial imagery: City of Tampere (CC BY 4.0), modified. Laser scanning: National Land Survey of Finland (CC BY 4.0). Map data: OpenStreetMap contributors (ODbL).",
+ "sources": [
+  {
+   "title": "Tampere orthophoto 2025 (tampere_2025_3878)",
+   "author": "City of Tampere / Tampereen kaupunki",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source_url": "https://georaster.tampere.fi/geoserver/wms",
+   "licence_note": "No metadata record of its own; covered by the service-level record of the same WMS, https://www.paikkatietohakemisto.fi/geonetwork/srv/fin/catalog.search#/metadata/bfea93ba-2d1b-41ac-9567-2efb432d2234 (CC BY 4.0), capabilities: Fees NONE, AccessConstraints NONE"
+  },
+  {
+   "title": "Tampereen ilmakuva 2022",
+   "author": "City of Tampere / Tampereen kaupunki",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source_url": "https://www.paikkatietohakemisto.fi/geonetwork/srv/fin/catalog.search#/metadata/8a843ebc-02b8-43ea-a6c2-fec5aa34446e"
+  },
+  {
+   "title": "Tampereen ilmakuva 2020",
+   "author": "City of Tampere / Tampereen kaupunki",
+   "licence": "CC BY 4.0 (service level); own record: no restrictions (\"Ei rajoituksia\")",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source_url": "https://www.paikkatietohakemisto.fi/geonetwork/srv/fin/catalog.search#/metadata/a02be1a2-d225-4f9f-8171-3c961db39db5"
+  },
+  {
+   "title": "Tampere orthophoto 2015 (2015v_kantak_tre_midas)",
+   "author": "City of Tampere / Tampereen kaupunki",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source_url": "https://georaster.tampere.fi/geoserver/wms",
+   "licence_note": "Service-level record only, https://www.paikkatietohakemisto.fi/geonetwork/srv/fin/catalog.search#/metadata/bfea93ba-2d1b-41ac-9567-2efb432d2234"
+  },
+  {
+   "title": "Raitiotie_ortokoonti (tramway drone orthomosaics)",
+   "author": "City of Tampere / Tampereen kaupunki",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "source_url": "https://georaster.tampere.fi/geoserver/wms",
+   "licence_note": "Service-level record only, https://www.paikkatietohakemisto.fi/geonetwork/srv/fin/catalog.search#/metadata/bfea93ba-2d1b-41ac-9567-2efb432d2234"
+  },
+  {
+   "title": "Laser scanning data 2021/2023 (heights for shadow geometry and tree crowns)",
+   "author": "National Land Survey of Finland / Maanmittauslaitos",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+   "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p"
+  },
+  {
+   "title": "Map data (class masks only)",
+   "author": "OpenStreetMap contributors",
+   "licence": "ODbL 1.0",
+   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+   "source_url": "https://www.openstreetmap.org/copyright"
+  }
+ ]
+}

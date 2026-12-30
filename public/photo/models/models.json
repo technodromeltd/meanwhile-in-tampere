@@ -1,0 +1,4179 @@
+{
+ "version": 1,
+ "conventions": {
+  "units": "metres",
+  "up": "+Y",
+  "front": "+Z",
+  "origin": "on the ground, centre of footprint",
+  "encoding": "glb with EXT_meshopt_compression, KHR_mesh_quantization, EXT_texture_webp: three GLTFLoader + setMeshoptDecoder(MeshoptDecoder)",
+  "transforms": "mesh nodes named *_mesh (and *_bark, *_leaves, LODn_paint/_trim/_glass) carry a dequantisation offset+scale: place the named parent node, or for instancing use placement * mesh matrix relative to the named node (ref/parts.js). Never overwrite the transform of a mesh node.",
+  "ao": "COLOR_0 holds baked ambient occlusion (applied automatically by GLTFLoader)",
+  "ref": "tools/acquire/models/ref/{parts,foliage,crowd}.js are tested reference modules, copy into src/",
+  "lods_unused": "mesh nodes in the glb that must not be drawn (bad simplification); stay on the last entry of lods and fade out over fade_out_m = [start, gone] metres (suggested distances)"
+ },
+ "items": [
+  {
+   "name": "f01",
+   "type": "person",
+   "gender": "f",
+   "file": "people/f01.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7660,
+    2347,
+    626
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_f.glb (AnimationMixer)"
+  },
+  {
+   "name": "f04",
+   "type": "person",
+   "gender": "f",
+   "file": "people/f04.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7660,
+    2874,
+    1325
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_f.glb (AnimationMixer)"
+  },
+  {
+   "name": "f05",
+   "type": "person",
+   "gender": "f",
+   "file": "people/f05.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7654,
+    2469,
+    919
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_f.glb (AnimationMixer)"
+  },
+  {
+   "name": "f06",
+   "type": "person",
+   "gender": "f",
+   "file": "people/f06.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    6556,
+    2242,
+    631
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_f.glb (AnimationMixer)"
+  },
+  {
+   "name": "f07",
+   "type": "person",
+   "gender": "f",
+   "file": "people/f07.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7660,
+    2477,
+    932
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_f.glb (AnimationMixer)"
+  },
+  {
+   "name": "f09",
+   "type": "person",
+   "gender": "f",
+   "file": "people/f09.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7660,
+    2349,
+    729
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_f.glb (AnimationMixer)"
+  },
+  {
+   "name": "f11",
+   "type": "person",
+   "gender": "f",
+   "file": "people/f11.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7664,
+    2349,
+    1252
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_f.glb (AnimationMixer)"
+  },
+  {
+   "name": "f14",
+   "type": "person",
+   "gender": "f",
+   "file": "people/f14.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7660,
+    2359,
+    819
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_f.glb (AnimationMixer)"
+  },
+  {
+   "name": "f15",
+   "type": "person",
+   "gender": "f",
+   "file": "people/f15.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7664,
+    2349,
+    684
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_f.glb (AnimationMixer)"
+  },
+  {
+   "name": "fb2",
+   "type": "person",
+   "gender": "f",
+   "file": "people/fb2.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7684,
+    2387,
+    880
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_f.glb (AnimationMixer)"
+  },
+  {
+   "name": "m02",
+   "type": "person",
+   "gender": "m",
+   "file": "people/m02.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    6888,
+    2350,
+    756
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_m.glb (AnimationMixer)"
+  },
+  {
+   "name": "m03",
+   "type": "person",
+   "gender": "m",
+   "file": "people/m03.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    6776,
+    2312,
+    632
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_m.glb (AnimationMixer)"
+  },
+  {
+   "name": "m05",
+   "type": "person",
+   "gender": "m",
+   "file": "people/m05.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7420,
+    2347,
+    634
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_m.glb (AnimationMixer)"
+  },
+  {
+   "name": "m07",
+   "type": "person",
+   "gender": "m",
+   "file": "people/m07.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    7168,
+    2346,
+    705
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_m.glb (AnimationMixer)"
+  },
+  {
+   "name": "m08",
+   "type": "person",
+   "gender": "m",
+   "file": "people/m08.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    6940,
+    2350,
+    646
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_m.glb (AnimationMixer)"
+  },
+  {
+   "name": "m12",
+   "type": "person",
+   "gender": "m",
+   "file": "people/m12.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    6298,
+    2110,
+    559
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_m.glb (AnimationMixer)"
+  },
+  {
+   "name": "m18",
+   "type": "person",
+   "gender": "m",
+   "file": "people/m18.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    6010,
+    2109,
+    564
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_m.glb (AnimationMixer)"
+  },
+  {
+   "name": "m20",
+   "type": "person",
+   "gender": "m",
+   "file": "people/m20.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    6696,
+    2107,
+    562
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_m.glb (AnimationMixer)"
+  },
+  {
+   "name": "mb4",
+   "type": "person",
+   "gender": "m",
+   "file": "people/mb4.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    14,
+    40
+   ],
+   "tris": [
+    6902,
+    2110,
+    563
+   ],
+   "materials": [
+    "person"
+   ],
+   "clips": [
+    "walk",
+    "walk2",
+    "stroll",
+    "fast",
+    "jog",
+    "idle",
+    "idle2",
+    "sit",
+    "text",
+    "talk"
+   ],
+   "notes": "skinned, 53 bones shared per gender; animation in people/anim.bin (GPU) or people/clips_m.glb (AnimationMixer)"
+  },
+  {
+   "name": "hatch",
+   "type": "car",
+   "kind": "small hatchback",
+   "file": "vehicles/hatch.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    8429,
+    3764,
+    1447
+   ],
+   "dims_m": [
+    1.81,
+    1.51,
+    4.03
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fl": [
+     0.739,
+     0.305,
+     1.15
+    ],
+    "fr": [
+     -0.739,
+     0.305,
+     1.15
+    ],
+    "rl": [
+     0.739,
+     0.305,
+     -1.384
+    ],
+    "rr": [
+     -0.739,
+     0.305,
+     -1.384
+    ]
+   },
+   "wheel_radius": 0.305,
+   "dual_rear": false,
+   "traffic_share": 0.16,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "sedan",
+   "type": "car",
+   "kind": "sedan",
+   "file": "vehicles/sedan.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    11577,
+    3819,
+    1448
+   ],
+   "dims_m": [
+    1.74,
+    1.47,
+    4.45
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fl": [
+     0.716,
+     0.305,
+     1.455
+    ],
+    "rl": [
+     0.716,
+     0.305,
+     -1.309
+    ],
+    "rr": [
+     -0.717,
+     0.305,
+     -1.309
+    ],
+    "fr": [
+     -0.717,
+     0.305,
+     1.455
+    ]
+   },
+   "wheel_radius": 0.305,
+   "dual_rear": false,
+   "traffic_share": 0.12,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "wagon",
+   "type": "car",
+   "kind": "estate",
+   "file": "vehicles/wagon.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    15415,
+    3752,
+    1444
+   ],
+   "dims_m": [
+    1.82,
+    1.5,
+    4.77
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fr": [
+     -0.767,
+     0.319,
+     1.406
+    ],
+    "rr": [
+     -0.767,
+     0.319,
+     -1.29
+    ],
+    "fl": [
+     0.767,
+     0.319,
+     1.406
+    ],
+    "rl": [
+     0.767,
+     0.319,
+     -1.29
+    ]
+   },
+   "wheel_radius": 0.319,
+   "dual_rear": false,
+   "traffic_share": 0.14,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "van",
+   "type": "van",
+   "kind": "delivery van",
+   "file": "vehicles/van.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    21396,
+    3816,
+    1452
+   ],
+   "dims_m": [
+    2.71,
+    2.43,
+    5.41
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fr": [
+     -0.977,
+     0.379,
+     1.669
+    ],
+    "rr": [
+     -0.977,
+     0.379,
+     -1.58
+    ],
+    "rl": [
+     0.977,
+     0.379,
+     -1.58
+    ],
+    "fl": [
+     0.977,
+     0.379,
+     1.669
+    ]
+   },
+   "wheel_radius": 0.379,
+   "dual_rear": false,
+   "traffic_share": 0.08,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "suv",
+   "type": "car",
+   "kind": "compact SUV",
+   "file": "vehicles/suv.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    16304,
+    3818,
+    1451
+   ],
+   "dims_m": [
+    1.92,
+    1.53,
+    4.32
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fl": [
+     0.743,
+     0.334,
+     1.383
+    ],
+    "rl": [
+     0.743,
+     0.334,
+     -1.301
+    ],
+    "fr": [
+     -0.739,
+     0.334,
+     1.383
+    ],
+    "rr": [
+     -0.739,
+     0.334,
+     -1.301
+    ]
+   },
+   "wheel_radius": 0.334,
+   "dual_rear": false,
+   "traffic_share": 0.06,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "estate_sport",
+   "type": "car",
+   "kind": "shooting brake",
+   "file": "vehicles/estate_sport.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    14090,
+    3819,
+    1447
+   ],
+   "dims_m": [
+    2.05,
+    1.39,
+    4.45
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fl": [
+     0.79,
+     0.306,
+     1.354
+    ],
+    "rl": [
+     0.815,
+     0.306,
+     -1.312
+    ],
+    "rr": [
+     -0.853,
+     0.306,
+     -1.312
+    ],
+    "fr": [
+     -0.827,
+     0.306,
+     1.359
+    ]
+   },
+   "wheel_radius": 0.306,
+   "dual_rear": false,
+   "traffic_share": 0.04,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "hatch_old",
+   "type": "car",
+   "kind": "1990s hatchback",
+   "file": "vehicles/hatch_old.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    14516,
+    3815,
+    1450
+   ],
+   "dims_m": [
+    1.88,
+    1.4,
+    3.76
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "rl": [
+     0.699,
+     0.269,
+     -1.253
+    ],
+    "fl": [
+     0.701,
+     0.269,
+     1.11
+    ],
+    "fr": [
+     -0.706,
+     0.278,
+     1.109
+    ],
+    "rr": [
+     -0.705,
+     0.278,
+     -1.253
+    ]
+   },
+   "wheel_radius": 0.269,
+   "dual_rear": false,
+   "traffic_share": 0.05,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "estate_old",
+   "type": "car",
+   "kind": "late 1990s estate",
+   "file": "vehicles/estate_old.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    20501,
+    4029,
+    2482
+   ],
+   "dims_m": [
+    1.87,
+    1.7,
+    4.54
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fl": [
+     0.764,
+     0.321,
+     1.356
+    ],
+    "rl": [
+     0.764,
+     0.321,
+     -1.296
+    ],
+    "rr": [
+     -0.752,
+     0.321,
+     -1.296
+    ],
+    "fr": [
+     -0.752,
+     0.321,
+     1.356
+    ]
+   },
+   "wheel_radius": 0.321,
+   "dual_rear": false,
+   "traffic_share": 0.08,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "truck",
+   "type": "truck",
+   "kind": "box truck",
+   "file": "vehicles/truck.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    12511,
+    3726,
+    1466
+   ],
+   "dims_m": [
+    2.77,
+    2.92,
+    6.6
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fl": [
+     0.993,
+     0.383,
+     2.181
+    ],
+    "rl": [
+     0.904,
+     0.383,
+     -1.62
+    ],
+    "rr": [
+     -0.907,
+     0.383,
+     -1.62
+    ],
+    "fr": [
+     -0.996,
+     0.383,
+     2.181
+    ]
+   },
+   "wheel_radius": 0.383,
+   "dual_rear": true,
+   "traffic_share": 0.02,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "suv_mid",
+   "type": "car",
+   "kind": "SUV",
+   "file": "vehicles/suv_mid.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    21397,
+    3819,
+    1448
+   ],
+   "dims_m": [
+    2.06,
+    1.64,
+    4.48
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fr": [
+     -0.762,
+     0.353,
+     1.27
+    ],
+    "rr": [
+     -0.762,
+     0.353,
+     -1.373
+    ],
+    "rl": [
+     0.762,
+     0.353,
+     -1.373
+    ],
+    "fl": [
+     0.762,
+     0.353,
+     1.27
+    ]
+   },
+   "wheel_radius": 0.353,
+   "dual_rear": false,
+   "traffic_share": 0.09,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "suv_large",
+   "type": "car",
+   "kind": "large SUV",
+   "file": "vehicles/suv_large.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    21398,
+    3822,
+    1453
+   ],
+   "dims_m": [
+    2.25,
+    1.75,
+    5.05
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fr": [
+     -0.825,
+     0.394,
+     1.558
+    ],
+    "rr": [
+     -0.825,
+     0.394,
+     -1.442
+    ],
+    "rl": [
+     0.826,
+     0.394,
+     -1.442
+    ],
+    "fl": [
+     0.826,
+     0.394,
+     1.558
+    ]
+   },
+   "wheel_radius": 0.394,
+   "dual_rear": false,
+   "traffic_share": 0.05,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "crossover",
+   "type": "car",
+   "kind": "crossover",
+   "file": "vehicles/crossover.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    21396,
+    3816,
+    1454
+   ],
+   "dims_m": [
+    1.97,
+    1.58,
+    4.3
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fr": [
+     -0.757,
+     0.341,
+     1.324
+    ],
+    "rr": [
+     -0.757,
+     0.341,
+     -1.347
+    ],
+    "rl": [
+     0.757,
+     0.341,
+     -1.347
+    ],
+    "fl": [
+     0.757,
+     0.341,
+     1.324
+    ]
+   },
+   "wheel_radius": 0.341,
+   "dual_rear": false,
+   "traffic_share": 0.05,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "suv_compact",
+   "type": "car",
+   "kind": "compact SUV",
+   "file": "vehicles/suv_compact.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    25,
+    70
+   ],
+   "tris": [
+    21398,
+    5435,
+    1449
+   ],
+   "dims_m": [
+    2,
+    1.68,
+    4.31
+   ],
+   "materials": [
+    "glass",
+    "paint",
+    "trim"
+   ],
+   "wheels": {
+    "fr": [
+     -0.777,
+     0.338,
+     1.329
+    ],
+    "rr": [
+     -0.777,
+     0.338,
+     -1.339
+    ],
+    "rl": [
+     0.777,
+     0.338,
+     -1.339
+    ],
+    "fl": [
+     0.777,
+     0.338,
+     1.329
+    ]
+   },
+   "wheel_radius": 0.338,
+   "dual_rear": false,
+   "traffic_share": 0.06,
+   "notes": "LOD0 has no wheels: clone node 'wheel' ('wheel_rear' if present) to wheels.fl/fr/rl/rr, rotate Y 180 deg for fr and rr, spin about local X = distance/wheel_radius. LOD1/LOD2 include wheels. Tint: material 'paint'.color"
+  },
+  {
+   "name": "tram",
+   "type": "tram",
+   "file": "vehicles/tram.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    60,
+    160
+   ],
+   "tris": [
+    27498,
+    1962,
+    690
+   ],
+   "dims_m": [
+    2.77,
+    5.51,
+    37.0
+   ],
+   "materials": [
+    "body",
+    "display",
+    "glass",
+    "lamps_front",
+    "lamps_front_off",
+    "lamps_rear",
+    "lamps_rear_off",
+    "strip_front",
+    "strip_rear",
+    "trim"
+   ],
+   "nodes": {
+    "LODn_carA": "front car, pivot = joint at z +5.39",
+    "LODn_carB": "middle car, pivot z 0",
+    "LODn_carC": "rear car, pivot = joint at z -5.39",
+    "LODn_bellows1/2": "gangway bellows at z +5.39 / -5.39",
+    "LODn_pantograph": "pivot on the roof (0,3.47,1.9), contact strip at 5.5 m; scale.y to meet another wire height",
+    "LODn_lights_front/rear": "same pivots as carA/carC"
+   },
+   "notes": "own model of a three-section articulated low-floor tram as used in Tampere, no operator or maker marks; displays read \"3 Hervanta\"; lamps and displays are emissive materials (strip_front, strip_rear, lamps_front, lamps_rear, display)"
+  },
+  {
+   "name": "bus",
+   "type": "bus",
+   "file": "vehicles/bus.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    40,
+    110
+   ],
+   "tris": [
+    14929,
+    1176,
+    440
+   ],
+   "dims_m": [
+    2.88,
+    3.29,
+    14.17
+   ],
+   "materials": [
+    "body",
+    "display",
+    "glass",
+    "lamps_amber",
+    "lamps_front",
+    "lamps_off",
+    "lamps_rear",
+    "trim"
+   ],
+   "notes": "own model of a generic 14 m three-axle low-floor city bus, blue and white, doors on the right hand side (-X), wheels fixed, display \"8 KESKUSTORI\"; lamps_* emissive materials"
+  },
+  {
+   "name": "bike_city",
+   "type": "bicycle",
+   "file": "props/bike_city.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    8952,
+    2162,
+    487
+   ],
+   "dims_m": [
+    0.58,
+    1.03,
+    1.82
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "bike_basket",
+   "type": "bicycle",
+   "file": "props/bike_basket.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    9833,
+    2374,
+    540
+   ],
+   "dims_m": [
+    0.63,
+    1.2,
+    1.84
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "bike_old",
+   "type": "bicycle",
+   "file": "props/bike_old.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    8924,
+    2183,
+    500
+   ],
+   "dims_m": [
+    0.43,
+    0.99,
+    1.8
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "escooter",
+   "type": "escooter",
+   "file": "props/escooter.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    8999,
+    1973,
+    449
+   ],
+   "dims_m": [
+    0.45,
+    1.19,
+    1.17
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "terrace_set",
+   "type": "terrace",
+   "file": "props/terrace_set.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    5999,
+    1789,
+    419
+   ],
+   "dims_m": [
+    0.74,
+    0.86,
+    1.72
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "bench_modern",
+   "type": "bench",
+   "file": "props/bench_modern.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    3999,
+    1197,
+    299
+   ],
+   "dims_m": [
+    2.08,
+    0.88,
+    0.67
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "bench_classic",
+   "type": "bench",
+   "file": "props/bench_classic.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    5968,
+    1600,
+    348
+   ],
+   "dims_m": [
+    1.95,
+    0.93,
+    0.87
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "bench_park",
+   "type": "bench",
+   "file": "props/bench_park.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    2900,
+    1100,
+    352
+   ],
+   "dims_m": [
+    2.4,
+    0.7,
+    0.55
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "bin_steel",
+   "type": "bin",
+   "file": "props/bin_steel.glb",
+   "lods": [
+    "LOD0",
+    "LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    15
+   ],
+   "tris": [
+    4997,
+    1300
+   ],
+   "dims_m": [
+    0.66,
+    1.0,
+    0.66
+   ],
+   "materials": [
+    "main"
+   ],
+   "lods_unused": [
+    "LOD2"
+   ],
+   "fade_out_m": [
+    80,
+    95
+   ]
+  },
+  {
+   "name": "bin_concrete",
+   "type": "bin",
+   "file": "props/bin_concrete.glb",
+   "lods": [
+    "LOD0",
+    "LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    15
+   ],
+   "tris": [
+    3000,
+    900
+   ],
+   "dims_m": [
+    0.46,
+    0.92,
+    0.5
+   ],
+   "materials": [
+    "main"
+   ],
+   "lods_unused": [
+    "LOD2"
+   ],
+   "fade_out_m": [
+    80,
+    95
+   ]
+  },
+  {
+   "name": "planter_hex",
+   "type": "planter",
+   "file": "props/planter_hex.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    4953,
+    1344,
+    300
+   ],
+   "dims_m": [
+    1.2,
+    0.86,
+    1.12
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "planter_low",
+   "type": "planter",
+   "file": "props/planter_low.glb",
+   "lods": [
+    "LOD0",
+    "LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    15
+   ],
+   "tris": [
+    5000,
+    1381
+   ],
+   "dims_m": [
+    2.05,
+    1.09,
+    2.2
+   ],
+   "materials": [
+    "main"
+   ],
+   "lods_unused": [
+    "LOD2"
+   ],
+   "fade_out_m": [
+    90,
+    110
+   ]
+  },
+  {
+   "name": "planter_box",
+   "type": "planter",
+   "file": "props/planter_box.glb",
+   "lods": [
+    "LOD0",
+    "LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    15
+   ],
+   "tris": [
+    1500,
+    500
+   ],
+   "dims_m": [
+    0.91,
+    0.42,
+    0.41
+   ],
+   "materials": [
+    "main"
+   ],
+   "lods_unused": [
+    "LOD2"
+   ],
+   "fade_out_m": [
+    60,
+    75
+   ]
+  },
+  {
+   "name": "planter_box_b",
+   "type": "planter",
+   "file": "props/planter_box_b.glb",
+   "lods": [
+    "LOD0",
+    "LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    15
+   ],
+   "tris": [
+    1500,
+    500
+   ],
+   "dims_m": [
+    1.25,
+    0.45,
+    0.46
+   ],
+   "materials": [
+    "main"
+   ],
+   "lods_unused": [
+    "LOD2"
+   ],
+   "fade_out_m": [
+    60,
+    75
+   ]
+  },
+  {
+   "name": "potted_plant",
+   "type": "planter",
+   "file": "props/potted_plant.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    4923,
+    1788,
+    497
+   ],
+   "dims_m": [
+    0.59,
+    1.34,
+    0.63
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "crate_market",
+   "type": "market",
+   "file": "props/crate_market.glb",
+   "lods": [
+    "LOD0",
+    "LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    15
+   ],
+   "tris": [
+    2500,
+    1044
+   ],
+   "dims_m": [
+    0.51,
+    0.25,
+    0.41
+   ],
+   "materials": [
+    "main"
+   ],
+   "lods_unused": [
+    "LOD2"
+   ],
+   "fade_out_m": [
+    60,
+    75
+   ]
+  },
+  {
+   "name": "picnic_table",
+   "type": "table",
+   "file": "props/picnic_table.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    2499,
+    800,
+    200
+   ],
+   "dims_m": [
+    2.24,
+    0.75,
+    3.02
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "a_board",
+   "type": "sign",
+   "file": "props/a_board.glb",
+   "lods": [
+    "LOD0",
+    "LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    15
+   ],
+   "tris": [
+    1500,
+    500
+   ],
+   "dims_m": [
+    0.92,
+    1.51,
+    0.76
+   ],
+   "materials": [
+    "main"
+   ],
+   "lods_unused": [
+    "LOD2"
+   ],
+   "fade_out_m": [
+    90,
+    110
+   ]
+  },
+  {
+   "name": "lamp_heritage",
+   "type": "lamp",
+   "file": "props/lamp_heritage.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    5000,
+    1499,
+    345
+   ],
+   "dims_m": [
+    0.7,
+    3.87,
+    0.39
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "umbrella_cafe",
+   "type": "terrace",
+   "file": "props/umbrella_cafe.glb",
+   "lods": [
+    "LOD0",
+    "LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    15
+   ],
+   "tris": [
+    524,
+    400
+   ],
+   "dims_m": [
+    3.21,
+    2.65,
+    3.25
+   ],
+   "materials": [
+    "main"
+   ],
+   "lods_unused": [
+    "LOD2"
+   ],
+   "fade_out_m": [
+    120,
+    145
+   ]
+  },
+  {
+   "name": "boat_row_white",
+   "type": "boat",
+   "file": "props/boat_row_white.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    4699,
+    1500,
+    346
+   ],
+   "dims_m": [
+    3.02,
+    1.07,
+    4.8
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "boat_row_wood",
+   "type": "boat",
+   "file": "props/boat_row_wood.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    5600,
+    1593,
+    341
+   ],
+   "dims_m": [
+    2.9,
+    1.41,
+    4.4
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "boat_cabin",
+   "type": "boat",
+   "file": "props/boat_cabin.glb",
+   "lods": [
+    "LOD0",
+    "LOD1",
+    "LOD2"
+   ],
+   "lod_from_m": [
+    0,
+    15,
+    45
+   ],
+   "tris": [
+    9000,
+    2599,
+    497
+   ],
+   "dims_m": [
+    2.4,
+    2.56,
+    7.6
+   ],
+   "materials": [
+    "main"
+   ]
+  },
+  {
+   "name": "mast_lattice",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "mast_lattice_LOD0",
+    "mast_lattice_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    2200,
+    728
+   ],
+   "dims_m": [
+    2.82,
+    9.64,
+    0.5
+   ],
+   "materials": [
+    "lamp",
+    "main"
+   ],
+   "notes": "Hameenkatu style lattice mast with two LED arms along +-X; lamps at (+-1.02, 8.42 / 7.92, 0); can also carry tram span wires"
+  },
+  {
+   "name": "catenary_pole",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "catenary_pole_LOD0",
+    "catenary_pole_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    1138,
+    172
+   ],
+   "dims_m": [
+    4.7,
+    8.62,
+    0.47
+   ],
+   "materials": [
+    "main"
+   ],
+   "notes": "tram pole between two tracks, brackets along +-X, contact wire points at x +-1.35, y 5.62"
+  },
+  {
+   "name": "lamp_street",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "lamp_street_LOD0",
+    "lamp_street_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    578,
+    235
+   ],
+   "dims_m": [
+    0.27,
+    8.31,
+    1.75
+   ],
+   "materials": [
+    "lamp",
+    "main"
+   ],
+   "notes": "8 m galvanised pole, LED head towards +Z at (0,8.22,1.32)"
+  },
+  {
+   "name": "lamp_park",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "lamp_park_LOD0",
+    "lamp_park_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    608,
+    236
+   ],
+   "dims_m": [
+    0.6,
+    4.54,
+    0.6
+   ],
+   "materials": [
+    "lamp",
+    "main"
+   ],
+   "notes": "4.5 m park lamp, light centre (0,4.3,0)"
+  },
+  {
+   "name": "shelter",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "shelter_LOD0",
+    "shelter_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    778,
+    394
+   ],
+   "dims_m": [
+    5.5,
+    2.62,
+    2.05
+   ],
+   "materials": [
+    "glass",
+    "lamp",
+    "main"
+   ],
+   "notes": "tram or bus stop shelter, open side +Z, light strip (0,2.45,0.1)"
+  },
+  {
+   "name": "railing",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "railing_LOD0",
+    "railing_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    52,
+    28
+   ],
+   "dims_m": [
+    2.07,
+    1.04,
+    0.14
+   ],
+   "materials": [
+    "main"
+   ],
+   "notes": "2 m module along X, one post at x -1: repeat every 2 m"
+  },
+  {
+   "name": "bollard",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "bollard_LOD0",
+    "bollard_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    340,
+    136
+   ],
+   "dims_m": [
+    0.15,
+    0.9,
+    0.15
+   ],
+   "materials": [
+    "main"
+   ],
+   "notes": "0.9 m, reflective band"
+  },
+  {
+   "name": "bike_stand",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "bike_stand_LOD0",
+    "bike_stand_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    576,
+    120
+   ],
+   "dims_m": [
+    0.14,
+    0.84,
+    0.86
+   ],
+   "materials": [
+    "main"
+   ],
+   "notes": "hoop, plane along Z"
+  },
+  {
+   "name": "bike_rack",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "bike_rack_LOD0",
+    "bike_rack_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    402,
+    166
+   ],
+   "dims_m": [
+    2.57,
+    0.9,
+    0.42
+   ],
+   "materials": [
+    "main"
+   ],
+   "notes": "toothed steel rack 2.5 m along X, bikes stand on the +Z side"
+  },
+  {
+   "name": "traffic_light",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "traffic_light_LOD0",
+    "traffic_light_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    946,
+    362
+   ],
+   "dims_m": [
+    0.58,
+    3.57,
+    0.59
+   ],
+   "materials": [
+    "main",
+    "tl_green",
+    "tl_red",
+    "tl_yellow"
+   ],
+   "notes": "faces +Z ; lens nodes *_LODn_lens, set emissive of tl_red, tl_yellow, tl_green, tl_ped_red, tl_ped_green to light a lamp"
+  },
+  {
+   "name": "traffic_light_ped",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "traffic_light_ped_LOD0",
+    "traffic_light_ped_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    1698,
+    670
+   ],
+   "dims_m": [
+    0.72,
+    3.57,
+    0.6
+   ],
+   "materials": [
+    "main",
+    "tl_green",
+    "tl_ped_green",
+    "tl_ped_red",
+    "tl_red",
+    "tl_yellow"
+   ],
+   "notes": "vehicle head faces +Z, pedestrian head and button box face +X ; lens nodes *_LODn_lens, set emissive of tl_red, tl_yellow, tl_green, tl_ped_red, tl_ped_green to light a lamp"
+  },
+  {
+   "name": "stall_orange",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "stall_orange_LOD0",
+    "stall_orange_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    2372,
+    356
+   ],
+   "dims_m": [
+    3.36,
+    2.75,
+    2.64
+   ],
+   "materials": [
+    "cloth",
+    "main"
+   ],
+   "notes": "market stall, front +Z"
+  },
+  {
+   "name": "stall_striped",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "stall_striped_LOD0",
+    "stall_striped_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    2372,
+    356
+   ],
+   "dims_m": [
+    3.36,
+    2.75,
+    2.64
+   ],
+   "materials": [
+    "cloth",
+    "main"
+   ],
+   "notes": "market stall, front +Z"
+  },
+  {
+   "name": "manhole",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "manhole_LOD0",
+    "manhole_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    106,
+    12
+   ],
+   "dims_m": [
+    0.67,
+    0.02,
+    0.67
+   ],
+   "materials": [
+    "main"
+   ],
+   "notes": "lies 5 mm above ground, put on the paving surface"
+  },
+  {
+   "name": "drain",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "drain_LOD0",
+    "drain_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    10,
+    2
+   ],
+   "dims_m": [
+    0.53,
+    0.02,
+    0.53
+   ],
+   "materials": [
+    "main"
+   ],
+   "notes": "street drain grate"
+  },
+  {
+   "name": "parasol_beige",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "parasol_beige_LOD0",
+    "parasol_beige_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    1112,
+    238
+   ],
+   "dims_m": [
+    2.87,
+    2.78,
+    2.87
+   ],
+   "materials": [
+    "cloth",
+    "main"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "parasol_charcoal",
+   "type": "street",
+   "file": "props/street_kit.glb",
+   "lods": [
+    "parasol_charcoal_LOD0",
+    "parasol_charcoal_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    1112,
+    238
+   ],
+   "dims_m": [
+    2.87,
+    2.78,
+    2.87
+   ],
+   "materials": [
+    "cloth",
+    "main"
+   ],
+   "notes": ""
+  },
+  {
+   "name": "sign_A25",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_A25"
+   ],
+   "tris": [
+    92
+   ],
+   "dims_m": [
+    0.86,
+    0.79,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "tram warning; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_B1",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_B1"
+   ],
+   "tris": [
+    36
+   ],
+   "dims_m": [
+    0.61,
+    0.61,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "priority road; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_B5",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_B5"
+   ],
+   "tris": [
+    92
+   ],
+   "dims_m": [
+    0.86,
+    0.79,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "give way; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_B6",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_B6"
+   ],
+   "tris": [
+    52
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "stop; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_C1",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_C1"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "all vehicles prohibited; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_C2",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_C2"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "no motor vehicles; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_C17",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_C17"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "no entry; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_C32_30",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_C32_30"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "speed 30; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_C32_40",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_C32_40"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "speed 40; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_C37",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_C37"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "no stopping; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_C38",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_C38"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "no parking; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_D2",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_D2"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "roundabout; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_D3_1",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_D3_1"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "pass this side; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_D4",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_D4"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "footpath; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_D5",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_D5"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "cycle path; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_D6",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_D6"
+   ],
+   "tris": [
+    148
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "combined foot and cycle path; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_E1",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_E1"
+   ],
+   "tris": [
+    100
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "pedestrian crossing; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_E2",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_E2"
+   ],
+   "tris": [
+    100
+   ],
+   "dims_m": [
+    0.63,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "parking; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_E6",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_E6"
+   ],
+   "tris": [
+    100
+   ],
+   "dims_m": [
+    0.89,
+    0.48,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "bus stop; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_E7",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_E7"
+   ],
+   "tris": [
+    100
+   ],
+   "dims_m": [
+    0.89,
+    0.48,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "tram stop; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_E8",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_E8"
+   ],
+   "tris": [
+    100
+   ],
+   "dims_m": [
+    0.89,
+    0.48,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "taxi; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_E24",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_E24"
+   ],
+   "tris": [
+    100
+   ],
+   "dims_m": [
+    0.89,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "living street; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_E26",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_E26"
+   ],
+   "tris": [
+    100
+   ],
+   "dims_m": [
+    0.89,
+    0.63,
+    0.03
+   ],
+   "materials": [
+    "metal",
+    "sign"
+   ],
+   "notes": "pedestrian and cycle street; origin = plate centre, face +Z, stands 0.05 m in front of the pole axis: put it at y 2.2 to 2.7"
+  },
+  {
+   "name": "sign_pole",
+   "type": "sign",
+   "file": "props/signs.glb",
+   "lods": [
+    "sign_pole"
+   ],
+   "tris": [
+    84
+   ],
+   "dims_m": [
+    0.15,
+    3.01,
+    0.15
+   ],
+   "materials": [
+    "metal"
+   ],
+   "notes": "3 m pole, stands on the ground"
+  },
+  {
+   "name": "linden_A",
+   "type": "tree",
+   "species": "linden",
+   "file": "trees/linden.glb",
+   "lods": [
+    "A_LOD0",
+    "A_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    11034,
+    1208
+   ],
+   "dims_m": [
+    10.04,
+    14.15,
+    10.35
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 13.99,
+   "season_leaves": {
+    "autumn": "trees/linden_leaves_autumn.webp",
+    "winter": "trees/linden_leaves_winter.webp",
+    "winter_n": "trees/linden_leaves_winter_n.webp"
+   },
+   "impostor": {
+    "from_m": 80,
+    "meta": {
+     "R": 6.902,
+     "C": [
+      0,
+      6.993,
+      0
+     ],
+     "rows": [
+      {
+       "el": 0,
+       "h": 14.266
+      },
+      {
+       "el": 30,
+       "h": 19.394
+      },
+      {
+       "el": 60,
+       "h": 19.326
+      }
+     ],
+     "cols": 8
+    },
+    "summer": {
+     "map": "trees/imp_linden_A_summer.webp",
+     "normal": "trees/imp_linden_A_n.webp"
+    },
+    "autumn": {
+     "map": "trees/imp_linden_A_autumn.webp",
+     "normal": "trees/imp_linden_A_n.webp"
+    },
+    "winter": {
+     "map": "trees/imp_linden_A_winter.webp",
+     "normal": "trees/imp_linden_A_wn.webp"
+    }
+   }
+  },
+  {
+   "name": "linden_B",
+   "type": "tree",
+   "species": "linden",
+   "file": "trees/linden.glb",
+   "lods": [
+    "B_LOD0",
+    "B_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    7036,
+    814
+   ],
+   "dims_m": [
+    8.23,
+    11.39,
+    8.72
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 11.24,
+   "season_leaves": {
+    "autumn": "trees/linden_leaves_autumn.webp",
+    "winter": "trees/linden_leaves_winter.webp",
+    "winter_n": "trees/linden_leaves_winter_n.webp"
+   },
+   "impostor": {
+    "from_m": 80,
+    "meta": {
+     "R": 5.308,
+     "C": [
+      0,
+      5.62,
+      0
+     ],
+     "rows": [
+      {
+       "el": 0,
+       "h": 11.464
+      },
+      {
+       "el": 30,
+       "h": 15.343
+      },
+      {
+       "el": 60,
+       "h": 15.11
+      }
+     ],
+     "cols": 8
+    },
+    "summer": {
+     "map": "trees/imp_linden_B_summer.webp",
+     "normal": "trees/imp_linden_B_n.webp"
+    },
+    "autumn": {
+     "map": "trees/imp_linden_B_autumn.webp",
+     "normal": "trees/imp_linden_B_n.webp"
+    },
+    "winter": {
+     "map": "trees/imp_linden_B_winter.webp",
+     "normal": "trees/imp_linden_B_wn.webp"
+    }
+   }
+  },
+  {
+   "name": "maple_A",
+   "type": "tree",
+   "species": "maple",
+   "file": "trees/maple.glb",
+   "lods": [
+    "A_LOD0",
+    "A_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    12192,
+    1376
+   ],
+   "dims_m": [
+    11.9,
+    13.55,
+    13.76
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 13.39,
+   "season_leaves": {
+    "autumn": "trees/maple_leaves_autumn.webp",
+    "winter": "trees/maple_leaves_winter.webp",
+    "winter_n": "trees/maple_leaves_winter_n.webp"
+   },
+   "impostor": {
+    "from_m": 80,
+    "meta": {
+     "R": 8.393,
+     "C": [
+      0,
+      6.696,
+      0
+     ],
+     "rows": [
+      {
+       "el": 0,
+       "h": 13.661
+      },
+      {
+       "el": 30,
+       "h": 20.391
+      },
+      {
+       "el": 60,
+       "h": 21.658
+      }
+     ],
+     "cols": 8
+    },
+    "summer": {
+     "map": "trees/imp_maple_A_summer.webp",
+     "normal": "trees/imp_maple_A_n.webp"
+    },
+    "autumn": {
+     "map": "trees/imp_maple_A_autumn.webp",
+     "normal": "trees/imp_maple_A_n.webp"
+    },
+    "winter": {
+     "map": "trees/imp_maple_A_winter.webp",
+     "normal": "trees/imp_maple_A_wn.webp"
+    }
+   }
+  },
+  {
+   "name": "maple_B",
+   "type": "tree",
+   "species": "maple",
+   "file": "trees/maple.glb",
+   "lods": [
+    "B_LOD0",
+    "B_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    7606,
+    878
+   ],
+   "dims_m": [
+    10.05,
+    10.9,
+    10.67
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 10.73,
+   "season_leaves": {
+    "autumn": "trees/maple_leaves_autumn.webp",
+    "winter": "trees/maple_leaves_winter.webp",
+    "winter_n": "trees/maple_leaves_winter_n.webp"
+   },
+   "impostor": {
+    "from_m": 80,
+    "meta": {
+     "R": 6.641,
+     "C": [
+      0,
+      5.367,
+      0
+     ],
+     "rows": [
+      {
+       "el": 0,
+       "h": 10.949
+      },
+      {
+       "el": 30,
+       "h": 16.256
+      },
+      {
+       "el": 60,
+       "h": 17.207
+      }
+     ],
+     "cols": 8
+    },
+    "summer": {
+     "map": "trees/imp_maple_B_summer.webp",
+     "normal": "trees/imp_maple_B_n.webp"
+    },
+    "autumn": {
+     "map": "trees/imp_maple_B_autumn.webp",
+     "normal": "trees/imp_maple_B_n.webp"
+    },
+    "winter": {
+     "map": "trees/imp_maple_B_winter.webp",
+     "normal": "trees/imp_maple_B_wn.webp"
+    }
+   }
+  },
+  {
+   "name": "birch_A",
+   "type": "tree",
+   "species": "birch",
+   "file": "trees/birch.glb",
+   "lods": [
+    "A_LOD0",
+    "A_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    11088,
+    1296
+   ],
+   "dims_m": [
+    8.38,
+    16.05,
+    8.64
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 15.9,
+   "season_leaves": {
+    "autumn": "trees/birch_leaves_autumn.webp",
+    "winter": "trees/birch_leaves_winter.webp",
+    "winter_n": "trees/birch_leaves_winter_n.webp"
+   },
+   "impostor": {
+    "from_m": 80,
+    "meta": {
+     "R": 5.379,
+     "C": [
+      0,
+      7.949,
+      0
+     ],
+     "rows": [
+      {
+       "el": 0,
+       "h": 16.216
+      },
+      {
+       "el": 30,
+       "h": 19.529
+      },
+      {
+       "el": 60,
+       "h": 17.61
+      }
+     ],
+     "cols": 8
+    },
+    "summer": {
+     "map": "trees/imp_birch_A_summer.webp",
+     "normal": "trees/imp_birch_A_n.webp"
+    },
+    "autumn": {
+     "map": "trees/imp_birch_A_autumn.webp",
+     "normal": "trees/imp_birch_A_n.webp"
+    },
+    "winter": {
+     "map": "trees/imp_birch_A_winter.webp",
+     "normal": "trees/imp_birch_A_wn.webp"
+    }
+   }
+  },
+  {
+   "name": "birch_B",
+   "type": "tree",
+   "species": "birch",
+   "file": "trees/birch.glb",
+   "lods": [
+    "B_LOD0",
+    "B_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    7544,
+    880
+   ],
+   "dims_m": [
+    6.62,
+    12.48,
+    6.83
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 12.33,
+   "season_leaves": {
+    "autumn": "trees/birch_leaves_autumn.webp",
+    "winter": "trees/birch_leaves_winter.webp",
+    "winter_n": "trees/birch_leaves_winter_n.webp"
+   },
+   "impostor": {
+    "from_m": 80,
+    "meta": {
+     "R": 4.41,
+     "C": [
+      0,
+      6.163,
+      0
+     ],
+     "rows": [
+      {
+       "el": 0,
+       "h": 12.572
+      },
+      {
+       "el": 30,
+       "h": 15.386
+      },
+      {
+       "el": 60,
+       "h": 14.078
+      }
+     ],
+     "cols": 8
+    },
+    "summer": {
+     "map": "trees/imp_birch_B_summer.webp",
+     "normal": "trees/imp_birch_B_n.webp"
+    },
+    "autumn": {
+     "map": "trees/imp_birch_B_autumn.webp",
+     "normal": "trees/imp_birch_B_n.webp"
+    },
+    "winter": {
+     "map": "trees/imp_birch_B_winter.webp",
+     "normal": "trees/imp_birch_B_wn.webp"
+    }
+   }
+  },
+  {
+   "name": "birch_C",
+   "type": "tree",
+   "species": "birch",
+   "file": "trees/birch.glb",
+   "lods": [
+    "C_LOD0",
+    "C_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    14282,
+    1784
+   ],
+   "dims_m": [
+    9.06,
+    18.39,
+    9.34
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 18.23,
+   "season_leaves": {
+    "autumn": "trees/birch_leaves_autumn.webp",
+    "winter": "trees/birch_leaves_winter.webp",
+    "winter_n": "trees/birch_leaves_winter_n.webp"
+   }
+  },
+  {
+   "name": "pine_A",
+   "type": "tree",
+   "species": "pine",
+   "file": "trees/pine.glb",
+   "lods": [
+    "A_LOD0",
+    "A_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    7322,
+    1016
+   ],
+   "dims_m": [
+    7.14,
+    20.92,
+    7.1
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 20.75,
+   "impostor": {
+    "from_m": 80,
+    "meta": {
+     "R": 5.028,
+     "C": [
+      0,
+      10.375,
+      0
+     ],
+     "rows": [
+      {
+       "el": 0,
+       "h": 21.165
+      },
+      {
+       "el": 30,
+       "h": 23.458
+      },
+      {
+       "el": 60,
+       "h": 19.466
+      }
+     ],
+     "cols": 8
+    },
+    "all": {
+     "map": "trees/imp_pine_A_all.webp",
+     "normal": "trees/imp_pine_A_n.webp"
+    }
+   }
+  },
+  {
+   "name": "pine_B",
+   "type": "tree",
+   "species": "pine",
+   "file": "trees/pine.glb",
+   "lods": [
+    "B_LOD0",
+    "B_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    5818,
+    740
+   ],
+   "dims_m": [
+    7.8,
+    16.34,
+    7.91
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 16.17,
+   "impostor": {
+    "from_m": 80,
+    "meta": {
+     "R": 6.271,
+     "C": [
+      0,
+      8.087,
+      0
+     ],
+     "rows": [
+      {
+       "el": 0,
+       "h": 16.498
+      },
+      {
+       "el": 30,
+       "h": 20.684
+      },
+      {
+       "el": 60,
+       "h": 19.328
+      }
+     ],
+     "cols": 8
+    },
+    "all": {
+     "map": "trees/imp_pine_B_all.webp",
+     "normal": "trees/imp_pine_B_n.webp"
+    }
+   }
+  },
+  {
+   "name": "spruce_A",
+   "type": "tree",
+   "species": "spruce",
+   "file": "trees/spruce.glb",
+   "lods": [
+    "A_LOD0",
+    "A_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    8382,
+    1448
+   ],
+   "dims_m": [
+    6.57,
+    19.27,
+    6.97
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 19.11,
+   "impostor": {
+    "from_m": 80,
+    "meta": {
+     "R": 4.725,
+     "C": [
+      0,
+      9.557,
+      0
+     ],
+     "rows": [
+      {
+       "el": 0,
+       "h": 19.497
+      },
+      {
+       "el": 30,
+       "h": 21.704
+      },
+      {
+       "el": 60,
+       "h": 18.095
+      }
+     ],
+     "cols": 8
+    },
+    "all": {
+     "map": "trees/imp_spruce_A_all.webp",
+     "normal": "trees/imp_spruce_A_n.webp"
+    }
+   }
+  },
+  {
+   "name": "spruce_B",
+   "type": "tree",
+   "species": "spruce",
+   "file": "trees/spruce.glb",
+   "lods": [
+    "B_LOD0",
+    "B_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    4086,
+    754
+   ],
+   "dims_m": [
+    5.44,
+    13.36,
+    5.63
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 13.21,
+   "impostor": {
+    "from_m": 80,
+    "meta": {
+     "R": 3.857,
+     "C": [
+      0,
+      6.605,
+      0
+     ],
+     "rows": [
+      {
+       "el": 0,
+       "h": 13.474
+      },
+      {
+       "el": 30,
+       "h": 15.603
+      },
+      {
+       "el": 60,
+       "h": 13.551
+      }
+     ],
+     "cols": 8
+    },
+    "all": {
+     "map": "trees/imp_spruce_B_all.webp",
+     "normal": "trees/imp_spruce_B_n.webp"
+    }
+   }
+  },
+  {
+   "name": "spruce_C",
+   "type": "tree",
+   "species": "spruce",
+   "file": "trees/spruce.glb",
+   "lods": [
+    "C_LOD0",
+    "C_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    1594,
+    388
+   ],
+   "dims_m": [
+    3.77,
+    7.23,
+    4.07
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 6.82
+  },
+  {
+   "name": "shrub_A",
+   "type": "shrub",
+   "species": "shrub",
+   "file": "trees/shrub.glb",
+   "lods": [
+    "A_LOD0",
+    "A_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    1052,
+    260
+   ],
+   "dims_m": [
+    2.28,
+    1.92,
+    2.48
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 1.54,
+   "season_leaves": {
+    "autumn": "trees/hedge_leaves_autumn.webp",
+    "winter": "trees/hedge_leaves_winter.webp",
+    "winter_n": "trees/hedge_leaves_winter_n.webp"
+   }
+  },
+  {
+   "name": "shrub_B",
+   "type": "shrub",
+   "species": "shrub",
+   "file": "trees/shrub.glb",
+   "lods": [
+    "B_LOD0",
+    "B_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    1040,
+    260
+   ],
+   "dims_m": [
+    1.93,
+    1.52,
+    1.91
+   ],
+   "materials": [
+    "leaves"
+   ],
+   "height_m": 1.13,
+   "season_leaves": {
+    "autumn": "trees/hedge_leaves_autumn.webp",
+    "winter": "trees/hedge_leaves_winter.webp",
+    "winter_n": "trees/hedge_leaves_winter_n.webp"
+   }
+  },
+  {
+   "name": "hedge_A",
+   "type": "hedge",
+   "species": "hedge",
+   "file": "trees/hedge.glb",
+   "lods": [
+    "A_LOD0",
+    "A_LOD1"
+   ],
+   "lod_from_m": [
+    0,
+    30
+   ],
+   "tris": [
+    1008,
+    240
+   ],
+   "dims_m": [
+    2.68,
+    1.63,
+    1.14
+   ],
+   "materials": [
+    "bark",
+    "leaves"
+   ],
+   "height_m": 1.42,
+   "season_leaves": {
+    "autumn": "trees/hedge_leaves_autumn.webp",
+    "winter": "trees/hedge_leaves_winter.webp",
+    "winter_n": "trees/hedge_leaves_winter_n.webp"
+   },
+   "notes": "2.0 m module along X, tileable"
+  }
+ ],
+ "people_anim": {
+  "bin": "people/anim.bin",
+  "json": "people/anim.json",
+  "width": 159,
+  "height": 1251,
+  "format": "RGBA16F little-endian, row = frame, 3 texels per bone = rows 0..2 of (boneWorld * inverseBind), metres",
+  "clips": {
+   "f": {
+    "walk": {
+     "row": 0,
+     "frames": 36,
+     "fps": 30,
+     "dur": 1.2,
+     "speed": 1.214,
+     "pelvisY": 0.894
+    },
+    "walk2": {
+     "row": 36,
+     "frames": 37,
+     "fps": 30,
+     "dur": 1.2333,
+     "speed": 1.322,
+     "pelvisY": 0.894
+    },
+    "stroll": {
+     "row": 73,
+     "frames": 42,
+     "fps": 30,
+     "dur": 1.4,
+     "speed": 0.926,
+     "pelvisY": 0.907
+    },
+    "fast": {
+     "row": 115,
+     "frames": 31,
+     "fps": 30,
+     "dur": 1.0333,
+     "speed": 1.53,
+     "pelvisY": 0.9
+    },
+    "jog": {
+     "row": 146,
+     "frames": 25,
+     "fps": 30,
+     "dur": 0.8333,
+     "speed": 2.269,
+     "pelvisY": 0.899
+    },
+    "idle": {
+     "row": 171,
+     "frames": 88,
+     "fps": 10,
+     "dur": 8.8,
+     "speed": 0,
+     "pelvisY": 0.92
+    },
+    "idle2": {
+     "row": 259,
+     "frames": 107,
+     "fps": 10,
+     "dur": 10.7,
+     "speed": 0,
+     "pelvisY": 0.92
+    },
+    "sit": {
+     "row": 366,
+     "frames": 80,
+     "fps": 10,
+     "dur": 8,
+     "speed": 0,
+     "pelvisY": 0.622
+    },
+    "text": {
+     "row": 446,
+     "frames": 92,
+     "fps": 10,
+     "dur": 9.2,
+     "speed": 0,
+     "pelvisY": 0.921
+    },
+    "talk": {
+     "row": 538,
+     "frames": 91,
+     "fps": 10,
+     "dur": 9.1,
+     "speed": 0,
+     "pelvisY": 0.923
+    }
+   },
+   "m": {
+    "walk": {
+     "row": 629,
+     "frames": 36,
+     "fps": 30,
+     "dur": 1.2,
+     "speed": 0.981,
+     "pelvisY": 0.877
+    },
+    "walk2": {
+     "row": 665,
+     "frames": 32,
+     "fps": 30,
+     "dur": 1.0667,
+     "speed": 1.307,
+     "pelvisY": 0.863
+    },
+    "stroll": {
+     "row": 697,
+     "frames": 47,
+     "fps": 30,
+     "dur": 1.5667,
+     "speed": 0.672,
+     "pelvisY": 0.881
+    },
+    "fast": {
+     "row": 744,
+     "frames": 32,
+     "fps": 30,
+     "dur": 1.0667,
+     "speed": 1.45,
+     "pelvisY": 0.875
+    },
+    "jog": {
+     "row": 776,
+     "frames": 23,
+     "fps": 30,
+     "dur": 0.7667,
+     "speed": 2.337,
+     "pelvisY": 0.869
+    },
+    "idle": {
+     "row": 799,
+     "frames": 70,
+     "fps": 10,
+     "dur": 7,
+     "speed": 0,
+     "pelvisY": 0.892
+    },
+    "idle2": {
+     "row": 869,
+     "frames": 106,
+     "fps": 10,
+     "dur": 10.6,
+     "speed": 0,
+     "pelvisY": 0.892
+    },
+    "sit": {
+     "row": 975,
+     "frames": 80,
+     "fps": 10,
+     "dur": 8,
+     "speed": 0,
+     "pelvisY": 0.6
+    },
+    "text": {
+     "row": 1055,
+     "frames": 100,
+     "fps": 10,
+     "dur": 10,
+     "speed": 0,
+     "pelvisY": 0.896
+    },
+    "talk": {
+     "row": 1155,
+     "frames": 96,
+     "fps": 10,
+     "dur": 9.6,
+     "speed": 0,
+     "pelvisY": 0.889
+    }
+   }
+  },
+  "notes": "move a walking person at clip.speed * scale m/s so that feet do not slide; sit: pelvis at clip.pelvisY above the floor (seat height about 0.45 m)"
+ },
+ "kit_materials": {
+  "main": "opaque, shared by all",
+  "cloth": "opaque double sided",
+  "lamp": "LED panels: emissive texture with factor 0, set emissive to (1,1,1) at night",
+  "glass": "alpha blend"
+ },
+ "tree_notes": "leaves material needs patchFoliage() from ref/foliage.js; season textures: flipY=false, SRGBColorSpace, assign to the leaves material map (winter also normalMap, patchFoliage boost 0.1); impostors: makeImpostorMaterial(map,normal,meta,{soft: season==\"winter\"}) on a PlaneGeometry(1,1) InstancedMesh, default flipY"
+}

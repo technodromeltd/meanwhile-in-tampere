@@ -1,0 +1,38 @@
+[
+ {
+  "author": "OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "file": "photo/landmarks2/*.bin",
+  "title": "Outlines of the district landmarks",
+  "changes": "turned into 3D models"
+ },
+ {
+  "file": "photo/landmarks2/*.bin",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "heights and roof shapes of the district landmarks"
+ },
+ {
+  "file": "photo/landmarks2/tex/rubble_*.webp",
+  "title": "Field stone wall",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "drawn by rules for this project"
+ },
+ {
+  "file": "photo/landmarks2/tex/shingle_*.webp",
+  "title": "Tarred shingles",
+  "author": "Meanwhile in Tampere",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "drawn by rules for this project"
+ }
+]

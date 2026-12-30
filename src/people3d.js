@@ -1,0 +1,1763 @@
+import { first } from './warm.js'
+import * as THREE from 'three'
+import { U, SUN, patch } from './shared.js'
+import { QUAL } from './quality.js'
+import { folk } from './places.js'
+import { GLB, Layers, Pool, MODELS, getJSON, slice, warm, lin } from './crowdgpu.js'
+import { startY } from './crowdlevels.js'
+import { Wear, places, DIM } from './wear.js'
+import { grab } from './texgpu.js'
+import { makePoses, figure, ROWS } from './falls.js'
+import { moreClips, MORE } from './crowdclips.js'
+import { GRIPS, gripClips } from './gripclips.js'
+import { parkourPoses } from './parkourposes.js'
+import { Riders } from './crowdride.js'
+import { HEADT, LOOK, FACEV, HAIR_, outfit, other, gaze } from './peoplelook.js'
+// Real people. Thirty-four scanned-looking avatars share one animation texture and one material; the graphics card moves the
+// bones. The step of every walker is taken from the distance it really moved, so feet stay where they are put.
+const ALL =
+    'f01 f04 f05 f07 f09 f11 f14 f15 fb2 m02 m03 m05 m07 m08 m12 m20 mb4 f02 f08 f12 f13 f17 fs2 fb3 m01 m06 m11 m13 m14 m16 mb7 md1 fc1 mc1'.split(
+      ' '
+    ),
+  ME = 'm07' // order of the masks
+// the first ones are loaded before anybody is shown, the others join while the game is running
+const WHO = (
+    QUAL.low
+      ? 'm07 f07 f01 f17 m03 m11 mc1 fc1 f13 m16 m20 f14 m14 f09 m08 f08 m12'
+      : 'm07 f07 f01 f17 m03 m11 mc1 fc1 f13 m16 fb2 m20 f14 m14 f08 m06 f09 f04 mb7 f05 m08 m13 f15 fs2 m02 f02 m01 md1 f12 mb4 m05 fb3 f11 m12'
+  ).split(' '),
+  SOON = 12
+const FEW = /f11|m12/,
+  KID = /^[fm]c/ // FEW: together one adult in a hundred
+// mean brightness of the clothes above and below the belt: other colours are laid over the same folds. 0 = leave alone
+const LUM = {
+  f01: [0.2197, 0.0824],
+  f04: [0.0311, 0.09],
+  f05: [0, 0.0709],
+  f07: [0.0171, 0.072],
+  f09: [0.0841, 0.0078],
+  f11: [0.0146, 0],
+  f14: [0.1946, 0.0237],
+  f15: [0.0667, 0.0215],
+  fb2: [0.0287, 0.0118],
+  m02: [0.3033, 0.0152],
+  m03: [0.0653, 0.009],
+  m05: [0, 0.0368],
+  m07: [0.0436, 0.037],
+  m08: [0.3275, 0.0214],
+  m12: [0, 0.159],
+  m20: [0.026, 0.0256],
+  mb4: [0.055, 0.0139],
+  f02: [0.3916, 0.0385],
+  f08: [0.1994, 0.0484],
+  f12: [0.0169, 0.0469],
+  f13: [0.0578, 0.0432],
+  f17: [0.2439, 0.2659],
+  fs2: [0.1657, 0.0097],
+  fb3: [0.0847, 0.0466],
+  m01: [0.3764, 0.2295],
+  m06: [0.1004, 0.0237],
+  m11: [0.0218, 0.1209],
+  m13: [0.0927, 0.0484],
+  m14: [0.1282, 0.2019],
+  m16: [0.1088, 0.1199],
+  mb7: [0.4742, 0.0901],
+  md1: [0, 0.1044],
+  fc1: [0.2486, 0.281],
+  mc1: [0.1164, 0.1565]
+}
+const SHORT = /f01|f15|m02|m05|m06|m14|m20|mb[47]|fc1|mc1/,
+  SHORTS = /f01|f05|f08|f17|m02|m05|m06|m07|m08|m1[1246]|m20|fc1|mc1/,
+  JACKET = /f04|f05|f07|f09|f12|f14|fb[23]|m03|m07|m13|mb4/,
+  DARKH = /f05|f07|f09|f14|f15|fb3|m02|m03|m05|m07|m08|m1[134]|m20/,
+  SKIN = { m12: 0.3, f11: 0.62 },
+  TOPW = [0x17181b, 0x1f2937, 0x3c4147, 0x2b2f2a, 0x6b2229].map(lin)
+const WARMC = { m20: 0.45, m12: 0.45, m05: 0.6, md1: 0.6, f02: 0.4 } // hoods, denim jacket, vest: seldom on a warm day
+const BARE = /f01|f02|f07|f08|f09|f1[12357]|fs2|fb3|m01|m06|m08|m11|m16|m20/ // these show skin inside the clothes' part of the sheet
+const LEGW = [0x0f1012, 0x15161a, 0x1b1f27, 0x20262f, 0x2b3a52, 0x33302c, 0x3b3d40].map(lin),
+  GREY = [0x6f6b66, 0x85827d, 0x9d9a95, 0xb3b0ab].map(lin)
+const TAU = Math.PI * 2,
+  SEAT = 0
+const LOD = QUAL.low ? [5, 18] : [13, 36],
+  SEE = QUAL.low ? 130 : 200,
+  HOURS = [0.18, 0.12, 0.1, 0.1, 0.12, 0.25, 0.5, 0.8, 1, 0.95, 0.95, 1, 1, 1, 1, 1, 1, 1, 1, 0.95, 0.85, 0.7, 0.5, 0.3]
+const PACE = {
+  f: { walk: 1.24, walk2: 1.3, fast: 1.6, jog: 2.2 },
+  m: { walk: 1.01, walk2: 1.34, fast: 1.45, jog: 2.45 }
+} // measured on the standing foot
+const wrap = (a) => a - Math.round(a / TAU) * TAU,
+  clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
+  seeded = (s) => () => {
+    s = (s * 1664525 + 1013904223) >>> 0
+    return s / 4294967296
+  }
+export const CABL = {
+  uInA: { value: new THREE.Vector3() },
+  uInN: { value: new THREE.Vector3() },
+  uInP: { value: new THREE.Vector3() },
+  uInX: { value: new THREE.Vector3(1, 0, 0) }
+} // light inside the tram, cabin.js
+const EX = [
+  ['iA', 4],
+  ['iB', 4],
+  ['iU', 3],
+  ['iL', 3],
+  ['iH', 4],
+  ['iT', 4]
+]
+const ARM = [456, 1065] // a line of the clip in which the right hand holds something in front of the chest: women, men
+const bones = (n, smooth) => `attribute vec4 aBone,aWgt,iA,iB; uniform highp sampler2D uAnim;
+ mat4 rowM(float r){ int y=int(r+.5); vec4 a=vec4(0.),b=a,c=a; float s=0.; for(int k=0;k<${n};k++){ float w=aWgt[k]; if(w<=0.) continue; int x=int(aBone[k]+.5)*3; a+=w*texelFetch(uAnim,ivec2(x,y),0); b+=w*texelFetch(uAnim,ivec2(x+1,y),0); c+=w*texelFetch(uAnim,ivec2(x+2,y),0); s+=w; } return transpose(mat4(a/s,b/s,c/s,vec4(0.,0.,0.,1.))); }
+ mat4 one(int x,int y){ x*=3; return transpose(mat4(texelFetch(uAnim,ivec2(x,y),0),texelFetch(uAnim,ivec2(x+1,y),0),texelFetch(uAnim,ivec2(x+2,y),0),vec4(0.,0.,0.,1.))); }
+ mat4 holdM(mat4 A){ int fl=int(iB.z+.5); if((fl&1024)==0) return A; float w=0.; vec4 a=vec4(0.),b=a,c=a; int y=(fl&32)!=0?${ARM[0]}:${ARM[1]}; for(int k=0;k<${n};k++){ int x=int(aBone[k]+.5); if(x<31||x>48||aWgt[k]<=0.) continue; w+=aWgt[k]; x*=3; a+=aWgt[k]*texelFetch(uAnim,ivec2(x,y),0); b+=aWgt[k]*texelFetch(uAnim,ivec2(x+1,y),0); c+=aWgt[k]*texelFetch(uAnim,ivec2(x+2,y),0); } if(w<.01) return A; return A*(1.-w)+one(8,int(iA.x+.5))*inverse(one(8,y))*transpose(mat4(a/w,b/w,c/w,vec4(0.,0.,0.,1.)))*w; } // the arm of another movement, carried by this chest
+ mat4 crowdM(){ mat4 A=rowM(iA.x); ${smooth ? 'if(iA.z>.01){ mat4 B=rowM(iA.y); A=A*(1.-iA.z)+B*iA.z; } if(iA.w>.01){ mat4 B=rowM(iB.x); A=A*(1.-iA.w)+B*iA.w; }' : ''} return holdM(A); }`
+// Local approximation to skin diffusion. Estimate curvature on the animated
+// mesh in metres, before the pore/normal detail. Red light travels farther
+// through skin so it samples a smoother normal and a wider range of angles.
+const SOFT = `
+ float bendSkin = clamp(.012 * length(fwidth(vWN)) / max(length(fwidth(vW)),.0001),0.,1.);
+ if(gK>0.){
+  outgoingLight+=gK*(reflectedLight.indirectDiffuse*vec3(.41,.40,.38)-totalSpecular*.2);
+ #if NUM_DIR_LIGHTS > 0
+  vec3 lightDir=directLight.direction, baseN=normalize(mat3(viewMatrix)*vWN);
+  if(dot(baseN,normal)<0.) baseN=-baseN;
+  float nl=dot(normal,lightDir), softNL=dot(baseN,lightDir);
+  vec3 incidence=mix(vec3(nl),vec3(softNL),vec3(.78,.45,.26));
+  vec3 width=vec3(.42,.19,.105)*(.57+1.25*bendSkin+.58*gThin);
+  // Integrate max(N.L,0) across the local range and normalise its energy.
+  vec3 rim=max(width-abs(incidence),vec3(0.));
+  vec3 skinDiffusion=(max(incidence,vec3(0.))+rim*rim/(4.*width))/(1.+width*width/3.);
+  float back=max(0.,dot(-geometryViewDir,lightDir));
+  float path=mix(8.,1.35,gThin)/(.65+.35*abs(softNL));
+  vec3 transmitted=exp(-vec3(.39,1.04,1.62)*path)*back*back*(.2+.65*max(-softNL,0.));
+  // Replace only the sun's diffuse contribution. Use its shadowed colour
+  // for both terms, leaving highlights, eyes and clothing alone.
+  outgoingLight+=gK*diffuseColor.rgb*directLight.color*RECIPROCAL_PI*
+    (skinDiffusion+transmitted-vec3(max(nl,0.)));
+ #endif
+ }
+ if(gHr>0.){ float rv=1.-abs(dot(normal,geometryViewDir)); outgoingLight+=gHr*(reflectedLight.indirectDiffuse*(.8+1.3*rv*rv)-totalSpecular*.6);
+ #if NUM_DIR_LIGHTS > 0
+  vec3 T=normalize((viewMatrix*vec4(gHT,0.)).xyz),L_=directionalLights[0].direction,H_=normalize(L_+geometryViewDir); float a_=dot(T,H_),b_=dot(normalize(T-normal*.14),H_); outgoingLight+=gHr*directLight.color*smoothstep(-.25,.35,dot(normal,L_))*(vec3(.02,.0195,.0185)*pow(max(0.,1.-a_*a_),70.)+diffuseColor.rgb*(.14*pow(max(0.,1.-b_*b_),16.)+.16*rv*rv*rv));
+ #endif
+ } `
+const surface = (T, n, smooth) => ({
+  uniforms: T,
+  vd:
+    bones(n, smooth) +
+    ' attribute vec4 aC,iH,iT; attribute vec3 iU,iL; varying vec3 vP; flat varying vec4 vHr,vT; varying vec2 vU; varying vec2 vCl; flat varying vec3 vTu,vTl; flat varying float vLa,vSk,vIn; varying float vH;' +
+    places() +
+    HEADT +
+    (smooth ? FACEV : ''),
+  vn: `mat4 cM=crowdM(); int fl=int(iB.z+.5); bool fem=(fl&32)!=0; vec3 bP=position,kP=pNeck(fem); { float al=pArm(bP,fem); if((fl&8)!=0&&isArm(bP,fem)&&al>(fem?.18:.217)&&al<armL(fem)-.015){ vec3 e=pElb(fem),h=pHnd(fem)-e,a=e-vec3(armX(fem),armY(fem),fem?-.0605:-.0254),p=vec3(abs(bP.x),bP.yz)-e; float t=dot(p,h)/dot(h,h),u=min(0.,dot(p,a)/dot(a,a)),R=t>0.?mix(fem?.037:.045,fem?.025:.031,min(t,1.)):mix(fem?.037:.045,fem?.044:.055,min(1.,-u*1.6)); vec3 c=t>0.?h*t:a*u,d=p-c; float l=max(length(d),.004),k=smoothstep(fem?.18:.217,fem?.196:.233,al)*(aC.x>.5?1.:smoothstep(-.045,-.1,al-armL(fem))); p=e+c+d*mix(1.,R/l,k); bP=vec3(p.x*sign(bP.x),p.yz); vec3 nr=d/l; nr.x*=sign(bP.x); objectNormal=normalize(mix(objectNormal,nr,k)); }
+ if((fl&32768)!=0&&bP.x>.45){ vec3 K=fem?vec3(.577,.994,.066):vec3(.646,.977,.111),F=fem?vec3(.562,-.736,.378):vec3(.615,-.722,.317),B=fem?vec3(.802,.597,-.029):vec3(.774,.63,-.066),w=bP-K; float s=dot(w,F)+.006; if(s>0.){ float n=dot(w,B),R=.017,th=min(s/R,2.6),st=max(0.,s-2.6*R),C=cos(th),S=sin(th),a=dot(objectNormal,F),b=dot(objectNormal,B); bP=K+w-F*(s-.006)-B*n+F*((R+n)*S+st*C-.006)+B*((R+n)*C-st*S-R); objectNormal+=F*(a*C+b*S-a)+B*(b*C-a*S-b); } }
+ if((fl&16)!=0&&bP.y<.5&&bP.y>.02&&aC.y>.5){ float t=(.5-bP.y)/.4,R=(fem?.88:1.)*(t<.42?mix(.062,.06,t/.42):mix(.06,.037,min(1.,(t-.42)/.58))); vec2 c=vec2(sign(bP.x)*mix(fem?.104:.109,fem?.118:.117,t),mix(fem?-.032:.016,fem?-.063:-.015,t)-.012*sin(3.14*clamp(t,0.,1.))),d=bP.xz-c; float l=max(length(d),.004),k=smoothstep(0.,.05,t); bP.xz=c+d*mix(1.,R/l,l>R?k:k*smoothstep(.85,.6,t)); objectNormal=normalize(mix(objectNormal,vec3(d.x/l,.05,d.y/l),k)); } if((fl&16384)!=0&&bP.y<.47&&bP.y>.07&&abs(bP.x)<.3){ float t=(.5-bP.y)/.4,R=.88*(t<.42?mix(.062,.06,t/.42):mix(.06,.037,min(1.,(t-.42)/.58))); vec2 c=vec2(sign(bP.x)*mix(.104,.118,t),mix(-.032,-.063,t)-.012*sin(3.14*clamp(t,0.,1.))),d=bP.xz-c; float l=length(d); if(l>R) bP.xz=c+d*mix(1.,R/l,smoothstep(.07,.12,bP.y)*smoothstep(.47,.435,bP.y)); } if((fl&64)!=0&&bP.y>kP.y) bP=kP+(bP-kP)*vec3(1.24,1.2,1.24); if((fl&130)!=0&&bP.y<.12) bP-=normal*.012; }
+ ${smooth ? 'faceV(bP,uv,iT.z); vBd=bendV(position,fem,fl);' : ''} turnH(bP,objectNormal,kP,floor(iT.xy+.5)*.001); objectNormal=mat3(cM)*objectNormal;`,
+  vb: 'transformed=(cM*vec4(bP,1.)).xyz; vP=position; vHr=iH; vT=iT; vU=uv; vCl=aC.xy; vTu=iU; vTl=iL; vLa=iB.y; vSk=iB.z; vIn=iB.w; vH=transformed.y;',
+  fd:
+    'uniform highp sampler2DArray tVC,tVN,tVA; uniform vec3 uEyM[2]; varying vec2 vU; varying vec2 vCl; flat varying vec3 vTu,vTl; flat varying float vLa,vSk,vIn; varying float vH; varying vec3 vP; flat varying vec4 vHr,vT; float gA,gK,gEy,gHr,gSk=0.; vec3 gHT; uniform float uOld,uLodB; uniform vec3 uInA,uInN,uInP,uInX; const vec3 LU=vec3(.2126,.7152,.0722);' +
+    places() +
+    HEADT +
+    (smooth ? 'varying float vBd; float gThin;' + LOOK : ''),
+  fm: `int fl=int(vSk+.5); bool fem=(fl&32)!=0; float al=pArm(vP,fem); bool arm=isArm(vP,fem),coat=(fl&2)!=0; vec3 nk=pNeck(fem);
+ // Leave arms, hands and knees in the cyclist's view, even on a steep hill.
+ if(vIn<-.5&&vP.y>1.0&&(!arm||al<.24)) discard;
+ if(coat){ float hem=(fl&768)==0?.86:(fl&768)==256?.76:(fl&768)==512?.64:.5; if(arm?al<armL(fem)-.012:vP.y>hem+.025&&pCol(vP,fem)<-.012) discard; } if((fl&4)!=0&&((fl&8192)==0?pRim(vP-eyeO(vLa),fem)>-.002:capR(vP-eyeO(vLa)-uEyM[fem?0:1])>.006)||(fl&128)!=0&&vP.y<.17&&max(vCl.x,vCl.y)<.5) discard;
+ vec3 q=vec3(vU,floor(vLa+.5)); gEy=0.; ${
+   smooth
+     ? `bool head=vU.x>.5,eye=head&&abs(vU.x-.632)<.031&&abs(vU.y-.655)<.042; float sW=floor(vHr.w),ag=mod(sW,4.)/3.,sd=floor(sW*.25),lid=0.;
+ if(eye){ float b=fract(uTime*.23+sd*.37),k=floor(uTime*.55+sd*.71); b=max(0.,1.-abs(b*46.-1.)); vec2 e=(vU-vec2(.632,.655))/vec2(.027,.036); vec2 ed=(vT.xy-floor(vT.xy+.5))*2.5; lid=vU.y-mix(.6372+.009*max(ed.y,0.)-.003*max(-ed.y,0.),.676,b); q.xy-=vec2(ed.x*.0115+(h1(k+sd)-.5)*.004,ed.y*.0075+(h1(k*1.7+sd)-.5)*.0025)*(1.-smoothstep(.5,1.,length(e))); }`
+     : ''
+ }
+ vec4 t=texture(tVC,q),oo=texture(tVA,q); vec3 col=t.rgb,o=oo.rgb,N=gN; gA=o.r; float hm=vU.x>.5?oo.b:0.,sm=oo.a; ${
+   smooth
+     ? `float ha=1.; if(head&&vU.y>.7){ ha=clamp((t.a-.46)/max(fwidth(t.a),.08)+.55,0.,1.); if(ha<.3) discard; col/=clamp(t.a*1.15,.4,1.); } else if(t.a<.42) discard;
+ if(eye){ if(lid<0.){ col=texture(tVC,vec3(.75,.165,q.z)).rgb*mix(.42,.86,smoothstep(0.,-.004,lid)); } else { col*=vec3(.86,.85,.86)*mix(.45,1.,smoothstep(0.,.012,lid)); gEy=1.; float ir=smoothstep(1.12,.85,length((q.xy-vec2(.632,.655))/vec2(.0078,.0150))),ek=h1(sd*3.1); vec3 ic=ek<.42?vec3(.62,.95,1.35):ek<.68?vec3(.85,1.02,1.12):ek<.84?vec3(.85,1.1,.72):vec3(1.25,.92,.6); col=mix(col,dot(col,LU)*ic*1.15,ir*.8*smoothstep(.02,.08,dot(col,LU))); } }`
+     : 'if(t.a<.42) discard;'
+ }
+ float Y=dot(col,LU); vec3 hand=textureLod(tVC,vec3(.703,.258,q.z),uLodB+.6).rgb;
+ ${
+   smooth
+     ? `float hu=vU.x*2.-1.,hv=vU.y/.703125; vec4 b4=textureLod(tVC,q,uLodB); vec3 bl=head&&vU.y>.7?b4.rgb/clamp(b4.a,.25,1.):b4.rgb; float Yb=dot(bl,LU),rel=clamp((Y+.004)/(Yb+.004),.3,2.2),up=arm&&!coat&&sm<.5&&al<armL(fem)-.01?1.:step(.5,vCl.x),lo=arm&&!coat?0.:step(.5,vCl.y),H=0.,bare=0.,sl=(fem?.185:.222); bool ba=(fl&8)!=0&&arm&&al>sl,bl_=(fl&16)!=0&&!arm&&vP.y<.52; int pt=int(vT.z+.5); bool cl=up+lo>.5&&sm<.6&&!coat;
+ if(head&&!eye) hm=max(hm,(1.-smoothstep(.05,.4,sm+hm))*smoothstep(.05,.02,Y)); float hd=1.,hb=1.; gHr=0.; if(hm>.02&&!eye){ if(vU.y>.7&&dot(N,cameraPosition-vW)<0.) N=-N; hd=clamp((Y+.005)/(Yb+.005),.28,2.9); hb=clamp((Yb+.008)/(dot(textureLod(tVC,q,uLodB+2.3).rgb,LU)+.008),.55,1.7); if(vU.y<.7&&hm>.4){ float nv=abs(dot(N,normalize(cameraPosition-vW))),st=nv-.13+.16*(hd-1.)-.07*vn(vec2(vU.x*520.,vU.y*70.)); ha=clamp(st/max(fwidth(st),.02)+.5,0.,1.); if(vU.y>.62) ha=1.; if(ha<.3) discard; } }
+ vec4 w=texture2D(tW,(arm?vec2(al,atan(vP.z,vP.y-1.2)*.12):vec2(vP.x+vP.z*.6,vP.y))*vec2(1.7,1.3)+sd*.37);
+ if(vTu.r>=0.) col=mix(col,vTu*Y*pow(rel,.18),up*(1.-sm)); else if(up>.5) col=mix(mix(vec3(Y),col,.55),col,sm); if(vTl.r>=0.) col=mix(col,vTl*Y*pow(rel,.18),lo*(1.-sm));
+ if(cl){ float nz=vn(vP.xy*vec2(13.,8.)+vP.z*9.+sd); vec3 cc=col; cloth(cc,H,rel,up>.5?pt&15:0,lo>.5&&(pt&16)!=0,up>.5,arm,al,vP,nk,sd,w); col=mix(cc,col,smoothstep(.2,.6,sm));
+  if(arm){ float ea=pArm(pElb(fem),fem); if(!ba) { float b_=min(vBd,2.),a_=atan(vP.z-nk.z,vP.y-1.2),f_=sin(al*(88.+14.*sin(a_))+nz*8.); H+=(.0007+.0022*b_)*f_*exp(-sq((al-ea)/(.05+.03*b_))); col*=1.-.2*min(b_,1.)*smoothstep(-.2,-.95,f_)*exp(-sq((al-ea)/.06)); }+.0009*sin(al*125.+nz*8.)*smoothstep(.12,.04,armL(fem)-al); }
+  else if(lo>.5){ if(!bl_) { float b_=min(vBd,1.8),bk=smoothstep(.03,-.05,vP.z-(fem?-.03:.01)),f_=sin(vP.y*(66.+22.*bk)+nz*9.+vP.x*18.); H+=(.0008+.0030*b_*mix(.55,1.,bk))*f_*exp(-sq((vP.y-.5)/(.07+.05*b_))); H+=.0016*b_*sin(vP.y*34.+abs(vP.x)*46.+nz*8.)*exp(-sq((vP.y-.76)/.12)); col*=1.-.22*min(b_,1.)*bk*smoothstep(-.2,-.95,f_)*exp(-sq((vP.y-.5)/.09)); }+.0022*sin(vP.y*78.+nz*11.)*smoothstep(.27,.13,vP.y); } else H+=.0013*sin((vP.y+abs(vP.x)*.6)*46.+nz*11.)*exp(-sq((vP.y-1.08)/.09)); }`
+     : 'float up=step(.5,vCl.x),lo=step(.5,vCl.y),bare=0.; if(vTu.r>=0.) col=mix(col,vTu*Y,up*(1.-sm)); if(vTl.r>=0.) col=mix(col,vTl*Y,lo*(1.-sm));'
+ }
+ if(coat&&vP.y<.9){ if(vP.y>.1){ col=mix(col,vec3(.012,.012,.014),max(1.-lo,sm)); if(!arm) sm=0.; } }
+ if((fl&8)!=0&&arm){ float c=(fem?.185:.222),d=al-c; if(d>0.&&al<armL(fem)+.02){ bare=al<armL(fem)-.05?1.:1.-smoothstep(.72,.95,sm); col=mix(col,hand*vec3(1.,.97,.95),bare)*mix(.5,1.,smoothstep(0.,.02,d)); } else if(d>-.03) col*=1.-.3*smoothstep(.0035,.001,abs(d+.019)); }
+ if((fl&16384)!=0&&!arm&&(vP.y<.45||vP.y<.66&&lo<.5&&up<.5)){ float d=vP.y-.082-.05*smoothstep(-.02,-.1,vP.z); if(d>0.){ bare=1.; col=hand*mix(.55,1.,smoothstep(0.,.02,d)); if(vP.y>.27&&vP.y<.45) N=normalize(vec3(N.x,N.y*.1,N.z)+1e-4); } else col=mix(col,vec3(dot(col,LU)),.5); }
+ if((fl&16)!=0&&lo>.5&&!arm){ float d=vP.y-(fem?.5:.47)-.02*vP.z; if(d<0.){ bare=1.; col=hand*vec3(1.,.96,.94)*mix(.45,1.,smoothstep(0.,-.022,d)); if(!fem&&vP.y<.15){ bare=0.; col=(mod(vHr.w,8.)<4.?vec3(.5):vec3(.02)); } } else if(d<.04) col*=1.-.3*smoothstep(.0035,.001,abs(d-.024)); }
+ ${
+   smooth
+     ? `float face=head?1.-smoothstep(.8,1.05,length((vU-vec2(.75,.235))/vec2(.1,.13))):0.;
+ if(vHr.r>=0.&&hm>.01&&!eye){ bool cd=vU.y>.7; float rt=cd?0.:smoothstep(.98,.6,textureLod(tVA,q,3.).b),t1=pow(hd,cd?.6:.9)*pow(hb,.75)*mix(1.,.6,rt)*(cd||gl_FrontFacing?1.:.85); t1=clamp(t1,.42,1.9); vec3 hc=vHr.rgb; float hl=dot(hc,LU); hc=mix(vec3(hl),hc,clamp(1.25-.3*t1,.7,1.3)); col=mix(col,max(hc,0.)*t1,hm); gHr=hm; vec3 T=vec3(0.,-1.,0.)+N*N.y; gHT=normalize(T+N*(.05+.16*(hd-1.))+1e-4); if(cd) gA=max(gA,.85); }
+
+ if(!head&&bare<.5&&!eye) col=mix(col,hand*clamp(rel,.6,1.35),.6*smoothstep(.45,.85,sm));
+ if(bare>0.){ float k1=vn(vP.xy*vec2(34.,19.)+vP.z*27.+sd),kn=0.; if(arm) kn=.6*exp(-sq((al-pArm(pElb(fem),fem))/.03)); else { float t=(.5-vP.y)/.4; vec2 c=vec2(mix(fem?.104:.109,fem?.118:.117,t),mix(fem?-.032:.016,fem?-.063:-.015,t)),d=vec2(abs(vP.x),vP.z)-c; float fr=smoothstep(.0,.03,d.y); kn=fr*exp(-sq(d.x/.03)-sq((vP.y-.475)/.032)); H+=bare*(.0055*kn+.004*exp(-sq((vP.y-.33)/.075))*smoothstep(0.,-.03,d.y)+.0016*exp(-sq(d.x/.012))*fr); col*=mix(1.,.86,bare*exp(-sq((vP.y-.44)/.012))*fr); }
+  float Z=dot(col,LU); vec3 c1=mix(vec3(Z),col,.86)*mix(vec3(1.07,1.09,1.12),vec3(1.,.93,.9),k1*.7+w.x*.3); col=mix(col,c1*mix(vec3(1.),vec3(.98,.86,.82),kn),bare); H+=.00025*vn(vP.xy*190.+vP.z*150.)*bare; }
+ float bd=floor(vT.w),dkS=smoothstep(.05,.16,dot(hand,LU)); if(bd>0.&&!fem&&head&&vU.y<.45){ float dx=abs(hu-.5),b=smoothstep(.0,.035,hv-mix(.405,.33,smoothstep(.07,.19,dx)))*smoothstep(.225,.19,dx)*smoothstep(.0,.05,.53-dx*.35-hv); b=max(b,smoothstep(1.2,.8,el(vec2(hu,hv),vec2(.5,.372),vec2(.062,.017)))); b*=smoothstep(.75,1.15,el(vec2(hu,hv),vec2(.5,.408),vec2(.045,.018))); float g=vn(vec2(vU.x*900.,vU.y*700.)); vec3 hc=vHr.r>=0.?vHr.rgb:vec3(.03,.022,.016); col=mix(col,hc*(.45+.7*g),b*(1.-hm)*(bd>2.?.86:bd>1.?.6:.3)*(.55+.45*g)); if(bd>1.) H+=.0009*g*b; }
+ float ks=max(max(sm*(eye?0.:1.),bare),lid<0.?1.:0.);
+ if((fl&6144)!=0&&!coat&&!arm&&hm<.5&&(vU.x<.5||vP.y<nk.y-.01)){ float yn=nk.y-vP.y,d=1.; if((fl&2048)!=0){ if(yn<.5&&vP.z>nk.z-.07){ float y2=max(0.,yn-.27),s2=.2*step(.2,yn)+5.*y2; d=abs(abs(vP.x)-(fem?.088:.102)-.2*max(0.,yn-.2)-2.5*y2*y2)/sqrt(1.+s2*s2)-mix(.0182,.0085,smoothstep(.22,.31,yn)); } } else { vec2 a=vec2(-.12,nk.y+.01),b=vec2(.178,.985)-a,p=vP.xy-a; float k=dot(p,b)/dot(b,b); d=k<1.02?length(p-b*k)-.0145:1.; } float s=smoothstep(.0015,-.0015,d); col=mix(col*(1.-.45*smoothstep(.014,0.,d)),vec3(.02)*(.7+.5*rel),s); H+=.0022*s; ks*=1.-s; }
+ vec2 gx=dFdx(vU),gy=dFdy(vU),on=vec2(0.); if(ag>0.&&head&&vU.y<.5&&uOld>=0.){ vec3 oq=vec3(vU,uOld),a0=textureGrad(tVC,oq,gx,gy).rgb,a1=textureLod(tVC,oq,uLodB+1.).rgb; float m=ag*max(face,.35*ks); col*=mix(vec3(1.),clamp((a0+.015)/(a1+.015),.5,1.3),m); on=(textureGrad(tVN,oq,gx,gy).xy*2.-1.)*m; float Z=dot(col,LU); col=mix(col,Z*vec3(1.2,.97,.9),.3*ag*ks); col=mix(col,vec3(.3,.29,.28),.35*ag*face*smoothstep(.12,.03,Y)*step(vU.y,.2)); }
+ { float Z=dot(col,LU),tn=fract(vT.w); vec3 to=mix(vec3(.97),mix(vec3(1.13,1.2,1.34),vec3(.98,.93,.94),tn),dkS); col=mix(col,mix(vec3(Z),col,mix(.86,.66,dkS))*to*(.93+.14*vn(vP.xy*23.+vP.z*17.+sd)),ks);
+  float sb=textureLod(tVA,q,3.).a,ao=mix(.58,1.,smoothstep(.3,.9,sb)); if(head) ao=mix(1.,ao,smoothstep(0.,.06,min(hu,1.-hu))); if(eye||bare>.5) ao=1.; col*=mix(1.,ao,ks); if(head) col*=1.-.32*ks*smoothstep(.45,.5,hv)*smoothstep(.75,.56,hv)*smoothstep(.36,.2,abs(hu-.5)); }
+ gThin=arm?.55*smoothstep(-.025,.08,al-armL(fem)):0.;
+ if(ks>.05&&!eye) skinUp(col,H,hu,hv,head,fem,ks,sd,dkS,vP,gSk,gThin); if(head) mouthIn(col,hu,hv,vT.z);
+ gK=ks; gA=mix(gA,1.,.4*ks);`
+     : 'if(vHr.r>=0.) col=mix(col,vHr.rgb*(.35+1.1*sqrt(clamp(Y,0.,1.))/(sqrt(clamp(Y,0.,1.))+.25)),hm);'
+ }
+ ${smooth ? 'vec2 nn=(texture(tVN,q).xy*2.-1.)*(1.-bare)*mix(1.45,.75,ks)*(1.-.35*hm)*(head&&vU.y>.7?.4:1.)+on; if(eye) nn=vec2(0.); { vec3 p0=dFdx(vW),p1=dFdy(vW); vec2 s0=dFdx(vU),s1=dFdy(vU); vec3 a1=cross(p1,N),a0=cross(N,p0),T=a1*s0.x+a0*s1.x,B=a1*s0.y+a0*s1.y; float dt=max(dot(T,T),dot(B,B)); if(dt>0.) N=normalize(N+(T*nn.x-B*nn.y)*inversesqrt(dt)); } if(!eye) N=bumpN(N,H);' : ''}
+ gA=mix(gA,1.,bare); gR=clamp(o.g,mix(.42,.74,max(vCl.x,vCl.y)),1.); ${smooth ? 'gR=mix(gR,.8,hm); gR=eye&&lid>0.?.12:mix(gR,mix(.6,.47,face)-gSk,ks);' : ''} gM=0.; float n1=texture2D(tW,vW.xz*.9).a, sn=(1.-max(vIn,0.))*uSnow*.14*smoothstep(.7,.98,vWN.y+(n1-.5)*.4); col=mix(col,vec3(.86,.9,.96),sn); col*=1.-.25*(1.-max(vIn,0.))*uWet*smoothstep(.2,.8,vWN.y); col*=mix(.55,1.,gA);
+ diffuseColor.rgb=col; diffuseColor.a=${smooth ? 'ha' : '1.'}; gN=N; gE=col*lampL(vW+vWN*.6,max(vH,1.));`,
+  post:
+    (smooth
+      ? SOFT +
+        'if(gEy>0.) outgoingLight+=vec3(.75,.8,.85)*(1.-.8*uNight)*smoothstep(.982,.992,dot(normal,normalize(geometryViewDir+(viewMatrix*vec4(.25,.62,.1,0.)).xyz*.62))); '
+      : '') +
+    'outgoingLight-=totalSpecular*(1.-gA)*.7; if(vIn>.5){ float s=dot(gN,uInX); outgoingLight=reflectedLight.directDiffuse+diffuseColor.rgb*(uInA*(.66+.34*gN.y)+uInN*(.25+max(-s,0.))+uInP*(.25+max(s,0.))); }' // passengers, cabin.js
+})
+const material = (T, n, smooth) => {
+  const m = patch(
+    new THREE.MeshStandardMaterial({
+      side: THREE.DoubleSide,
+      roughness: 0.8,
+      ...(smooth && { blending: THREE.CustomBlending, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })
+    }),
+    surface(T, n, smooth),
+    'folk' + n + smooth
+  )
+  m.shadowSide = THREE.DoubleSide
+  return m
+}
+const depth = (anim) => {
+  const m = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide })
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uAnim = anim
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\n' + bones(2, false))
+      .replace('#include <begin_vertex>', 'vec3 transformed=(crowdM()*vec4(position,1.)).xyz;')
+  }
+  m.customProgramCacheKey = () => 'folkdepth'
+  return m
+}
+// which part of the clothes a vertex belongs to, from its place on the texture sheet: 0 skin, hair, shoes; 1 above; 2 below the belt
+const CUT = { f14: 0.143, m07: 0.1375 },
+  part = (f, u, v, k = 0.16) => {
+    if (u > 0.5) return 0
+    const c = u > k && u < 0.5 - k
+    if (f) return v < 0.265 && !c ? 0 : c ? 1 : v < 0.565 ? 1 : 2
+    return v > 0.8 && !c ? 0 : c ? 1 : v < 0.425 ? 2 : 1
+  }
+
+// [middle x, middle z, turn, scale x, y, z] of a cap for this head: the narrowest view of the skull just above the forehead is its front
+function skull(F, n, e) {
+  const p = []
+  let top = e.y + 0.1
+  for (let i = 0; i < n; i++) {
+    const y = F[i * 3 + 1],
+      x = F[i * 3]
+    if (y > e.y + 0.03 && y < e.y + 0.075 && Math.abs(x) < 0.2) p.push([x, F[i * 3 + 2]])
+    if (Math.abs(x) < 0.05 && y > top) top = y
+  }
+  if (p.length < 12) return null
+  let b = null
+  for (let a = -0.45; a <= 0.451; a += 0.03) {
+    const s = Math.sin(a),
+      c = Math.cos(a)
+    let u0 = 9,
+      u1 = -9,
+      v0 = 9,
+      v1 = -9
+    for (const [x, z] of p) {
+      const u = x * c - z * s,
+        v = x * s + z * c
+      if (u < u0) u0 = u
+      if (u > u1) u1 = u
+      if (v < v0) v0 = v
+      if (v > v1) v1 = v
+    }
+    const w = u1 - u0 + Math.abs(a) * 0.012
+    if (!b || w < b.w) b = { w, a, u: (u0 + u1) / 2, hw: (u1 - u0) / 2, v0, v1 }
+  }
+  const hl = Math.min(0.124, (b.v1 - b.v0) / 2),
+    v = b.v1 - hl,
+    s = Math.sin(b.a),
+    c = Math.cos(b.a),
+    k = (q, a, z) => Math.min(z, Math.max(a, q))
+  return [
+    b.u * c + v * s,
+    -b.u * s + v * c,
+    b.a,
+    k((b.hw + 0.006) / 0.0995, 0.84, 1.22),
+    k((top - e.y - 0.026 + 0.006) / 0.112, 0.85, 1.2),
+    k((hl + 0.006) / 0.1185, 0.86, 1.12)
+  ]
+}
+const FT = [0, 0].map(() => ({ m: new Float32Array(16) })),
+  hf = THREE.DataUtils.fromHalfFloat
+export class People3D {
+  constructor(renderer, scene, camera, W, people, jobs, S, cars) {
+    Object.assign(this, {
+      r: renderer,
+      scene,
+      camera,
+      W,
+      P: people,
+      jobs,
+      S,
+      cars,
+      on: false,
+      state: 'waiting',
+      av: [],
+      fail: [],
+      rnd: seeded(99)
+    })
+    this.g = new THREE.Group()
+    this.g.name = 'people'
+    scene.add(this.g)
+    this.o = {}
+    this.o2 = {}
+    this.tick = 0
+  }
+  async load() {
+    this.state = 'loading'
+    const B = MODELS + 'people/',
+      r = this.r,
+      step = slice(3),
+      low = QUAL.low,
+      n = WHO.length,
+      an = await getJSON(B + 'anim.json'),
+      raw = await (await fetch(B + 'anim.bin')).arrayBuffer()
+    if (raw.byteLength !== an.width * an.height * 8) throw new Error('animation file')
+    const playerRow = an.height + 23 + ROWS + MORE,
+      rows = playerRow + 1 + GRIPS
+    this.an = an
+    this.rows0 = ROWS
+    this.half = new Uint16Array(an.width * rows * 4)
+    this.half.set(new Uint16Array(raw))
+    this.clip = JSON.parse(JSON.stringify(an.clips))
+    for (const g of ['f', 'm']) for (const k in PACE[g]) this.clip[g][k].speed = PACE[g][k]
+    const tex = new THREE.DataTexture(this.half, an.width, rows, THREE.RGBAFormat, THREE.HalfFloatType),
+      anim = { value: tex }
+    tex.minFilter = tex.magFilter = THREE.NearestFilter
+    tex.generateMipmaps = false
+    const w = low ? 512 : 2048,
+      h = w / 2
+    let L
+    await this.jobs.add(() => {
+      L = {
+        c: new Layers(r, w, h, n, 'cover', 4),
+        a: new Layers(r, low ? 256 : 512, low ? 128 : 256, n, 'rgba', 2),
+        n: new Layers(r, low ? 256 : 1024, low ? 128 : 512, n, 'rg', 2)
+      }
+    })
+    await Wear.dims()
+    const mask = await grab(import.meta.env.BASE_URL + 'photo/people/mask.webp'),
+      eyes = ALL.map(() => new THREE.Vector3()),
+      T = (this.uni = {
+        ...CABL,
+        uAnim: anim,
+        tVC: { value: L.c.t },
+        tVA: { value: L.a.t },
+        tVN: { value: L.n.t },
+        uOld: { value: WHO.indexOf('m03') },
+        uLodB: { value: Math.log2(w / 170) },
+        uEye: { value: eyes },
+        uCap: { value: ALL.map(() => new THREE.Vector3(0, -0.05, 0)) },
+        uCapS: { value: ALL.map(() => new THREE.Vector3(1, 1, 1)) },
+        uEyM: { value: [new THREE.Vector3(), new THREE.Vector3()] }
+      }),
+      M = [material(T, 4, true), material(T, 4, true), material(T, 2, false)],
+      dm = depth(anim)
+    const one = async (name, i) => {
+      const g = await GLB.load(B + name + '.glb'),
+        a = { name, i, f: name[0] === 'f', g: name[0], P: [] }
+      if (name === ME) {
+        this.runClip(g)
+        this.parkour = parkourPoses(an.bones, g.N, tex, playerRow)
+      }
+      if (name === ME || name === 'f07') {
+        makePoses(this, g, a.g)
+        await moreClips(this, g, a.g, step)
+      }
+      await L.c.put(i, g.image('color'), [128, 128, 128], this.jobs)
+      await L.n.put(i, g.image('normal'), [128, 128, 255], this.jobs)
+      await L.a.x.fill(
+        i,
+        [g.image('orm'), mask],
+        {
+          p: 4,
+          mix: 0x5410,
+          crop: [null, [(ALL.indexOf(name) % 2) / 2, (ALL.indexOf(name) >> 1) / (ALL.length / 2), 0.5, 2 / ALL.length]]
+        },
+        this.jobs
+      )
+      for (const l of [2, 1, 0]) {
+        const geo = await this.bake(g, 'LOD' + l, a.f, step, name)
+        if (!l) {
+          a.eye = geo.eye
+          a.cap = geo.cap
+        }
+        a.P[l] = new Pool(this.g, geo, M[l], l === 2 ? 40 : 8, EX, {
+          cast: true,
+          depth: dm,
+          order: l === 2 ? undefined : 2.4
+        })
+        await first(r, this.scene, this.camera, a.P[l].m)
+        a.P[l].m.visible = true
+        a.P[l].m.castShadow = l === 2
+        a.P[l].m.count = 0
+        await this.jobs.add(() => {})
+      }
+      this.av[i] = a
+      ;(this.N3 ||= {})[a.g] ||= g.N
+    }
+    const all = WHO.map((n, i) => [n, i]),
+      todo = all.splice(0, SOON),
+      run = async () => {
+        while (todo.length) {
+          const [n, i] = todo.shift()
+          try {
+            await one(n, i)
+          } catch (e) {
+            this.fail.push(n + ': ' + e.message)
+          }
+        }
+      }
+    await Promise.all([run(), run()])
+    const have = this.av.filter(Boolean)
+    if (have.length < 4) throw new Error('too few people: ' + this.fail.join(', '))
+    for (const f of [true, false]) {
+      const l = have.filter((a) => a.f === f && a.eye),
+        m = l.reduce((s, a) => s.add(a.eye), new THREE.Vector3()).multiplyScalar(1 / Math.max(1, l.length))
+      if (l.length) {
+        DIM[f ? 'f' : 'm'].eye = m.toArray()
+        T.uEyM.value[f ? 0 : 1].copy(m)
+      }
+      for (const a of l) {
+        eyes[a.i].copy(a.eye).sub(m)
+        if (a.cap) {
+          T.uCap.value[a.i].set(...a.cap.slice(0, 3))
+          T.uCapS.value[a.i].set(...a.cap.slice(3))
+        }
+      }
+    }
+    this.have = have
+    this.pools()
+    this.wear = new Wear(this, { ...CABL, uAnim: anim, uEye: T.uEye, uCap: T.uCap, uCapS: T.uCapS }, bones)
+    try {
+      await this.wear.load((m) => first(r, this.scene, this.camera, m), step)
+    } catch (e) {
+      this.fail.push(e.message)
+      console.warn('no winter clothes:', e.message)
+    }
+    tex.needsUpdate = true
+    await this.jobs.add(() => r.initTexture(tex))
+    const mk = (m) => {
+      const p = new Pool(new THREE.Group(), have[0].P[2].geo, m, 1, EX)
+      p.m.visible = true
+      p.m.castShadow = true
+      return p.m
+    }
+    await warm(r, this.scene, this.camera, [mk(M[0]), mk(M[2]), mk(dm)])
+    await this.places(step)
+    await this.jobs.add(() => this.swap())
+    this.state = 'ready'
+    for (const [n, i] of all) {
+      try {
+        await one(n, i)
+        const a = this.av[i],
+          m = DIM[a.g].eye
+        if (a.eye) eyes[i].set(a.eye.x - m[0], a.eye.y - m[1], a.eye.z - m[2])
+        if (a.eye && a.cap) {
+          T.uCap.value[i].set(...a.cap.slice(0, 3))
+          T.uCapS.value[i].set(...a.cap.slice(3))
+        }
+        this.have.push(a)
+        this.pools()
+      } catch (e) {
+        this.fail.push(n + ': ' + e.message)
+      }
+    }
+    for (const l of [this.P.p, this.still]) for (const c of l) c.renew = !!c.av // whoever is far away or out of sight may become somebody else
+  }
+  pools() {
+    this.few = this.have.filter((a) => FEW.test(a.name))
+    this.kids = this.have.filter((a) => KID.test(a.name))
+    this.main = this.have.filter((a) => !FEW.test(a.name) && !KID.test(a.name))
+  }
+  // skinned mesh in metres, bone numbers in the order of the animation file
+  async bake(g, node, female, step, name) {
+    const nd = g.find(node),
+      [p] = await g.parts(nd),
+      sk = g.j.skins[nd.skin],
+      ib = await g.acc(sk.inverseBindMatrices),
+      S = g.N[sk.joints[1]].w.clone().multiply(new THREE.Matrix4().fromArray(ib.a, ib.o + ib.s)),
+      map = sk.joints.map((j) => this.an.bones.indexOf(g.N[j].name)),
+      N = p.p.n,
+      F = new Float32Array(N * 3),
+      H = new Int16Array(N * 4),
+      T = new Float32Array(N * 2),
+      J = new Uint8Array(N * 4),
+      W = new Uint8Array(N * 4),
+      C = new Uint8Array(N * 4),
+      e = S.elements,
+      sc = 32767 / Math.hypot(e[0], e[1], e[2])
+    let o_ = null
+    if (map.includes(-1)) throw new Error('bones')
+    for (let i = 0; i < N; i++) {
+      const a = p.p.o + i * p.p.s,
+        x = p.p.a[a] * p.p.k,
+        y = p.p.a[a + 1] * p.p.k,
+        z = p.p.a[a + 2] * p.p.k,
+        b = p.n.o + i * p.n.s,
+        X = p.n.a[b] * p.n.k,
+        Y = p.n.a[b + 1] * p.n.k,
+        Z = p.n.a[b + 2] * p.n.k
+      for (let k = 0; k < 3; k++) {
+        F[i * 3 + k] = e[k] * x + e[4 + k] * y + e[8 + k] * z + e[12 + k]
+        H[i * 4 + k] = (e[k] * X + e[4 + k] * Y + e[8 + k] * Z) * sc
+      }
+      const u = (T[i * 2] = p.t.a[p.t.o + i * p.t.s] * p.t.k),
+        v = (T[i * 2 + 1] = p.t.a[p.t.o + i * p.t.s + 1] * p.t.k)
+      const q = [0, 1, 2, 3]
+        .map((k) => [p.w.a[p.w.o + i * p.w.s + k] * p.w.k, map[p.b.a[p.b.o + i * p.b.s + k]]])
+        .sort((a, b) => b[0] - a[0])
+      q.forEach(([w, j], k) => {
+        W[i * 4 + k] = Math.round(w * 255)
+        J[i * 4 + k] = j
+      }) // strongest first: the shadow uses two
+      if (female !== null && Math.abs(u - 0.632) < 0.031 && Math.abs(v - 0.655) < 0.042 && F[i * 3] > 0) {
+        const E = (o_ ||= [9, -9, 9, -9, 9, -9])
+        for (let k = 0; k < 3; k++) {
+          E[k * 2] = Math.min(E[k * 2], F[i * 3 + k])
+          E[k * 2 + 1] = Math.max(E[k * 2 + 1], F[i * 3 + k])
+        }
+      }
+      let c = part(female, u, v, CUT[name])
+      if (c === 2 && F[i * 3 + 1] > (female ? 1.1 : 1.14)) c = 1
+      /* no trousers above the waist */ if (c === 1 && /Foot|Toe/.test(this.an.bones[q[0][1]])) c = 0
+      C[i * 4] = c === 1 ? 255 : 0
+      C[i * 4 + 1] = c === 2 ? 255 : 0
+      if (!(i & 511)) await step()
+    }
+    const o = new THREE.BufferGeometry()
+    if (o_) {
+      o.eye = new THREE.Vector3((o_[0] + o_[1]) / 2, (o_[2] + o_[3]) / 2, o_[5])
+      if (node === 'LOD0') o.cap = skull(F, N, o.eye)
+    }
+    const I = p.i.a.slice(p.i.o, p.i.o + p.i.n)
+    o.setIndex(new THREE.BufferAttribute(I, 1))
+    o.setAttribute('position', new THREE.BufferAttribute(F, 3))
+    o.setAttribute('normal', new THREE.BufferAttribute(H, 4, true))
+    o.setAttribute('uv', new THREE.BufferAttribute(T, 2))
+    o.setAttribute('aBone', new THREE.BufferAttribute(J, 4))
+    o.setAttribute('aWgt', new THREE.BufferAttribute(W, 4, true))
+    o.setAttribute('aC', new THREE.BufferAttribute(C, 4, true))
+    return o
+  }
+  // the files have a jog but no run: the same movement with a longer stride and more lean, for the player's figure
+  runClip(g) {
+    const B = this.an.bones,
+      nb = B.length,
+      c = this.clip.m.jog,
+      wd = this.an.width * 4,
+      H = this.half,
+      un = THREE.DataUtils.fromHalfFloat,
+      to = THREE.DataUtils.toHalfFloat,
+      par = Array(nb).fill(-1),
+      bind = [],
+      idx = B.map((n) => g.N.findIndex((q) => q.name === n)),
+      one = new THREE.Vector3(1, 1, 1)
+    g.N.forEach((n, i) =>
+      (n.children || []).forEach((k) => {
+        const a = idx.indexOf(k),
+          b = idx.indexOf(i)
+        if (a >= 0) par[a] = b
+      })
+    )
+    for (const i of idx) {
+      const p = new THREE.Vector3(),
+        q = new THREE.Quaternion(),
+        s = new THREE.Vector3()
+      g.N[i].w.decompose(p, q, s)
+      bind.push(new THREE.Matrix4().compose(p, q, one))
+    }
+    const order = [],
+      seen = new Set()
+    while (order.length < nb)
+      for (let i = 0; i < nb; i++)
+        if (!seen.has(i) && (par[i] < 0 || seen.has(par[i]))) {
+          seen.add(i)
+          order.push(i)
+        }
+    const inv = bind.map((m) => m.clone().invert()),
+      fr = [],
+      gain = (n) => (/Thigh/.test(n) ? 1.5 : /Calf/.test(n) ? 1.3 : /UpperArm/.test(n) ? 1.35 : 1),
+      foot = B.map((n, i) => (/Toe0|Foot/.test(n) ? i : -1)).filter((i) => i >= 0),
+      low = (P) => Math.min(...foot.map((i) => P[i].y - bind[i].elements[13]))
+    for (let f = 0; f < c.frames; f++) {
+      const q = [],
+        p = []
+      for (let b = 0; b < nb; b++) {
+        const e = (r, k) => un(H[(c.row + f) * wd + b * 12 + r * 4 + k]),
+          m = new THREE.Matrix4()
+            .set(
+              e(0, 0),
+              e(0, 1),
+              e(0, 2),
+              e(0, 3),
+              e(1, 0),
+              e(1, 1),
+              e(1, 2),
+              e(1, 3),
+              e(2, 0),
+              e(2, 1),
+              e(2, 2),
+              e(2, 3),
+              0,
+              0,
+              0,
+              1
+            )
+            .multiply(bind[b])
+        p[b] = new THREE.Vector3()
+        q[b] = new THREE.Quaternion()
+        m.decompose(p[b], q[b], new THREE.Vector3())
+      }
+      fr.push({ p, q })
+    }
+    const loc = fr.map(({ p, q }) =>
+        B.map((_, b) => {
+          const a = par[b]
+          if (a < 0) return { q: q[b].clone(), p: p[b].clone() }
+          const i = q[a].clone().invert()
+          return { q: i.clone().multiply(q[b]), p: p[b].clone().sub(p[a]).applyQuaternion(i) }
+        })
+      ),
+      mean = B.map((_, b) => {
+        const s = new THREE.Quaternion(0, 0, 0, 0),
+          r = loc[0][b].q
+        for (const l of loc) {
+          const k = l[b].q.dot(r) < 0 ? -1 : 1
+          s.x += l[b].q.x * k
+          s.y += l[b].q.y * k
+          s.z += l[b].q.z * k
+          s.w += l[b].q.w * k
+        }
+        return s.normalize()
+      })
+    const lean = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.1),
+      id = new THREE.Quaternion(),
+      out = loc.map((l) => {
+        const Q = [],
+          P = []
+        for (const b of order) {
+          let q = l[b].q.clone()
+          const k = gain(B[b])
+          if (k !== 1) {
+            const d = mean[b].clone().invert().multiply(q)
+            if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w)
+            const an = 2 * Math.acos(Math.min(1, d.w)),
+              s = Math.sqrt(1 - d.w * d.w)
+            if (s > 1e-4) d.setFromAxisAngle(new THREE.Vector3(d.x / s, d.y / s, d.z / s), an * k)
+            q = mean[b].clone().multiply(d)
+          }
+          const a = par[b]
+          if (a < 0) {
+            Q[b] = lean.clone().multiply(q)
+            P[b] = l[b].p.clone()
+          } else {
+            Q[b] = Q[a].clone().multiply(q)
+            P[b] = l[b].p.clone().applyQuaternion(Q[a]).add(P[a])
+          }
+        }
+        return { Q, P }
+      })
+    void id
+    const lift = Math.min(...fr.map((f) => low(f.p))) - Math.min(...out.map((f) => low(f.P))),
+      row = this.an.height
+    let sp = []
+    out.forEach(({ Q, P }, f) => {
+      for (let b = 0; b < nb; b++) {
+        const m = new THREE.Matrix4().compose(P[b].clone().setY(P[b].y + lift), Q[b], one).multiply(inv[b]).elements,
+          o = (row + f) * wd + b * 12
+        for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) H[o + r * 4 + k] = to(m[r + k * 4])
+      }
+    })
+    out.forEach(({ P }, f) => {
+      const N = out[(f + 1) % out.length].P
+      for (const i of foot)
+        if (/Toe/.test(B[i]) && P[i].y + lift - bind[i].elements[13] < 0.03) sp.push(-(N[i].z - P[i].z) * c.fps)
+    })
+    sp.sort((a, b) => a - b)
+    const v = sp[sp.length >> 1]
+    this.clip.m.run = { row, frames: c.frames, fps: c.fps, dur: c.dur, speed: v > 2.4 && v < 5 ? v : 3.4 }
+  }
+  // ---- who
+  look(c, near) {
+    // pick a person that is not already close by, then clothes and height
+    const r = this.rnd,
+      child = !!this.wear?.on && !c.seatd && (c.child || r() < (this.P.kidp ?? 0.06)),
+      H = this.few.length && r() < 0.008 ? this.few : child && this.kids.length ? this.kids : this.main
+    let best = null,
+      bd = -1
+    for (let k = 0; k < 14; k++) {
+      const a = H[(r() * H.length) | 0]
+      if (this.S.snow && /m01|f12/.test(a.name)) continue
+      if (this.S.snow && !this.wear?.on && BARE.test(a.name) && r() < 0.92) continue
+      if (
+        !this.S.snow &&
+        this.wear?.on &&
+        r() < (this.key() ? (JACKET.test(a.name) ? 0.6 : 0) : WARMC[a.name] || (JACKET.test(a.name) ? 0.7 : 0))
+      )
+        continue
+      let d = 1e9
+      for (const o of near)
+        if (
+          o !== c &&
+          o.av &&
+          (o.av === a || (o.av.f === a.f && (a.jk ??= JACKET.test(a.name)) && (o.av.jk ??= JACKET.test(o.av.name))))
+        )
+          d = Math.min(d, Math.hypot(o.x - c.x, o.z - c.z) * (o.av === a ? 1 : 12) + (o.av === a ? 0 : 3))
+      if (d > bd) {
+        bd = d
+        best = a
+      }
+      if (d > 90) break
+    }
+    const a = (best ||= H[0])
+    c.av = a
+    c.renew = false
+    const L = LUM[a.name] || [0, 0]
+    const young = KID.test(a.name)
+    c.kid = young || (child && !this.kids.length && !/mb[47]|m05|m03|m1[1-4]|md1|fb3/.test(a.name))
+    c.old =
+      c.kid || !(DARKH.test(a.name) || /mb[47]/.test(a.name)) || a.name === 'm02' || (r() > 0.2 && a.name !== 'm03')
+        ? 0
+        : 1 + ((r() * 3) | 0)
+    c.s = young ? 0.66 + r() * 0.18 : c.kid ? 0.62 + r() * 0.16 : (a.f ? 0.93 : 0.95) + r() * 0.12
+    c.w = c.s * (0.95 + r() * 0.12)
+    c.m ||= new Float32Array(16)
+    c.e_ ||= [
+      new Float32Array(4),
+      new Float32Array(4),
+      new Float32Array(3),
+      new Float32Array(3),
+      new Float32Array(4),
+      new Float32Array(4)
+    ]
+    c.e_[1][1] = a.i
+    c.D = { m: c.m, e: c.e_, c }
+    c.l = 2
+    c.nr = near
+    this.clothe(c)
+    c.nr = null
+    return c
+  }
+  // colours, sleeves, coats: again when the season changes
+  clothe(c) {
+    const r = this.rnd,
+      a = c.av,
+      L = LUM[a.name] || [0, 0],
+      snow = !!this.S.snow,
+      tint = (l, set, keep) => {
+        if (!l || r() < keep) return [-1, 0, 0]
+        const q = set[(r() * set.length) | 0],
+          y = q[0] * 0.2126 + q[1] * 0.7152 + q[2] * 0.0722,
+          t = clamp(y, l * 0.4, snow ? l * 3.4 + 0.012 : l * 8 + 0.05),
+          s = (t / Math.max(y, 0.002) / l) * (0.85 + r() * 0.3)
+        return [q[0] * s, q[1] * s, q[2] * s]
+      }
+    c.sn = this.key()
+    const bare = BARE.test(a.name) ? 1 : 0
+    this.wear?.on
+      ? this.wear.dress(c, this.key(), c.clip === 'sit' || c.clip === 'table' || c.e_[1][3] === 1)
+      : (c.fl = a.f ? 32 : 0)
+    let fl = (c.fl || 0) + bare
+    const O = snow ? null : other(c, () => outfit(r, a, L, this.key()))
+    c.e_[2].set(O ? O.top : tint(L[0], TOPW, 0.4))
+    c.e_[3].set(O ? O.low : tint(L[1], LEGW, 0))
+    if (!snow) {
+      const w = this.key() ? 0.45 : 1
+      if (SHORT.test(a.name) && r() < (w < 1 ? 0.33 : 0.8)) fl += 8
+      if (SHORTS.test(a.name) && r() < (w < 1 ? 0.1 : a.f ? 0.28 : 0.4)) {
+        fl += 16
+        if (O.pat & 16 && r() < 0.5) O.pat -= 16
+      }
+      if (/f11|f15/.test(a.name) && w === 1) fl += 16384
+      if (fl & 4) fl += 8192
+    }
+    c.e_[1][2] = fl
+    const old = c.old,
+      set = old ? GREY : (SKIN[a.name] || 1) < 0.4 ? [HAIR_[10], HAIR_[15]] : HAIR_,
+      h = set[(r() * set.length) | 0],
+      b =
+        a.f || c.kid || /m05|m12|md1/.test(a.name) ? 0 : ((q) => (q < 0.42 ? 0 : q < 0.66 ? 1 : q < 0.84 ? 2 : 3))(r())
+    c.e_[4].set([...h, ((r() * 64) | 0) * 4 + (old || 0) + (SKIN[a.name] || 0.99) * 0.5])
+    c.e_[5].set([0, 0, (c.pt = O ? O.pat : 0), b + r() * 0.98])
+    c.hy = c.hx = 0
+    c.sm = (r() * 6) | 0
+    c.t2 ||= new Float32Array(4)
+    c.gt = r() * 3
+  }
+  frame(c, clip, ph, idle, w) {
+    const e = c.e_[0],
+      f = (ph - Math.floor(ph)) * clip.frames,
+      i = Math.min(clip.frames - 1, f | 0)
+    e[0] = clip.row + i
+    e[1] = clip.row + ((i + 1) % clip.frames)
+    e[2] = f - i
+    e[3] = w || 0
+    if (w) c.e_[1][0] = idle.row + (((this.S.time * idle.fps + (c.ph0 || 0) * 40) | 0) % idle.frames)
+  }
+  put(c, x, y, z, a) {
+    if (c.mx) return c.mx(c, c.m)
+    const s = c.s,
+      w = c.w,
+      m = c.m,
+      ca = Math.cos(a + Math.PI),
+      sa = Math.sin(a + Math.PI)
+    m[0] = ca * w
+    m[1] = m[9] = 0
+    m[2] = -sa * w
+    m[5] = s
+    m[8] = sa * w
+    m[10] = ca * w
+    m[12] = x
+    m[13] = y
+    m[14] = z
+    m[15] = 1
+  } // the avatars look along +Z
+  // the figure leans: forward and to its right (tangents)
+  tip(c, f, r) {
+    const m = c.m,
+      s = Math.sin(c.fa ?? c.a),
+      k = Math.cos(c.fa ?? c.a),
+      t = Math.tan(r)
+    m[4] = (-s * f + k * t) * c.s
+    m[6] = (-k * f - s * t) * c.s
+  }
+  // ---- people who stay where they are: at stops, on benches, talking on the squares, on the phone beside the street
+  async places(step) {
+    const M = this.W.meta,
+      W = this.W,
+      r = seeded(20260),
+      L = (this.still = []),
+      low = QUAL.low,
+      add = (x, z, a, clip, o = {}) => {
+        if (clip === 'talk') clip = r() < 0.7 ? 'chat' : 'idle2'
+        if ((clip === 'idle' || clip === 'idle2' || clip === 'wait') && r() < 0.55)
+          clip = ['pocket', 'fold', 'hip', 'pocket', 'wait'][(r() * 5) | 0]
+        if (!o.in && W.inside(x, z, W.ground(x, z) + 0.5)) return
+        const y = W.ground(x, z)
+        if (y < W.water(x, z) + 0.3) return
+        const c = { x, z, y: y + (o.dy || 0), a, clip, ph0: r(), still: true, ...o }
+        L.push(c)
+        return c
+      },
+      loc = ([x, z, a], u, v) => [x + Math.cos(a) * u + Math.sin(a) * v, z - Math.sin(a) * u + Math.cos(a) * v],
+      waitC = () => ['wait', 'idle2', 'text', 'wait', 'wait', 'call'][(r() * 6) | 0]
+    const clear = (x, z) => {
+      for (const q of this.roadsAt(x, z)) if (q) return false
+      return true
+    }
+    for (const [S, n] of [
+      [M.tstops, 5],
+      [M.stops, 2.6]
+    ])
+      for (const s of S) {
+        const k = Math.floor(r() * r() * n * 1.6 + (n > 3 ? 1.5 : 0))
+        let u = -2.6 + r()
+        for (let i = 0; i < k; i++) {
+          let v = 0.35 + r() * 1.1,
+            [x, z] = loc(s, u, v)
+          for (let t = 0; t < 6 && this.roadsAt(x, z, -0.1).some(Boolean); t++) {
+            v -= 0.45
+            ;[x, z] = loc(s, u, v)
+          }
+          if (!this.roadsAt(x, z, -0.1).some(Boolean))
+            add(x, z, s[2] + Math.PI + (r() - 0.5) * 1.1, waitC(), { grp: s })
+          u += 0.75 + r() * 1.1
+        }
+        await step()
+      }
+    for (const b of M.bench) {
+      if (r() > 0.32) continue
+      const two = r() < 0.35,
+        u = (r() - 0.5) * 0.7
+      for (const k of two ? [-0.42, 0.42] : [u]) {
+        const [x, z] = loc(b, k, 0.02)
+        add(x, z, b[2], 'sit', { in: true, dy: 0.02, bench: true })
+      }
+    }
+    const talk = (x, z, n) => {
+      const a0 = r() * TAU,
+        d = n > 2 ? 0.62 : 0.5
+      for (let i = 0; i < n; i++) {
+        const a = a0 + (i / n) * TAU,
+          X = x + Math.sin(a) * d,
+          Z = z + Math.cos(a) * d
+        add(X, Z, a + (r() - 0.5) * 0.3, r() < 0.55 ? 'chat' : r() < 0.6 ? 'wait' : 'idle2')
+      }
+    }
+    for (const [name, x, z] of M.sights) {
+      const k = /Keskustori|Laukontori|Rautatieasema/.test(name)
+        ? 11
+        : /Kauppahalli|Finlayson|Metso|Ratinan|Arena|Vapriikki|Hämeensilta/.test(name)
+          ? 5
+          : 1
+      for (let i = 0, t = 0; i < k && t < k * 6; t++) {
+        const a = r() * TAU,
+          d = 6 + r() * (k > 9 ? 52 : 30),
+          X = x + Math.cos(a) * d,
+          Z = z + Math.sin(a) * d
+        if (W.inside(X, Z) || !clear(X, Z) || W.ground(X, Z) - W.height(X, Z) > 1.5) continue
+        i++
+        if (r() < 0.62) talk(X, Z, r() < 0.7 ? 2 : 3)
+        else add(X, Z, r() * TAU, r() < 0.5 ? 'text' : r() < 0.4 ? 'call' : 'wait')
+      }
+      await step()
+    }
+    const E = this.P.net.e
+    for (let i = 0; i < (low ? 150 : 420); i++) {
+      const e = E[(r() * E.length) | 0]
+      if (e.L < 6 || (e.q.w || 2) < 2) continue
+      this.P.net.at(e, r() * e.L, this.o)
+      const o = this.o,
+        d = Math.min(2.4, e.q.w * 0.5) + 0.2,
+        X = o.x - o.dz * d,
+        Z = o.z + o.dx * d
+      if (W.inside(X, Z) || !clear(X, Z)) continue
+      const c =
+        r() < 0.25
+          ? talk(X, Z, 2)
+          : add(X, Z, Math.atan2(-o.dz, o.dx) + (r() - 0.5), r() < 0.55 ? 'text' : r() < 0.4 ? 'call' : 'wait')
+      void c
+      if (!(i & 31)) await step()
+    }
+    const HE = E.filter((e) => this.hot(e) && e.L > 5 && (e.q.w || 2) >= 2)
+    for (let i = 0; i < (low ? 50 : 170) && HE.length; i++) {
+      const e = HE[(r() * HE.length) | 0]
+      this.P.net.at(e, r() * e.L, this.o)
+      const o = this.o,
+        d = (r() - 0.5) * Math.min(4, e.q.w || 2),
+        X = o.x - o.dz * d,
+        Z = o.z + o.dx * d,
+        n0 = L.length
+      if (W.inside(X, Z) || !clear(X, Z)) continue
+      if (r() < 0.55) talk(X, Z, r() < 0.6 ? 2 : 3)
+      else add(X, Z, r() * TAU, r() < 0.4 ? 'text' : r() < 0.4 ? 'call' : 'wait')
+      for (let k = n0; k < L.length; k++) L[k].day = 1
+      if (!(i & 31)) await step()
+    }
+    for (const p of folk(W)) add(...p) // bus canopies and market (places.js)
+    for (const c of L) c.y = this.W.ground(c.x, c.z, c.y) + (c.dy || 0)
+    {
+      const G = new Map(),
+        k = (x, z) => Math.floor(x / 2) + ',' + Math.floor(z / 2)
+      for (const c of L) {
+        const q = k(c.x, c.z)
+        G.has(q) ? G.get(q).push(c) : G.set(q, [c])
+      }
+      for (const c of L)
+        for (const u of [-2, 0, 2])
+          for (const v of [-2, 0, 2])
+            for (const q of G.get(k(c.x + u, c.z + v)) || [])
+              if (q !== c && Math.hypot(q.x - c.x, q.z - c.z) < 1.6) (c.mate ||= []).push(q)
+      for (const c of L)
+        if (!c.dup) for (const q of c.mate || []) if (!q.dup && Math.hypot(q.x - c.x, q.z - c.z) < 0.42) q.dup = true
+      let n = 0
+      for (const c of L)
+        if (!c.dup) {
+          if (c.mate) c.mate = c.mate.filter((q) => !q.dup)
+          L[n++] = c
+        }
+      L.length = n
+    } // who stands together looks at each other
+  }
+  // guests on the chairs of the terraces, once props3d.js has put them there
+  terraces(l) {
+    const r = seeded(4711),
+      W = this.W,
+      S = this.still
+    let n = 0
+    for (const c of S)
+      if (c.clip !== 'sit' || c.bench || !l.some((t) => Math.abs(t[9] - c.x) < 1.05 && Math.abs(t[11] - c.z) < 1.05))
+        S[n++] = c
+    S.length = n
+    /* places.js seats the same tables */ for (const t of l) {
+      const x = t[9],
+        y = t[10],
+        z = t[11],
+        a = Math.atan2(t[6], t[0]),
+        two = r() < 0.4
+      let m = null
+      for (const s of [1, -1]) {
+        const u = r()
+        if (!(two || u < 0.16)) continue
+        const X = x + Math.sin(a) * 0.55 * s,
+          Z = z + Math.cos(a) * 0.55 * s
+        const c = {
+          x: X,
+          z: Z,
+          y: y + SEAT,
+          a: a + (s > 0 ? 0 : Math.PI) + (r() - 0.5) * 0.12,
+          clip: two ? 'table' : r() < 0.5 ? 'table' : 'sit',
+          ph0: r(),
+          still: true,
+          bench: true,
+          terr: true
+        }
+        S.push(c)
+        if (m) {
+          c.mate = [m]
+          m.mate = [c]
+        }
+        m = c
+      }
+    }
+    void W
+  }
+  key() {
+    return this.S.snow ? 1 : this.S.weather === 2 ? 2 : 0
+  } // what the clothes depend on
+  busy(p) {
+    return (
+      !this.S.snow && this.S.hour >= 9.5 && this.S.hour < 19.5 && p.x > -330 && p.x < 620 && p.z > -110 && p.z < 480
+    )
+  }
+  hot(e) {
+    return (e.hot ??= ((x, z) =>
+      (x > -640 && x < 500 && Math.abs(z - 35.6 + 0.151 * (x - 239.5)) < 24) ||
+      Math.hypot(x + 96, z - 60) < 75 ||
+      Math.hypot(x + 91, z - 412) < 60
+        ? 1
+        : 0)(...e.p[e.p.length >> 1]))
+  } // Hämeenkatu, Keskustori, Laukontori
+  roadsAt(x, z, m = 0) {
+    // is this spot on a carriageway or on the tracks
+    if (!this.rg) {
+      this.rg = new Map()
+      const put = (l, w) => {
+        for (const q of l) {
+          const p = q.p
+          for (let i = 0; i + 3 < p.length; i += 2) {
+            const s = [p[i], p[i + 1], p[i + 2], p[i + 3], w(q), q.w ? q : null],
+              x0 = Math.min(s[0], s[2]) - 8,
+              x1 = Math.max(s[0], s[2]) + 8,
+              z0 = Math.min(s[1], s[3]) - 8,
+              z1 = Math.max(s[1], s[3]) + 8
+            for (let u = Math.floor(x0 / 40); u <= Math.floor(x1 / 40); u++)
+              for (let v = Math.floor(z0 / 40); v <= Math.floor(z1 / 40); v++) {
+                const k = u + ',' + v
+                this.rg.has(k) ? this.rg.get(k).push(s) : this.rg.set(k, [s])
+              }
+          }
+        }
+      }
+      put(this.W.meta.roads, (q) => q.w / 2 + 0.8)
+      put(this.W.meta.tram, () => 2.3)
+    }
+    return (this.rg.get(Math.floor(x / 40) + ',' + Math.floor(z / 40)) || []).map(([a, b, c, d, w]) => {
+      const dx = c - a,
+        dz = d - b,
+        t = clamp(((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1), 0, 1)
+      return Math.hypot(x - a - dx * t, z - b - dz * t) < w + m
+    })
+  }
+  // where a path crosses a street: [from, to, the street runs east-west, it has lights]
+  over(e) {
+    if (e.xr) return e.xr
+    const out = (e.xr = []),
+      N = this.P.net,
+      o = this.o2
+    let cur = null
+    if (!this.rg) this.roadsAt(0, 0)
+    for (let d = 0; d <= e.L; d += 0.5) {
+      N.at(e, d, o)
+      let h = null
+      for (const [a, b, c, f, , q] of this.rg.get(Math.floor(o.x / 40) + ',' + Math.floor(o.z / 40)) || []) {
+        if (!q || q.t || q.w < 5.5) continue
+        const X = c - a,
+          Z = f - b,
+          l = Math.hypot(X, Z) || 1,
+          t = ((o.x - a) * X + (o.z - b) * Z) / l
+        if (
+          t < -1 ||
+          t > l + 1 ||
+          Math.abs((o.x - a) * Z - (o.z - b) * X) / l > q.w / 2 + 0.1 ||
+          Math.abs(o.dx * Z - o.dz * X) / l < 0.6
+        )
+          continue
+        h = [d, d, Math.abs(X) > Math.abs(Z), false]
+        break
+      }
+      if (h) {
+        if (cur) cur[1] = d
+        else out.push((cur = h))
+      } else cur = null
+    }
+    for (const x of out) {
+      N.at(e, x[0], o)
+      x[3] =
+        this.W.meta.signals.some((s) => Math.abs(s[0] - o.x) < 13 && Math.abs(s[1] - o.z) < 13) ||
+        !!this.W.sigs?.(o.x, o.z)
+    }
+    return out
+  }
+  // does somebody at c.d have to stop before a street with lights: red, or green for too short a time
+  red(c, far) {
+    const f = this.S.time % 28,
+      x1 = c.e.L - c.d < far && c.nx ? this.over(c.nx)[0] : null
+    for (const [x, g] of [...this.over(c.e).map((x) => [x, x[0] - c.d]), ...(x1 ? [[x1, x1[0] + c.e.L - c.d]] : [])])
+      if (x[3] && g > 0.1 && g < far) {
+        const go = x[2] === f >= 14,
+          left = 14 - (f % 14)
+        if (!go || left < Math.min(9, (x[1] - x[0]) / (c.ride ? 3 : 1.4))) return true
+      }
+    return false
+  }
+  // others on the way: oncoming people pass on the right, slower ones are overtaken, nobody walks through anybody
+  meet(c) {
+    const sa = Math.sin(c.a),
+      ca = Math.cos(c.a)
+    let slow = 1,
+      go = 0
+    for (const l of [this.live, this.act])
+      for (const q of l) {
+        const dx = q.x - c.x
+        if (dx > 3.4 || dx < -3.4) continue
+        const dz = q.z - c.z
+        if (dz > 3.4 || dz < -3.4 || q === c || q.cr || q.bench || Math.abs(q.y - c.y) > 1.5) continue
+        const f = -(dx * sa + dz * ca),
+          s = dx * ca - dz * sa,
+          d = Math.hypot(dx, dz)
+        if (d < 0.46 && d > 0.01) {
+          c.x -= (dx / d) * (0.46 - d) * 0.35
+          c.z -= (dz / d) * (0.46 - d) * 0.35
+        }
+        if (f < 0.1 || Math.abs(s) > 0.66 || (c.lead || c) === (q.lead || q)) continue
+        const u = l === this.live ? q.v * q.mv * Math.cos(q.a - c.a) : 0
+        if (u > c.v * 0.92) {
+          if (f < 0.8) slow = Math.min(slow, 0.7)
+          continue
+        }
+        const w = u < -0.2 || s < 0 ? s + 0.72 : s - 0.72
+        if (Math.abs(w) > Math.abs(go)) go = w
+        if (f < 0.95) slow = Math.min(slow, u < -0.2 ? 0.55 : 0.3)
+      }
+    c.go = go
+    c.slow = slow
+  }
+  // two or three who belong together: the others walk beside the first and do what he does
+  join(q, c, n) {
+    q.lead = c
+    ;(c.pals ||= []).push(q)
+    q.e = c.e
+    q.nx = c.nx
+    q.d = c.d
+    q.x = c.x
+    q.z = c.z
+    q.y = c.y
+    q.a = c.a
+    this.dress(q)
+    q.lead = c
+    q.ph = (c.ph + 0.18 + this.rnd() * 0.64) % 1
+    q.beside = (c.side > 0 ? -1 : 1) * 0.64 * n
+    q.v = c.v
+    q.x -= this.o.dz * q.beside
+    q.z += this.o.dx * q.beside
+  }
+  // how somebody goes who pushes, reads or is old
+  gait(c) {
+    const K = this.clip[c.av.g],
+      b = c.w4?.[1][0] | 0,
+      k = b & (1 << 19) ? K.pram : b & 32768 ? K.look : c.old > 1 ? K.stroll : null
+    if (!k || c.lead || c.ride) return
+    c.k = k
+    c.v = k.speed * c.s * (0.9 + this.rnd() * 0.1)
+  }
+  swap() {
+    const P = this.P
+    P.m.visible = false
+    this.me = this.look({ x: 0, z: 0 }, [])
+    const a = this.av.find((q) => q && q.name === ME) || this.have.find((q) => !q.f) || this.have[0]
+    Object.assign(this.me, { av: a, s: 1, w: 1, ph: 0, mv: 0 })
+    this.me.e_[1][1] = a.i
+    this.clothe(this.me)
+    if (!this.S.snow) {
+      this.me.e_[2].set([-1, 0, 0])
+      this.me.e_[3].set([-1, 0, 0])
+      this.me.e_[1][2] &= 2048
+      this.me.e_[4].set([...HAIR_[8], 21.99 * 4])
+      this.me.e_[5].set([0, 0, 16, 1.35])
+    }
+    this.live = []
+    this.act = []
+    for (let i = QUAL.low ? 40 : 150; i--;) P.p.push({ x: 1e6, y: 0, z: 0, a: 0, e: null, ph: 0, v: 1.2, s: 1, off: 0 })
+    for (const c of P.p) {
+      c.ph = this.rnd()
+      c.ph0 = this.rnd()
+      if (c.e) this.dress(c)
+    }
+    P.v3 = this
+    this.on = true
+  }
+  dress(c) {
+    this.look(c, this.live)
+    const r = this.rnd(),
+      K = this.clip[c.av.g],
+      q = r < 0.42 ? 'walk2' : r < 0.72 ? 'walk' : r < 0.86 ? 'stroll' : 'fast'
+    c.k = K[q]
+    c.v = c.k.speed * c.s * (0.96 + this.rnd() * 0.1)
+    c.side = (this.rnd() < 0.93 ? 1 : -1) * (0.2 + this.rnd() * 0.7)
+    c.sh = 0
+    c.mv = 1
+    c.nx = null
+    c.go = 0
+    c.slow = 1
+    c.lead = null
+    this.gait(c)
+  }
+  spawn(c, p, first) {
+    const P = this.P,
+      r = this.rnd
+    c.e = null
+    for (let k = 0; k < 10; k++) {
+      const u = Math.floor(p.x / 80 + (r() + r() - 1) * 2.1),
+        v = Math.floor(p.z / 80 + (r() + r() - 1) * 2.1),
+        l = P.gr.get(u + ',' + v)
+      if (!l) continue
+      let e = l[(r() * l.length) | 0]
+      const e2 = l[(r() * l.length) | 0]
+      if (e2.L * (e2.q.w || 2) * (1 + 2 * this.hot(e2)) > e.L * (e.q.w || 2) * (1 + 2 * this.hot(e))) e = e2 // long, wide pavements get more people
+      const d = r() * e.L,
+        o = P.net.at(e, d, this.o),
+        D = Math.hypot(o.x - p.x, o.z - p.z)
+      if (D > SEE - 6 || D < (first ? 6 : 26) || this.W.inside(o.x, o.z)) continue
+      if (!first && D < 120 && this.cars.view.has(o.x, p.y, o.z, 3)) continue
+      c.e = e
+      c.d = d
+      c.x = o.x
+      c.z = o.z
+      c.a = Math.atan2(-o.dx, -o.dz)
+      c.y = P.net.y(this.W, e, d)
+      this.dress(c)
+      const w = c.side * Math.min(1.7, (e.q.w || 2) * 0.36)
+      c.x -= o.dz * w
+      c.z += o.dx * w
+      const old = c.pals
+      c.pals = null
+      if (old)
+        for (const q of old)
+          if (q.lead === c) {
+            q.lead = null
+            q.e = null
+          }
+      if (r() < 0.3 && (e.q.w || 2) >= 2.4 && !c.kid && c.k !== this.clip[c.av.g].look) {
+        let n = r() < 0.2 ? 2 : 1,
+          m = 1
+        for (const q of P.p) {
+          if (n && q !== c && !q.e && !q.lead && (q.av !== undefined) | first) {
+            P.net.at(e, d, o)
+            this.join(q, c, m)
+            m = -m * 0.98
+            n--
+          }
+          if (!n) break
+        }
+      }
+      return
+    }
+  }
+  walk(dt, p) {
+    const P = this.P,
+      N = P.net,
+      W = this.W,
+      o = this.o,
+      hr = HOURS[Math.floor(this.S.hour) % 24] * (this.S.snow ? 0.8 : 1) * (P.many?.(p) ?? 1),
+      n = Math.min(P.p.length, Math.round((P.n * (this.busy(p) ? 1.85 : 1) - (QUAL.low ? 5 : 16)) * hr)),
+      live = this.live,
+      T = this.cars.T,
+      so = W.solid?.n ? W.solid : null,
+      cars = (this.nc ||= [])
+    live.length = 0
+    cars.length = 0
+    for (const c of T.cars) if (c.e && Math.abs(c.x - p.x) < 72 && Math.abs(c.z - p.z) < 72) cars.push(c)
+    if (this.S.mode === 'drive') {
+      const m = (this.mc ||= {})
+      m.x = p.x
+      m.y = p.y
+      m.z = p.z
+      m.a = this.S.car.a
+      m.v = this.S.v
+      cars.push(m)
+    }
+    T.ride?.near(cars, p)
+    if (this.lp && Math.hypot(p.x - this.lp.x, p.z - this.lp.z) > 60)
+      this.first = this.ride && (this.ride.first = false)
+    this.lp = { x: p.x, z: p.z } // after a jump across the city people are there at once
+    for (let i = 0; i < P.p.length; i++) {
+      const c = P.p[i],
+        D = Math.hypot(c.x - p.x, c.z - p.z)
+      if (!c.e || D > SEE + 10 || !c.av) {
+        if (i >= n) {
+          c.e = null
+          continue
+        }
+        this.spawn(c, p, !this.first)
+        if (!c.e) continue
+      } else if (i >= n && D > 90) {
+        c.e = null
+        continue
+      }
+      if (c.renew && D > 35 && !this.cars.view.has(c.x, c.y + 1, c.z, 2.5)) {
+        c.renew = false
+        if (!c.lead && !c.pals?.some((q) => q.lead === c)) this.dress(c)
+      }
+      c.D0 = D
+      live.push(c)
+      if (c.cr) continue
+      let near = 1
+      const L = c.lead
+      if (L && (L.e == null || !L.pals?.includes(c) || L.cr)) c.lead = null
+      if (D < 60 && (i + this.tick) % 3 === 0) this.meet(c)
+      if (D < 60) {
+        if (c.go) c.sh = clamp(c.sh + clamp(c.go * 2, -1, 1) * dt * 1.1, -1.5, 1.5)
+        near = c.slow
+      }
+      if (c.lead ? c.lead.halt : D < 120 && (c.halt = this.red(c, 0.6 + c.ph0 * 1.5))) near = 0
+      const sa = Math.sin(c.a),
+        ca = Math.cos(c.a)
+      let run = 1
+      if (D < 2.6 && (this.S.mode === 'walk' || this.S.mode === 'cycle')) {
+        const f = (p.x - c.x) * -sa + (p.z - c.z) * -ca,
+          r = (p.x - c.x) * ca - (p.z - c.z) * sa
+        if (f > 0 && Math.abs(r) < 0.75) {
+          c.sh = clamp(c.sh - (r < 0 ? -1 : 1) * dt * 1.3, -1.5, 1.5)
+          if (D < 0.75) near = 0
+        }
+        if (D < 0.5 && D > 0.01) {
+          c.x += ((c.x - p.x) / D) * dt
+          c.z += ((c.z - p.z) / D) * dt
+        }
+      } // steps aside for the player
+      if (D < 62)
+        for (const q of cars) {
+          const px = c.x - (q.mx ?? q.x),
+            pz = c.z - (q.mz ?? q.z)
+          if (Math.abs(px) > 26 || Math.abs(pz) > 26 || Math.abs(q.y - c.y) > 3) continue
+          const s = Math.sin(q.a),
+            k = Math.cos(q.a),
+            f = -(px * s + pz * k),
+            l = px * k - pz * s,
+            L = l - (sa * k - ca * s) * 1.3
+          if (Math.abs(q.v) > 0.6 && f > 0 && f < 5 + q.v * 2.2) {
+            if (Math.abs(l) < 1.35) run = 1.7
+            else if (Math.abs(L) < 1.5 || L > 0 !== l > 0) near = 0
+          }
+          if (so && !(c.ghost > 0) && Math.abs(f) < 4 && Math.abs(l) < 2)
+            so.box(
+              c,
+              0.22,
+              c.y,
+              q.mx ?? q.x,
+              q.mz ?? q.z,
+              q.a,
+              (q.kt?.W || 1.8) / 2 - 0.05,
+              (q.kt?.L || 4.4) / 2 - 0.05,
+              q.y - 0.3,
+              1.8
+            )
+        } // waits for a car, hurries when already in front of it
+      if (c.lead) c.sh += (c.lead.sh - c.sh) * Math.min(1, dt * 1.6)
+      c.sh *= 1 - Math.min(1, dt * 0.25)
+      c.mv += (near - c.mv) * Math.min(1, dt * 6)
+      if (c.mv < 0.02) c.mv = 0
+      const v = c.v * c.mv * run
+      if (c.lead) {
+        const l = c.lead
+        c.e = l.e
+        c.nx = l.nx
+        c.d = l.d - v * dt
+        c.v = l.v
+        c.side = l.side
+      }
+      if (!c.nx) c.nx = N.next(c.e, this.rnd) || N.out.get(c.e.b)?.[0] || null
+      if (!(c.lag > 1.4)) c.d += v * dt
+      else if ((c.late = (c.late || 0) + dt) > 4) {
+        c.late = 0
+        c.ghost = 2.5
+      }
+      if (c.d >= c.e.L) {
+        if (!c.nx) {
+          c.e = null
+          continue
+        }
+        c.d -= c.e.L
+        c.e = c.nx
+        c.nx = null
+      }
+      const at = (d) => {
+        let e = c.e
+        if (d > e.L && c.nx) {
+          d -= e.L
+          e = c.nx
+        }
+        N.at(e, Math.min(d, e.L), o)
+        const w = c.side * Math.min(1.7, (e.q.w || 2) * 0.36) + c.sh + (c.lead ? c.beside : 0)
+        o.X = o.x - o.dz * w
+        o.Z = o.z + o.dx * w
+      }
+      at(c.d)
+      const al = (o.X - c.x) * -Math.sin(c.a) + (o.Z - c.z) * -Math.cos(c.a)
+      c.lag = Math.hypot(o.X - c.x, o.Z - c.z)
+      if (Math.hypot(o.X - c.x, o.Z - c.z) > 6) {
+        c.x = o.X
+        c.z = o.Z
+        c.a = Math.atan2(-o.dx, -o.dz)
+      }
+      at(c.d + 1.5)
+      if (so && D < 70 && (c.look = (c.look ?? this.rnd() * 0.25) - dt) < 0) {
+        c.look = 0.25
+        c.dodge = so.side(o.X, o.Z, 0.3, c.y, -o.dz, o.dx, c.dodge)
+      }
+      if (c.dodge) c.sh = clamp(c.sh + c.dodge * dt * 1.3, -1.6, 1.6)
+      const ta = Math.atan2(-(o.X - c.x), -(o.Z - c.z)),
+        da = wrap(ta - c.a)
+      c.a += clamp(da * 3.2, -2.6, 2.6) * dt * (c.mv > 0.1 ? 1 : 0)
+      const s = v * clamp(1 + al * 0.35, 0.72, 1.18) * (Math.abs(da) > 1.4 ? 0.55 : 1),
+        x0 = c.x,
+        z0 = c.z
+      c.x -= Math.sin(c.a) * s * dt
+      c.z -= Math.cos(c.a) * s * dt
+      if (D < 45) {
+        if (c.ghost > 0) c.ghost -= dt
+        else if (so) so.hit(c, 0.22, c.y)
+        W.collide(c, 0.28, c.y)
+      }
+      if (D < 90 && (c.ck = (c.ck ?? this.rnd()) - dt) < 0) {
+        c.ck = 0.7
+        if (W.inside(c.x, c.z, c.y + 0.6)) c.side *= -0.6
+      } // the path runs along a wall: keep to its other half
+      const moved = Math.hypot(c.x - x0, c.z - z0)
+      c.ph += moved / (c.k.speed * c.k.dur * c.s)
+      c.ph -= Math.floor(c.ph)
+      let h = W.ground(c.x, c.z, c.y)
+      if ((h < c.y - 0.7 || h > c.y + 0.9) && D < 70) {
+        if (c.ghost > 0 && (D > 25 || !this.cars.view.has(c.x, c.y + 1, c.z, 1.5))) {
+          c.x = o.x
+          c.z = o.z
+          c.sh = 0
+          c.side *= 0.3
+          h = c.y = P.net.y(W, c.e, Math.min(c.d, c.e.L))
+        } else {
+          c.x = x0
+          c.z = z0
+          h = W.ground(x0, z0, c.y)
+        }
+      }
+      /* not over the edge of a quay */ c.y += (h - c.y) * (Math.abs(h - c.y) > 1.5 ? 1 : Math.min(1, dt * 10))
+    }
+    this.tick++
+    ;(this.ride ||= new Riders(this)).step(dt, p, live, hr)
+    this.first = true
+  }
+  // the dark line under a shoe: where the foot bones are in this frame of the movement
+  soles(c, k) {
+    const B = (this.fb ||= ['Bip01_L_Foot', 'Bip01_R_Foot'].map((n) => this.an.bones.indexOf(n))),
+      H = this.half,
+      m = c.m,
+      f = c.av.f
+    for (let s = 0; s < 2; s++) {
+      const o = (c.e_[0][0] * this.an.width + B[s] * 3) * 4,
+        e = (r, q) => hf(H[o + r * 4 + q]),
+        x = (s ? -1 : 1) * 0.118,
+        z = f ? 0.012 : 0.055,
+        X = e(0, 0) * x + e(0, 2) * z + e(0, 3),
+        Y = e(1, 0) * x + e(1, 2) * z + e(1, 3),
+        Z = e(2, 0) * x + e(2, 2) * z + e(2, 3),
+        a = 1 - Math.max(0, Y) / 0.09
+      if (!(a > 0.05)) continue
+      let fx = m[0] * e(0, 2) + m[8] * e(2, 2),
+        fz = m[2] * e(0, 2) + m[10] * e(2, 2)
+      const l = Math.hypot(fx, fz) || 1
+      fx /= l
+      fz /= l
+      const q = FT[s].m
+      q[0] = fz
+      q[1] = 0
+      q[2] = -fx
+      q[5] = 1
+      q[8] = fx
+      q[9] = 0
+      q[10] = fz
+      q[12] = m[0] * X + m[8] * Z + m[12]
+      q[13] = m[13] - 0.012
+      q[14] = m[2] * X + m[10] * Z + m[14]
+      q[15] = 1
+      this.cars.mark(q, 2, 0, 0.088, 0.19, 0.85 * a * k)
+    }
+  }
+  // Use the existing soft contact decals in the plane of the facade.
+  // Only darken the wall under the solved pose, fading as a limb lifts.
+  wallShade(c, wall) {
+    const { nx, nz, tx, tz } = wall,
+      m = c.m,
+      pose = this.parkour.contacts
+    const q = (this.shadeMatrix ??= new Float32Array(16))
+    q[0] = tx
+    q[2] = tz
+    q[4] = nx
+    q[6] = nz
+    q[9] = -1
+    q[15] = 1
+    const stamp = (p, width, height, range, opacity) => {
+      const x = m[12] + m[0] * p.x + m[8] * p.z - wall.x
+      const z = m[14] + m[2] * p.x + m[10] * p.z - wall.z
+      const y = m[13] + p.y,
+        along = x * tx + z * tz,
+        gap = x * nx + z * nz
+      if (gap < -0.02 || gap >= range) return
+      const w = Math.min(width, wall.t + along, wall.length - wall.t - along)
+      const h = Math.min(height, wall.top - y, y - wall.base)
+      if (w < 0.02 || h < 0.02) return
+      q[12] = wall.x + along * tx
+      q[13] = y - 0.02
+      q[14] = wall.z + along * tz
+      this.cars.mark(q, 2, 0, w, h, opacity * (1 - gap / range))
+    }
+    stamp(pose.chest, 0.52, 0.64, 0.82, 0.36)
+    stamp(pose.hips, 0.42, 0.51, 0.78, 0.29)
+    for (const p of pose.palms) stamp(p, 0.15, 0.16, 0.29, 0.47)
+    for (const p of pose.toes) stamp(p, 0.14, 0.16, 0.24, 0.54)
+  }
+  // ---- once per frame, after the camera is placed
+  draw(dt) {
+    if (!this.on) return
+    const C = this.camera.position,
+      V = this.cars.view,
+      S = this.S,
+      see = (c, x, y, z, a) => {
+        const move = c === this.me && S.mode === 'walk' && S.parkour
+        const airborne = move && move.kind !== 'land' && move.kind !== 'roll'
+        if (!airborne) y += this.W.lift?.(x, z) || 0
+        const d = Math.hypot(x - C.x, y + 1 - C.y, z - C.z)
+        if (d > SEE + 60) return
+        const h = 1.1
+        c.l = d < LOD[0] * (c.l > 0 ? 1 : h) ? 0 : d < LOD[1] * (c.l > 1 ? 1 : h) ? 1 : 2
+        const vis = V.has(x, y + 0.9, z, 1.1)
+        if (!vis && (d > 60 || !V.has(x, y + 0.9, z, 1.6 + SUN.cot * 2.6))) return
+        this.put(c, x, y, z, a)
+        if (c.cr) figure(c, this)
+        else if (c.ride) this.tip(c, 0, c.roll)
+        else if (c === this.me) this.tip(c, c.fw || 0, c.roll || 0)
+        c.dd_ = d
+        if (vis) c.av.P[c.l].vis.push(c.D)
+        if (!vis || c.l < 2) c.av.P[2].shd.push(c.D) /* shadows are always cast by the light shape */
+        if (vis && d < 60 && this.cars.on && !c.bench && !airborne) {
+          this.cars.mark(c.m, 2, 0, 0.4 / c.w, 0.4 / c.w, 0.55 * Math.min(1, (60 - d) / 20))
+          if (d < 26 && !c.cr && !c.ride) this.soles(c, Math.min(1, (26 - d) / 8))
+        }
+      }
+    for (const c of this.live) {
+      gaze(c, dt, S.time, S.p, c.D0 || 99, this.rnd)
+      this.frame(c, c.k, c.ph, this.clip[c.av.g].idle, c.mv < 0.98 ? 1 - c.mv : 0)
+      see(c, c.x, c.y, c.z, c.a)
+    }
+    if ((this.st = (this.st || 0) - dt) < 0) {
+      this.st = 0.6
+      const ti = !this.seats && window.G?.props3d?.items?.terrace
+      if (ti && this.on) {
+        this.seats = true
+        this.terraces(ti)
+      }
+      const hr = HOURS[Math.floor(S.hour) % 24],
+        cap = QUAL.low ? 30 : 150,
+        r2 = (QUAL.low ? 80 : 150) ** 2,
+        a = []
+      let nw = 6 /* so many new ones a picture, the others in the next */
+      for (const c of this.still) {
+        const d = (c.x - C.x) ** 2 + (c.z - C.z) ** 2
+        if (
+          d > r2 ||
+          (c.terr && (S.snow || S.weather === 2 || S.hour < 10 || S.hour > 22.5)) ||
+          (c.day && (S.snow || S.hour < 9.5 || S.hour > 19.5)) ||
+          c.ph0 > hr * (c.bench && (S.snow || S.weather === 2) ? 0.1 : 1.02)
+        )
+          continue
+        if (c.dup) continue
+        if (
+          !c.av &&
+          c.x &&
+          c.clip !== 'sit' &&
+          c.clip !== 'table' &&
+          a.some((q) => Math.abs(q.x - c.x) < 0.42 && Math.abs(q.z - c.z) < 0.42 && Math.abs(q.y - c.y) < 1.5)
+        ) {
+          c.dup = true
+          continue
+        }
+        /* somebody stands there already */ if (!c.av || (c.renew && d > 1200 && !V.has(c.x, c.y + 1, c.z, 2.5))) {
+          if (nw-- <= 0) {
+            this.st = 0
+            if (c.av) {
+              a.push(c)
+              c.dd = d
+            }
+            continue
+          }
+          this.look(c, [...this.act, ...a, ...this.live])
+        }
+        a.push(c)
+        c.dd = d
+      }
+      if (a.length > cap) {
+        a.sort((x, y) => x.dd - y.dd)
+        a.length = cap
+      }
+      this.act = a
+    }
+    for (const c of this.act) {
+      gaze(c, dt, S.time, S.p, Math.hypot(c.x - S.p.x, c.z - S.p.z), this.rnd)
+      const k = this.clip[c.av.g][c.clip] || this.clip[c.av.g].idle
+      this.frame(c, k, S.time / k.dur + c.ph0 * 7)
+      see(c, c.x, c.y, c.z, c.a)
+    }
+    const mount = S.mount
+    if (this.me.e_[1][3] < 0) this.me.e_[1][3] = 0
+    if (mount?.fit && !S.cam) this.me.e_[1][3] = -1
+    if (S.roof && S.cam) {
+      const c = this.me,
+        r = S.roof
+      this.frame(c, this.clip[c.av.g].idle, 0)
+      if (c.av.name === ME) this.parkour?.(r, S.p, S.time, dt, c.e_[0], c.e_[1], c)
+      c.fa = r.a
+      c.fw = c.roll = 0
+      see(c, S.p.x, S.p.y, S.p.z, r.a)
+    }
+    if (
+      mount &&
+      (mount.land ||
+        mount.kind === 'row' ||
+        ((mount.kind === 'sail' || mount.kind === 'motor') && !mount.enclosed && S.cam)) &&
+      (S.cam || Math.cos(S.yaw - mount.a) > 0.2)
+    ) {
+      const c = this.me,
+        row = mount.kind === 'row',
+        k = this.clip[c.av.g]
+      if (!k.wheel) (this.gp ||= gripClips(this, this.cars.r, this.cars.jobs)).catch(() => {})
+      this.frame(
+        c,
+        row || mount.kind === 'motor' || mount.kind === 'sail'
+          ? k.wheel || k.sit
+          : mount.kind === 'scooter'
+            ? S.cam
+              ? k.scoot
+              : k.scoot1 || k.scoot
+            : k[mount.ref?.k] || k.bike,
+        mount.phase
+      )
+      c.fa = mount.a + (row && S.cam ? Math.PI : 0) // from the seat one looks ahead and pushes the oars
+      c.fw = row ? mount.lean || 0 : -mount.pitch
+      c.roll = -mount.roll
+      if (mount.riderMatrix && c.av.name === ME && this.parkour?.(mount, S.p, S.time, dt, c.e_[0], c.e_[1], c)) {
+        see(c, S.p.x, S.p.y, S.p.z, c.fa)
+        c.m.set(mount.riderMatrix)
+      } else {
+        const hb = mount.sit ? mount.sit[0] : mount.kind === 'motor' ? 0.98 : 0
+        see(
+          c,
+          S.p.x + Math.sin(mount.a) * hb,
+          S.p.y + (row ? 0.19 : mount.sit ? mount.sit[1] : hb ? 0.42 : 0),
+          S.p.z + Math.cos(mount.a) * hb,
+          c.fa
+        )
+      }
+    }
+    if ((S.mode === 'walk' || S.mode === 'boat') && S.cam === 1 && S.play) {
+      // the player
+      const c = this.me,
+        K = this.clip.m,
+        v = (c.va = (c.va || 0) + (S.speed - (c.va || 0)) * Math.min(1, dt * 14)),
+        g = [
+          [0, null],
+          [1.31, K.walk2],
+          [2.0, K.fast],
+          [3.1, K.jog],
+          [5, K.run || K.jog]
+        ]
+      let i = 1
+      while (i < 4 && v > g[i][0]) i++
+      const A = g[i - 1][1] || K.walk2,
+        B = g[i][1],
+        t = clamp((v - g[i - 1][0]) / (g[i][0] - g[i - 1][0]), 0, 1),
+        st = i === 1 ? A.speed * A.dur : A.speed * A.dur * (1 - t) + B.speed * B.dur * t
+      const move = S.mode === 'walk' ? S.parkour : null
+      // At sprint speeds lengthen the stride instead of playing the jog at twice its cadence.
+      c.sprint = S.mode === 'walk' ? clamp((v - 3.35) / 1.15, 0, 1) : 0
+      c.stride = st + (Math.max(2.8, 1.6 + 0.32 * S.speed) - st) * c.sprint
+      if (move?.kind === 'jump') c.lead = move.side
+      if (move?.kind === 'land' && c.lastAction !== move.kind) c.ph = c.lead === 1 ? 0.32 : 0.82
+      c.lastAction = move?.kind
+      const travelled = Math.hypot(S.p.x - (c.lastX ?? S.p.x), S.p.z - (c.lastZ ?? S.p.z))
+      c.lastX = S.p.x
+      c.lastZ = S.p.z
+      c.ph += (S.on ? Math.min(travelled, 1.1 * S.speed * dt) : 0.25 * v * dt) / c.stride
+      // The sound clock strikes the right foot at zero. Ease into phase so a running
+      // takeoff carries the actual leading leg without splicing across the stride.
+      if (!move && c.sprint && S.on) {
+        const error = wrap((S.ph || 0) + TAU * (0.32 - c.ph)) / TAU
+        c.ph += clamp(error, -dt * 0.55, dt * 0.55) * c.sprint
+      }
+      c.ph -= Math.floor(c.ph)
+      c.mv = (c.mv || 0) + clamp(clamp(v / 0.6, 0, 1) - (c.mv || 0), -dt * 3.2, dt * 6)
+      if (i === 1) this.frame(c, A, c.ph, K.wait, c.mv < 0.99 ? 1 - c.mv : 0)
+      else {
+        this.frame(c, A, c.ph, B, 0)
+        c.e_[0][3] = t
+        c.e_[1][0] = B.row + Math.min(B.frames - 1, (c.ph * B.frames) | 0)
+      }
+      const to = move?.yaw ?? S.face ?? S.yaw
+      c.fa ??= to
+      const top = move ? 18 : 13 - Math.min(5, v),
+        turn = wrap(to - c.fa)
+      const d = clamp(turn * 9, -top, top) * (S.speed > 0.05 ? 1 : 0.4)
+      c.fa = wrap(c.fa + (move ? clamp(turn * (1 - Math.exp(-34 * dt)), -top * dt, top * dt) : d * Math.min(dt, 0.05)))
+      const ac = clamp((S.speed - (c.v0 ?? S.speed)) / Math.max(dt, 0.004), -9, 9),
+        k = 1 - Math.exp(-9 * dt)
+      c.v0 = S.speed
+      c.fw = (c.fw || 0) + (clamp(ac * 0.022, -0.09, 0.13) + v * 0.008 - (c.fw || 0)) * k
+      c.roll = (c.roll || 0) + (clamp(-d * v * 0.014, -0.16, 0.16) - (c.roll || 0)) * k
+      if (c.av.name === ME && this.parkour?.(move, S.p, S.time, dt, c.e_[0], c.e_[1], c) && move) c.fw = c.roll = 0
+      see(c, S.p.x, S.p.y, S.p.z, c.fa)
+      if (move?.wall?.edge && move.grip && c.av.name === ME && this.parkour && this.cars.on)
+        this.wallShade(c, move.wall)
+    }
+    const X = this.wear?.on && this.wear,
+      sn = this.key()
+    for (const a of this.have)
+      for (let l = 0; l < 3; l++) {
+        const p = a.P[l]
+        if (X)
+          for (const v of [p.vis, p.shd])
+            for (const d of v) {
+              const c = d.c
+              if (!c) continue
+              if (c.sn !== sn || (c.e_[1][3] === 1 && !c.tram)) {
+                c.tram = c.e_[1][3] === 1
+                this.clothe(c)
+                if (c.k && c !== this.me) this.gait(c)
+              }
+              X.add(c, l, v === p.vis)
+            }
+        p.flush()
+      }
+    X && X.flush()
+    this.ride?.draw()
+  }
+}

@@ -1,0 +1,53 @@
+# Meanwhile in Tampere
+
+The city of Tampere, Finland, in the browser: walk, drive, sail, ride the tram, climb the roofs. Built with three.js from
+open map data, laser scans and photographs, mostly by AI agents.
+
+![Keskustori and the centre](docs/pictures/centre.jpg)
+
+**You can add to the map.** Pick a place you know, describe a detail in one small file, and send a pull request with a
+picture from before and after. No game code is needed, and an AI agent can do the work: point it at [AGENTS.md](AGENTS.md).
+
+## Play it on your computer
+
+Node 20.19 or newer, and Chrome or Edge on a laptop or PC with a real graphics chip.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open <http://localhost:5199>. The repository is large (about 0.8 GB), because the whole city is in it.
+
+## Add a detail
+
+```bash
+npm run detail -- new my-bench --at 61.4973,23.7821   # makes community/my-bench/detail.json
+npm run detail -- pictures my-bench                   # checks it in the game, takes before.jpg and after.jpg
+npm run detail -- pr my-bench                         # prints the text of the pull request
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rules, [docs/DETAIL_FORMAT.md](docs/DETAIL_FORMAT.md) every field, and
+[community/example-picnic-table](community/example-picnic-table) is a complete example.
+
+## Find your way
+
+| | |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Start here if you are an AI agent |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | What is welcome, rules for pull requests |
+| [docs/DETAIL_FORMAT.md](docs/DETAIL_FORMAT.md) | The file that describes a detail |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the game is put together |
+| [docs/HOSTING.md](docs/HOSTING.md) | Put your own copy on the web |
+| [docs/MAINTAINING.md](docs/MAINTAINING.md) | For those who review and release |
+| [LICENSES.md](LICENSES.md) | Code, data and pictures have different licences |
+
+## Known gaps
+
+- The first visit downloads about 170 MB.
+- Some footpaths under bridges have steps of 3 to 4 m, and one end of the Santalahdensilta footbridge hangs in the air.
+- Garden things stand inside a few houses, and woods outside the centre are thinner than the real ones.
+- Tram stops are announced as text only: recordings with a free licence are welcome.
+- The world files are included, but not the programs and the 57 GB of survey data they were made from.
+
+This is a hobby project. It is not connected to the City of Tampere or to any company, team or brand that can be seen in it.

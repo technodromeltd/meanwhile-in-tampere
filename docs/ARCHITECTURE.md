@@ -1,0 +1,60 @@
+# How the game is put together
+
+Plain JavaScript modules, three.js (WebGL 2) and Vite. No framework and no server: the built game is a folder of files.
+Almost every module begins with a comment that says what it is for. Read that first.
+
+## The world
+
+Metres. `x` grows to the east, `z` to the south, `y` is the height above the sea. 0, 0 is 61.4985 N, 23.7625 E.
+
+- **The centre** is one block of data in `public/data`: ground, houses, walls, trees and the nets of streets and paths.
+  `src/world.js` loads it and answers all questions about it: `W.ground(x, z, y)`, `W.house`, `W.water`, `W.street`,
+  `W.collide`. `W.patchIn` adds walls and decks and returns a function that takes them away.
+- **The area round it** comes in tiles of 256 m from `public/outer/t`. `src/outer/index.js` loads and removes them round the
+  player. Files named `*.work.js` run in workers.
+- **The horizon** is `src/far3d.js` and `src/outer/far.js`.
+- **Details from contributors** are `src/community`: `index.js` builds what is near and removes what is far, `format.js` has
+  the format and limits, `edit.js` the `?edit` panel and `credits.js` the credits. A detail that fails is left out, and the
+  game goes on. This is the only way from `community/` into the game.
+
+## One picture
+
+`src/main.js` holds the state `S` (place, direction, mode) and the function `frame`. In every frame it moves the player, then
+the systems below, then draws. `src/post.js` finishes the picture, `src/pace.js` makes it less sharp when the computer is slow,
+and `src/gpuq.js` spreads the building of models over many frames.
+
+| Subject | Modules |
+| --- | --- |
+| Walking, climbing | `main`, `parkour*`, `handholds`, `solids` |
+| Driving, crashes | `transport`, `chassis`, `driving`, `road`, `motion`, `assist`, `crash`, `wreck*`, `riding` |
+| Traffic, people | `actors`, `trafficrules`, `outer/drive`, `outer/flow`, `crowd*`, `people3d`, `vehicles3d` |
+| Trams, trains, buses, boats | `tram*`, `cabin*`, `trains`, `buses`, `boatride`, `lakeferry` |
+| Houses | `facades3d`, `housetable`, `houseparts`, `roofs`, `icons3d`, `landmarks`, `outer/houses` |
+| Ground, plants, water | `materials`, `grain`, `marks`, `kerbs`, `trees3d`, `flora`, `water`, `river3d`, `lakes` |
+| Sky, light, seasons | `sky`, `eye`, `lamps`, `nightlight`, `frost`, `riverwinter` |
+| Places to visit | `hall*`, `church*`, `arena*`, `hockey*`, `park*`, `coaster`, `hype`, `fair*`, `zoo`, `theatre` |
+| Controls, screens | `gamepad`, `touch`, `photomode`, `outer/map`, `credits`, `quality` |
+
+## Addresses for testing
+
+Join them with `&` after `?`:
+
+| | |
+| --- | --- |
+| `auto` | starts without the start page |
+| `x=…&z=…&yaw=…&pitch=…` | where, and which way (radians, to the left) |
+| `h=14` | time of day |
+| `w=0` | weather, 0 is clear |
+| `winter` | snow |
+| `fixed` | weather and time stay |
+| `q=low`, `q=high` | quality |
+| `edit` | the panel for contributors |
+
+The game is ready when `window.G` exists and `#go` is shown. `G` holds all systems, for the console and for tests.
+
+## Files that programs wrote
+
+`.prettierignore` lists the modules that are data. They, and nearly everything in `public/`, came from programs that read
+OpenStreetMap, laser scans, registers and photographs. Those programs and their 57 GB of input are not in this repository, so
+comments that name `tools/acquire/…` or `tools/build_world.py` point at files you do not have. The results can be used and
+corrected, but not made again from here.

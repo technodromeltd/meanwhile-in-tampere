@@ -1,0 +1,391 @@
+[
+ {
+  "file": "data/ao.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "building outlines drawn and blurred"
+ },
+ {
+  "file": "data/ao.png",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "used to leave out buildings that are no longer there"
+ },
+ {
+  "file": "data/ao.png",
+  "title": "Tampereen maanpeiteaineisto 2025, building areas and 3D building parts",
+  "author": "© Tampere 2025; background data: © Maanmittauslaitos, maastotietokanta 2025; © Väylävirasto, Digiroad 2025",
+  "licence": "CC BY 4.0 (service level)",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.paikkatietohakemisto.fi/geonetwork/srv/fin/catalog.search#/metadata/47c5c754-1821-409c-b75a-02504102d104",
+  "licence_note": "Licence taken from the record of the city data service (47c5c754-1821-409c-b75a-02504102d104). The record covers open and restricted data and does not name single layers, so the licence of this layer is not confirmed.",
+  "changes": "used only to decide which mapped buildings are gone or level with the ground"
+ },
+ {
+  "file": "data/far.bin",
+  "title": "Copernicus DEM GLO-30",
+  "author": "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved",
+  "licence": "Copernicus DEM licence (GLO-30, free of charge)",
+  "licence_url": "https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf",
+  "source_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+  "changes": "smoothed, thinned and moved to the grid of the distant landscape"
+ },
+ {
+  "file": "data/far.bin",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "ground heights used to join the edge"
+ },
+ {
+  "file": "data/far.bin",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "water outlines used at the edge"
+ },
+ {
+  "file": "data/meta.json",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "street names, lamps, benches, stops, signals and paths selected and moved to the game grid"
+ },
+ {
+  "file": "data/meta.json",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "heights of bridges, decks and buildings"
+ },
+ {
+  "file": "data/meta.json",
+  "title": "Tampereen rakennukset (building register points)",
+  "author": "City of Tampere (Tampereen kaupunki)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://data.tampere.fi/data/fi/dataset/tampereen-rakennukset",
+  "changes": "year and wall material used to place balconies"
+ },
+ {
+  "file": "data/misc.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "woods, stone, gravel and sand areas drawn as a mask"
+ },
+ {
+  "file": "data/s0_0.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s0_1.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s0_2.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s0_3.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s1_0.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s1_1.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s1_2.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s1_3.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s2_0.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s2_1.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s2_2.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s2_3.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s3_0.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s3_1.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s3_2.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s3_3.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s4_0.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s4_1.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s4_2.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/s4_3.png",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "ground areas, streets and paths drawn as a surface map"
+ },
+ {
+  "file": "data/terrain.bin",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "ground points triangulated, smoothed and moved to the 4 m game grid; lake and river beds lowered"
+ },
+ {
+  "file": "data/terrain.bin",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "outlines of water, streets and rail used to shape the ground"
+ },
+ {
+  "file": "data/trees.bin",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "single trees found in the laser points"
+ },
+ {
+  "file": "data/trees.bin",
+  "title": "Tampereen infrapunailmakuva 2011",
+  "author": "City of Tampere (Tampereen kaupunki)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://data.tampere.fi/data/fi/dataset/tampereen-infrapunailmakuva-2011",
+  "changes": "used only to tell conifers from broadleaved trees"
+ },
+ {
+  "file": "data/trees.bin",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "mapped trees, woods and building outlines used as a frame"
+ },
+ {
+  "file": "data/water_i.bin",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "water outlines turned into surfaces"
+ },
+ {
+  "file": "data/water_v.bin",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "water outlines turned into surfaces"
+ },
+ {
+  "file": "data/water_v.bin",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "water levels measured from the laser points"
+ },
+ {
+  "file": "data/world.bin",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "buildings, streets, rail, bridges and water turned into 3D shapes"
+ },
+ {
+  "file": "data/world.bin",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "roof shapes, wall heights, bridge decks and ground measured from the laser points"
+ },
+ {
+  "file": "data/world.bin",
+  "title": "Tampereen rakennukset (building register points)",
+  "author": "City of Tampere (Tampereen kaupunki)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://data.tampere.fi/data/fi/dataset/tampereen-rakennukset",
+  "changes": "joined to the OpenStreetMap outlines: year and wall material only; ids and addresses removed"
+ },
+ {
+  "file": "data/world.bin",
+  "title": "Tampereen maanpeiteaineisto 2025, building areas and 3D building parts",
+  "author": "© Tampere 2025; background data: © Maanmittauslaitos, maastotietokanta 2025; © Väylävirasto, Digiroad 2025",
+  "licence": "CC BY 4.0 (service level)",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://www.paikkatietohakemisto.fi/geonetwork/srv/fin/catalog.search#/metadata/47c5c754-1821-409c-b75a-02504102d104",
+  "licence_note": "Licence taken from the record of the city data service (47c5c754-1821-409c-b75a-02504102d104). The record covers open and restricted data and does not name single layers, so the licence of this layer is not confirmed.",
+  "changes": "used only to decide which mapped buildings are gone or level with the ground"
+ },
+ {
+  "file": "data/world.bin",
+  "title": "Copernicus DEM GLO-30",
+  "author": "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved",
+  "licence": "Copernicus DEM licence (GLO-30, free of charge)",
+  "licence_url": "https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf",
+  "source_url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+  "changes": "height of the few buildings that have no other height"
+ }
+]

@@ -1,0 +1,2099 @@
+[
+ {
+  "file": "people/f01.glb",
+  "title": "Microsoft Rocketbox avatar Female_Adult_01",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/f04.glb",
+  "title": "Microsoft Rocketbox avatar Female_Adult_04",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/f05.glb",
+  "title": "Microsoft Rocketbox avatar Female_Adult_05",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/f06.glb",
+  "title": "Microsoft Rocketbox avatar Female_Adult_06",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/f07.glb",
+  "title": "Microsoft Rocketbox avatar Female_Adult_07",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/f09.glb",
+  "title": "Microsoft Rocketbox avatar Female_Adult_09",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/f11.glb",
+  "title": "Microsoft Rocketbox avatar Female_Adult_11",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/f14.glb",
+  "title": "Microsoft Rocketbox avatar Female_Adult_14",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/f15.glb",
+  "title": "Microsoft Rocketbox avatar Female_Adult_15",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/fb2.glb",
+  "title": "Microsoft Rocketbox avatar Business_Female_02",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/m02.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_02",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/m03.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_03",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/m05.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_05",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/m07.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_07",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/m08.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_08",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/m12.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_12",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/m18.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_18",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/m20.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_20",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/mb4.glb",
+  "title": "Microsoft Rocketbox avatar Business_Male_04",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "scaled to metres, simplified to three LODs, textures packed into one atlas and converted to webp, roughness map derived from the specular map"
+ },
+ {
+  "file": "people/anim.bin",
+  "title": "Microsoft Rocketbox animations",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "made to loop in place, resampled, stored as bone matrices and as glTF clips"
+ },
+ {
+  "file": "people/anim.json",
+  "title": "Microsoft Rocketbox animations",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "made to loop in place, resampled, stored as bone matrices and as glTF clips"
+ },
+ {
+  "file": "people/clips_f.glb",
+  "title": "Microsoft Rocketbox animations",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "made to loop in place, resampled, stored as bone matrices and as glTF clips"
+ },
+ {
+  "file": "people/clips_m.glb",
+  "title": "Microsoft Rocketbox animations",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "made to loop in place, resampled, stored as bone matrices and as glTF clips"
+ },
+ {
+  "file": "vehicles/hatch.glb",
+  "title": "Ace '11 - Low Poly model",
+  "author": "Daniel Zhabotinsky",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/sedan.glb",
+  "title": "Kiri '10 - Low poly model",
+  "author": "Daniel Zhabotinsky",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/7fd6e15785fa4aa9bfd6e31eb7c97ba6",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/wagon.glb",
+  "title": "Generic USA/EU Station wagon",
+  "author": "Anserkon",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/c14f271c9d414b8e8d25e7cec3bb44f5",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/van.glb",
+  "title": "2014 Fiat Ducato",
+  "author": "razor24",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/8a651ad182414bb0a8b6c6d8d5bd7c01",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/suv.glb",
+  "title": "Urban '10 - Low poly model",
+  "author": "Daniel Zhabotinsky",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/estate_sport.glb",
+  "title": "Sigil '07 - Low poly model",
+  "author": "Daniel Zhabotinsky",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/22abe5284d4c4b55920b8462eb24a8c1",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/hatch_old.glb",
+  "title": "Milano '95 - Low poly model",
+  "author": "Daniel Zhabotinsky",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/122a22d210234596ad23623588d0d166",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/estate_old.glb",
+  "title": "Audi A4 B5.5 Avant",
+  "author": "Tomaso",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/2f6aea1435bd4ad093146c019c8e0fb6",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/truck.glb",
+  "title": "LCT 3000 '07- Low poly model",
+  "author": "Daniel Zhabotinsky",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/3be03b6a43aa41898c9ca806b8787052",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/suv_mid.glb",
+  "title": "2015 Hyundai Tucson",
+  "author": "razor24",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/7674a3bd168a451daf73fc0a33d39589",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/suv_large.glb",
+  "title": "2015 Audi Q7",
+  "author": "razor24",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/65917c52e0b24f1289126128600ed7aa",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/crossover.glb",
+  "title": "2017 Mini Countryman",
+  "author": "razor24",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/8d5fd459a54d4a529c2be4c7ac444b01",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/suv_compact.glb",
+  "title": "2011 Dacia (Renault) Duster",
+  "author": "razor24",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/30bc2e09de66426bb67be72c95fa2476",
+  "changes": "badges and plate text removed, hidden faces removed, scaled to metres, materials rebuilt, ambient occlusion baked, three LODs"
+ },
+ {
+  "file": "vehicles/tram.glb",
+  "title": "Articulated tram",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled from scratch; proportions checked against freely licensed photographs, none of which is included"
+ },
+ {
+  "file": "vehicles/bus.glb",
+  "title": "City bus",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled from scratch"
+ },
+ {
+  "file": "props/bike_city.glb",
+  "title": "Vintage Bicycle",
+  "author": "VladNeko",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/1795f6e907634afda88fdaf45f67b279",
+  "changes": "scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/bike_basket.glb",
+  "title": "Bike Ardis Verona 28\"",
+  "author": "oksana_grym",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/99d6dce2e49e4ba185ac108ab044524d",
+  "changes": "scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/bike_old.glb",
+  "title": "Old Bicycle",
+  "author": "Tidominer",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/17ab00cb733443a2b552a2b620a68087",
+  "changes": "scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/escooter.glb",
+  "title": "Tier scooter",
+  "author": "Niilo Poutanen",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/9479a6d3f1474971afde26b33fe96c55",
+  "changes": "operator name, code and web address removed, scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/terrace_set.glb",
+  "title": "outdoor table chair set 01",
+  "author": "James Ray Cock (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+  "changes": "simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/bench_modern.glb",
+  "title": "modular street seating",
+  "author": "Stuart Attenborrow (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/modular_street_seating",
+  "changes": "simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/bench_classic.glb",
+  "title": "Fancy Bench",
+  "author": "SomeKevin",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/82cadef8dfb24c0784eefff7be71610c",
+  "changes": "scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/bench_park.glb",
+  "title": "Park Bench",
+  "author": "RBG_illustrations",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/2ee2bc87756d4bf0932d83ab860ddb8f",
+  "changes": "scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/bin_steel.glb",
+  "title": "City Trash Can",
+  "author": "_Tempus_",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/f336a10e46084212ab33de0ff811bd78",
+  "changes": "scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/bin_concrete.glb",
+  "title": "Concrete trash bin",
+  "author": "matousekfoto",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/8166f60247344c47b9354b6b3730e38d",
+  "changes": "re-baked from the scan, scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/planter_hex.glb",
+  "title": "Dual Brutal outdoor concrete hexagon flower pot",
+  "author": "matousekfoto",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/200bbe2356674613bbbcb9d7f06be69f",
+  "changes": "re-baked from the scan, scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/planter_low.glb",
+  "title": "Brutal outdoor concrete hexagon flower pot",
+  "author": "matousekfoto",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/e408169d3d3944f0a2e4488b3be25570",
+  "changes": "re-baked from the scan, scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/planter_box.glb",
+  "title": "planter box 01",
+  "author": "James Ray Cock (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/planter_box_01",
+  "changes": "simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/planter_box_b.glb",
+  "title": "planter box 02",
+  "author": "James Ray Cock (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/planter_box_02",
+  "changes": "simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/potted_plant.glb",
+  "title": "potted plant 01",
+  "author": "Rico Cilliers (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/potted_plant_01",
+  "changes": "simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/crate_market.glb",
+  "title": "plastic crate 02",
+  "author": "Fabi_G (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/plastic_crate_02",
+  "changes": "simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/picnic_table.glb",
+  "title": "wooden picnic table",
+  "author": "Ulan Cabanilla (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/wooden_picnic_table",
+  "changes": "simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/a_board.glb",
+  "title": "standing chalkboard 01",
+  "author": "ParzivalCG (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/standing_chalkboard_01",
+  "changes": "simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/lamp_heritage.glb",
+  "title": "street lamp 01",
+  "author": "Josh Dean (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/street_lamp_01",
+  "changes": "simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/umbrella_cafe.glb",
+  "title": "Prop Restaurant Umbrella",
+  "author": "yorre.detavernier",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/a6b585d582234ecab447bccfbe522277",
+  "changes": "scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/boat_row_white.glb",
+  "title": "Rowing Boat",
+  "author": "J.J.West",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/748e9f5262a24a489d10af0d87e0e9f7",
+  "changes": "scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/boat_row_wood.glb",
+  "title": "Wooden Boat Remake",
+  "author": "Ethian74",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/a6b2312774ee4caca96519b44c3143d1",
+  "changes": "scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/boat_cabin.glb",
+  "title": "Low poly boat",
+  "author": "SDC PERFORMANCE™️",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://sketchfab.com/3d-models/1e71ba6166ed49fdbaa508c1e593a386",
+  "changes": "scaled to metres, simplified to three LODs, textures packed and converted to webp"
+ },
+ {
+  "file": "props/street_kit.glb",
+  "title": "Street furniture kit",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "modelled from scratch; shapes checked against freely licensed street photographs, none of which is included"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finnish road sign plates",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "geometry"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign A25",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_A25.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign B1",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_B1.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign B5",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_B5.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign B6",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_B6.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign C1",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C1.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign C17",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C17.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign C2",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C2.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign C32-30",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C32-30.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign C32-40",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C32-40.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign C37",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C37.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign C38",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_C38.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign D2",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_D2.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign D3.1",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_D3.1.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign D4",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_D4.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign D5",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_D5.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign D6",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_D6.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign E1",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E1-1.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign E2",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E2.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign E24",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E24.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign E26",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E26.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign E6",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E6.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign E7",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E7.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "props/signs.glb",
+  "title": "Finland road sign E8",
+  "author": "Republic of Finland",
+  "licence": "Public domain (Finnish government work)",
+  "licence_url": "https://commons.wikimedia.org/wiki/Template:PD-FinlandGov",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Finland_road_sign_E8.svg",
+  "changes": "rasterised and resized"
+ },
+ {
+  "file": "trees/imp_linden_A_autumn.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_A_autumn.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_A_n.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_A_n.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_A_summer.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_A_summer.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_A_winter.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_A_winter.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_A_wn.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_A_wn.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_B_autumn.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_B_autumn.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_B_n.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_B_n.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_B_summer.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_B_summer.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_B_winter.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_B_winter.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_B_wn.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_linden_B_wn.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/linden.glb",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/linden.glb",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/linden_leaves_autumn.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/linden_leaves_autumn.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/linden_leaves_winter.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/linden_leaves_winter.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/linden_leaves_winter_n.webp",
+  "title": "Leaf Set 004",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet004",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/linden_leaves_winter_n.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_autumn.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_autumn.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_autumn.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_n.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_n.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_n.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_summer.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_summer.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_summer.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_winter.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_winter.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_winter.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_wn.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_wn.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_A_wn.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_autumn.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_autumn.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_autumn.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_n.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_n.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_n.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_summer.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_summer.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_summer.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_winter.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_winter.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_winter.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_wn.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_wn.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_maple_B_wn.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple.glb",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple.glb",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple.glb",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple_leaves_autumn.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple_leaves_autumn.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple_leaves_autumn.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple_leaves_winter.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple_leaves_winter.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple_leaves_winter.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple_leaves_winter_n.webp",
+  "title": "Leaf Set 010",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet010",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple_leaves_winter_n.webp",
+  "title": "Leaf Set 027",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet027",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/maple_leaves_winter_n.webp",
+  "title": "tree bark 03",
+  "author": "Rob Tuytel (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/tree_bark_03",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch.glb",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch.glb",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch.glb",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch.glb",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_autumn.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_autumn.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_autumn.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_autumn.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_winter.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_winter.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_winter.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_winter.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_winter_n.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_winter_n.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_winter_n.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/birch_leaves_winter_n.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_autumn.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_autumn.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_autumn.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_autumn.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_n.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_n.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_n.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_n.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_summer.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_summer.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_summer.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_summer.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_winter.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_winter.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_winter.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_winter.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_wn.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_wn.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_wn.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_A_wn.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_autumn.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_autumn.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_autumn.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_autumn.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_n.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_n.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_n.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_n.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_summer.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_summer.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_summer.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_summer.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_winter.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_winter.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_winter.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_winter.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_wn.webp",
+  "title": "Leaf Set 005",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet005",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_wn.webp",
+  "title": "Leaf Set 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_wn.webp",
+  "title": "Leaf Set 007",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet007",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_birch_B_wn.webp",
+  "title": "Birch trunk with bark in Norrkila",
+  "author": "W.carter",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Birch_trunk_with_bark_in_Norrkila.jpg",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_pine_A_all.webp",
+  "title": "pine bark",
+  "author": "Dimitrios Savva (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/pine_bark",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_pine_A_n.webp",
+  "title": "pine bark",
+  "author": "Dimitrios Savva (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/pine_bark",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_pine_B_all.webp",
+  "title": "pine bark",
+  "author": "Dimitrios Savva (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/pine_bark",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_pine_B_n.webp",
+  "title": "pine bark",
+  "author": "Dimitrios Savva (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/pine_bark",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/pine.glb",
+  "title": "pine bark",
+  "author": "Dimitrios Savva (Poly Haven)",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/pine_bark",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_spruce_A_all.webp",
+  "title": "Bark 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_spruce_A_n.webp",
+  "title": "Bark 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_spruce_B_all.webp",
+  "title": "Bark 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/imp_spruce_B_n.webp",
+  "title": "Bark 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/spruce.glb",
+  "title": "Bark 014",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark014",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/shrub.glb",
+  "title": "Leaf Set 024",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet024",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/shrub.glb",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/hedge.glb",
+  "title": "Leaf Set 024",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet024",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/hedge.glb",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/hedge_leaves_autumn.webp",
+  "title": "Leaf Set 024",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet024",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/hedge_leaves_autumn.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/hedge_leaves_winter.webp",
+  "title": "Leaf Set 024",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet024",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/hedge_leaves_winter.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/hedge_leaves_winter_n.webp",
+  "title": "Leaf Set 024",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/LeafSet024",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "trees/hedge_leaves_winter_n.webp",
+  "title": "Bark 001",
+  "author": "ambientCG",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://ambientcg.com/a/Bark001",
+  "changes": "single leaves cut out and arranged into rendered twig cards, or bark cropped and resized; tree geometry, needles and distance images made for this project"
+ },
+ {
+  "file": "models.json",
+  "title": "List of models, sizes and levels of detail",
+  "author": "made for this project",
+  "licence": "Own work, made for this project",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "written for this project; it describes the models credited in this file"
+ }
+]
