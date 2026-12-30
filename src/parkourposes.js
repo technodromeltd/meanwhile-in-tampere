@@ -118,14 +118,14 @@ export function parkourPoses(bones, nodes, texture, row) {
     const a = parent[i]
     p[i].copy(offset[i]).applyQuaternion(q[a]).add(p[a])
   }
-  function torso(y, pitch, bank, twist, look, x = 0, z = 0, lift = 0, gaze = 0) {
+  function torso(y, pitch, bank, twist, look, x = 0, z = 0, lift = 0, gaze = 0, headBank = bank * 0.42) {
     p[root].set(x, y, z)
     q[root].setFromEuler(e.set(pitch * 0.43, -twist * 0.3, bank * 0.75, 'ZYX'))
     for (const i of [hips, back, waist, chest, neck, head]) {
       place(i)
       if (i === waist) q[i].setFromEuler(e.set(pitch * 0.77, twist * 0.42, bank, 'ZYX'))
       else if (i === chest) q[i].setFromEuler(e.set(pitch, twist, bank, 'ZYX'))
-      else if (i === head) q[i].setFromEuler(e.set(look, gaze - twist * 0.14, bank * 0.42, 'ZYX'))
+      else if (i === head) q[i].setFromEuler(e.set(look, gaze - twist * 0.14, headBank, 'ZYX'))
       else q[i].copy(q[parent[i]])
     }
     for (const { s, arm, leg, clav } of sides) {
@@ -135,8 +135,29 @@ export function parkourPoses(bones, nodes, texture, row) {
       place(arm.a)
     }
   }
-  function hand({ s, arm, palm, digits, curl }, x, y, z, grip = 0, bank = 0, spread = 0.56, incline = 0, close = 0.3) {
+  function hand(
+    { s, arm, palm, digits, curl },
+    x,
+    y,
+    z,
+    grip = 0,
+    bank = 0,
+    spread = 0.56,
+    incline = 0,
+    close = 0.3,
+    bar,
+    eye
+  ) {
     target.set(x, y, z)
+    if (eye) {
+      // The wide riding camera is behind the head. Solve the visible arms
+      // from its shoulders, keeping the same reach and bar contacts.
+      p[arm.a]
+        .set(eye.x + s * 0.21, eye.y - 0.16, eye.z + 0.035)
+        .sub(target)
+        .clampLength(0, arm.near + arm.far - 0.02)
+        .add(target)
+    }
     if (spread != null) pole.set(s * spread, -0.46, -0.83)
     reach(arm)
     // Follow the forearm between holds. Blend the pitch/yaw/bank separately so a
@@ -144,14 +165,26 @@ export function parkourPoses(bones, nodes, texture, row) {
     const dir = tmp.subVectors(p[arm.c], p[arm.b])
     const pitch = Math.atan2(-dir.y, Math.max(0.055, dir.z))
     const yaw = Math.atan2(dir.x, Math.hypot(dir.y, dir.z))
-    q[arm.c].setFromEuler(e.set(mix(pitch, incline, grip), yaw * (1 - grip), mix(-s * 1.22, bank, grip))).multiply(palm)
+    if (bar)
+      q[arm.c]
+        .copy(bar)
+        .multiply(rot.setFromEuler(e.set(incline, 0, bank)))
+        .multiply(palm)
+    else
+      q[arm.c]
+        .setFromEuler(e.set(mix(pitch, incline, grip), yaw * (1 - grip), mix(-s * 1.22, bank, grip)))
+        .multiply(palm)
     const flex = close * (1 - grip)
-    if (flex) axis.set(1, 0, 0).applyQuaternion(q[arm.c])
+    if (flex) axis.set(1, 0, 0).applyQuaternion(bar || q[arm.c])
     for (let j = 0; j < digits.length; j++) {
       const i = digits[j]
       place(i)
       q[i].copy(q[parent[i]])
-      if (flex) q[i].premultiply(rot.setFromAxisAngle(axis, curl[j] * flex))
+      if (flex) {
+        // The thumb wraps under the grip from the other side.
+        const bend = bar && bones[i].includes('Finger0') ? -0.15 : curl[j]
+        q[i].premultiply(rot.setFromAxisAngle(axis, bend * flex))
+      }
     }
   }
   // Free arm swing is shoulder-led. Its elbow determines the pole, lagging the forearm.
@@ -816,7 +849,8 @@ export function parkourPoses(bones, nodes, texture, row) {
   }
   const rider = riderPoses(sides, torso, hand, foot)
   function pose(k, feet, time, runner) {
-    if (k.kind === 'bike' || k.kind === 'roof' || k.kind === 'sail') return rider[k.kind](k, time)
+    if (k.kind === 'bike' || k.kind === 'scooter' || k.kind === 'roof' || k.kind === 'sail')
+      return rider[k.kind](k, time)
     const t = Math.min(1, Math.max(0, k.phase || 0)),
       g = k.grip || k.target
     const yaw = runner?.fa ?? k.yaw ?? 0

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { crankLength, pedalPosition, rake, steeringPivot } from './cyclefit.js'
+import { crankLength, pedalPosition, rake, steeringAxis, steeringPivot } from './cyclefit.js'
 
 const { PI, sin, cos, abs, hypot } = Math
 const rubber = 0x202126,
@@ -21,6 +21,8 @@ function splitFrame(geometry, matrix, fit) {
       .toArray(vertices, i * 3)
   const frame = [],
     fork = [],
+    rearWheel = [],
+    frontWheel = [],
     r = fit.radius
   for (let i = 0; i < index.count; i += 3) {
     const a = index.getX(i),
@@ -31,13 +33,21 @@ function splitFrame(geometry, matrix, fit) {
       y = mid(1),
       z = mid(2)
     const d = hypot(y - r, z - (z > 0 ? fit.front : fit.rear))
+    if (fit.deck) {
+      // The scooter already has moulded tyres and hubs. Keep the guards,
+      // fork legs and footboard stationary relative to their own pivots.
+      if (x < 0.041 && d < r + 0.002) (z > 0 ? frontWheel : rearWheel).push(a, b, c)
+      else if (y > 0.52 || (z > 0.28 && (y < 0.405 || z > 0.355))) fork.push(a, b, c)
+      else frame.push(a, b, c)
+      continue
+    }
     if (x < 0.026 && d < r + 0.005 && (d > r - 0.069 || x < 0.014)) continue
     if (x > 0.059 && hypot(y - fit.crank[0], z - fit.crank[1]) < 0.235) continue
     const bar = y > fit.grip[1] - 0.125 && z > 0.07
     const front = z > 0.18 && (d < r + 0.045 || z > 0.365 - rake * (y - 0.78))
     ;(bar || front ? fork : frame).push(a, b, c)
   }
-  return [frame, fork]
+  return [frame, fork, rearWheel, frontWheel]
 }
 
 // Combine small fittings by pivot, keeping the spoke count independent of
@@ -93,32 +103,62 @@ function wheel(parent, material, fit, front, tan) {
   return m
 }
 
-export function rigBicycle(root, ref, b) {
+export function rigCycle(root, ref, b) {
   const { fit } = b,
     pivot = new THREE.Group(),
     fork = new THREE.Group()
-  const axis = new THREE.Vector3(0, 1, -rake).normalize()
+  const axis = steeringAxis(fit, new THREE.Vector3())
   steeringPivot(fit, pivot.position)
   root.add(pivot)
   pivot.add(fork)
   fork.position.copy(pivot.position).negate()
+  function hub(parent, z) {
+    const group = new THREE.Group()
+    group.position.set(fit.x, fit.radius, z)
+    parent.add(group)
+    return group
+  }
+  const groups = [root, fork]
+  if (fit.deck) groups.push(hub(root, fit.rear), hub(fork, fit.front))
   const pool = ref.P.pools[ref.k],
     near = pool.lv[0]
   for (const source of near.ms) {
     const sets = splitFrame(source.geometry, near.mx, fit)
-    for (const [j, group] of [root, fork].entries()) {
+    for (const [j, group] of groups.entries()) {
       if (!sets[j].length) continue
       const g = source.geometry.clone().setIndex(sets[j])
       const mesh = new THREE.InstancedMesh(g, source.material, 1)
       mesh.setMatrixAt(0, near.mx)
+      if (j >= 2) mesh.position.copy(group.position).negate()
       if (source.instanceColor) mesh.setColorAt(0, new THREE.Color().fromArray(pool.C, ref.i * 3))
       mesh.castShadow = mesh.receiveShadow = true
       group.add(mesh)
     }
   }
-  const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.51, metalness: 0.18 })
-  const rear = wheel(root, metal, fit, false, ref.k === 'bike1')
-  const front = wheel(fork, metal, fit, true, ref.k === 'bike1')
+  const metal = fit.deck
+    ? null
+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.51, metalness: 0.18 })
+  const rear = groups[2] || wheel(root, metal, fit, false, ref.k === 'bike1')
+  const front = groups[3] || wheel(fork, metal, fit, true, ref.k === 'bike1')
+  const pedal = fit.crank && drivetrain(root, metal, fit)
+  return {
+    draw(b) {
+      pivot.quaternion.setFromAxisAngle(axis, b.steer)
+      rear.rotation.x = b.wheel || 0
+      front.rotation.x = b.frontWheel || 0
+      if (pedal) pedal(b)
+    },
+    dispose() {
+      root.traverse((o) => {
+        if (o.isInstancedMesh) o.dispose()
+        o.geometry?.dispose()
+      })
+      metal?.dispose()
+    }
+  }
+}
+
+function drivetrain(root, metal, fit) {
   const crank = parts(root, metal, (add) => {
     add(axle(0.019, 0.16), rubber)
     add(ring(0.081, 0.006).translate(-0.055, 0, 0), alloy)
@@ -134,21 +174,9 @@ export function rigBicycle(root, ref, b) {
       add(box(0.072, 0.011, 0.083), amber)
     })
   )
-  return {
-    draw(b) {
-      pivot.quaternion.setFromAxisAngle(axis, b.steer)
-      rear.rotation.x = b.wheel || 0
-      front.rotation.x = b.frontWheel || 0
-      crank.rotation.x = b.phase * 2 * PI
-      pedalPosition(b, 1, pedals[0].position)
-      pedalPosition(b, -1, pedals[1].position)
-    },
-    dispose() {
-      root.traverse((o) => {
-        if (o.isInstancedMesh) o.dispose()
-        o.geometry?.dispose()
-      })
-      metal.dispose()
-    }
+  return (b) => {
+    crank.rotation.x = b.phase * 2 * PI
+    pedalPosition(b, 1, pedals[0].position)
+    pedalPosition(b, -1, pedals[1].position)
   }
 }

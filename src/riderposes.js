@@ -1,5 +1,5 @@
-import { Vector3 } from 'three'
-import { pedalAngle, pedalPosition, rake, steeringPivot } from './cyclefit.js'
+import { Quaternion, Vector3 } from 'three'
+import { pedalAngle, pedalPosition, steeringAxis, steeringPivot } from './cyclefit.js'
 
 const { abs, sin, cos, min, max, PI } = Math
 const mix = (a, b, t) => a + (b - a) * t
@@ -7,12 +7,32 @@ const mix = (a, b, t) => a + (b - a) * t
 // Use the player skeleton's existing two-link solvers. Targets are in the
 // moving frame of the bike, hull or carriage, before pitch and bank.
 export function riderPoses(sides, torso, hand, foot) {
-  const axis = new Vector3(0, 1, -rake).normalize(),
+  const axis = new Vector3(),
     pivot = new Vector3(),
-    p = new Vector3()
+    p = new Vector3(),
+    bar = new Quaternion()
+  function handlebars({ fit, steer, roll, bracing, eyeLocal }) {
+    const [x, y, z] = fit.grip
+    steeringPivot(fit, pivot)
+    bar.setFromAxisAngle(steeringAxis(fit, axis), steer)
+    for (const side of sides) {
+      const s = side.s
+      // Rotate the whole grip, including the offset from the palm to the
+      // wrist. Let the inside elbow fold while the outside arm extends.
+      p.set(fit.x + s * x, y + 0.04, z - 0.069)
+        .sub(pivot)
+        .applyQuaternion(bar)
+        .add(pivot)
+      const spread = 0.43 + s * roll * 0.38 + bracing * 0.15
+      hand(side, p.x, p.y, p.z, 0, -s * 0.08, spread, 0.25, 1.23, bar, eyeLocal)
+    }
+  }
+  // The vehicle transform already applies the entire bank. Keep the pelvis
+  // over the contact points and let the eyes track the exit of the turn.
+  const gaze = (b) => 0.31 * b.steer + 0.36 * b.yawRate + 0.052 * (b.bankRate || 0)
   function bike(b) {
     const { fit, plant, bracing, power, steer } = b
-    const [gx, gy, gz] = fit.grip,
+    const gy = fit.grip[1],
       [height, back] = fit.seat
     const spin = b.phase * 2 * PI,
       sway = sin(spin) * power
@@ -20,27 +40,24 @@ export function riderPoses(sides, torso, hand, foot) {
     const walking = min(1, max(0, -b.v * 2.5) + abs(b.yawRate) * plant)
     const drop = max(0, height - gy + 0.128)
     const reach = abs(steer) * drop
-    const lean = 0.405 - (gy - 1) * 0.82 + power * 0.13 - plant * 0.16 + bracing * 0.07 + drop * 2.3
+    const load = abs(b.roll) + (b.compression || 0)
+    const lean = 0.44 - (gy - 1) * 0.82 + power * 0.11 - plant * 0.16 + bracing * 0.11 + drop * 1.75 + load * 0.14
     torso(
-      mix(height + 0.102 + 0.016 * push - reach * 0.39, 0.868, plant),
+      mix(height + 0.102 + 0.016 * push - reach * 0.39 - 0.024 * load, 0.868, plant),
       lean,
-      sway * 0.045 + 0.16 * b.roll,
-      steer * 0.58 + 0.036 * sway,
-      0.034 - lean * 0.18,
-      fit.x + sway * 0.021 + plant * 0.053,
-      back + 0.05 + drop * 0.34 + 0.36 * reach + plant * 0.108 - 0.032 * bracing,
+      0.032 * sway + 0.34 * b.roll,
+      steer * 0.58 + 0.09 * b.roll + 0.042 * sway,
+      0.06 - lean * 0.13,
+      fit.x + sway * 0.016 + plant * 0.053 + 0.024 * b.roll,
+      back + 0.05 + drop * 0.34 + 0.36 * reach + plant * 0.108 - 0.046 * bracing,
       0.06,
-      0.68 * steer
+      gaze(b),
+      0.84 * b.roll
     )
-    steeringPivot(fit, pivot)
+    handlebars(b)
     for (const side of sides) {
       const s = side.s,
         turn = pedalAngle(b, s)
-      p.set(fit.x + s * gx, gy, gz)
-        .sub(pivot)
-        .applyAxisAngle(axis, steer)
-        .add(pivot)
-      hand(side, p.x, p.y + 0.044, p.z - 0.059, 0.44, s * 0.32, 0.52, 0.1, 1.65)
       pedalPosition(b, s, p)
       const down = plant * (s > 0 ? 1 : walking)
       const step = b.step * 2 * PI + (s > 0 ? 0 : PI)
@@ -54,8 +71,47 @@ export function riderPoses(sides, torso, hand, foot) {
         mix(z, -0.115 + 0.156 * walking * cos(step), down),
         pitch,
         0,
-        0.087
+        0.087 + 0.13 * max(0, s * b.roll)
       )
+    }
+  }
+  function scooter(b) {
+    const { fit, roll, steer, bracing, plant } = b
+    const push = b.power * max(0, 1 - abs(b.v) / 6)
+    const crouch = bracing * 0.078 + abs(roll) * 0.17 + (b.compression || 0) * 0.065
+    const pitch = 0.2 + push * 0.23 + crouch * 1.75
+    const hips = -0.137 - 0.065 * bracing + 0.032 * push
+    torso(
+      mix(1.015 - crouch, 0.851, plant),
+      pitch,
+      roll * 0.43,
+      0.57 * steer - 0.09,
+      0.02,
+      0.016 + 0.025 * roll,
+      hips,
+      0.02,
+      gaze(b),
+      roll * 0.88
+    )
+    handlebars(b)
+    const step = b.step * 2 * PI,
+      walk = min(1, max(0, -b.v * 2) + abs(b.yawRate) * plant)
+    const lift = 4 * plant * (1 - plant),
+      deck = fit.deck + 0.104
+    for (const side of sides) {
+      // Stagger the feet on the narrow deck. Sweep the free foot back on
+      // launch and lift it clear of the edge before bringing it inboard.
+      if (side.s > 0) foot(side, 0.016, deck, 0.016, 0, 0, 0.04)
+      else
+        foot(
+          side,
+          -0.024 - 0.16 * plant - 0.05 * lift,
+          mix(deck, 0.104 + walk * 0.078 * max(0, sin(step)), plant) + 0.088 * lift,
+          mix(-0.232, -0.06 - (b.kick || 0) + walk * 0.174 * cos(step), plant),
+          0.28 * lift,
+          0,
+          0.11
+        )
     }
   }
   function roof(r, time) {
@@ -81,5 +137,5 @@ export function riderPoses(sides, torso, hand, foot) {
       else hand(side, -0.55, deck + 0.52, aft + 0.35)
     }
   }
-  return { bike, roof, sail }
+  return { bike, scooter, roof, sail }
 }

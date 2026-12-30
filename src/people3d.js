@@ -3,6 +3,7 @@ import { opened } from './later.js'
 import { first } from './warm.js'
 import * as THREE from 'three'
 import { U, SUN, patch } from './shared.js'
+import { mat4 } from './vehicles3d.js'
 import { QUAL } from './quality.js'
 import { folk } from './places.js'
 import { GLB, Layers, Pool, MODELS, getJSON, slice, warm, lin } from './crowdgpu.js'
@@ -1471,6 +1472,16 @@ export class People3D {
     ;(this.ride ||= new Riders(this)).step(dt, p, live, hr)
     this.first = true
   }
+  // Ground the two tyre patches in the plane of the road. The frame banks
+  // around this line, so the marks must follow the grade without the bank.
+  cycleShade(b) {
+    const m = (this.tyreMatrix ||= new Float32Array(16)),
+      { fit } = b
+    mat4(m, b.x, b.y - 0.008, b.z, b.a, b.pitch, 0)
+    this.cars.mark(m, 2, -fit.rear, 0.115, 0.24, 0.74)
+    this.cars.mark(m, 2, -fit.front, 0.115, 0.24, 0.74)
+    if (fit.deck) this.cars.mark(m, 2, 0.07, 0.22, 0.49, 0.39)
+  }
   // the dark line under a shoe: where the foot bones are in this frame of the movement
   soles(c, k) {
     const B = (this.fb ||= ['Bip01_L_Foot', 'Bip01_R_Foot'].map((n) => this.an.bones.indexOf(n))),
@@ -1549,7 +1560,8 @@ export class People3D {
       see = (c, x, y, z, a) => {
         const move = c === this.me && S.mode === 'walk' && S.parkour
         const airborne = move && move.kind !== 'land' && move.kind !== 'roll'
-        if (!airborne) y += this.W.lift?.(x, z) || 0
+        const cycle = c === this.me && S.mount?.fit
+        if (!airborne && !cycle) y += this.W.lift?.(x, z) || 0
         const d = Math.hypot(x - C.x, y + 1 - C.y, z - C.z)
         if (d > SEE + 60) return
         const h = 1.1
@@ -1564,6 +1576,7 @@ export class People3D {
         if (vis) c.av.P[c.l].vis.push(c.D)
         if (!vis || c.l < 2) c.av.P[2].shd.push(c.D) /* shadows are always cast by the light shape */
         if (vis && d < 60 && this.cars.on && !c.bench && !airborne) {
+          if (cycle) return this.cycleShade(S.mount)
           this.cars.mark(c.m, 2, 0, 0.4 / c.w, 0.4 / c.w, 0.55 * Math.min(1, (60 - d) / 20))
           if (d < 26 && !c.cr && !c.ride) this.soles(c, Math.min(1, (26 - d) / 8))
         }

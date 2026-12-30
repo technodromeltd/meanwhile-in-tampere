@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { DataTexture, DataUtils, Matrix4, Quaternion, Vector3 } from 'three'
 import { Parkour } from '../src/parkour.js'
 import { Holds, boundPath, contact } from '../src/parkourholds.js'
-import { fits, pedalPosition, rake, steeringPivot } from '../src/cyclefit.js'
+import { fits, scooterFit, pedalPosition, rake, steeringPivot, steeringAxis } from '../src/cyclefit.js'
 import { parkourPoses } from '../src/parkourposes.js'
 
 // Use the shipped bind skeleton, without fetching or decoding meshes and textures.
@@ -78,6 +78,77 @@ test('the rider follows the cranks and both steered grips on each bicycle', () =
     const stopped = sample({ ...b, v: 0, plant: 1, power: 0, yawRate: 0, roll: 0, steer: 0 })
     assert.ok(Math.abs(stopped.L_Toe0.y) < 0.012 && stopped.R_Toe0.y > 0.12)
   }
+})
+
+test('hands wrap around the turning bars in both views and the torso balances against the bank', () => {
+  for (const fit of [...Object.values(fits), scooterFit]) {
+    const { sample } = rig()
+    const pivot = steeringPivot(fit, new Vector3()),
+      axis = steeringAxis(fit, new Vector3())
+    const [x, y, z] = fit.grip
+    for (const sign of [-1, 1])
+      for (const eyeLocal of [null, new Vector3(-sign * 0.08, fit.deck ? 1.71 : 1.55, -0.22)]) {
+        const steer = sign * 0.14
+        const pose = sample({
+          kind: fit.deck ? 'scooter' : 'bike',
+          fit,
+          steer,
+          roll: sign * 0.3,
+          yawRate: sign * 0.55,
+          phase: 0.5,
+          v: 5,
+          plant: 0,
+          power: 0.6,
+          step: 0,
+          bracing: 0,
+          eyeLocal
+        })
+        // In vehicle coordinates the head stays a little farther out than the hips.
+        const offset = (pose.Pelvis.x - pose.Head.x) * sign
+        assert.ok(offset > 0.015 && offset < 0.11)
+        for (const [s, id] of [
+          [1, 'L_'],
+          [-1, 'R_']
+        ]) {
+          const grip = new Vector3(fit.x + x * s, y, z)
+          const atBar = (joint) => pose[id + joint].clone().sub(pivot).applyAxisAngle(axis, -steer).add(pivot).sub(grip)
+          const knuckle = atBar('Finger2'),
+            tip = atBar('Finger22')
+          assert.ok(knuckle.y > 0 && tip.y < 0 && tip.length() < 0.04)
+          assert.ok(atBar('Hand').length() < 0.084)
+        }
+      }
+  }
+})
+
+test('scooter stance keeps the front shoe planted during push-off and flexes both knees on braking', () => {
+  const { sample } = rig()
+  const b = {
+    kind: 'scooter',
+    fit: scooterFit,
+    v: 0,
+    phase: 0,
+    plant: 1,
+    step: 0,
+    steer: 0,
+    roll: 0,
+    power: 0,
+    bracing: 0,
+    yawRate: 0
+  }
+  const idle = sample(b),
+    push = sample({ ...b, kick: 0.24, power: 1 })
+  const cruise = sample({ ...b, v: 6, plant: 0 }),
+    brake = sample({ ...b, v: 4, plant: 0, bracing: 1 })
+  assert.ok(Math.abs(idle.R_Toe0.y) < 0.012 && Math.abs(push.R_Toe0.y) < 0.012)
+  assert.ok(push.R_Toe0.z < idle.R_Toe0.z - 0.22)
+  for (const pose of [idle, push, cruise, brake]) assert.ok(pose.L_Toe0.distanceTo(cruise.L_Toe0) < 0.002)
+  for (const id of ['L_', 'R_']) {
+    assert.ok(Math.abs(cruise[id + 'Toe0'].y - scooterFit.deck) < 0.01)
+    assert.ok(brake[id + 'Toe0'].distanceTo(cruise[id + 'Toe0']) < 0.002)
+    assert.ok(brake[id + 'Calf'].z > cruise[id + 'Calf'].z)
+  }
+  assert.ok(cruise.L_Toe0.z > cruise.R_Toe0.z + 0.2 && brake.Pelvis.y < cruise.Pelvis.y - 0.07)
 })
 
 test('hanging on an oblique facade keeps wrists on the edge and toes braced', () => {

@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { controls, motion, cycleStep, marineStep, clamp, ease, wrap } from './motion.js'
 import { feel } from './driving.js'
-import { fits } from './cyclefit.js'
-import { rigBicycle } from './bicycle.js'
+import { fits, scooterFit } from './cyclefit.js'
+import { rigCycle } from './bicycle.js'
 import { rigSailboat } from './sailing.js'
 import { lakeSwell } from './water.js'
 
@@ -53,7 +53,7 @@ class Mobile {
     this.root.rotation.order = 'YXZ'
     scene.add(this.root)
     if (b.fit) {
-      this.rig = rigBicycle(this.root, ref, b)
+      this.rig = rigCycle(this.root, ref, b)
       return
     }
     if (b.kind === 'sail') {
@@ -122,8 +122,8 @@ export class Riding {
     Object.assign(b, desc, { ref, cruise, land: desc.draft === undefined })
     if (ref) solids.takeRide(ref)
     if (b.land) {
-      b.fit = fits[ref.k]
-      if (b.fit) b.phase = 0.21
+      b.fit = b.kind === 'scooter' ? scooterFit : fits[ref.k]
+      b.phase = 0.21
       // Bikes stand close together in racks. Wheel the selected bike out onto
       // the clear side before mounting it, favouring the side the player is on.
       b.y = this.solid(b.x, b.z, b.y)
@@ -353,6 +353,11 @@ export class Riding {
         }
       }
   }
+  wheelGround(x, z, y) {
+    const g = this.solid(x, z, y)
+    // Kerbs and lowered crossings sit above the terrain, beneath bridges.
+    return g < this.W.height(x, z) + 0.35 ? g + this.W.lift(x, z) : g
+  }
   step(dt) {
     const { S, W } = this,
       b = S.mount,
@@ -368,19 +373,23 @@ export class Riding {
     for (let i = 0; i < n; i++) {
       const { x, z, a } = b
       if (b.land) {
-        const span = b.fit ? b.fit.front - b.fit.rear : 0.86
-        const fx = sin(a) * span * 0.5,
-          fz = cos(a) * span * 0.5
-        const front = this.solid(x - fx, z - fz, b.y),
-          rear = this.solid(x + fx, z + fz, b.y)
+        const fit = b.fit,
+          span = fit.front - fit.rear,
+          fx = sin(a),
+          fz = cos(a)
+        const front = this.wheelGround(x - fx * fit.front, z - fz * fit.front, b.y)
+        const rear = this.wheelGround(x - fx * fit.rear, z - fz * fit.rear, b.y)
         const grade = clamp(Math.atan2(front - rear, span), -0.4, 0.4)
         const { wheel, frontWheel, phase } = b
         const grip = (S.snow ? 0.32 : 0.88 - this.wet() * 0.26) * (b.soft ? 0.72 : 1)
-        cycleStep(b, keys, h, grade, grip, b.soft, b.kind === 'scooter')
+        cycleStep(b, keys, h, grade, grip, b.soft)
         if (this.clearCycle(b, b.x, b.z, b.y, b.a)) {
-          const ground = this.solid(b.x, b.z, b.y)
-          const axle = clamp((front + rear) / 2, ground - 0.12, ground + 0.12)
-          b.y += (axle - b.y) * ease(32, h)
+          const ground = this.wheelGround(b.x, b.z, b.y)
+          const axle = clamp(rear + (front - rear) * (-fit.rear / span), ground - 0.12, ground + 0.12)
+          // A rising front wheel compresses the rider's elbows and knees.
+          const bump = clamp((grade - b.pitch) * 4, 0, 1) * Math.min(1, abs(b.v) / 2)
+          b.compression = (b.compression || 0) + (bump - (b.compression || 0)) * ease(11, h)
+          b.y += (axle - b.y) * ease(42, h)
           continue
         }
         b.wheel = wheel
@@ -411,14 +420,16 @@ export class Riding {
     if (b.kind === 'ship' && this.model) b.deck = this.model.pose(b)
     S.p.set(b.x, b.y + b.bob, b.z)
     S.idle += dt
-    if (S.idle > 1.25) {
-      S.yaw += wrap(b.a + b.yawRate * 0.14 - S.yaw) * ease(b.land ? 5.7 : 3.1, dt)
-      const pitch = S.cam
-        ? b.land
-          ? -0.17 + b.pitch * 0.6
-          : -0.27
-        : (this.seat?.pitch ?? (b.land ? (b.kind === 'scooter' ? -0.44 : -0.405) : b.kind === 'row' ? -0.3 : -0.075)) +
-          b.pitch * 0.7
+    if (S.idle > 1.25 && b.land) {
+      // Trail the line in chase view. From the saddle, look a short way
+      // through the bend, letting the bars move below a quieter horizon.
+      const ahead = S.cam ? 0.045 : 0.14
+      S.yaw += wrap(b.a + b.yawRate * ahead - S.yaw) * ease(S.cam ? 6.8 : 10, dt)
+      const pitch = S.cam ? -0.17 : b.fit.deck ? -0.43 : -0.38
+      S.pitch += (pitch + b.pitch * 0.6 - b.bracing * 0.032 - S.pitch) * ease(5, dt)
+    } else if (S.idle > 1.25) {
+      S.yaw += wrap(b.a + b.yawRate * 0.14 - S.yaw) * ease(3.1, dt)
+      const pitch = S.cam ? -0.27 : (this.seat?.pitch ?? (b.kind === 'row' ? -0.3 : -0.075)) + b.pitch * 0.7
       S.pitch += (pitch - S.pitch) * ease(3.2, dt)
     }
     if (b.soft && abs(b.v) > 3) feel.hold(0, 0.12)
@@ -430,12 +441,13 @@ export class Riding {
       ship = b.kind === 'ship',
       motor = b.kind === 'motor',
       sail = b.kind === 'sail'
+    if (b.land && S.cam) b.eyeLocal = null
     if (S.cam) {
-      const dist = b.land ? 3.55 + Math.min(1.05, abs(b.v) * 0.09) : ship ? b.L * 0.98 : sail ? b.L * 1.75 : b.L + 3
+      const dist = b.land ? 3.25 + Math.min(1.05, abs(b.v) * 0.085) : ship ? b.L * 0.98 : sail ? b.L * 1.75 : b.L + 3
       third(
         dist,
-        b.land ? 1.18 : ship ? 3.7 : motor ? 2.1 : sail ? b.L * 0.49 : 1.55,
-        sail ? 1.1 * (b.windward || 0) : b.fit ? 0.38 : 0
+        b.land ? 1.08 : ship ? 3.7 : motor ? 2.1 : sail ? b.L * 0.49 : 1.55,
+        sail ? 1.1 * (b.windward || 0) : b.fit ? 0.19 : 0
       )
       // Against a quay the normal chase arm can collapse into the rower.
       // Look down from over the hull until there is room behind it again.
@@ -447,24 +459,28 @@ export class Riding {
       } else this.extraPitch = 0
     } else if (!this.seat?.eye(cp)) {
       if (b.fit) {
-        const sway = 0.015 * sin(2 * PI * b.phase) * b.power
-        const height = 1.545 - b.plant * 0.057 - b.bracing * 0.046 - 0.012 * b.power * cos(4 * PI * b.phase)
-        // The camera is above the saddle. Swing it with the bike while the
-        // horizon takes only a fraction of the bank to keep the road legible.
+        const scooter = !!b.fit.deck
+        const sway = scooter ? 0 : 0.009 * sin(2 * PI * b.phase) * b.power
+        const height =
+          (scooter ? 1.71 - 0.125 * b.plant : 1.55 - b.plant * 0.05 - 0.007 * b.power * cos(4 * PI * b.phase)) -
+          b.bracing * 0.05 -
+          (b.compression || 0) * 0.03
         this.model.pose(b)
-        cp.set(b.fit.x + sway, height, -0.18 + 0.024 * b.power).applyMatrix4(this.model.root.matrix)
-        return b.roll * 0.32
+        cp.set(b.fit.x + sway - 0.27 * b.roll, height, -0.232 + 0.015 * b.power - 0.024 * b.bracing)
+        b.eyeLocal = (this.eyeLocal ||= new THREE.Vector3()).copy(cp)
+        cp.applyMatrix4(this.model.root.matrix)
+        return b.roll * 0.105
       }
-      const offset = b.seat ? b.seat[0] : ship ? b.L * 0.32 : motor ? 2.45 : b.land ? -0.2 - b.pitch * 1.6 : 0
-      const eye = b.seat ? b.seat[1] : ship ? 5.6 : motor ? 2.45 : b.land ? 1.74 : 1.45
-      const side = b.land ? -sin(b.roll) * 1.18 : sail ? 0.75 * b.windward - sin(b.roll) * eye : 0
+      const offset = b.seat ? b.seat[0] : ship ? b.L * 0.32 : motor ? 2.45 : 0
+      const eye = b.seat ? b.seat[1] : ship ? 5.6 : motor ? 2.45 : 1.45
+      const side = sail ? 0.75 * b.windward - sin(b.roll) * eye : 0
       cp.set(
         b.x - sin(b.a) * offset + cos(b.a) * side,
         S.p.y + eye + sin(b.pitch) * offset,
         b.z - cos(b.a) * offset - sin(b.a) * side
       )
     }
-    return S.cam ? 0 : b.roll * (b.land ? 0.32 : 0.55)
+    return S.cam ? 0 : b.roll * 0.55
   }
   leave(travel = false) {
     const { S, solids } = this,

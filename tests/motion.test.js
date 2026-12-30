@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
-import { fits, pedalPosition, crankLength } from '../src/cyclefit.js'
+import { fits, scooterFit, pedalPosition, crankLength } from '../src/cyclefit.js'
 import { WIND, controls, motion, cycleStep, marineStep, railStep, wrap } from '../src/motion.js'
 
 const forward = { steer: 0, throttle: 1, brake: false }
@@ -70,6 +70,46 @@ test('the front tyre rolls farther than the rear in a turn', () => {
   const b = { ...start(2), fit: fits.bike0 }
   run(bike(), b, left, 0.3)
   assert.ok(b.frontWheel > b.wheel && b.steer > 0 && b.roll > 0)
+})
+
+test('cycles steer at walking speed, countersteer at speed and roll smoothly through a reversal', () => {
+  for (const fit of [fits.bike0, scooterFit]) {
+    const step = bike(0, 0.88, false, !!fit.deck)
+    const walk = run(step, { ...start(1), fit }, { ...coast, steer: 1 }, 0.4)
+    assert.ok(walk.steer > 0.6 && walk.roll > 0 && walk.roll < 0.1)
+    const b = { ...start(7), fit }
+    step(b, left, 1 / 120)
+    assert.ok(b.steer < 0 && b.roll > 0 && b.roll < 0.01)
+    run(step, b, left, 0.8)
+    assert.ok(b.roll > 0.25 && b.roll < (fit.deck ? 0.33 : 0.44))
+    assert.ok(Math.abs(b.v * b.yawRate - 9.81 * Math.tan(b.roll)) < 0.02)
+    assert.ok(Math.abs(b.drift - b.yawRate * fit.rear) < 1e-8)
+    const right = { ...left, steer: -1 }
+    const bank = b.roll
+    run(step, b, right, 1 / 60)
+    assert.ok(b.roll < bank && b.roll > bank * 0.9 && b.yawRate > 0)
+    run(step, b, right, 0.45)
+    assert.ok(b.roll < -0.25 && b.yawRate < 0)
+    run(step, b, coast, 0.9)
+    assert.ok(Math.abs(b.roll) < 0.001 && Math.abs(b.steer) < 0.001)
+  }
+})
+
+test('the scooter pushes off, spins both tyres by distance, braces and plants a foot at rest', () => {
+  const step = bike(0, 0.88, false, true),
+    b = { ...start(), fit: scooterFit }
+  run(step, b, forward, 0.3)
+  assert.ok(Math.abs(b.kick + b.z) < 1e-6 && b.plant > 0.99)
+  run(step, b, forward, 2)
+  assert.ok(b.plant < 0.01)
+  assert.ok(Math.abs(wrap(b.wheel + b.z / b.fit.radius)) < 1e-8 && b.frontWheel === b.wheel)
+  run(step, b, stop, 0.4)
+  assert.ok(b.bracing > 0.9)
+  run(step, b, stop, 2)
+  assert.ok(b.plant > 0.99 && b.bracing < 0.01 && b.v === 0)
+  const wheel = b.wheel
+  run(step, b, coast, 1)
+  assert.equal(b.wheel, wheel)
 })
 
 test('the scooter accelerates quickly then cuts motor power near 25 km/h', () => {

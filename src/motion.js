@@ -1,4 +1,5 @@
 import { floatHull, sampleHull } from './swell.js'
+import { fits, scooterFit } from './cyclefit.js'
 
 // Metres, seconds, radians. Positive steering turns left. The forward axis is local -Z.
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
@@ -62,9 +63,42 @@ export function advance(b, dt) {
   b.a = wrap(b.a + b.yawRate * dt)
 }
 
-export function cycleStep(b, input, dt, grade, grip, soft, scooter) {
+function steerCycle(b, fit, steer, dt, lateral, pivot) {
   const av = Math.abs(b.v),
-    wb = scooter ? 0.86 : b.fit ? b.fit.front - b.fit.rear : 1.12
+    wb = fit.front - fit.rear,
+    scooter = !!fit.deck
+  // At walking speed steer the fork directly. At speed the rider sets a lean
+  // and the tyres follow its arc. Reserve grip for braking on wet or loose ground.
+  const side = Math.min(scooter ? 3.2 : 4.45, lateral)
+  const v2 = b.v * b.v,
+    maxCurvature = 1 / Math.hypot(wb / Math.tan(0.73), v2 / side)
+  const target = Math.atan((steer * maxCurvature * v2) / G)
+  // Exact critically damped response. A key reversal has to carry the frame
+  // back through upright, even if the player changes direction in one tick.
+  const rate = scooter ? 15 : 12.5,
+    decay = Math.exp(-rate * dt)
+  const error = b.roll - target,
+    velocity = b.bankRate || 0,
+    lead = velocity + rate * error
+  b.roll = target + (error + lead * dt) * decay
+  b.bankRate = (velocity - rate * lead * dt) * decay
+  const riding = clamp((b.v - 1.4) / 2.8, 0, 1)
+  b.turn = (b.turn || 0) + (steer - (b.turn || 0)) * ease(12, dt)
+  // A small opposite bar input initiates the lean. Unwind it as the lean
+  // settles, when lateral acceleration equals gravity times tan(bank).
+  const counter = clamp((target - b.roll) * 1.8 - b.bankRate * 0.28, -0.7, 0.7)
+  const arc = (G * Math.tan(b.roll) - counter * riding) / Math.max(1, v2)
+  const curve = clamp((1 - riding) * b.turn * maxCurvature + riding * arc, -maxCurvature, maxCurvature)
+  b.steer = Math.atan(wb * curve)
+  b.yawRate = b.v * curve
+  // Below walking pace the rider can use a foot to pivot out of a tight space.
+  if (pivot && av < 0.6) b.yawRate += b.steer * (1 - av / 0.6) * 1.85
+  b.drift = fit.rear * b.yawRate * Math.min(1, av / 0.6)
+}
+
+export function cycleStep(b, input, dt, grade, grip, soft, scooter = !!b.fit?.deck) {
+  const av = Math.abs(b.v),
+    fit = b.fit || (scooter ? scooterFit : fits.bike0)
   const th = direction(b, input.throttle, input.brake, dt)
   const braking = input.brake || th * b.v < -0.01 || (!th && input.throttle < 0)
   // Pedalling is power limited, while an electric motor cuts out at 25 km/h.
@@ -82,25 +116,23 @@ export function cycleStep(b, input, dt, grade, grip, soft, scooter) {
   const force = clamp(drive, -limit, limit) - G * Math.sin(grade)
   b.v = clamp(slow(b.v + force * dt, (resist + decel) * dt), -1.65, scooter ? 10 : 16)
   if ((braking || !th) && av < 0.1 && Math.abs(b.v) < 0.1) b.v = 0
-  // Curvature is limited by the grip left after braking. Filter steer independently of yaw.
-  const side = Math.min(scooter ? 3.9 : 5.9, Math.sqrt(Math.max(0.35, limit ** 2 - (decel || drive) ** 2)))
-  const angle = Math.min(0.73, Math.atan((side * wb) / (av * av + 0.01)))
-  b.steer += (angle * input.steer - b.steer) * ease(input.steer ? 8.5 : 12, dt)
-  const turn = Math.min(1.65, side / Math.max(0.1, av))
-  b.yawRate = clamp((b.v * Math.tan(b.steer)) / wb, -turn, turn)
-  // Below walking pace the rider can use a foot to pivot out of a tight space.
-  if (!input.brake && !th && av < 0.6) b.yawRate += b.steer * (1 - av / 0.6) * 1.85
-  b.drift = -0.48 * wb * b.yawRate * Math.min(1, av / 0.6)
-  const balance = scooter ? 0 : 0.035 * stroke * b.power * clamp(av / 1.5, 0, 1)
-  b.roll += (Math.atan((b.v * b.yawRate) / G) - balance - b.roll) * ease(8, dt)
-  b.pitch += (grade - b.pitch) * ease(12, dt)
-  if (scooter) b.phase = (b.phase + dt * 0.25) % 1
-  else {
-    // Roll the tyres by distance, keeping the longer front-wheel path in
-    // turns. The chain only drives the crank when the rider is pedalling.
-    const roll = (dt * b.v) / (b.fit?.radius || 0.34)
-    b.wheel = wrap((b.wheel || 0) + roll)
-    b.frontWheel = wrap((b.frontWheel || 0) + roll / Math.cos(b.steer))
+  const lateral = Math.sqrt(Math.max(0.35, limit ** 2 - (decel || drive) ** 2))
+  steerCycle(b, fit, input.steer, dt, lateral, !input.brake && !th)
+  b.pitch += (grade - b.pitch) * ease(15, dt)
+  b.bracing += ((braking ? clamp(av / 2, 0, 1) : 0) - b.bracing) * ease(8, dt)
+  b.step = (b.step + (dt * (Math.max(0, -b.v) + Math.abs(b.yawRate) * b.plant * 0.4)) / 1.12) % 1
+  // Both wheel sets turn by the distance travelled at their own contact patch.
+  const roll = (dt * b.v) / fit.radius
+  b.wheel = wrap((b.wheel || 0) + roll)
+  b.frontWheel = wrap((b.frontWheel || 0) + roll / Math.cos(b.steer))
+  if (scooter) {
+    // Push once with the trailing foot. Recover onto the deck after toe-off.
+    const launch = pedal && b.plant > 0.01 && b.v > 0
+    b.kick = launch ? Math.min(0.31, (b.kick || 0) + b.v * dt) : (b.kick || 0) * Math.exp(-10 * dt)
+    const down = pedal ? (b.v < 0.9 && b.plant > 0.9 ? 1 : 0) : clamp(1 - b.v / 1.25, 0, 1)
+    b.plant += (down - b.plant) * ease(9, dt)
+  } else {
+    // The chain only drives the crank when the rider is pedalling.
     const ratio = clamp(av / 2.84, 1.18, 3.25)
     b.gear ??= ratio
     b.gear += (ratio - b.gear) * ease(3.2, dt)
@@ -111,8 +143,6 @@ export function cycleStep(b, input, dt, grade, grip, soft, scooter) {
       b.phase = (1 + b.phase + (wrap((level - b.phase) * 2 * Math.PI) / (2 * Math.PI)) * ease(5, dt)) % 1
     }
     b.plant += ((pedal ? 0 : clamp(1 - b.v / 1.1, 0, 1)) - b.plant) * ease(10, dt)
-    b.step = (b.step + (dt * (Math.max(0, -b.v) + Math.abs(b.yawRate) * b.plant * 0.4)) / 1.12) % 1
-    b.bracing += ((braking ? clamp(av / 2, 0, 1) : 0) - b.bracing) * ease(8, dt)
   }
   advance(b, dt)
 }

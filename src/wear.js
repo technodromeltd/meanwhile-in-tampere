@@ -57,6 +57,8 @@ const surface = (T, bones) => ({
   fd: `varying vec3 vP; flat varying float vId;  flat varying vec3 vC,vD; flat varying vec4 vWr; varying float vH; flat varying float vIn; uniform vec3 uInA,uInN,uInP,uInX; float gA; vec3 gE0; ${places()} vec3 eyG(bool fem){ return fem?${v(DIM.f.eye)}:${v(DIM.m.eye)}; }
  vec3 bumpN(vec3 N,float h){ vec3 a=dFdx(vW),b=dFdy(vW),r=cross(b,N),s=cross(N,a); float d=dot(a,r),u=length(a)*.8,v=length(b)*.8; return normalize(abs(d)*N-sign(d)*(clamp(dFdx(h),-u,u)*r+clamp(dFdy(h),-v,v)*s)); }`,
   fm: `int id=int(vId+.5),mk=int(vWr.x+.5); bool fem=((mk>>18)&1)==1; vec3 P=vP,N=gN,col=vC; float H=0.,ro=.85,ao=1.,hem=vWr.y,st=vWr.z,sd=vWr.w,al=pArm(P,fem); bool arm=isArm(P,fem); gE0=vec3(0.);
+ // Match the rider's first-person mask. Keep sleeves and shoes, hide the pack and headwear.
+ if(vIn<-.5&&(id>2||(id==0&&(!arm||al<.24)))) discard;
  vec2 q=arm?vec2(al,atan(P.z,P.y-1.2)*.1):vec2(P.y,P.x+P.z*.6); float w1=texture2D(tW,q*vec2(1.7,.9)+sd*7.).a, w2=texture2D(tW,q*vec2(3.1,5.3)+sd*3.).a;
  if(id==0){ float L=armL(fem); float ed=abs(abs(P.x)-(armX(fem)-.005+max(0.,armY(fem)-.1-P.y)*.3)),ef=smoothstep(0.,.022,ed); if(arm?al>L+.004:(P.y<hem||pCol(P,fem)>0.)) discard;
   if(st<.5){ float k=abs(sin(q.x*3.14159/(arm?.075:.088))); H=.013*pow(k,.55)+.006*w2; ao=mix(.55,1.,smoothstep(0.,.35,k)); ro=.52; } else if(st<1.5){ H=.02*w1+.007*w2; ro=.78; } else { H=.012*w1; ro=.95; col*=.86+.3*texture2D(tW,q*11.).a; }
