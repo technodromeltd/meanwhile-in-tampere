@@ -27,6 +27,7 @@ import { Outer } from './outer/index.js'
 import { Trees, cells, lampGeo, benchGeo, stopGeo, signalGeo, propMat, personGeo, personMat, carGeo } from './models.js'
 import { Traffic, People } from './actors.js'
 import { Sound } from './audio.js'
+import { initRadio } from './radiohud.js'
 import { TileStream } from './ortho.js'
 import { Reflect } from './reflect.js'
 import { EYE } from './eye.js'
@@ -631,6 +632,7 @@ async function boot() {
     b.onclick = () => gfx.go()
   }
   const mapOn = () => $('#map').classList.contains('on')
+  const radio = (S.radio = initRadio(S, input, sound))
   const K = {},
     press = (c) => {
       if (hall.in && hall.key(c)) return // inside the market hall
@@ -646,6 +648,7 @@ async function boot() {
         return
       }
       if (mapOn()) return // the other keys rest while one reads the map
+      if (radio.press(c)) return
       // Latch short taps through the next physics update, even on a slow frame.
       if (S.mode === 'walk' && !hall.in) {
         if (c === 'Space') K.jumpTap = true
@@ -712,7 +715,10 @@ async function boot() {
     }
   addEventListener('keydown', (e) => {
     if (e.metaKey || (e.ctrlKey && !e.code.startsWith('Control'))) return
-    if (!e.repeat && S.play) press(e.code)
+    if (radio.open && (e.code === 'Enter' || e.code === 'NumpadEnter')) e.preventDefault()
+    // The volume keys are in different positions on Finnish and US keyboards.
+    const volume = e.key === '+' || e.key === '=' ? 'NumpadAdd' : e.key === '-' ? 'NumpadSubtract' : null
+    if ((!e.repeat || volume) && S.play) press(volume || e.code)
     if (S.play) K[e.code] = !mapOn()
     else if (e.code === 'Escape') toggleHelp(false)
     if (S.play && ['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault()
@@ -736,7 +742,9 @@ async function boot() {
   })
   addEventListener('mouseup', () => (drag = false))
   addEventListener('wheel', (e) => {
-    S.fly = Math.max(4, Math.min(260, S.fly * (e.deltaY > 0 ? 0.9 : 1.1)))
+    if (!radio.wheel(e) && S.mode === 'fly' && !foto.on && !mapOn()) {
+      S.fly = Math.max(4, Math.min(260, S.fly * (e.deltaY > 0 ? 0.9 : 1.1)))
+    }
   })
   initTouch({
     K,
@@ -1467,6 +1475,7 @@ async function boot() {
       if (parkourFX.move || parkourFX.caption?.classList.contains('on')) parkourFX.reset()
     }
     pad.update(dt)
+    radio.update()
     if (hall.frame(dt)) return
     if (foto.on) dt = foto.tick(dt) // the world stands still
     S.time += dt

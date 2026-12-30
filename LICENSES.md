@@ -6,6 +6,7 @@
 | Map data in `public/data`, `public/outer`, `public/map` and the lists in `public/photo` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors, with data of the National Land Survey of Finland, the City of Tampere and others |
 | Pictures of house fronts in `public/photo/facades` | CC BY-SA, version 3.0 or 4.0 like the photograph each was made from |
 | Other pictures, models and sounds in `public/photo` | Each its own: CC0, CC BY, MIT, public domain or made for this project |
+| Music in `public/radio` | Original songs made for this game with ACE Music V1 Flash. The MIT licence for code excludes these recordings. The song list is in `src/radio.json` and the in-game credits. |
 | Details in `community` | As written in each `detail.json` |
 
 `public/credits.json` names every author, source and change, and the game shows it under Credits. The full record is

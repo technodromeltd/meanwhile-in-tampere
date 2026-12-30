@@ -1,6 +1,6 @@
 # Put the game on the web
 
-`npm run build` makes `dist/`: about 14,200 files, 0.8 GB, none larger than 25 MB. Any host for static files will do. The game
+`npm run build` makes `dist/`: about 14,200 files, roughly 1 GB, none larger than 25 MB. Any host for static files will do. The game
 needs https, no special headers and no server.
 
 One visit downloads about 100 MB before the game starts, 35 MB more in the first half minute, and the rest where one goes, so traffic decides, not space:
