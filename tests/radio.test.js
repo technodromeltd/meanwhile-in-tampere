@@ -143,13 +143,16 @@ test('no requests before opt-in, disconnect while away, resume only if powered o
   assert.equal(radio.state, 'off')
 })
 
-test('a silent station keeps time across tuning, walking, and power changes', (t) => {
+test('a silent station keeps time across tuning, walking, and power changes', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: true, blob: async () => new Blob(['track']) }))
   const { radio, sources, advance } = setup(t)
   radio.setActive(true)
   radio.tune(0)
   advance(17)
   radio.next(1)
   assert.ok(sources[0].released)
+  await new Promise(setImmediate)
+  assert.match(sources[1].src, /^blob:/)
   sources[1].duration = radio.track.duration_seconds
   sources[1].onloadedmetadata()
   assert.equal(sources[1].currentTime, 17)
@@ -158,6 +161,7 @@ test('a silent station keeps time across tuning, walking, and power changes', (t
   advance(5)
   radio.setActive(true)
   radio.tune(0)
+  await new Promise(setImmediate)
   assert.equal(radio.track.title, 'Puolitiehen')
   radio.audio.duration = 178.44
   radio.audio.onloadedmetadata()
@@ -166,6 +170,38 @@ test('a silent station keeps time across tuning, walking, and power changes', (t
   advance(300)
   radio.tune(0)
   assert.equal(radio.track.title, 'Markalla mustaa')
+  await new Promise(setImmediate)
+})
+
+test('late downloads cannot play over a new station and the clock includes download time', async (t) => {
+  const pending = []
+  t.mock.method(
+    globalThis,
+    'fetch',
+    (url, { signal }) =>
+      new Promise((resolve) => {
+        pending.push({ signal, finish: () => resolve({ ok: true, blob: async () => new Blob([url]) }) })
+      })
+  )
+  const { radio, sources, advance } = setup(t)
+  radio.setActive(true)
+  radio.tune(0)
+  advance(10)
+  radio.tune(1)
+  radio.tune(2)
+  assert.ok(pending[0].signal.aborted)
+  advance(3)
+  pending[1].finish()
+  pending[0].finish()
+  await new Promise(setImmediate)
+  assert.equal(sources[1].src, undefined)
+  assert.equal(radio.audio, sources[2])
+  sources[2].onloadedmetadata()
+  assert.equal(sources[2].currentTime, 13)
+  const revoke = t.mock.method(URL, 'revokeObjectURL')
+  const url = sources[2].src
+  radio.off()
+  assert.equal(revoke.mock.calls[0].arguments[0], url)
 })
 
 test('automatic transitions and manual next song affect only the playing station', (t) => {

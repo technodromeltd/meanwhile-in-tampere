@@ -126,6 +126,8 @@ export class Radio {
     const audio = this.audio
     if (!audio) return
     this.audio = null
+    this.request?.abort()
+    this.request = null
     this.source?.disconnect()
     this.gain?.disconnect()
     this.source = this.gain = null
@@ -133,8 +135,10 @@ export class Radio {
     audio.pause()
     audio.removeAttribute('src')
     audio.load()
+    if (this.objectURL) URL.revokeObjectURL(this.objectURL)
+    this.objectURL = null
   }
-  connect(fallback = false) {
+  async connect(fallback = false) {
     this.release()
     const { track, offset } = this.programme(this.index)
     this.track = track
@@ -167,10 +171,6 @@ export class Radio {
     }
     audio.onended = () => this.nextSong()
     audio.loop = this.station.tracks.length === 1
-    if (offset > 0.05)
-      audio.onloadedmetadata = () => {
-        if (offset < audio.duration) audio.currentTime = offset
-      }
     waiting('tuning')
     try {
       const { x, out } = this.sound
@@ -181,7 +181,23 @@ export class Radio {
         this.source.connect(this.gain).connect(out)
         if (x.state === 'suspended') x.resume().catch(fail)
       } else this.applyVolume()
-      audio.src = base + track.id + (ogg ? '.ogg' : '.mp3')
+      const url = base + track.id + (ogg ? '.ogg' : '.mp3')
+      if (offset > 0.05) {
+        // A first response from Pages can be unseekable. When joining mid-song,
+        // give the player a seekable blob and account for time spent loading it.
+        const request = (this.request = new AbortController())
+        const response = await fetch(url, { signal: request.signal })
+        if (!response.ok) return fail({ name: 'NotSupportedError' })
+        const file = await response.blob()
+        if (this.audio !== audio) return
+        const current = this.programme(this.index)
+        if (current.track !== track) return this.connect()
+        audio.onloadedmetadata = () => {
+          audio.currentTime = current.offset
+        }
+        this.objectURL = URL.createObjectURL(file)
+        audio.src = this.objectURL
+      } else audio.src = url
       audio.play().catch(fail)
     } catch (error) {
       fail(error)
