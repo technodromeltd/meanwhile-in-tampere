@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { U } from './shared.js'
+import { COVER } from './cover.js'
 import { QUAL } from './quality.js'
 // Rain that lands: rings and small crowns on the ground, on decks and on the river around the eye. Each drop lives a third of a second and falls again somewhere else.
 export class Splash {
@@ -56,7 +57,7 @@ export class Splash {
           s = now + Math.random() * 0.05,
           wa = w > -90 && w > g
         t[i] = s + 0.33
-        if (W.house?.(x, z, g + 1)) {
+        if (W.house?.(x, z, g + 1) || COVER.at(W, x, z) > g + 1.6) {
           A[i * 4 + 1] = -99
           continue
         }

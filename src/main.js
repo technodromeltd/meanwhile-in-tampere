@@ -19,7 +19,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js'
 import { square } from './corners.js'
 import { N8AOPass } from 'n8ao'
-import { U } from './shared.js'
+import { U, coverGLSL } from './shared.js'
+import { COVER } from './cover.js'
 import { buildTextures } from './textures.js'
 import { loadMaterials, PH } from './materials.js'
 import { loadWater } from './water.js'
@@ -415,12 +416,14 @@ async function boot() {
           uLc: U.uLc,
           uNight: U.uNight,
           uRf: U.uRf,
-          uRy: U.uRy
+          uRy: U.uRy,
+          tCv: U.tCv,
+          uCv: U.uCv
         },
-        vertexShader: `attribute vec4 q; uniform float uTime,uPx,uNight,uRy; uniform vec4 uRf; uniform vec3 uC,uL; uniform vec4 uLp[${U.uLp.value.length}]; uniform vec3 uLc[${U.uLp.value.length}]; varying float vA; varying vec3 vL;
+        vertexShader: `attribute vec4 q; ${coverGLSL} uniform float uTime,uPx,uNight,uRy; uniform vec4 uRf; uniform vec3 uC,uL; uniform vec4 uLp[${U.uLp.value.length}]; uniform vec3 uLc[${U.uLp.value.length}]; varying float vA; varying vec3 vL;
  void main(){ float r=fract(q.w),e=step(1.,q.w),near=step(.55,r),h=fract(r*37.7); vec3 b=mix(vec3(46.,26.,46.),vec3(15.,11.,15.),near),p=q.xyz*b; ${pts ? 'p.y-=uTime*(.9+.7*h); p.x+=sin(uTime*(.5+h)+q.z*40.)*.5+uTime*.7; p.z+=cos(uTime*(.4+.8*h)+q.x*40.)*.5;' : 'p.y-=uTime*(7.+2.*h); p.x+=uTime*.9;'} p=mod(p-uC,b)-b*.5+uC; vec3 c=p; ${pts ? '' : 'float ln=.12+.2*h; p.y+=e*ln; p.x-=e*ln*.12;'}
   vec4 m=viewMatrix*vec4(p,1.); float d=max(-m.z,.1); gl_Position=projectionMatrix*m; vec3 o=vec3(0.); if(uNight>.02) for(int i=0;i<${U.uLp.value.length};i++){ vec3 l=uLp[i].xyz-c; o+=uLc[i]*uLp[i].w/(1.2+dot(l,l))*smoothstep(.0,3.,l.y+1.5); } vL=uL+o*uNight*${pts ? '1.6' : '.85'};
-  float R=b.x*.5; vA=smoothstep(R,R*.6,d)*smoothstep(${pts ? '.5,1.5' : '1.2,4.'},d)*mix(1.,smoothstep(5.,9.,d),1.-near); ${pts ? 'float s=(.009+.021*h*h*h)*uPx/d; gl_PointSize=clamp(s,1.6,13.); vA*=min(1.,s*s/2.56)*mix(1.,.55,smoothstep(6.,13.,s));' : 'vA*=clamp(.0022*uPx/d,.0,1.)*(.5+.5*h)*(1.-e*.7);'} vec2 rf=c.xz-uRf.xy; if(c.y<uRy&&abs(rf.x*uRf.z-rf.y*uRf.w)<2.1&&abs(rf.x*uRf.w+rf.y*uRf.z+3.65)<6.05) vA=0.; }`,
+  float R=b.x*.5; vA=smoothstep(R,R*.6,d)*smoothstep(${pts ? '.5,1.5' : '1.2,4.'},d)*mix(1.,smoothstep(5.,9.,d),1.-near); ${pts ? 'float s=(.009+.021*h*h*h)*uPx/d; gl_PointSize=clamp(s,1.6,13.); vA*=min(1.,s*s/2.56)*mix(1.,.55,smoothstep(6.,13.,s));' : 'vA*=clamp(.0022*uPx/d,.0,1.)*(.5+.5*h)*(1.-e*.7);'} vec2 rf=c.xz-uRf.xy; if(c.y<uRy&&abs(rf.x*uRf.z-rf.y*uRf.w)<2.1&&abs(rf.x*uRf.w+rf.y*uRf.z+3.65)<6.05) vA=0.; if(coverF(c+vec3(0.,1.4,0.))>.5) vA=0.; }`,
         fragmentShader: `uniform float uA; varying float vA; varying vec3 vL; void main(){ ${pts ? 'float d=length(gl_PointCoord-.5); gl_FragColor=vec4(vL,uA*vA*smoothstep(.5,.12,d));' : 'gl_FragColor=vec4(vL,uA*vA);'} }`
       })
       const o = pts ? new THREE.Points(g, m) : new THREE.LineSegments(g, m)
@@ -1632,7 +1635,7 @@ async function boot() {
     sky: () => {
       cloud = WE[S.weather][1]
       wet = damp = WE[S.weather][2]
-      U.uSnow.value = S.snow
+      U.uSnow.value = rime(S, sky.alt ?? 10)
       skyF = performance.now() + 5000
     },
     hall
@@ -1710,14 +1713,16 @@ async function boot() {
     S.time += dt
     U.uTime.value = S.time
     if (S.play) S.hour = cityHour(S.hour, dt)
-    U.uSnow.value += (S.snow - U.uSnow.value) * Math.min(1, dt * 1.5)
-    if (Math.abs(S.snow - U.uSnow.value) < 0.01) U.uSnow.value = S.snow
-    rime(S, sky.alt ?? 10)
+    {
+      const sn = rime(S, sky.alt ?? 10) // how much snow lies there
+      U.uSnow.value += (sn - U.uSnow.value) * Math.min(1, dt * 1.5)
+      if (Math.abs(sn - U.uSnow.value) < 0.01) U.uSnow.value = sn
+    }
     const we = WE[S.weather]
     cloud += (we[1] - cloud) * Math.min(1, dt * 0.6)
     wet += (we[2] - wet) * Math.min(1, dt * 0.4)
     damp = Math.max(wet, damp - dt * (0.008 + 0.022 * (1 - cloud)))
-    U.uWet.value = S.snow ? 0 : damp
+    U.uWet.value = damp * (1 - Math.max(0, U.uSnow.value - 0.25) / 0.75) // rain dries and snow falls at the same pace
     U.uRain.value = S.snow ? 0 : wet
     U.uWind.value = 0.6 + cloud * 0.9
     if (S.play && !foto.on && !transport.open && !S.rest) {
@@ -1764,7 +1769,7 @@ async function boot() {
     const cpos = camera.position,
       high = Math.max(0, cpos.y - W.height(cpos.x, cpos.z))
     sky.goal = we[1]
-    sky.update(doy(), S.hour, cloud, !!sky.ph?.busy && (foto.on || performance.now() < skyF))
+    sky.update(doy(), S.hour, cloud, !!sky.ph?.busy && (foto.on || performance.now() < skyF), dt)
     renderer.toneMappingExposure = sky.exposure * (S.snow && !sky.ph ? 0.86 : 1)
     sky.mesh.position.copy(cpos)
     if (!sky.ph) scene.fog.density = 0.000075 + cloud * cloud * 0.00016 + wet * 0.00045
@@ -1773,6 +1778,7 @@ async function boot() {
     sky.follow({ x: cpos.x + fw.x * ff, y: W.height(cpos.x, cpos.z), z: cpos.z + fw.z * ff }, high)
     GQ.step()
     outer.update(S.play || veil || Q.has('x') ? S.p : cpos, dt)
+    COVER.update(W, cpos)
     community?.update(S.p, dt)
     W.maps.update(cpos)
     kerbs.update(cpos, high)
@@ -1926,7 +1932,7 @@ async function boot() {
     refl?.end(renderer, ao.beautyRenderTarget.texture, ao.beautyRenderTarget.depthTexture)
     if (sky.ph) EYE.look(renderer, refl ? refl.rt.texture : bloom.rt?.texture, refl ? null : bloom.rt?.depthTexture, dt) // eye.js
   }
-  U.uSnow.value = S.snow
+  U.uSnow.value = rime(S, sky.alt ?? 10)
   if (await skyOk) grade.uniforms.k.value = 0.38
   sky.update(doy(), S.hour, cloud)
   wet = WE[S.weather][2]

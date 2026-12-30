@@ -688,6 +688,7 @@ export const groundGLSL = `
    }
 #endif
   }
+  wr=max(wr,.62-.14*R); // even packed snow is no mirror: smoother, a road into the low sun burns out white
   float sa=clamp(uSnow*cov*(1.-shp*.75)*(1.-st*.55),0.,1.); sa*=smoothstep(0.,.35,uSnow*1.35-(1.-hgt)*.35); c=mix(c,wc*(.62+.38*ao),sa); ro=mix(ro,wr,sa); gN=normalize(mix(gN,normalize(normalize(vWN)+vec3(wn.x,0.,wn.y)*nk),sa)); }
  diffuseColor.rgb=c; gR=ro; gE=c*lampL(vW,0.)*(1.-.12*wet*hard);`
 

@@ -9,6 +9,7 @@ import { photo } from './texgpu.js'
 import { GQ } from './gpuq.js'
 import { LAMPS, pickLamps } from './lamps.js'
 import { EYE } from './eye.js'
+import { glide, stepMid } from './sunmath.js'
 const C = (h) => new THREE.Color(h)
 // alt, zenith, horizon, glow, sun colour, sun power, ambient, exposure
 const K = [
@@ -60,8 +61,8 @@ uniform sampler2D tSkA,tSkB; uniform vec4 pSkA,pSkB,uHzS; uniform float uSkM; un
 vec3 blu(vec3 c,float k){ float t=clamp((c.b-c.r)/max(c.b,1e-4)*1.8,0.,1.)*(k>.59&&k<.76?0.:k); return c*mix(vec3(1.),vec3(.80,1.22,1.34),t); } // open blue between the clouds towards the northern summer sky; clouds stay white
 float skA(vec3 d,float x){ float a=atan(d.z,d.x); return x>50.?x-100.-a:a+x; } // over 100: mirrored
 vec3 tame(vec3 c,vec4 k){ float l=dot(c,vec3(.25,.6,.15))/max(k.z,1e-5); if(abs(k.w-.5)<.02) c*=mix(vec3(1.),vec3(1.06,.90,.62),smoothstep(.8,3.,l))/(1.+.42*l); else if(abs(k.w-.2)<.02) c*=.42/max(l,.42); else if(abs(k.w-.35)<.02) c*=vec3(.97,.84,1.); else if(abs(k.w-.15)<.02) c*=1.3; else if(k.w>.59&&k.w<.76) c*=mix(vec3(1.),vec3(.40,1.30,2.50),(k.w-.6)/.15); return c; } // sunset: the film keeps the orange; snow: no sun behind the cloud; clear: less turquoise
-// blue hour over snow: light and cyan where the sun went down, deep blue on the other side (measured in a photo from Haemeensilta). e: degrees above the horizon
-vec3 bhM(vec3 d,float e,float w){ if(w<.6||w>.76) return vec3(1.); float a=max(.5+.5*dot(normalize(d.xz+1e-5),uHzS.xy),0.); vec3 m=vec3(.20,.32,.42)*(1.-.35*smoothstep(6.,24.,e))+vec3(22.,31.,9.5)*pow(vec3(a),vec3(5.,3.8,2.7))*exp(-vec3(e*e)*vec3(.030,.0083,.0044)); return mix(vec3(1.),m,(w-.6)/.15); }
+// blue hour over snow: light and pale where the sun went down, deep blue on the other side (measured in a photo from Haemeensilta; more than this burns out to a neon green). e: degrees above the horizon
+vec3 bhM(vec3 d,float e,float w){ if(w<.6||w>.76) return vec3(1.); float a=max(.5+.5*dot(normalize(d.xz+1e-5),uHzS.xy),0.); vec3 m=vec3(.20,.32,.42)*(1.-.35*smoothstep(6.,24.,e))+vec3(1.1,1.7,1.05)*pow(vec3(a),vec3(3.,2.6,2.2))*exp(-e*vec3(.090,.055,.040)); return mix(vec3(1.),m,(w-.6)/.15); }
 vec3 skT(sampler2D t,vec4 k,vec3 d,float l){ float e=degrees(asin(clamp(d.y,-1.,1.))),a=skA(d,k.x); e+=k.y*max(e,0.)*(90.-max(e,0.)); vec3 y=min(textureLod(t,vec2(a*.15915494+.5,clamp((90.-e)/101.25,.0,.985)),l).rgb,vec3(.985)); vec3 q_=tame(blu(y/(1.-y),k.w)*k.z,k); q_*=bhM(d,max(e,0.),k.w); float an_=smoothstep(.55,-.75,dot(normalize(d.xz+1e-5),uHzS.xy))*(k.w>.45&&k.w<.55?1.:0.); // the side away from a setting sun is light too
  if(k.w>.001&&k.w<.101) q_*=mix(vec3(1.),mix(vec3(.64),vec3(.56,.52,.54),smoothstep(0.,12.,e)),k.w*10.); // a cloudless sky under a high sun is no lighter than the street: measured on four photographs of the city
  if(k.w>.9){ float s_=clamp((q_.b-q_.r)/max(q_.b,1e-4)*1.5-.15,0.,1.); q_=mix(q_,vec3(dot(q_,vec3(.25,.6,.15))),.16*s_)*(1.+.85*s_); } return q_*(1.+an_*vec3(1.95,2.05,1.95)*exp(-max(d.y,0.)*1.6)); }
@@ -458,7 +459,7 @@ class PhotoSky {
     this.em.uniforms.eB.value = this.b.env
   }
   update(dt, alt, dir, cloud, snow, force) {
-    const n = this.pick(alt, this.s.goal ?? cloud, snow)
+    const n = this.pick(this.s.goalAlt ?? alt, this.s.goal ?? cloud, snow)
     if (n !== this.b.n && this.mix >= 1) {
       const e = this.c.get(n)
       if (!e) this.load(n)
@@ -713,7 +714,7 @@ export class Sky {
         (this.mist =
           (1 - sn) *
           veil *
-          (this.hour < (window.G?.S?.frost ? 10.5 : 9) ? 1 : 0) *
+          Math.max(0, Math.min(1, (window.G?.S?.frost ? 11 : 9.5) - this.hour)) * // gone within an hour, not at the stroke of the clock
           Math.max(0, Math.min(1, (alt + 1) / 3)) *
           Math.max(0, Math.min(1, (17 - alt) / 8)))
     U.uMist.value = Math.max(sn, this.mist)
@@ -792,7 +793,8 @@ export class Sky {
         Math.max(
           (alt > -1.2 ? 0.75 : 1.05) * Math.exp(-(((alt + 1.2) / (alt > -1.2 ? 7 : 4)) ** 2)) * (1 - 0.5 * sn),
           0.75 * gray * up * (1 - sn)
-        ) // a phone camera opens up the shade
+        ) + // a phone camera opens up the shade
+      2.2 * THREE.MathUtils.smoothstep(-alt, 5 - 2 * gray, 9 - 2 * gray) // the glow of the town and the moon: ground without a lamp is dark at night, not black
     const az = Math.atan2(this.dir.z, this.dir.x),
       key = [alt / 1.2, az * 22, U.uSkM.value * 8, cloud * 8, sn * 4]
     if (force || !this.key || key.some((v, i) => Math.abs(v - this.key[i]) > 1) || (this.wasBusy && !p.busy)) {
@@ -828,6 +830,16 @@ export class Sky {
         (1 - w) *
         (1 - this.night) *
         Math.log(Math.min(1.8, Math.max(1, (0.075 / Math.max(M.ground * this.exposure, 1e-5)) ** 0.7))) // nothing but shade in the picture, as under spruces: open for it at any hour
+    if (alt < -4 && M.ground)
+      e +=
+        (1 - w) *
+        Math.max(
+          0,
+          Math.log(
+            Math.min(2.4, Math.max(1, (0.034 / Math.max(M.ground * this.exposure, 1e-5)) ** 0.7)) /
+              Math.sqrt(1 + ((this.exposure * M.high) / 3.4) ** 2)
+          )
+        ) // where no lamp stands, on a lake or in a wood at night, the eye opens; lamps in the view hold it down
     const k = this.fe === undefined || j || M.n < 3 ? 1 : Math.min(1, dt * 1.6)
     this.fe = (this.fe ?? e) + (e - (this.fe ?? e)) * k
     this.fg = (this.fg ?? g) + (g - (this.fg ?? g)) * k
@@ -911,19 +923,25 @@ export class Sky {
     for (let i = 0; i < 3; i++) m[i] += (this.gG[i] - m[i]) * f
     return Math.max(1 - 0.7 * k * m[0], 0.8 * m[1]) * (1 + q * m[2])
   }
-  // true solar position for Tampere
-  solar(doy, hour) {
+  // true solar position for Tampere. With dt the sun travels to a new hour or season in about a second instead of jumping there
+  solar(doy, hour, dt = 0) {
     const lat = (61.4985 * Math.PI) / 180,
-      dec = ((-23.44 * Math.PI) / 180) * Math.cos((2 * Math.PI * (doy + 10)) / 365),
-      H = ((hour - 12 - (doy > 85 && doy < 300 ? 1.4 : 0.42)) * Math.PI) / 12
-    const alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)),
+      now = [
+        ((hour - 12 - (doy > 85 && doy < 300 ? 1.4 : 0.42)) * Math.PI) / 12,
+        ((-23.44 * Math.PI) / 180) * Math.cos((2 * Math.PI * (doy + 10)) / 365)
+      ]
+    const [H, dec] = (this.at = this.at && dt > 0 ? glide(this.at, now, dt) : now),
+      alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)),
       e = -Math.cos(dec) * Math.sin(H),
       n = Math.sin(dec) * Math.cos(lat) - Math.cos(dec) * Math.sin(lat) * Math.cos(H)
     this.dir.set(e, Math.sin(alt), -n).normalize()
     return (alt * 180) / Math.PI
   }
-  update(doy, hour, cloud, force) {
-    const alt = this.solar(doy, hour)
+  update(doy, hour, cloud, force, dt = 0) {
+    const was = this.at
+    this.goalAlt = this.solar(doy, hour)
+    if (was && dt > 0 && !force) this.at = was
+    const alt = was && dt > 0 && !force ? this.solar(doy, hour, dt) : this.goalAlt
     this.alt = alt
     this.hour = hour
     cloudProjection(U.uCloudShade.value, this.dir, cloud, hour)
@@ -988,7 +1006,7 @@ export class Sky {
       dd = new THREE.Vector3(d.x, dy, d.z).normalize(),
       tx = ((c.right * 2) / QUAL.shadow) * 8
     SUN.cot = Math.hypot(d.x, d.z) / dy
-    const q = new THREE.Vector3(Math.round(p.x / tx) * tx, Math.round(p.y / 4) * 4, Math.round(p.z / tx) * tx)
+    const q = stepMid((this.mid ||= new THREE.Vector3(p.x, p.y, p.z)), p, dd, tx)
     this.sun.target.position.copy(q)
     this.sun.position.copy(q).addScaledVector(dd, 800)
   }

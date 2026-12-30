@@ -6,6 +6,7 @@ import { warm } from './warm.js'
 import { build, LEN, FX, LX, LB, LT, NB, BAY, K as KIND } from './hallgeo.js'
 import { CABL } from './people3d.js'
 import { U } from './shared.js'
+import { FROST } from './frost.js'
 import { key } from './keyname.js'
 
 export const Y0 = -260,
@@ -470,7 +471,7 @@ export class Hall {
       this.sky.goal = [0.32, 0.72, 0.97][this.S.weather]
       this.cloud =
         this.cloud === undefined ? this.sky.goal : this.cloud + (this.sky.goal - this.cloud) * (now ? 1 : 0.2)
-      this.sky.update(this.S.snow ? 45 : 196, this.S.hour, this.cloud)
+      this.sky.update(this.S.snow ? 45 : this.S.frost ? FROST.doy : 196, this.S.hour, this.cloud)
     }
     this.sky.sun.intensity = 0
     const d = this.sky.dir,

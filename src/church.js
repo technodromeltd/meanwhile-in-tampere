@@ -6,6 +6,7 @@ import { warm } from './warm.js'
 import { build, front, WIN, HX, GY, SWX, WX } from './churchgeo.js'
 import { CABL } from './people3d.js'
 import { U } from './shared.js'
+import { FROST } from './frost.js'
 
 const Y0 = -260,
   ROT = Math.PI / 2 + 0.15033,
@@ -514,7 +515,7 @@ export class Church {
       this.sky.goal = [0.32, 0.72, 0.97][this.S.weather]
       this.cloud =
         this.cloud === undefined ? this.sky.goal : this.cloud + (this.sky.goal - this.cloud) * (now ? 1 : 0.2)
-      this.sky.update(this.S.snow ? 45 : 196, this.S.hour, this.cloud)
+      this.sky.update(this.S.snow ? 45 : this.S.frost ? FROST.doy : 196, this.S.hour, this.cloud)
     }
     this.sky.sun.intensity = 0
     const d = this.sky.dir,

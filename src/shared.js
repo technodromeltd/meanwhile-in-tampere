@@ -32,6 +32,8 @@ export const ORT = { v: '' },
 // light of all lamps at a place p, h metres above the street: lower half of the lamp map, made by lamps.js
 export const lampGLSL = () =>
   `uniform vec4 uMk; vec3 lampL(vec3 p,float h){ if(uNight<.001) return vec3(0.); vec2 u=(p.xz-uW.xy)/uW.zw; vec4 t=texture2D(tLamp,vec2(u.x,.5+.5*clamp(fract(u.y),.0004,.9996))); return t.rgb*t.rgb*(.06+.94*exp(-max(h-t.a*24.,0.)*.34))*uNight*${PH.on ? '4.' : '1.6'}+vec3(1.,.64,.32)*(uMk.w*uNight*clamp(h,0.,1.)*exp(-max(h-4.,0.)*.22)*exp(-dot(p.xz-uMk.xy,p.xz-uMk.xy)/(uMk.z*uMk.z))); }\n`
+// how far a place is under a bridge or a roof, where no rain and no snow falls (the map is made by cover.js)
+export const coverGLSL = `uniform sampler2D tCv; uniform vec3 uCv; float coverF(vec3 w){ if(uCv.z<.5) return 0.; vec2 q=abs(w.xz-uCv.xy); if(max(q.x,q.y)>124.) return 0.; vec2 c=texture2D(tCv,w.xz/256.).rg; return smoothstep(.3,.7,c.g)*step(w.y,c.r/max(c.g,.01)-1.6)*smoothstep(122.,104.,max(q.x,q.y)); }\n`
 // helper that splices code into the stock physically based material
 export function patch(mat, o, key) {
   mat.customProgramCacheKey = () => key + (PH.on ? '' : '-')

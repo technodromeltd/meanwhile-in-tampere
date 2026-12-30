@@ -71,6 +71,8 @@ export function installSunFilter(high) {
     '{' +
     fast +
     '}' +
+    // the map ends 150 m from its middle: shadows fade out there, a hard line would walk along with the eye
+    '{ vec2 rim = abs( shadowCoord.xy - .5 ); shadow = mix( shadow, 1., smoothstep( .43, .498, max( rim.x, rim.y ) ) ); }' +
     src.slice(j + end.length)
   return true
 }

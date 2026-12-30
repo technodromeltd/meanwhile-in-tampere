@@ -154,10 +154,14 @@ for c in M['coll']:
     S = S[S[:, 2] > base + 0.35 * (med - base)]  # yards inside a block
     if far > 350:
         S = S[S[:, 2] < med + 14]
-    near = np.argmin(((B[:, None] - S[None, :, :2]) ** 2).sum(-1), 1)
-    pts = np.c_[B, S[near, 2]]
+    lo, hi = np.percentile(S[:, 2], [12, 88])
+    # a flat roof, or a big one without a tower: chimneys, fans and skylights would only make it lumpy
+    if hi - lo < 2.2 or (P.area > 700 and S[:, 2].max() - np.median(S[:, 2]) < 16):
+        S[:, 2] = np.median(S[:, 2])
+    near = np.argsort(((B[:, None] - S[None, :, :2]) ** 2).sum(-1), 1)[:, :5]
+    pts = np.c_[B, np.median(S[near, 2], 1)]
     # add the points that the roof misses most, until it is close enough
-    lim, most = 0.55 + far / 700, 90 if far < 480 else 24 if far < 1000 else 6
+    lim, most = 1.3 + far / 600, 90 if far < 480 else 24 if far < 1000 else 6
     try:
         for _ in range(most):
             T = Delaunay(pts[:, :2])

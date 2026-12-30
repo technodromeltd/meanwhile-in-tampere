@@ -378,8 +378,9 @@ export class Props3D {
       let i = 0
       const run = async () => {
         while (i < q.length) {
-          if (i >= first) await opened
-          const f = q[i++]
+          const n = i++, // taken before the wait: several of these run side by side
+            f = q[n]
+          if (n >= first) await opened
           try {
             await this.model(L, f, files[f] || [])
           } catch (e) {

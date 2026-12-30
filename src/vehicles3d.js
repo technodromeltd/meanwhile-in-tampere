@@ -306,9 +306,9 @@ const decal = () =>
       'attribute vec4 iD; varying vec2 v; flat varying vec4 vD; void main(){ v=position.xz; vD=iD; vec3 s=vec3(iD.y,1.,iD.z); vec4 q=viewMatrix*instanceMatrix*vec4(position*s,1.); gl_Position=projectionMatrix*q; float b=iD.x>.5&&iD.x<1.5?.55:.1; vec4 n=projectionMatrix*vec4(q.xyz*(1.-min(.3,b/length(q.xyz))),1.); gl_Position.z=n.z/n.w*gl_Position.w; v*=vec2(iD.y,iD.z); }',
     fragmentShader: `varying vec2 v; flat varying vec4 vD; void main(){
    if(vD.x<.5){ vec2 h=vD.yz-.42,q=abs(v)-h+.5; float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.5; float a=smoothstep(.40,-.55,d); gl_FragColor=vec4(0.,0.,0.,a*a*vD.w); }
-   else if(vD.x<1.5){ float t=.5-v.y/vD.z*.5; vec2 p=vec2(abs(v.x),t*vD.z*2.); float w=.55+p.y*.17; float b=exp(-pow((p.x-.55)/w,2.))*smoothstep(0.,1.6,p.y)*exp(-p.y*.10)*smoothstep(1.,.62,t); gl_FragColor=vec4(vec3(1.,.93,.8)*b*vD.w*11.,0.); }
+   else if(vD.x<1.5){ float t=.5-v.y/vD.z*.5; vec2 p=vec2(abs(v.x),t*vD.z*2.); float w=.55+p.y*.17; float b=exp(-pow((p.x-.55)/w,2.))*smoothstep(0.,1.6,p.y)*exp(-p.y*.10)*smoothstep(1.,.62,t); gl_FragColor=vec4(vec3(1.,.95,.88)*b*vD.w*11.,0.); }
    else if(vD.x>4.5){ float r=length(v/vD.yz); r=(1.-r)*(1.-r)*step(r,1.); gl_FragColor=vec4(vec3(1.,.05,.03)*r*vD.w*9.,0.); } // the red of the tail lights on the road behind
-   else if(vD.x>2.5){ float x=(vD.x<3.5?v.x:-v.x)+vD.y,z=abs(v.y); float w=smoothstep(.0,.35,x)*exp(-x*x*.16)*smoothstep(vD.z,vD.z-1.6-x*.4,z); w*=.72+.28*smoothstep(.12,.3+x*.2,abs(fract(v.y/2.1)-.5)); gl_FragColor=vec4(vec3(1.,.84,.60)*w*vD.w*6.,0.); } // the lit windows of a tram or a bus on the street beside it
+   else if(vD.x>2.5){ float x=(vD.x<3.5?v.x:-v.x)+vD.y,z=abs(v.y); float w=smoothstep(.0,.35,x)*exp(-x*x*.16)*smoothstep(vD.z,vD.z-1.6-x*.4,z); w*=.72+.28*smoothstep(.12,.3+x*.2,abs(fract(v.y/2.1)-.5)); gl_FragColor=vec4(vec3(1.,.93,.80)*w*vD.w*6.,0.); } // the lit windows of a tram or a bus on the street beside it
    else { float r=length(v/vD.yz); float a=smoothstep(1.,.1,r); gl_FragColor=vec4(0.,0.,0.,a*vD.w); } }`
   })
 const F180 = new THREE.Matrix4().makeRotationY(Math.PI) // the models look along +Z, the game drives along -Z
@@ -1419,13 +1419,9 @@ export class Vehicles3D {
       y0 = W.ground(X, Z, m[13]),
       y1 = W.ground(X + fx * 13, Z + fz * 13, y0),
       dy = Math.abs(y1 - y0) < 2 ? y1 - y0 : 0,
-      dark =
-        1 +
-        3.2 *
-          Math.max(
-            0,
-            1 - (LAMPS.mean?.(X, Z) ?? 0) * 9
-          ) /* the mark multiplies the paving: where no lamp stands the same light weighs more */
+      lit = (LAMPS.mean?.(X, Z) ?? 0) * 9,
+      // the mark multiplies the paving: where no lamp stands the same light weighs more, under bright lamps and on snow less, or the road burns out
+      dark = (lit < 1 ? 4.2 - 3.2 * lit : 1 / lit) * (1 - 0.35 * U.uSnow.value)
     this.mark(m, 1, 0, 6, 11, a * dark)
     mat4(this.D[n].m, X + fx * 11, y0 + (dy * 11) / 13 + 0.03, Z + fz * 11, Math.atan2(-fx, -fz), Math.atan2(dy, 13), 0)
   }
@@ -1605,7 +1601,7 @@ export class Vehicles3D {
       } else if (d < sh && this.view.has(c[0], c[1] + 2, c[2], 9.5 + SUN.cot * 4.5)) this.tram3.P[l][p].shd.push(R[i].d)
     })
     if (U.uNight.value > 0.05 && d < 170) {
-      this.beam(R[0].d.m, 13, 0.5 * U.uNight.value)
+      this.beam(R[0].d.m, 13, 0.28 * U.uNight.value)
       for (const i of [0, 1, 2])
         this.panes(R[i].d.m, i === 0 ? -6.5 : i === 2 ? 6.5 : 0, i === 1 ? 5.4 : 6.6, 0.3 * U.uNight.value)
     }
