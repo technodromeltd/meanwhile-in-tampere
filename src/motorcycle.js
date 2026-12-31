@@ -1,179 +1,260 @@
-import { TorusGeometry } from 'three'
+import { MeshStandardMaterial, TorusGeometry } from 'three'
 import { motorcycleFit as fit } from './cyclefit.js'
-import { geometry, parts, oval, rod, box, axle, tube, ring } from './cycleparts.js'
+import { geometry, parts, oval, rod, box, axle, tube } from './cycleparts.js'
+import {
+  assembly,
+  skin,
+  caseBlack,
+  ink,
+  rubber,
+  steel,
+  alloy,
+  gold,
+  paint,
+  machined,
+  glass,
+  enamel,
+  disc,
+  nut
+} from './motorcycleparts.js'
+import { bodywork, brakeLight } from './motorcyclebody.js'
+import { driveUnit, pivotY, pivotZ, swingarm } from './motorcycledrive.js'
+import { wheel, sliders } from './motorcyclewheels.js'
 
-const { PI, sin, cos } = Math
-const rubber = 0x202126,
-  black = 0x2a3036,
-  steel = 0x808894,
-  silver = 0xc3cbd2
-const paint = 0xc24a24,
-  stripe = 0xf3d2a0,
-  bronze = 0xc89951
-const { radius, rear, front, peg, grip } = fit
-
-function body(add, detail) {
-  // A parallel twin in a tubular frame with a stepped bench and knee scallops.
-  add(oval(0.214, 0.17, 0.313).rotateX(-0.15).translate(0, 0.84, 0.135), paint)
-  add(oval(0.178, 0.14, 0.307).translate(0, 0.81, 0.118), paint)
-  add(box(0.328, 0.102, 0.56, 0.048).rotateX(0.15).translate(0, 0.766, -0.38), rubber)
-  add(box(0.285, 0.14, 0.45, 0.06).rotateX(0.22).translate(0, 0.715, -0.494), paint)
-  if (!detail) add(box(0.226, 0.045, 0.075, 0.018).translate(0, 0.761, -0.726), 0xac1617)
-  add(box(0.17, 0.104, 0.012).rotateX(-0.29).translate(0, 0.602, -0.808), 0xf4f3df)
-  add(box(0.26, 0.325, 0.395, 0.058).translate(0, 0.447, 0.01), black)
-  add(axle(0.145, 0.35).translate(0, 0.417, -0.044), 0x42464b)
-  add(box(0.333, 0.215, 0.24, 0.02).rotateX(0.28).translate(0, 0.613, 0.142), black)
-  add(box(0.344, 0.255, 0.054, 0.018).rotateX(0.32).translate(0, 0.594, 0.303), rubber)
-  add(rod(0.044, [0, 0.69, 0.467], [0, 0.91, 0.366]), black)
-  add(rod(0.068, [-0.164, 0.268, -0.292], [-0.205, 0.428, -0.843], 0.089), steel)
-  add(rod(0.062, [-0.205, 0.428, -0.843], [-0.21, 0.442, -0.864]), rubber)
-  for (const s of [-1, 1]) {
-    add(rod(0.034, [s * 0.098, 0.414, -0.163], [s * 0.122, radius, rear]), black)
-    add(rod(0.025, [s * 0.114, 0.39, -0.178], [s * 0.069, 0.823, 0.376]), black)
-    add(rod(0.021, [s * 0.114, 0.39, -0.178], [s * 0.118, 0.756, -0.64]), steel)
-    add(rod(0.028, [s * 0.13, 0.36, -0.56], [s * 0.13, 0.72, -0.396]), bronze)
-    add(axle(0.022, 0.136).translate(s * peg[0], peg[1] - 0.019, peg[2]), rubber)
-    add(
-      oval(0.029, 0.096, 0.192)
-        .rotateX(-0.21)
-        .translate(s * 0.171, 0.8, 0.066),
-      black
-    )
-    if (!detail) continue
-    add(
-      tube(
-        0.024,
-        [s * 0.087, 0.619, 0.25],
-        [s * 0.089, 0.46, 0.355],
-        [s * 0.08, 0.247, 0.211],
-        [-0.1, 0.223, -0.163],
-        [-0.164, 0.268, -0.31]
-      ),
-      0x97795d
-    )
-    add(tube(0.008, [s * 0.147, 0.869, -0.068], [s * 0.208, 0.887, 0.157], [s * 0.152, 0.915, 0.327]), stripe)
-    add(axle(0.091, 0.012).translate(s * 0.176, 0.416, -0.045), steel)
-    for (let i = 0; i < 6; i++)
-      add(
-        axle(0.008, 0.013).translate(s * 0.18, 0.415 + 0.12 * sin((i * PI) / 3), -0.045 + 0.12 * cos((i * PI) / 3)),
-        silver
-      )
-  }
-  if (!detail) {
-    add(rod(0.015, [0.103, 0.294, -0.186], [0.346, 0.028, -0.276]), black)
-    return
-  }
-  for (let i = 0; i < 8; i++)
-    add(
-      box(0.347, 0.009, 0.22)
-        .rotateX(0.28)
-        .translate(0, 0.532 + i * 0.023, 0.116 + i * 0.007),
-      steel
-    )
-  add(rod(0.073, [0, 0.99, 0.121], [0, 1.016, 0.121]), rubber)
-  add(rod(0.063, [0, 1.01, 0.121], [0, 1.019, 0.121]), silver)
-  add(box(0.023, 0.006, 0.06, 0.003).translate(0, 1.02, 0.121), steel)
-}
+const { PI, cos, sin, atan2 } = Math
+const { radius, rear, front, grip } = fit
 
 function steering(add, detail) {
+  // Upper and lower yokes carry the inverted forks. Both stanchions have
+  // the same rake and offset as the steering pivot used by the rig.
   for (const s of [-1, 1]) {
-    const x = s * 0.109
-    add(rod(0.023, [x, 0.389, 0.638], [x, 0.958, 0.375]), silver)
-    add(rod(0.034, [x, 0.627, 0.528], [x, 0.949, 0.379]), bronze)
-    add(oval(0.048, 0.024, 0.027).translate(s * 0.177, 0.837, 0.574), 0xff9926)
-    if (!detail) {
-      add(rod(0.012, [0, 0.931, 0.385], [s * grip[0], grip[1], grip[2]]), black)
-      add(rod(0.01, [s * 0.235, 1.022, 0.31], [s * 0.477, 1.265, 0.36]), black)
+    const x = s * 0.112
+    const stem = (y) => [x, y, front - (y - radius) * fit.rake]
+    const section = (a, b, r, c, m) => add(rod(r, stem(a), stem(b)), c, m)
+    section(0.541, 0.954, 0.03, 0xb88945, machined)
+    section(0.535, 0.559, 0.034, caseBlack)
+    section(0.534, 0.54, 0.028, ink)
+    section(0.561, 0.567, 0.031, gold, machined)
+    section(0.663, 0.707, 0.036, caseBlack)
+    section(0.908, 0.948, 0.036, caseBlack)
+    section(0.947, 0.957, 0.027, alloy, machined)
+    if (detail) {
       add(
-        oval(0.098, 0.061, 0.035)
-          .rotateY(s * 0.37)
-          .translate(s * 0.477, 1.265, 0.36),
-        rubber
+        nut(0.017, 0.012)
+          .rotateX(-0.434)
+          .translate(...stem(0.959)),
+        gold,
+        machined
       )
-      add(axle(0.022, 0.137).translate(s * grip[0], grip[1], grip[2]), rubber)
+      section(0.965, 0.969, 0.007, 0x596e7e, machined)
+      add(
+        tube(
+          0.005,
+          [s * 0.081, 0.415, 0.6],
+          [s * 0.128, 0.478, 0.571],
+          [s * 0.151, 0.631, 0.519],
+          [s * 0.139, 0.881, 0.379],
+          [s * 0.15, 1.016, 0.375]
+        ),
+        ink
+      )
+    }
+    add(rod(0.014, [x, 0.841, 0.48], [s * 0.18, 0.849, 0.542]), caseBlack)
+    add(box(0.073, 0.025, 0.038, 0.012).translate(s * 0.181, 0.849, 0.551), ink)
+    add(box(0.064, 0.015, 0.013, 0.006).translate(s * 0.181, 0.849, 0.568), 0xff8b18, enamel)
+    if (!detail) {
+      add(rod(0.014, [0, 0.997, 0.327], [s * grip[0], grip[1], grip[2]]), ink)
+      add(rod(0.009, [s * 0.232, grip[1], 0.266], [s * 0.449, 1.232, 0.368]), caseBlack)
+      add(
+        box(0.216, 0.11, 0.056, 0.027)
+          .rotateY(s * 0.37)
+          .translate(s * 0.463, 1.241, 0.362),
+        caseBlack
+      )
+      add(axle(0.021, 0.141).translate(s * grip[0], grip[1], grip[2]), rubber)
     }
   }
-  add(axle(0.041, 0.28).translate(0, 0.916, 0.395), black)
-  add(axle(0.035, 0.27).translate(0, 0.678, 0.504), black)
-  add(rod(0.121, [0, 0.777, 0.487], [0, 0.777, 0.627]), black)
-  add(rod(0.105, [0, 0.777, 0.627], [0, 0.777, 0.648]), silver)
-  add(rod(0.095, [0, 0.777, 0.648], [0, 0.777, 0.655]), 0xfff0cc)
+  for (const y of [0.687, 0.929]) {
+    const z = front - (y - radius) * fit.rake
+    add(
+      box(0.232, 0.04, 0.074, 0.018)
+        .rotateX(-0.434)
+        .translate(0, y, z - 0.015),
+      caseBlack
+    )
+    add(
+      box(0.117, 0.044, 0.089, 0.02)
+        .rotateX(-0.434)
+        .translate(0, y - 0.012, z - 0.052),
+      ink
+    )
+  }
+  // Projector bowl with a thin LED ring, a brow and a split optical lens.
+  const lamp = (r, z, h, c, m) =>
+    add(
+      disc(r, h, detail ? 44 : 24)
+        .rotateX(PI / 2)
+        .translate(0, 0.808, z),
+      c,
+      m
+    )
+  add(oval(0.105, 0.103, 0.119).translate(0, 0.808, 0.53), caseBlack)
+  lamp(0.112, 0.563, 0.082, ink)
+  lamp(0.11, 0.607, 0.012, steel, machined)
+  lamp(0.103, 0.613, 0.015, caseBlack)
+  lamp(0.094, 0.621, 0.009, 0x243241, glass)
+  lamp(0.051, 0.628, 0.006, 0x71899a, glass)
+  add(oval(0.041, 0.041, 0.016).translate(0, 0.808, 0.631), 0x445667, glass)
+  add(box(0.185, 0.021, 0.039, 0.008).translate(0, 0.808, 0.632), caseBlack)
+  if (!detail) headlight(add)
+  add(box(0.177, 0.024, 0.092, 0.012).rotateX(0.19).translate(0, 0.918, 0.555), paint, enamel)
 }
 
-function lower(add) {
-  for (const s of [-1, 1]) {
-    add(rod(0.034, [s * 0.109, radius, front], [s * 0.109, 0.53, 0.573]), black)
-    add(box(0.051, 0.13, 0.07, 0.014).translate(s * 0.093, 0.387, front - 0.101), bronze)
-  }
+function headlight(add) {
+  add(new TorusGeometry(0.088, 0.004, 6, 44).translate(0, 0.808, 0.628), 0xe2edec)
+  add(box(0.159, 0.006, 0.004).translate(0, 0.808, 0.652), 0xf3f3df)
+}
+
+function helmet(add) {
+  // One continuous shell wraps around the chin. The curved visor tapers
+  // towards its two pivots and sits just proud of the eye opening.
+  const sections = [
+    [-0.049, 0.093, -0.059, 0.175],
+    [-0.04, 0.114, -0.091, 0.199],
+    [-0.018, 0.126, -0.118, 0.211],
+    [0.023, 0.134, -0.135, 0.201],
+    [0.052, 0.137, -0.143, 0.19],
+    [0.094, 0.139, -0.143, 0.179],
+    [0.142, 0.137, -0.136, 0.169],
+    [0.183, 0.123, -0.115, 0.15],
+    [0.216, 0.094, -0.08, 0.111],
+    [0.236, 0.057, -0.047, 0.082],
+    [0.245, 0.001, 0.012, 0.014]
+  ]
   add(
-    new TorusGeometry(radius + 0.028, 0.012, 6, 36, 2.4)
-      .rotateY(PI / 2)
-      .rotateX((PI - 2.4) / 2)
-      .scale(7, 1, 1)
-      .translate(0, radius, front),
-    paint
+    skin(
+      sections.length,
+      40,
+      (i, j) => {
+        const [y, w, back, nose] = sections[i],
+          a = (j * PI) / 20
+        return [
+          -w * sin(a),
+          y + (i < 4 ? (4 - i) * 0.006 * (1 - cos(a)) : 0),
+          (back + nose + (nose - back) * cos(a)) / 2
+        ]
+      },
+      false,
+      true
+    ),
+    caseBlack,
+    enamel
   )
-}
-
-function wheel(add, frontWheel, detail, z = 0, y = 0) {
-  const width = frontWheel ? 0.065 : 0.087
-  const at = (g, c) => add(g.translate(0, y, z), c)
-  at(ring(radius - 0.056, 0.056, detail ? 56 : 24).scale(width / 0.056, 1, 1), rubber)
-  at(ring(0.214, 0.018, detail ? 48 : 20).scale(2.7, 1, 1), black)
-  at(axle(0.047, 0.209), steel)
-  for (let i = 0; i < 6; i++) {
-    const a = (PI * i) / 3
-    at(box(0.036, 0.196, 0.026).rotateX(-0.15).translate(0, 0.114, 0).rotateX(a), black)
-    if (detail) at(box(0.015, 0.102, 0.016).translate(0.057, 0.085, 0).rotateX(a), steel)
+  add(
+    skin(6, 29, (i, j) => {
+      const a = 1.55 * (j / 14 - 1),
+        t = i / 5,
+        w = 0.143 + 0.004 * sin(PI * t)
+      return [-w * sin(a), 0.045 + 0.103 * t + (0.032 - 0.058 * t) * sin(a) ** 2, 0.021 + (0.186 - 0.024 * t) * cos(a)]
+    }),
+    0x354854,
+    glass
+  )
+  for (const s of [-1, 1]) {
+    add(axle(0.023, 0.011).translate(s * 0.144, 0.099, 0.022), ink)
+    add(axle(0.014, 0.014).translate(s * 0.144, 0.099, 0.022), steel, machined)
+    add(
+      tube(
+        0.004,
+        [s * 0.041, 0.205, 0.117],
+        [s * 0.049, 0.224, 0.059],
+        [s * 0.052, 0.232, 0.003],
+        [s * 0.055, 0.204, -0.081],
+        [s * 0.057, 0.15, -0.12],
+        [s * 0.051, 0.084, -0.135]
+      ),
+      paint,
+      enamel
+    )
+    add(
+      box(0.032, 0.014, 0.049, 0.006)
+        .rotateX(0.56)
+        .translate(s * 0.056, 0.203, 0.091),
+      ink
+    )
   }
-  if (!detail) return
-  at(ring(0.129, 0.024).scale(0.17, 1, 1).translate(0.057, 0, 0), silver)
-  for (let i = 0; i < 24; i++) {
-    const a = (i * PI) / 12
-    at(axle(0.005, 0.011).translate(0.057, 0.137 * sin(a), 0.137 * cos(a)), black)
-  }
-  for (const s of [-1, 1]) at(ring(0.221, 0.004).translate(s * 0.043, 0, 0), paint)
+  add(box(0.15, 0.021, 0.047, 0.01).rotateX(-0.37).translate(0, 0.166, -0.109), ink)
+  add(box(0.074, 0.033, 0.019, 0.009).rotateX(-0.19).translate(0, 0.007, 0.201), ink)
+  for (const y of [0.002, 0.012]) add(box(0.052, 0.003, 0.004).translate(0, y, 0.211), steel)
 }
 
 export function parkedMotorcycle() {
+  // Keep the parked version in the existing instanced street batch.
   return geometry((add) => {
-    body(add, false)
+    bodywork(add, false)
+    driveUnit(add, false)
+    swingarm(add, false)
     steering(add, false)
-    lower(add)
+    sliders(add, false)
     wheel(add, false, false, rear, radius)
     wheel(add, true, false, front, radius)
+    add(rod(0.013, [0.125, 0.32, -0.176], [0.346, 0.033, -0.302]), caseBlack)
+    add(box(0.044, 0.014, 0.078).translate(0.346, 0.026, -0.302), ink)
+    add(rod(0.022, [0, 0.9, 0.387], [0, 1.098, 0.486]), caseBlack)
+    add(
+      disc(0.107, 0.061)
+        .rotateX(PI / 2 + 0.649)
+        .translate(0, 1.085, 0.503),
+      ink
+    )
+    add(
+      disc(0.107, 0.006)
+        .rotateX(PI / 2 + 0.649)
+        .translate(0, 1.102, 0.481),
+      steel
+    )
+    add(
+      disc(0.101, 0.008)
+        .rotateX(PI / 2 + 0.649)
+        .translate(0, 1.106, 0.476),
+      caseBlack
+    )
   })
 }
 
-export function motorcycle(root, fork, metal, rider) {
-  // Child of the same chassis as the rider. The pose solver supplies the
-  // final head transform so the visor turns with the rider's gaze.
-  rider.helmet = parts(root, metal, (add) => {
-    add(oval(0.137, 0.163, 0.155).translate(0, 0.078, 0.014), black)
-    add(oval(0.133, 0.088, 0.133).translate(0, 0.087, 0.071), 0x182732)
-    add(oval(0.137, 0.056, 0.149).translate(0, 0.02, 0.048), black)
-    add(oval(0.03, 0.161, 0.157).translate(0, 0.082, 0.013), paint)
-    add(axle(0.025, 0.281).translate(0, 0.072, 0.012), steel)
-    add(box(0.078, 0.016, 0.02, 0.005).translate(0, 0.017, 0.19), rubber)
-  })
+export function motorcycle(root, fork, mat, rider) {
+  rider.helmet = assembly(root, mat, helmet)
   rider.helmet.visible = false
-  const tail = metal.clone()
-  tail.emissive.setHex(0xf8210c)
-  parts(root, tail, (add) => add(box(0.226, 0.045, 0.075, 0.018).translate(0, 0.761, -0.726), 0xac1617))
-  parts(root, metal, (add) => body(add, true))
-  parts(fork, metal, (add) => steering(add, true))
-  const legs = parts(fork, metal, lower)
-  const back = parts(root, metal, (add) => wheel(add, false, true))
-  const frontWheel = parts(fork, metal, (add) => wheel(add, true, true))
+  const tail = new MeshStandardMaterial({ vertexColors: true, emissive: 0xf8210c })
+  const lamp = new MeshStandardMaterial({ vertexColors: true, emissive: 0xe9f8ff, emissiveIntensity: 1.55 })
+  parts(fork, lamp, headlight)
+  parts(root, tail, brakeLight)
+  assembly(root, mat, (add) => {
+    bodywork(add, true)
+    driveUnit(add, true)
+  })
+  assembly(fork, mat, (add) => steering(add, true))
+  const legs = assembly(fork, mat, sliders)
+  const arm = assembly(root, mat, swingarm)
+  arm.geometry.translate(0, -pivotY, -pivotZ)
+  arm.position.set(0, pivotY, pivotZ)
+  const back = assembly(root, mat, (add) => wheel(add, false, true))
+  const frontWheel = assembly(fork, mat, (add) => wheel(add, true, true))
+  back.name = 'Rear wheel'
+  frontWheel.name = 'Front wheel'
+  const span = pivotZ - rear,
+    drop = pivotY - radius
   function draw(b) {
-    tail.emissiveIntensity = 0.28 + 3.2 * b.bracing
+    tail.emissiveIntensity = 0.24 + 3.2 * b.bracing
     const f = b.fork || 0,
       r = b.shock || 0
-    const pitch = (f - r) / (front - rear)
-    const dz = -radius * pitch
-    legs.position.set(0, f, dz)
-    back.position.set(0, radius + r, rear + dz)
-    frontWheel.position.set(0, radius + f, front + dz)
+    // Each axle follows its own constraint: the front slides along the
+    // tubes, the rear describes a circle about the swingarm bearings.
+    const a = atan2(drop, span) - Math.asin((drop - r) / Math.hypot(span, drop))
+    arm.rotation.x = a
+    legs.position.set(0, f, -fit.rake * f)
+    back.position.set(0, radius + r, pivotZ - span * cos(a) - drop * sin(a))
+    frontWheel.position.set(0, radius + f, front - fit.rake * f)
     back.rotation.x = b.wheel || 0
     frontWheel.rotation.x = b.frontWheel || 0
   }
@@ -181,6 +262,7 @@ export function motorcycle(root, fork, metal, rider) {
     draw,
     dispose() {
       tail.dispose()
+      lamp.dispose()
       rider.helmet = null
     }
   }

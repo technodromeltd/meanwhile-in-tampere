@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Group, MeshStandardMaterial, Vector3 } from 'three'
-import { motorcycleFit, fits } from '../src/cyclefit.js'
+import { barAngle, steeringPivot, steeringAxis, motorcycleFit, fits } from '../src/cyclefit.js'
 import { motorcycle, parkedMotorcycle } from '../src/motorcycle.js'
 import { motion, cycleStep, wrap } from '../src/motion.js'
 import { saddlePitch, saddleFov, riderEye } from '../src/cycleview.js'
@@ -42,6 +42,25 @@ test('steering a parked motorcycle only moves its bars until the tyres roll', ()
   assert.deepEqual([b.a, b.roll, b.x, b.z, b.v], [0, 0, 0, 0, 0])
   drive(b, { ...go, steer: 1 }, 0.65)
   assert.ok(b.a > 0 && b.roll > 0 && b.v > 1)
+})
+
+test('grips sweep fore and aft at road speed, unwind, and stay inside the steering stops', () => {
+  const fit = motorcycleFit,
+    pivot = steeringPivot(fit, new Vector3()),
+    axis = steeringAxis(fit, new Vector3())
+  for (const s of [-1, 1]) {
+    const b = drive(start(16), { ...coast, steer: s }, 0.85)
+    const angle = barAngle(b)
+    const [x, y, z] = fit.grip
+    const grip = (side) => new Vector3(side * x, y, z).sub(pivot).applyAxisAngle(axis, angle).add(pivot)
+    assert.ok(grip(s).z < z - 0.03 && grip(-s).z > z + 0.03)
+    assert.ok(s * angle < 0.22 && s * angle > s * b.steer)
+    assert.ok(Math.abs((fit.front - fit.rear) * b.yawRate - b.v * Math.tan(b.steer)) < 1e-8)
+    drive(b, coast, 1.5)
+    assert.ok(Math.abs(barAngle(b)) < 0.001)
+    const parked = drive(start(), { ...coast, steer: s }, 1)
+    assert.ok(s * barAngle(parked) > 0.55 && s * barAngle(parked) <= 0.61)
+  }
 })
 
 test('bicycle downstrokes rock the frame without steering and settle on coasting', () => {
@@ -94,7 +113,7 @@ test('motorcycle wheels follow the suspension and parked bounds cover both conta
   root.add(fork)
   root.position.y = -(b.fork + b.shock) / 2
   root.rotation.x = Math.atan2(b.fork - b.shock, front - rear)
-  for (const wheel of [root.children.at(-2), fork.children.at(-1)]) {
+  for (const wheel of [root.getObjectByName('Rear wheel'), fork.getObjectByName('Front wheel')]) {
     const c = wheel.getWorldPosition(new Vector3())
     assert.ok(Math.abs(c.y - radius) < 0.003)
   }

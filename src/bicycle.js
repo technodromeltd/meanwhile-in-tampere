@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import { parts, ring, box, axle } from './cycleparts.js'
 import { motorcycle } from './motorcycle.js'
+import { bikeMaterial } from './motorcycleparts.js'
 import { handlebars } from './handlebars.js'
-import { crankLength, pedalPosition, rake, steeringAxis, steeringPivot } from './cyclefit.js'
+import { barAngle, crankLength, pedalPosition, rake, steeringAxis, steeringPivot } from './cyclefit.js'
 
 const { PI, sin, cos, abs, hypot } = Math
 const rubber = 0x202126,
@@ -122,15 +123,17 @@ export function rigCycle(root, ref, b) {
     }
   const metal = fit.deck
     ? null
-    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.51, metalness: 0.18 })
-  const controls = !fit.deck && handlebars(fork, metal, fit)
+    : fit.peg
+      ? bikeMaterial()
+      : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.51, metalness: 0.18 })
+  const controls = !fit.deck && handlebars(fork, metal, fit, root)
   const motorWheels = fit.peg && motorcycle(root, fork, metal, b)
   const rear = !motorWheels && (groups[2] || wheel(root, metal, fit, false, ref.k === 'bike1'))
   const front = !motorWheels && (groups[3] || wheel(fork, metal, fit, true, ref.k === 'bike1'))
   const pedal = fit.crank && drivetrain(root, metal, fit)
   return {
     draw(b) {
-      pivot.quaternion.setFromAxisAngle(axis, b.steer)
+      pivot.quaternion.setFromAxisAngle(axis, barAngle(b))
       if (controls) controls.draw(b)
       if (motorWheels) return motorWheels.draw(b)
       rear.rotation.x = b.wheel || 0

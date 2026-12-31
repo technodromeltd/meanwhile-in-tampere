@@ -38,7 +38,7 @@ and `src/gpuq.js` spreads the building of models over many frames.
 | --- | --- |
 | Walking, climbing | `main`, `parkour*`, `handholds`, `solids`, `footprints` |
 | Driving, crashes | `transport`, `chassis`, `driving`, `road`, `motion`, `assist`, `crash`, `wreck*`, `riding` |
-| Two-wheel handling, equipment and rider | `motion`, `cyclefit`, `cycleview`, `bicycle`, `motorcycle`, `cycleparts`, `handlebars`, `riderposes` |
+| Two-wheel handling, equipment and rider | `motion`, `cyclefit`, `cycleview`, `bicycle`, `motorcycle*`, `cycleparts`, `handlebars`, `riderposes` |
 | Camera drone, manual FPV, shared views | `drone`, `quad`, `viewlink`, `photomode` |
 | Vehicle radio | `radio.js` schedules the stations, `radiohud.js` handles the wheel and controls, `radio.json` lists the songs |
 | Traffic, people | `actors`, `trafficrules`, `outer/drive`, `outer/flow`, `crowd*`, `people3d`, `vehicles3d`, `life`, `greetings`, `matchday` |

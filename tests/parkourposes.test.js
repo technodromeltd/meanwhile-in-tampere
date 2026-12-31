@@ -4,7 +4,16 @@ import { readFileSync } from 'node:fs'
 import { DataTexture, DataUtils, Matrix4, Quaternion, Vector3 } from 'three'
 import { Parkour } from '../src/parkour.js'
 import { Holds, boundPath, contact } from '../src/parkourholds.js'
-import { fits, scooterFit, motorcycleFit, pedalPosition, rake, steeringPivot, steeringAxis } from '../src/cyclefit.js'
+import {
+  barAngle,
+  fits,
+  scooterFit,
+  motorcycleFit,
+  pedalPosition,
+  rake,
+  steeringPivot,
+  steeringAxis
+} from '../src/cyclefit.js'
 import { parkourPoses } from '../src/parkourposes.js'
 
 // Use the shipped bind skeleton, without fetching or decoding meshes and textures.
@@ -139,14 +148,23 @@ test('motorcyclist reaches the turning throttle and brake, holds the pegs and pu
     bracing: 0
   }
   for (const eyeLocal of [null, new Vector3(0, 1.48, -0.292)])
-    for (const steer of [-0.5, -0.14, 0, 0.14, 0.5])
+    for (const steer of [-0.575, -0.5, -0.14, 0, 0.14, 0.5, 0.575])
       for (const brake of [0, 1]) {
-        const pose = sample({ ...b, steer, eyeLocal, bracing: brake, power: 1 - brake, roll: steer * 0.52 })
+        const rider = {
+          ...b,
+          steer,
+          eyeLocal,
+          bracing: brake,
+          power: 1 - brake,
+          roll: steer * 0.52,
+          yawRate: steer * 2.5
+        }
+        const pose = sample(rider)
         for (const [s, id] of [
           [1, 'L_'],
           [-1, 'R_']
         ]) {
-          const wrist = pose[id + 'Hand'].clone().sub(pivot).applyAxisAngle(axis, -steer).add(pivot)
+          const wrist = pose[id + 'Hand'].clone().sub(pivot).applyAxisAngle(axis, -barAngle(rider)).add(pivot)
           const grip = new Vector3(s * fit.grip[0], fit.grip[1], fit.grip[2])
           assert.ok(
             wrist.distanceTo(grip) < 0.087,

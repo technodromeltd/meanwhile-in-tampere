@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three'
-import { pedalAngle, pedalPosition, steeringAxis, steeringPivot } from './cyclefit.js'
+import { barAngle, pedalAngle, pedalPosition, steeringAxis, steeringPivot } from './cyclefit.js'
 
 const { abs, sin, cos, min, max, PI } = Math
 const mix = (a, b, t) => a + (b - a) * t
@@ -11,10 +11,11 @@ export function riderPoses(sides, torso, hand, foot) {
     pivot = new Vector3(),
     p = new Vector3(),
     bar = new Quaternion()
-  function handlebars({ fit, steer, roll, bracing, eyeLocal, power, shift }) {
+  function handlebars(b) {
+    const { fit, roll, bracing, eyeLocal, power, shift } = b
     const [x, y, z] = fit.grip
     steeringPivot(fit, pivot)
-    bar.setFromAxisAngle(steeringAxis(fit, axis), steer)
+    bar.setFromAxisAngle(steeringAxis(fit, axis), barAngle(b))
     for (const side of sides) {
       const s = side.s
       // Rotate the whole grip, including the offset from the palm to the
@@ -84,7 +85,8 @@ export function riderPoses(sides, torso, hand, foot) {
     }
   }
   function motorcycle(b) {
-    const { fit, roll, steer, plant, bracing } = b
+    const { fit, roll, plant, bracing } = b
+    const steer = barAngle(b)
     const [height, back] = fit.seat
     const [width, y, z] = fit.peg
     const tuck = min(1, max(0, (b.v - 6) / 22))

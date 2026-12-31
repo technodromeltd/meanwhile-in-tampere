@@ -51,6 +51,7 @@ import { Crowd } from './crowd.js'
 import { Wreck } from './wreck.js'
 import { Trees3D } from './trees3d.js'
 import { saddleFov, saddlePitch } from './cycleview.js'
+import { barAngle } from './cyclefit.js'
 import { Props3D } from './props3d.js'
 import { Birds } from './life.js'
 import { River } from './river3d.js'
@@ -1850,7 +1851,7 @@ async function boot() {
     const cycle = S.mount?.fit && !S.mount.fit.deck && S.mount
     if (cycle) {
       rig.position.set(cycle.x, cycle.y, cycle.z)
-      rig.rotation.set(cycle.pitch, cycle.a + cycle.steer, cycle.roll, 'YXZ')
+      rig.rotation.set(cycle.pitch, cycle.a + barAngle(cycle), cycle.roll, 'YXZ')
       head.position.set(0, 0.8, cycle.fit.peg ? -0.69 : -0.55)
       head.intensity = U.uNight.value * (cycle.fit.peg ? 118 : 40)
     } else {
