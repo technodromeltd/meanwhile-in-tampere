@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { controls, motion, cycleStep, marineStep, clamp, ease, wrap } from './motion.js'
 import { feel } from './driving.js'
-import { fits, scooterFit } from './cyclefit.js'
+import { fits, scooterFit, motorcycleFit } from './cyclefit.js'
+import { saddlePitch, riderEye } from './cycleview.js'
 import { rigCycle } from './bicycle.js'
 import { rigSailboat } from './sailing.js'
 import { lakeSwell } from './water.js'
@@ -13,6 +14,7 @@ export const craft = {
   bike0: { label: 'City bike', kind: 'bike', L: 1.82, W: 0.58 },
   bike1: { label: 'Basket bike', kind: 'bike', L: 1.84, W: 0.64 },
   bike2: { label: 'Classic bike', kind: 'bike', L: 1.8, W: 0.46 },
+  motorcycle: { label: 'Motorcycle', kind: 'motorcycle', L: 2.05, W: 0.84 },
   scooter: { label: 'E-scooter', kind: 'scooter', L: 1.16, W: 0.45 },
   boat0: { label: 'Rowboat', kind: 'row', L: 4.8, W: 1.56, draft: 0.12 },
   boat1: { label: 'Wooden rowboat', kind: 'row', L: 4.4, W: 1.68, draft: 0.12, flipped: true },
@@ -78,8 +80,14 @@ class Mobile {
   pose(b, parked = false) {
     const g = this.root
     g.position.set(b.x, b.y + (parked ? 0 : b.bob), b.z)
-    g.rotation.set(b.pitch, b.a, parked ? (b.land ? 0.065 : 0) : b.roll)
+    g.rotation.set(b.pitch, b.a, parked ? (b.land ? 0.065 : 0) : b.roll + (b.rock || 0))
     if (!b.flipped) g.rotateY(PI)
+    if (!parked && b.fit?.peg) {
+      // The chassis and rider pitch about the midpoint of the two springs.
+      // The wheel groups travel the opposite way to stay on the road.
+      g.translateY(-0.5 * ((b.fork || 0) + (b.shock || 0)))
+      g.rotateX(Math.atan2((b.fork || 0) - (b.shock || 0), b.fit.front - b.fit.rear))
+    }
     g.updateMatrix()
     return g.matrix.elements
   }
@@ -123,7 +131,7 @@ export class Riding {
     Object.assign(b, desc, { ref, cruise, land: desc.draft === undefined })
     if (ref) solids.takeRide(ref)
     if (b.land) {
-      b.fit = b.kind === 'scooter' ? scooterFit : fits[ref.k]
+      b.fit = b.kind === 'motorcycle' ? motorcycleFit : b.kind === 'scooter' ? scooterFit : fits[ref.k]
       b.phase = 0.21
       // Bikes stand close together in racks. Wheel the selected bike out onto
       // the clear side before mounting it, favouring the side the player is on.
@@ -157,11 +165,12 @@ export class Riding {
     }
     if (ref) this.model = new Mobile(this.scene, ref, b)
     S.mount = b
+    const saddle = b.land && !b.fit.deck
     Object.assign(S, {
       mode: b.land ? 'cycle' : 'helm',
       yaw: b.a,
-      pitch: b.land ? -0.17 : -0.27,
-      cam: 1,
+      pitch: saddle ? saddlePitch(b) : b.land ? -0.17 : -0.27,
+      cam: saddle ? 0 : 1,
       td: null,
       idle: 5,
       speed: 0,
@@ -219,20 +228,21 @@ export class Riding {
     const { W, solids, S, traffic } = this,
       s = sin(a),
       c = cos(a)
+    const radius = b.fit?.peg ? 0.315 : 0.245
     const edge = b.L * 0.33,
       t = this.test
     for (let f = -edge; f < edge + extra + 0.01; f += edge) {
       const X = x - s * f,
         Z = z - c * f
       const h = this.solid(X, Z, y)
-      if (abs(h - y) > 0.48 || h < W.water(X, Z) - 0.1 || !W.open(X, Z) || !solids.free(X, Z, h, 0.245)) return false
+      if (abs(h - y) > 0.48 || h < W.water(X, Z) - 0.1 || !W.open(X, Z) || !solids.free(X, Z, h, radius)) return false
       const hit = (o, k) => {
         const px = o.mx ?? o.x,
           pz = o.mz ?? o.z
         if (abs(px - X) > 9 || abs(pz - Z) > 9) return false
         t.x = X
         t.z = Z
-        return solids.box(t, 0.23, h, px, pz, o.a, (k?.W || 1.8) / 2, (k?.L || 4.4) / 2, o.y - 0.3, 2)
+        return solids.box(t, radius, h, px, pz, o.a, (k?.W || 1.8) / 2, (k?.L || 4.4) / 2, o.y - 0.3, 2)
       }
       if (hit(S.car, this.crowd.cars.me?.kt)) return false
       for (const o of traffic.cars) if (o.e && hit(o, o.kt)) return false
@@ -333,19 +343,20 @@ export class Riding {
       s = sin(b.a),
       c = cos(b.a)
     if (!folk.on || b.v < 0 || keys.throttle < 0 || keys.brake) return
+    const look = b.fit.peg ? Math.max(10, (b.v * b.v) / (this.S.snow ? 5 : 9) + 2.5) : 10
     for (const list of [folk.live, folk.act])
       for (const p of list || []) {
         const x = p.x - b.x,
           z = p.z - b.z
-        if (abs(x) > 10 || abs(z) > 10 || abs(p.y - b.y) > 1.7 || p.cr) continue
+        if (abs(x) > look || abs(z) > look || abs(p.y - b.y) > 1.7 || p.cr) continue
         const d = -s * x - c * z
-        if (d < 0.05 || d > 1.4 + b.v * 0.8) continue
+        if (d < 0.05 || d > (b.fit.peg ? look : 1.4 + b.v * 0.8)) continue
         const v = list === folk.live ? (p.v || 0) * (p.mv ?? 1) : 0
         const side = x * c - z * s,
           crossing = sin(b.a - p.a) * v
         if (abs(side + crossing * Math.min(0.65, (d - 0.75) / Math.max(1, b.v))) > 0.59) continue
         const ahead = Math.max(0, v * cos(b.a - p.a))
-        const limit = ahead + Math.sqrt(9 * Math.max(0, d - 1.25))
+        const limit = ahead + Math.sqrt((this.S.snow ? 5 : 9) * Math.max(0, d - 1.25))
         if (b.v >= limit) {
           keys.throttle = 0
           keys.brake = b.v > limit + 0.04
@@ -367,6 +378,7 @@ export class Riding {
     if (b.land && (b.surfaceTime = (b.surfaceTime || 0) - dt) <= 0) {
       b.surfaceTime = 0.2
       const surface = this.sound.ground(b.x, b.z, W, b.y)
+      b.paved = surface === 'stone'
       b.soft = surface === 'gravel' || surface === 'grass'
     }
     const n = Math.ceil(dt * 90),
@@ -381,7 +393,7 @@ export class Riding {
         const front = this.wheelGround(x - fx * fit.front, z - fz * fit.front, b.y)
         const rear = this.wheelGround(x - fx * fit.rear, z - fz * fit.rear, b.y)
         const grade = clamp(Math.atan2(front - rear, span), -0.4, 0.4)
-        const { wheel, frontWheel, phase } = b
+        const { wheel, frontWheel, phase, distance, rock } = b
         const grip = (S.snow ? 0.32 : 0.88 - this.wet() * 0.26) * (b.soft ? 0.72 : 1)
         cycleStep(b, keys, h, grade, grip, b.soft)
         if (this.clearCycle(b, b.x, b.z, b.y, b.a)) {
@@ -396,6 +408,8 @@ export class Riding {
         b.wheel = wheel
         b.frontWheel = frontWheel
         b.phase = phase
+        b.distance = distance
+        b.rock = rock
         b.power = 0
       } else {
         // S.time already includes this frame. Sample each interval once.
@@ -424,9 +438,9 @@ export class Riding {
     if (S.idle > 1.25 && b.land) {
       // Trail the line in chase view. From the saddle, look a short way
       // through the bend, letting the bars move below a quieter horizon.
-      const ahead = S.cam ? 0.045 : 0.14
+      const ahead = S.cam ? 0.045 : b.fit.deck ? 0.14 : 0.21
       S.yaw += wrap(b.a + b.yawRate * ahead - S.yaw) * ease(S.cam ? 6.8 : 10, dt)
-      const pitch = S.cam ? -0.17 : b.fit.deck ? -0.43 : -0.38
+      const pitch = S.cam ? -0.17 : saddlePitch(b)
       S.pitch += (pitch + b.pitch * 0.6 - b.bracing * 0.032 - S.pitch) * ease(5, dt)
     } else if (S.idle > 1.25) {
       S.yaw += wrap(b.a + b.yawRate * 0.14 - S.yaw) * ease(3.1, dt)
@@ -460,17 +474,11 @@ export class Riding {
       } else this.extraPitch = 0
     } else if (!this.seat?.eye(cp)) {
       if (b.fit) {
-        const scooter = !!b.fit.deck
-        const sway = scooter ? 0 : 0.009 * sin(2 * PI * b.phase) * b.power
-        const height =
-          (scooter ? 1.71 - 0.125 * b.plant : 1.55 - b.plant * 0.05 - 0.007 * b.power * cos(4 * PI * b.phase)) -
-          b.bracing * 0.05 -
-          (b.compression || 0) * 0.03
         this.model.pose(b)
-        cp.set(b.fit.x + sway - 0.27 * b.roll, height, -0.232 + 0.015 * b.power - 0.024 * b.bracing)
+        riderEye(b, cp)
         b.eyeLocal = (this.eyeLocal ||= new THREE.Vector3()).copy(cp)
         cp.applyMatrix4(this.model.root.matrix)
-        return b.roll * 0.105
+        return b.roll * (b.fit.peg ? 0.18 : 0.105)
       }
       const offset = b.seat ? b.seat[0] : ship ? b.L * 0.32 : motor ? 2.45 : 0
       const eye = b.seat ? b.seat[1] : ship ? 5.6 : motor ? 2.45 : 1.45
@@ -528,7 +536,7 @@ export class Riding {
       face: b.a
     })
     if (travel) return
-    if (b.land) this.exitTo(b.x, b.y, b.z, b.a, 0.39)
+    if (b.land) this.exitTo(b.x, b.y, b.z, b.a, b.fit.peg ? 0.54 : 0.39)
     else {
       const d = b.W / 2 + 0.8
       const shore = solids.stand(b.x, b.z, b.LV + 1, 0.3, d, b.L / 2 + 5, 2.7)

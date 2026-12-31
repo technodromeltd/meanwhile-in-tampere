@@ -121,6 +121,20 @@
         transition: opacity 0.15s;
         white-space: nowrap;
       }
+      /* Leave the instruments visible while stopped. */
+      body.handlebars:not(.touch) #prompt {
+        bottom: 5%;
+      }
+      @media (min-width: 860px) {
+        body.handlebars:not(.touch) #tips,
+        body.handlebars:not(.touch) #speed {
+          display: none;
+        }
+        body.handlebars:not(.touch) #mini {
+          width: 144px;
+          height: 144px;
+        }
+      }
       #prompt.on {
         opacity: 1;
       }

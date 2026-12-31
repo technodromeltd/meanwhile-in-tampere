@@ -48,6 +48,7 @@ const POLE = (r, h) => [POST, 0, 0, r, h, 0],
     bike0: [LIGHT, 0.04, 0.72, 0.12, 1, 0],
     bike1: [LIGHT, 0.04, 0.72, 0.12, 1, 0],
     bike2: [LIGHT, 0.04, 0.72, 0.12, 1, 0],
+    motorcycle: [LIGHT, 0.12, 0.8, 0.185, 1.24, 0],
     scooter: [LIGHT, 0.02, 0.45, 0.1, 1.1, 0],
     parasol_b: [LIGHT, 0, 0, 0.12, 2.7, 0],
     parasol_c: [LIGHT, 0, 0, 0.12, 2.7, 0],
@@ -766,7 +767,7 @@ export class Solids {
   furn(k, x, y, z, a, ref) {
     const [t, hx, hz, r, h, o] = FURN[k]
     const id = this.add(t, x + Math.sin(a) * o, z + Math.cos(a) * o, a, hx, hz, r, y - 0.5, y + h, 0, ref)
-    if (ref && /^(bike[012]|scooter|bus|boat[012]|lk_open|lk_day|lk_yacht2?|ship_[abcd])$/.test(k)) {
+    if (ref && /^(bike[012]|motorcycle|scooter|bus|boat[012]|lk_open|lk_day|lk_yacht2?|ship_[abcd])$/.test(k)) {
       ref.id = id
       ;(this.rides ||= []).push(ref)
     }

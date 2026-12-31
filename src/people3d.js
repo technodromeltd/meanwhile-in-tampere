@@ -168,7 +168,7 @@ const surface = (T, n, smooth) => ({
     (smooth ? 'varying float vBd; float gThin;' + LOOK : ''),
   fm: `int fl=int(vSk+.5); bool fem=(fl&32)!=0; float al=pArm(vP,fem); bool arm=isArm(vP,fem),coat=(fl&2)!=0; vec3 nk=pNeck(fem);
  // Leave arms, hands and knees in the cyclist's view, even on a steep hill.
- if(vIn<-.5&&vP.y>1.0&&(!arm||al<.24)) discard;
+ if(vIn<-.5&&vP.y>.885&&(!arm||al<.14)) discard;
  if(coat){ float hem=(fl&768)==0?.86:(fl&768)==256?.76:(fl&768)==512?.64:.5; if(arm?al<armL(fem)-.012:vP.y>hem+.025&&pCol(vP,fem)<-.012) discard; } if((fl&4)!=0&&((fl&8192)==0?pRim(vP-eyeO(vLa),fem)>-.002:capR(vP-eyeO(vLa)-uEyM[fem?0:1])>.006)||(fl&128)!=0&&vP.y<.17&&max(vCl.x,vCl.y)<.5) discard;
  vec3 q=vec3(vU,floor(vLa+.5)); gEy=0.; ${
    smooth
@@ -1553,6 +1553,7 @@ export class People3D {
     mat4(m, b.x, b.y - 0.008, b.z, b.a, b.pitch, 0)
     this.cars.mark(m, 2, -fit.rear, 0.115, 0.24, 0.74)
     this.cars.mark(m, 2, -fit.front, 0.115, 0.24, 0.74)
+    if (fit.peg) this.cars.mark(m, 2, 0.05, 0.36, 0.74, 0.53)
     if (fit.deck) this.cars.mark(m, 2, 0.07, 0.22, 0.49, 0.39)
   }
   // the dark line under a shoe: where the foot bones are in this frame of the movement

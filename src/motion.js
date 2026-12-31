@@ -69,13 +69,13 @@ function steerCycle(b, fit, steer, dt, lateral, pivot) {
     scooter = !!fit.deck
   // At walking speed steer the fork directly. At speed the rider sets a lean
   // and the tyres follow its arc. Reserve grip for braking on wet or loose ground.
-  const side = Math.min(scooter ? 3.2 : 4.45, lateral)
+  const side = Math.min(fit.peg ? 6.85 : scooter ? 3.2 : 4.45, lateral)
   const v2 = b.v * b.v,
-    maxCurvature = 1 / Math.hypot(wb / Math.tan(0.73), v2 / side)
+    maxCurvature = 1 / Math.hypot(wb / Math.tan(fit.peg ? 0.575 : 0.73), v2 / side)
   const target = Math.atan((steer * maxCurvature * v2) / G)
   // Exact critically damped response. A key reversal has to carry the frame
   // back through upright, even if the player changes direction in one tick.
-  const rate = scooter ? 15 : 12.5,
+  const rate = fit.peg ? 9.5 : scooter ? 15 : 12.5,
     decay = Math.exp(-rate * dt)
   const error = b.roll - target,
     velocity = b.bankRate || 0,
@@ -96,28 +96,84 @@ function steerCycle(b, fit, steer, dt, lateral, pivot) {
   b.drift = fit.rear * b.yawRate * Math.min(1, av / 0.6)
 }
 
+// Overall reduction including final drive. Shift hysteresis keeps a steady
+// throttle from hunting between gears. The clutch slips during takeoff.
+const reduction = [21.4, 14.6, 10.9, 8.7, 7.3]
+function motorcycleDrive(b, av, dt) {
+  const rpm = (av * 30) / (Math.PI * b.fit.radius)
+  b.gear ??= 1
+  b.shift = Math.max(0, (b.shift || 0) - dt)
+  const speed = rpm * reduction[b.gear - 1]
+  if (!b.shift) {
+    const up = speed > 5100 + b.power * 3050 && b.gear < reduction.length
+    const down = speed < 2250 + b.power * 1400 && b.gear > 1
+    if (up || down) {
+      b.gear += up ? 1 : -1
+      b.shift = 0.18
+    }
+  }
+  const ratio = reduction[b.gear - 1]
+  const coupled = Math.max(1350 + 2250 * b.power, rpm * ratio)
+  b.rpm ??= 1350
+  b.rpm += (coupled - b.rpm) * ease(16, dt)
+  const clutch = 1 - 0.86 * Math.sin((Math.PI * b.shift) / 0.18)
+  return b.power * clutch * Math.min(5.8, 0.406 * ratio) * clamp((9750 - b.rpm) / 900, 0, 1)
+}
+
+// The two springs carry the rider and frame. Weight transfer pushes the
+// front down under braking, the rear down under power. A kerb reaches each
+// wheel in turn. Use the actual height changes, excluding steady climbs.
+function suspension(b, dt, grade, acceleration) {
+  const slope = grade - b.pitch
+  const load = clamp(-acceleration / G, -0.65, 0.95)
+  const front = clamp(load * 0.069 + slope * 0.36, -0.03, 0.073)
+  const rear = clamp(-load * 0.042 - slope * 0.3, -0.024, 0.045)
+  b.forkSpeed = ((b.forkSpeed || 0) + (front - (b.fork || 0)) * 410 * dt) / (1 + 29 * dt)
+  b.shockSpeed = ((b.shockSpeed || 0) + (rear - (b.shock || 0)) * 310 * dt) / (1 + 24 * dt)
+  b.fork = (b.fork || 0) + b.forkSpeed * dt
+  b.shock = (b.shock || 0) + b.shockSpeed * dt
+}
+
 export function cycleStep(b, input, dt, grade, grip, soft, scooter = !!b.fit?.deck) {
+  if (dt <= 0) return
   const av = Math.abs(b.v),
     fit = b.fit || (scooter ? scooterFit : fits.bike0)
   const th = direction(b, input.throttle, input.brake, dt)
   const braking = input.brake || th * b.v < -0.01 || (!th && input.throttle < 0)
   // Pedalling is power limited, while an electric motor cuts out at 25 km/h.
+  const motorcycle = !!fit.peg,
+    previous = b.v
   const pedal = th > 0 && !braking
   b.power += ((pedal ? th : 0) - b.power) * ease(pedal ? 6.5 : 12, dt)
   const stroke = Math.sin(b.phase * 2 * Math.PI)
   const torque = 0.78 + 0.44 * stroke * stroke
-  const push = scooter
-    ? th * 2.85 * clamp((7.25 - av) / 1.3, 0, 1)
-    : b.power * torque * Math.min(2.45, 9.5 / (av + 0.4)) * clamp((10.4 - av) / 2.4, 0, 1)
+  const push = motorcycle
+    ? motorcycleDrive(b, av, dt)
+    : scooter
+      ? th * 2.85 * clamp((7.25 - av) / 1.3, 0, 1)
+      : b.power * torque * Math.min(2.45, 9.5 / (av + 0.4)) * clamp((10.4 - av) / 2.4, 0, 1)
   const drive = braking ? 0 : pedal ? push : th * 1.8 * clamp(1 - av / 1.6, 0, 1)
-  const resist = (scooter ? 0.19 : 0.105) + av * av * 0.0058 + (soft ? 0.55 : 0)
+  const engineBrake = motorcycle && b.v > 0 ? Math.min(av * 0.36, 1.12) * (1 - b.power) : 0
+  const drag = motorcycle ? 0.14 + 0.0021 * av * av : (scooter ? 0.19 : 0.105) + av * av * 0.0058
+  const resist = drag + (soft ? 0.55 : 0)
   const limit = G * grip
-  const decel = braking ? Math.min(limit, input.brake ? 6.7 : 5.3 * Math.abs(input.throttle)) : 0
+  const brakeDemand = input.brake ? (motorcycle ? 8.6 : 6.7) : (motorcycle ? 6.9 : 5.3) * Math.abs(input.throttle)
+  // The engine and the brake both act through the contact patch. They
+  // cannot independently use all the grip (particularly on snow).
+  const decel = Math.min(limit, engineBrake + (braking ? brakeDemand : 0))
   const force = clamp(drive, -limit, limit) - G * Math.sin(grade)
-  b.v = clamp(slow(b.v + force * dt, (resist + decel) * dt), -1.65, scooter ? 10 : 16)
+  b.v = clamp(
+    slow(b.v + force * dt, (resist + decel) * dt),
+    motorcycle ? -1.05 : -1.65,
+    motorcycle ? 36 : scooter ? 10 : 16
+  )
   if ((braking || !th) && av < 0.1 && Math.abs(b.v) < 0.1) b.v = 0
-  const lateral = Math.sqrt(Math.max(0.35, limit ** 2 - (decel || drive) ** 2))
+  const lateral = Math.sqrt(Math.max(0.35, limit ** 2 - (Math.abs(drive) - decel) ** 2))
   steerCycle(b, fit, input.steer, dt, lateral, !input.brake && !th)
+  const acceleration = (b.v - previous) / dt
+  b.loadShift = (b.loadShift || 0) + (clamp(acceleration / G, -1, 0.7) - (b.loadShift || 0)) * ease(7, dt)
+  b.distance = (b.distance || 0) + b.v * dt
+  if (motorcycle) suspension(b, dt, grade, acceleration)
   b.pitch += (grade - b.pitch) * ease(15, dt)
   b.bracing += ((braking ? clamp(av / 2, 0, 1) : 0) - b.bracing) * ease(8, dt)
   b.step = (b.step + (dt * (Math.max(0, -b.v) + Math.abs(b.yawRate) * b.plant * 0.4)) / 1.12) % 1
@@ -125,7 +181,10 @@ export function cycleStep(b, input, dt, grade, grip, soft, scooter = !!b.fit?.de
   const roll = (dt * b.v) / fit.radius
   b.wheel = wrap((b.wheel || 0) + roll)
   b.frontWheel = wrap((b.frontWheel || 0) + roll / Math.cos(b.steer))
-  if (scooter) {
+  if (motorcycle) {
+    // At a stop, balance on the left foot. Back up by walking, never on engine power.
+    b.plant += (clamp(1 - b.v / 1.65, 0, 1) - b.plant) * ease(10, dt)
+  } else if (scooter) {
     // Push once with the trailing foot. Recover onto the deck after toe-off.
     const launch = pedal && b.plant > 0.01 && b.v > 0
     b.kick = launch ? Math.min(0.31, (b.kick || 0) + b.v * dt) : (b.kick || 0) * Math.exp(-10 * dt)
@@ -143,6 +202,10 @@ export function cycleStep(b, input, dt, grade, grip, soft, scooter = !!b.fit?.de
       b.phase = (1 + b.phase + (wrap((level - b.phase) * 2 * Math.PI) / (2 * Math.PI)) * ease(5, dt)) % 1
     }
     b.plant += ((pedal ? 0 : clamp(1 - b.v / 1.1, 0, 1)) - b.plant) * ease(10, dt)
+    // A hard downstroke rocks the frame opposite the pressing foot.
+    // Fade as the rider spins up or freewheels. This never steers the tyres.
+    const effort = (b.power * (1 - b.plant)) / (1 + av * 0.22)
+    b.rock = -0.036 * effort * Math.sin(2 * Math.PI * b.phase)
   }
   advance(b, dt)
 }

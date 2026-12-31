@@ -49,6 +49,15 @@ Press **E** or tap **Use** near a walker to wave, greet a dog or look down near 
 Laukontori. Look for supporters heading to Nokia Arena from 16:30 to 19:00 and leaving from 21:00 to 22:30. These
 are simulated crowds. Ten minutes of play advance the city clock by one hour. **T** and **G** skip an hour.
 
+## Bicycles and motorcycles
+
+Choose **Bicycle** or **Motorcycle** at the start, or press **B** in town to take the nearest one.
+Both start in the saddle. Press **V** for the outside view. Use **W** to pedal or open the throttle,
+**A / D** to steer and **Space** to brake. Stop and press **E** to park. Walk back and press **E** to ride again.
+
+The bicycle computer shows speed and cadence. Coast into a bend to raise the inside pedal.
+The motorcycle shifts automatically. Its display shows the current gear and engine speed.
+
 ## Vehicle radio
 
 When driving or at the helm, press **Q**, click the left stick or tap **Radio**. Choose a station with the mouse,

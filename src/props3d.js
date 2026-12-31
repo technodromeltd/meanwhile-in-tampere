@@ -1,4 +1,5 @@
 import { packedModels } from './packed.js'
+import { parkedMotorcycle } from './motorcycle.js'
 import { opened } from './later.js'
 import * as THREE from 'three'
 import { repack, lazyPictures } from './texgpu.js'
@@ -389,7 +390,14 @@ export class Props3D {
           this.retire()
         }
       }
-      await Promise.all(GQ.on ? [run(), run()] : [run(), run(), run(), run()])
+      // The parking places are in the collision grid from lists(). Build
+      // their single instanced mesh only once the player can enter the city.
+      const bikes = async () => {
+        await opened
+        this.geo.motorcycle = parkedMotorcycle()
+        await this.show('motorcycle', this.pool('motorcycle', [this.one('motorcycle', 0, 85 * KF)]))
+      }
+      await Promise.all([bikes(), run(), run(), ...(GQ.on ? [] : [run(), run()])])
       this.state = 'ready'
     } catch (e) {
       this.state = 'none'
@@ -458,6 +466,22 @@ export class Props3D {
     await each('bench', ([x, z, a, k, w]) => add('bench' + k, x, z, a, { c: w ? WHITE : COL[0] }))
     await each('bin', ([x, z, a, k]) => add('bin' + k, x, z, a))
     await each('bike', ([x, z, a, k, c, l]) => add('bike' + k, x, z, a, { lean: l, c: COL[c] }))
+    // Motorcycle stands beside the existing cycle parking, facing out.
+    for (const [x, z, a] of [
+      [-145.52, -51.22, 0],
+      [-50.34, 281.86, 0],
+      [163.5, -188.5, 0.79],
+      [-380.59, 254.97, 0],
+      [-516, -179.58, 0],
+      [352.04, 178.01, 0],
+      [-227.22, 570.89, 0],
+      [-364.81, -474.46, 0],
+      [180.36, 523.37, 0],
+      [158.91, -507.58, 0.79],
+      [-771.19, 94.96, 0],
+      [525.15, -223.78, 1.18]
+    ])
+      add('motorcycle', x, z, a, { lean: -0.085 })
     await each('scooter', ([x, z, a]) => add('scooter', x, z, a, { lean: 0.1 }))
     await each('planter', ([x, z, a, k]) => add('planter' + k, x, z, a))
     await each('planter_low', ([x, z, a, s]) => add('planter_low', x, z, a, { s: s * 0.92, sy: 0.62, up: -0.1 }))

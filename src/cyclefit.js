@@ -29,6 +29,19 @@ export const fits = {
     grip: [0.19, 0.975, 0.18]
   }
 }
+// Upright street motorcycle. Pegs are fixed to the chassis, independent
+// of the rear wheel. Grip centres include the straight part of the throttle.
+export const motorcycleFit = {
+  x: 0,
+  radius: 0.317,
+  front: 0.706,
+  rear: -0.706,
+  seat: [0.792, -0.213],
+  peg: [0.195, 0.33, -0.12],
+  grip: [0.336, 1.055, 0.277],
+  rake: 0.462,
+  offset: 0.063
+}
 export const scooterFit = {
   x: 0,
   radius: 0.14,

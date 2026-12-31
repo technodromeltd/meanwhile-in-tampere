@@ -1,5 +1,7 @@
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { parts, ring, box, axle } from './cycleparts.js'
+import { motorcycle } from './motorcycle.js'
+import { handlebars } from './handlebars.js'
 import { crankLength, pedalPosition, rake, steeringAxis, steeringPivot } from './cyclefit.js'
 
 const { PI, sin, cos, abs, hypot } = Math
@@ -43,33 +45,15 @@ function splitFrame(geometry, matrix, fit) {
     }
     if (x < 0.026 && d < r + 0.005 && (d > r - 0.069 || x < 0.014)) continue
     if (x > 0.059 && hypot(y - fit.crank[0], z - fit.crank[1]) < 0.235) continue
+    // Remove the old crossbar, grips and brake hardware without cutting
+    // into the basket, which sits ahead of the visible steering stem.
+    if (x > 0.024 && y > fit.grip[1] - 0.073 && z > 0.055 && z < 0.375) continue
     const bar = y > fit.grip[1] - 0.125 && z > 0.07
     const front = z > 0.18 && (d < r + 0.045 || z > 0.365 - rake * (y - 0.78))
     ;(bar || front ? fork : frame).push(a, b, c)
   }
   return [frame, fork, rearWheel, frontWheel]
 }
-
-// Combine small fittings by pivot, keeping the spoke count independent of
-// the number of draws. All rotating hardware shares one vertex-colour material.
-function parts(parent, material, build) {
-  const list = []
-  build((g, hex) => {
-    const c = new THREE.Color(hex),
-      n = g.attributes.position.count,
-      rgb = new Float32Array(n * 3)
-    for (let i = 0; i < n; i++) c.toArray(rgb, 3 * i)
-    g.setAttribute('color', new THREE.BufferAttribute(rgb, 3))
-    list.push(g)
-  })
-  const m = new THREE.Mesh(mergeGeometries(list), material)
-  m.castShadow = m.receiveShadow = true
-  parent.add(m)
-  return m
-}
-const ring = (radius, thick) => new THREE.TorusGeometry(radius, thick, 8, 56).rotateY(PI / 2)
-const box = (x, y, z) => new THREE.BoxGeometry(x, y, z)
-const axle = (r, width) => new THREE.CylinderGeometry(r, r, width, 12).rotateZ(PI / 2)
 
 function wheel(parent, material, fit, front, tan) {
   const r = fit.radius
@@ -122,28 +106,33 @@ export function rigCycle(root, ref, b) {
   if (fit.deck) groups.push(hub(root, fit.rear), hub(fork, fit.front))
   const pool = ref.P.pools[ref.k],
     near = pool.lv[0]
-  for (const source of near.ms) {
-    const sets = splitFrame(source.geometry, near.mx, fit)
-    for (const [j, group] of groups.entries()) {
-      if (!sets[j].length) continue
-      const g = source.geometry.clone().setIndex(sets[j])
-      const mesh = new THREE.InstancedMesh(g, source.material, 1)
-      mesh.setMatrixAt(0, near.mx)
-      if (j >= 2) mesh.position.copy(group.position).negate()
-      if (source.instanceColor) mesh.setColorAt(0, new THREE.Color().fromArray(pool.C, ref.i * 3))
-      mesh.castShadow = mesh.receiveShadow = true
-      group.add(mesh)
+  if (!fit.peg)
+    for (const source of near.ms) {
+      const sets = splitFrame(source.geometry, near.mx, fit)
+      for (const [j, group] of groups.entries()) {
+        if (!sets[j].length) continue
+        const g = source.geometry.clone().setIndex(sets[j])
+        const mesh = new THREE.InstancedMesh(g, source.material, 1)
+        mesh.setMatrixAt(0, near.mx)
+        if (j >= 2) mesh.position.copy(group.position).negate()
+        if (source.instanceColor) mesh.setColorAt(0, new THREE.Color().fromArray(pool.C, ref.i * 3))
+        mesh.castShadow = mesh.receiveShadow = true
+        group.add(mesh)
+      }
     }
-  }
   const metal = fit.deck
     ? null
     : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.51, metalness: 0.18 })
-  const rear = groups[2] || wheel(root, metal, fit, false, ref.k === 'bike1')
-  const front = groups[3] || wheel(fork, metal, fit, true, ref.k === 'bike1')
+  const controls = !fit.deck && handlebars(fork, metal, fit)
+  const motorWheels = fit.peg && motorcycle(root, fork, metal, b)
+  const rear = !motorWheels && (groups[2] || wheel(root, metal, fit, false, ref.k === 'bike1'))
+  const front = !motorWheels && (groups[3] || wheel(fork, metal, fit, true, ref.k === 'bike1'))
   const pedal = fit.crank && drivetrain(root, metal, fit)
   return {
     draw(b) {
       pivot.quaternion.setFromAxisAngle(axis, b.steer)
+      if (controls) controls.draw(b)
+      if (motorWheels) return motorWheels.draw(b)
       rear.rotation.x = b.wheel || 0
       front.rotation.x = b.frontWheel || 0
       if (pedal) pedal(b)
@@ -153,6 +142,8 @@ export function rigCycle(root, ref, b) {
         if (o.isInstancedMesh) o.dispose()
         o.geometry?.dispose()
       })
+      if (controls) controls.dispose()
+      if (motorWheels) motorWheels.dispose()
       metal?.dispose()
     }
   }
