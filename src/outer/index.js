@@ -39,10 +39,16 @@ const rect = (ti, tj, x, z) => {
 const nap = (t) => new Promise((r) => setTimeout(r, t))
 // repairs of the ground, the bridges and the underpasses, by square (mend.js)
 let mend_ = null
+const repairFile = (name) =>
+  fetch(URL_ + name, { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({}))
 const mends = () =>
-  (mend_ ||= fetch(URL_ + 'mend.json', { cache: 'no-cache' })
-    .then((r) => (r.ok && !/html/.test(r.headers.get('content-type') || '') ? r.json() : {}))
-    .catch(() => ({})))
+  (mend_ ||= Promise.all([repairFile('mend.json'), repairFile('road-profiles.json')]).then(([fixes, profiles]) => {
+    // A hand-authored bridge or underpass repair always takes precedence.
+    for (const [k, profile] of Object.entries(profiles)) fixes[k] ??= { profile }
+    return fixes
+  }))
 export class Outer {
   constructor(renderer, scene, camera, W, G = {}) {
     Object.assign(this, {

@@ -181,3 +181,16 @@ test('canopy, ladder and eave grips coincide with the outer top of their physica
   near(edge.hi, 12)
   near(edge.z, 0.36)
 })
+
+test('a storefront cuts only the covered spans of the old trim and climbing grips', () => {
+  const h = new Handholds(),
+    { V, I, F } = building()
+  const shops = new Map([[0, [{ left: 1.5, right: 6, top: 93.8 }]]])
+  h.mesh(V, I, F, 15, { shops })
+  const pieces = []
+  h.visit(4.5, 0, 7, (p) => pieces.push(p), true)
+  assert.ok(pieces.some((p) => p.x === 4.5 && p.y > 94))
+  assert.ok(pieces.some((p) => p.y < 94 && Math.abs(p.x + p.width / 2 - 1.5) < 0.001))
+  assert.ok(pieces.every((p) => p.y > 94 || p.x + p.width / 2 <= 1.5 || p.x - p.width / 2 >= 6))
+  assert.deepEqual(h.near(wall(4.5), 91, 94, 0.5), [])
+})

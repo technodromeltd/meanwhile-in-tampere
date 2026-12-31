@@ -81,3 +81,35 @@ The game is ready when `window.G` exists and `#go` is shown. `G` holds all syste
 OpenStreetMap, laser scans, registers and photographs. Those programs and their 57 GB of input are not in this repository, so
 comments that name `tools/acquire/…` or `tools/build_world.py` point at files you do not have. The results can be used and
 corrected, but not made again from here.
+
+### Repeating the street checks
+
+Run these from the repository root. The paint audit and outer shop alignment use the shipped files. For the other two,
+set `RAW` to the external **tools** directory of the original Tampere build. Keep the input files out of Git.
+
+```sh
+node tools/audit-paint.mjs
+node tools/storefronts.mjs "$RAW/raw/osm.json"
+node tools/outer-fronts.mjs
+node tools/shopstreets.mjs > /tmp/tampere-signs.json
+python3 tools/road_profiles.py "$RAW/raw2/outer/mid/terrain"
+python3 -B -m unittest discover -s tests -p '*_test.py'
+```
+
+- **Road paint.** `src/markfit.js` splits paint at the edges of the terrain triangles. The audit compares both versions
+  against the terrain at the same triangle centres, before the drawing offset. It counts eligible centre markings.
+  Decks, missing tiles and live buffer overflow keep the older instanced path. Kerbs and wheel lift use the same
+  end taper in `src/kerbends.js` where a suburban pavement stops.
+- **Shopfronts.** The centre tool writes `public/data/storefronts.json` from OpenStreetMap nodes and the current wall,
+  road and terrain files. Rerun it after rebuilding those files because wall and sign indices can change. Each
+  `id` is an OSM node. The extract supplies names, points and trades. The nearest plausible street-facing unit,
+  window dimensions and appearance are inferred. Inspect the result at street level. The outer tool checks reviewed
+  signs against the actual supporting wall, which can be in another tile. Use `--write` to apply its proposed alignment.
+  The shop street audit lists remaining generic boards and their nearest unobstructed street in front, if any.
+  The label is a placeholder and the street is a hint for fieldwork. Neither identifies a real business.
+- **Road heights.** The Python tool and its tests need NumPy and Pillow with WebP support. It compares the 4 m
+  mesh with the 1 m terrain product at mapped carriageway samples. It skips tiles with decks, existing repairs
+  and lake beds, protects seams, water and buildings, and rejects fits that introduce large local errors.
+  Review the measurements on the affected samples, then add `--write` to regenerate `public/outer/road-profiles.json`.
+  The tile worker checks the original heights before applying the changes to rendering and physics. The reported
+  error measures agreement with the source model. Independent survey points are needed to measure accuracy on site.

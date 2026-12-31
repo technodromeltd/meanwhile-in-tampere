@@ -1,3 +1,4 @@
+import { storefronts, signScale } from './storefronts.js'
 import { fetchPacked } from './packed.js'
 import * as THREE from 'three'
 import { patch } from './shared.js'
@@ -598,7 +599,7 @@ async function signs(J) {
     cv = document.createElement('canvas')
   cv.width = S
   cv.height = S * 2
-  /* all 596 names must fit: one that does not leaves a blank board */ const g = cv.getContext('2d', {
+  const g = cv.getContext('2d', {
       willReadFrequently: true
     }),
     at = []
@@ -611,22 +612,35 @@ async function signs(J) {
   let x = 0,
     y = 0,
     t0 = performance.now()
+  const labels = []
   for (const [i, w0] of J.texts.entries()) {
     const f = (i * 7) % FONT.length,
       w = f === 0 || f === 4 || f === 7 ? w0.toUpperCase() : w0
     g.font = FONT[f]
     const m = Math.min(1000, g.measureText(w).width) * KF,
       c = Math.ceil(m + 36)
+    labels.push({ f, w, width: c })
+    if (performance.now() - t0 > 5) {
+      await pause()
+      t0 = performance.now()
+    }
+  }
+  const scale = signScale(
+    labels.map((l) => l.width),
+    rows
+  )
+  for (const [i, { f, w, width }] of labels.entries()) {
+    g.font = FONT[f]
+    const c = Math.ceil(width * scale)
     if (x + c > 2048) {
       x = 0
       y++
     }
-    if (y >= rows) break
     g.save()
-    g.scale(KF, KF)
-    g.fillText(w, (x + c / 2) / KF, (y * RH + 27.6) / KF, 1000)
+    g.scale(KF * scale, KF)
+    g.fillText(w, (x + c / 2) / (KF * scale), (y * RH + 27.6) / KF, 1000)
     g.restore()
-    at[i] = [x / 2048, (y * RH) / 4096, (x + c) / 2048, ((y + 1) * RH) / 4096, c / RH]
+    at[i] = [x / 2048, (y * RH) / 4096, (x + c) / 2048, ((y + 1) * RH) / 4096, width / RH]
     x += c
     if (performance.now() - t0 > 5) {
       await pause()
@@ -997,21 +1011,24 @@ export class Facades {
     if (!P) throw new Error('walls.json or pack.json')
     if (J.v !== 1 || P.v !== 1) throw new Error('version')
     if (NT < 15) throw new Error('older walls.bin')
-    const [wb, mb, fb] = await Promise.all([
+    const [wb, mb, fb, additions] = await Promise.all([
       this.bin(DATA + 'walls.bin', fetchPacked),
       this.bin(DIR + (LOW ? 'pack/mods_lo.bin' : 'pack/mods.bin')),
-      this.bin(DIR + 'pack/fronts.bin')
+      this.bin(DIR + 'pack/fronts.bin'),
+      getJSON(DATA + 'storefronts.json')
     ])
     this.J = J
-    const nf = J.fronts.length,
+    const shops = additions?.shops || [],
+      nf = J.fronts.length,
       nm = J.modules.length
     // tables
-    const row0 = Math.ceil((J.runs + nm) / ROW),
+    const row0 = Math.ceil((J.runs + nm + shops.filter((s) => s.r !== undefined).length) / ROW),
       rows = row0 + (LOW ? 160 : 480) /* lines for the walls of the outer tiles (outer/houses.js) */,
       F = new Float32Array(rows * ROW * NT * 4),
       q = new THREE.Color()
     F.set(new Float32Array(wb, J.qbytes, J.runs * NT * 4))
     this.fixed = applyHouses(J, wb, F, NT)
+    const shopsFor = storefronts(shops, J, F, this.W.height)
     {
       // which shop has which sign: the middle of every unit is worked out as in walls_out.py, the nearest sign names the trade; three bits a shop go into a free number of the row
       const sg = new Map(),
@@ -1059,8 +1076,8 @@ export class Facades {
                   }
                 }
             if (b && (F[o + 8] < -0.5 || F[o + 3] - F[o + 44] < 2.2)) b.no = 1
-            const c = b ? trade(J.texts[b[6]]) : 0,
-              e = b ? trade2(J.texts[b[6]]) : 0
+            const c = b ? (b.trade?.[0] ?? trade(J.texts[b[6]])) : 0,
+              e = b ? (b.trade?.[1] ?? trade2(J.texts[b[6]])) : 0
             if (c || e) {
               const m = done.get(r) || done.set(r, []).get(r)
               m[si] = c
@@ -1179,7 +1196,8 @@ export class Facades {
     this.handholds.balconies(this.W.meta.balc || [], balcKind)
     let tq = performance.now()
     for (const L of squares(J.chunks)) {
-      const nq = L.reduce((s, c) => s + c[4], 0),
+      const batch = shopsFor(L),
+        nq = L.reduce((s, c) => s + c[4], 0) + batch.count,
         I16 = new Int16Array(wb, 0, J.qbytes / 2),
         U16 = new Uint16Array(wb, 0, J.qbytes / 2),
         U32 = new Uint32Array(wb, 0, J.qbytes / 4),
@@ -1214,7 +1232,8 @@ export class Facades {
           }
           I.set([v, v + 1, v + 2, v, v + 2, v + 3], i * 6)
         }
-      this.handholds.mesh(V, I, F, NT, { modules: J.modules, fronts: this.fr, skip: LUMI })
+      batch.append(V, N8, I, i + 1)
+      this.handholds.mesh(V, I, F, NT, { modules: J.modules, fronts: this.fr, skip: LUMI, shops: batch.openings })
       const g = new THREE.BufferGeometry(),
         ib = new THREE.InterleavedBuffer(V, 7)
       g.setAttribute('position', new THREE.InterleavedBufferAttribute(ib, 3, 0))
