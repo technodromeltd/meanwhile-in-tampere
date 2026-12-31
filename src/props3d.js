@@ -7,7 +7,7 @@ import { warm } from './warm.js'
 import { Lane, pause, GQ } from './gpuq.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { U, SUN, lampGLSL } from './shared.js'
-import { QUAL } from './quality.js'
+import { QUAL, DISTANCE } from './quality.js'
 import { amend, build, cables, cut, bus, poster } from './places.js'
 import { shipPaint } from './shippaint.js'
 import { TOWN, TSPOT, settle } from './town.js'
@@ -22,8 +22,7 @@ const B = import.meta.env.BASE_URL,
   KF = LOW ? 0.55 : 1,
   SH2 = (LOW ? 75 : 130) ** 2,
   G1 = [],
-  G2 = [],
-  uCam = { value: new THREE.Vector3() }
+  G2 = []
 const get = async (u) => {
   const r = await fetch(u)
   if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error(u)
@@ -152,7 +151,7 @@ export function dress(m, lv, o = {}) {
       tLamp: U.tLamp,
       uW: U.uW,
       uMk: U.uMk,
-      uCam,
+      uCam: U.uDetail,
       uLv: { value: lv },
       uTime: U.uTime,
       uKd: { value: new THREE.Vector2(o.glow ? 1 : 0, o.leaf ? 1 : 0) }
@@ -541,6 +540,12 @@ export class Props3D {
       l.im = im
       l.ic = ic
       l.nv = l.ns = l.nt = l.nn = 0
+      // CPU candidates and shader fades must use the same LOD boundaries.
+      // Rowing boats meet the fixed far-boat layer in roofs.js at 420 m.
+      if (!k.startsWith('boat')) {
+        l.a *= DISTANCE.props
+        l.b *= DISTANCE.props
+      }
       const lv = new THREE.Vector4(
         l.a,
         l.b,
@@ -901,7 +906,7 @@ export class Props3D {
         THREE.UniformsLib.fog,
         { uC: { value: new THREE.Color(0.018, 0.019, 0.021) }, uNt: { value: 0 } }
       ]),
-      vertexShader: `attribute vec3 q,s; attribute vec4 k; uniform vec2 uV; uniform float uNt; varying float vA; varying vec4 vK; varying vec2 vQ;\n#include <common>\n#include <fog_pars_vertex>\nvoid main(){ vK=k; vQ=vec2(0.); vec4 a=viewMatrix*vec4(position,1.),b=viewMatrix*vec4(q,1.); float nz=-.25; if(a.z>nz) a=mix(b,a,(nz-b.z)/(a.z-b.z)); if(b.z>nz) b=mix(a,b,(nz-a.z)/(b.z-a.z)); if(a.z>nz&&b.z>nz){ gl_Position=vec4(0.,0.,2.,1.); return; }
+      vertexShader: `attribute vec3 q,s; attribute vec4 k; uniform vec2 uV; uniform float uNt; varying float vA; varying vec4 vK; varying vec2 vQ;\n#include <common>\n#include <fog_pars_vertex>\nvoid main(){ vK=k; vQ=vec2(0.); vec4 a=viewMatrix*vec4(position,1.),b=viewMatrix*vec4(q,1.); float nz=-.25; if(a.z>nz&&b.z>nz){ gl_Position=vec4(0.,0.,2.,1.); return; } if(a.z>nz) a=mix(b,a,(nz-b.z)/(a.z-b.z)); else if(b.z>nz) b=mix(a,b,(nz-a.z)/(b.z-a.z));
  vec4 A=projectionMatrix*a,B=projectionMatrix*b; vec2 d=(B.xy/B.w-A.xy/A.w)*uV; d=length(d)>1e-4?normalize(d):vec2(1.,0.); vec4 mvPosition=s.y<.5?a:b; gl_Position=s.y<.5?A:B; float w=s.z*2.*projectionMatrix[1][1]*uV.y*.5/-mvPosition.z,W=max(w,1.15); vA=min(1.,w/W)*(1.-smoothstep(420.,620.,-mvPosition.z*(k.w>0.?.4:1.))); vA=pow(vA,.8); if(s.z>.28){ W=max(w,uV.y*.0085); vQ=vec2(s.x,s.y*2.-1.); gl_Position.z+=projectionMatrix[3][2]*2./-mvPosition.z; vA=uNt*smoothstep(55.,140.,-mvPosition.z)*(1.-smoothstep(900.,1500.,-mvPosition.z)); gl_Position.xy+=d*(s.y<.5?-W:W)/uV*gl_Position.w; vK.w=-k.w; } gl_Position.xy+=vec2(-d.y,d.x)*s.x*W/uV*gl_Position.w;\n#include <fog_vertex>\n}`,
       fragmentShader: `uniform vec3 uC; uniform float uNt; varying float vA; varying vec4 vK; varying vec2 vQ;\n#include <common>\n#include <fog_pars_fragment>\nvoid main(){ gl_FragColor=vec4(vK.w<0.?-vK.rgb*vK.w*uNt:vK.w>0.?vK.rgb*mix(1.,.02,uNt)+vec3(1.,.80,.46)*vK.w*uNt:uC,vA*exp(-3.2*dot(vQ,vQ)));\n#include <fog_fragment>\n}`
     })
@@ -924,8 +929,13 @@ export class Props3D {
     // the market is open from 7 to 20
     this.cam = cam
     if (!this.group) return
-    const p = cam.position
-    uCam.value.copy(p)
+    // Rebuild the budget and candidate lists once at each cut, even when
+    // the camera has not moved yet.
+    if (this.focus !== DISTANCE.focus) {
+      this.focus = DISTANCE.focus
+      this.force = true
+    }
+    const p = DISTANCE.focus ?? cam.position
     if (this.uV) this.r.getDrawingBufferSize(this.uV.value)
     const nt = U.uNight.value
     if (nt !== this.nt || this.lamp.length !== this.lN) {
@@ -958,7 +968,14 @@ export class Props3D {
       yaw = cam.rotation.y,
       all = Math.abs(cam.rotation.x) > 0.6 || cam.fov > 80,
       turn = Math.abs(((((yaw - this.yaw) % 6.2832) + 9.4248) % 6.2832) - 3.1416)
-    if (!this.force && w === this.w && all === this.wide && (all || turn < 0.12) && p.distanceToSquared(this.last) < 9)
+    if (
+      !DISTANCE.focus &&
+      !this.force &&
+      w === this.w &&
+      all === this.wide &&
+      (all || turn < 0.12) &&
+      p.distanceToSquared(this.last) < 9
+    )
       return
     const far = this.force || w !== this.w || p.distanceToSquared(this.last) >= 9
     this.force = false
@@ -1041,8 +1058,8 @@ export class Props3D {
         for (let c = 0; c < L.length; c++) {
           const v = L[c],
             i = v < 0 ? -v - 1 : v,
-            dx = M[i * 12 + 9] - p.x,
-            dz = M[i * 12 + 11] - p.z,
+            dx = M[i * 12 + 9] - cam.position.x,
+            dz = M[i * 12 + 11] - cam.position.z,
             see = all || (dx * ax + dz * az > lim && dx * bx + dz * bz > lim)
           if (see) v < 0 ? G1.push(i) : put(i)
           else if (v >= 0 && dx * ax + dz * az > lis && dx * bx + dz * bz > lis) G2.push(i)

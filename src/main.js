@@ -40,7 +40,7 @@ import { EYE } from './eye.js'
 import { FROST, rime, nextSeason } from './frost.js'
 import { SeatView } from './seatview.js'
 import { leanAO, leanUniforms } from './cheap.js'
-import { QUAL, LITE, TOUCH } from './quality.js'
+import { QUAL, LITE, TOUCH, DISTANCE } from './quality.js'
 import { initTouch, input } from './touch.js'
 import { initFullscreen } from './fullscreen.js'
 import { initPad } from './gamepad.js'
@@ -1805,32 +1805,38 @@ async function boot() {
     renderer.toneMappingExposure = sky.exposure * (S.snow && !sky.ph ? 0.86 : 1)
     sky.mesh.position.copy(cpos)
     if (!sky.ph) scene.fog.density = 0.000075 + cloud * cloud * 0.00016 + wet * 0.00045
-    const fw = tmp.set(0, 0, -1).applyEuler(camera.rotation)
-    const ff = Math.min(300, 45 + high * 1.6)
-    sky.follow({ x: cpos.x + fw.x * ff, y: W.height(cpos.x, cpos.z), z: cpos.z + fw.z * ff }, high)
+    // In a locked shot the shadow map and detail levels cover a fixed part
+    // of the city. Projection, frustum culling and reflections follow the eye.
+    const forward = tmp.set(0, 0, -1).applyEuler(camera.rotation),
+      detail = DISTANCE.track(cpos, S.mode === 'fly', forward),
+      altitude = detail === cpos ? high : Math.max(0, detail.y - W.height(detail.x, detail.z)),
+      fw = DISTANCE.direction ?? forward,
+      ff = Math.min(300, 45 + altitude * 1.6)
+    sky.follow({ x: detail.x + fw.x * ff, y: W.height(detail.x, detail.z), z: detail.z + fw.z * ff }, altitude)
     GQ.step()
     outer.update(S.play || veil || Q.has('x') ? S.p : cpos, dt)
     COVER.update(W, cpos)
     drainage.update(W, cpos, S.time, U.uWet.value)
     community?.update(S.p, dt)
-    W.maps.update(cpos)
-    kerbs.update(cpos, high)
-    marks.update(cpos, high, traffic.parked)
-    land.update(cpos)
-    facades.update(S.play || veil || Q.has('x') ? cpos : S.p, dt, land)
+    U.uDetail.value.copy(detail)
+    W.maps.update(detail)
+    kerbs.update(detail, altitude)
+    marks.update(detail, altitude, traffic.parked)
+    land.update(detail)
+    facades.update(S.play || veil || Q.has('x') || DISTANCE.focus ? detail : S.p, dt, land)
     /* the flight over the start page keeps the large fronts of the start point */ trees3d.update(camera, S.snow)
-    flora.update(cpos, camera, trees3d.idle)
+    flora.update(detail, camera, trees3d.idle)
     props3d.update(camera, traffic.phase, S.snow, S.hour)
     if (S.mount) transport.riding.model?.draw(camera, S.mount, S.time)
     if (props3d.state === 'ready') (birds ||= new Birds(scene, W)).update(dt, camera, S, null, traffic.cars)
-    river3d.update(cpos)
+    river3d.update(detail)
     far3d.update()
     trains.update(dt)
     roofs.update()
-    trees.update(high > 90 ? { x: 1e5, y: 0, z: 1e5 } : cpos)
+    trees.update(altitude > DISTANCE.paintHeight ? { x: 1e5, y: 0, z: 1e5 } : detail)
     for (const o of props) {
       const b = o.boundingSphere
-      const d = Math.hypot(b.center.x - cpos.x, b.center.z - cpos.z) - b.radius,
+      const d = (Math.hypot(b.center.x - detail.x, b.center.z - detail.z) - b.radius) / DISTANCE.props,
         l = o.userData.lod
       o.visible = d < o.userData.d
       if (l) ((o.geometry = l[d > 45 ? 1 : 0]), (o.castShadow = d < 130))
@@ -1954,8 +1960,8 @@ async function boot() {
         traffic
       })
     if (U.uOk.value.x) {
-      oa.update(cpos, dt, high > 200 ? 900 : 620)
-      ob && high < 60 && ob.update(cpos, dt, 72)
+      oa.update(detail, dt, altitude > 200 ? 900 : 620)
+      ob && altitude < DISTANCE.plates && ob.update(detail, dt, 72)
     }
     telemetry?.(S, dv, dt)
     renderer.info.reset()
@@ -2215,6 +2221,10 @@ async function boot() {
     })
     .catch((e) => console.warn('no added details:', e.message))
   window.G = {
+    distance: DISTANCE,
+    get uploads() {
+      return GQ.length
+    },
     drone,
     freerun,
     parkourFX,

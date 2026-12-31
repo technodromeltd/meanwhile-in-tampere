@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { QUAL } from './quality.js'
+import { DISTANCE, QUAL } from './quality.js'
 import { patch } from './shared.js'
 import { POST } from './solids.js'
 import { warm } from './crowdgpu.js'
@@ -66,7 +66,7 @@ export class Show {
   // ---------------------------------------------------------------- the line at the edge of the screen
   half() {
     // twice a second
-    this.W.tramway.update(this.camera.position)
+    this.W.tramway.update(DISTANCE.focus ?? this.camera.position, 420 * DISTANCE.props)
     const S = this.S,
       r = this.r,
       t = r.on

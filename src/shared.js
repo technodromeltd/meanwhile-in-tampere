@@ -2,6 +2,7 @@ import { cloudGLSL } from './cloudshade.js'
 import * as THREE from 'three'
 import { PH } from './materials.js'
 export const U = {
+  uDetail: { value: new THREE.Vector3() }, // world-space origin for the same LOD fades as the CPU
   uCloudShade: { value: new THREE.Vector4(0, 0, 0, 0) },
   uTime: { value: 0 },
   uSnow: { value: 0 },

@@ -1,6 +1,7 @@
 import SRC from './world.worker.js?raw'
 import { pack, Tex } from './texgpu.js'
 import { Lane } from './gpuq.js'
+import { DISTANCE } from './quality.js'
 import { TOWN, floodlit } from './lamps.js'
 import { PARKLIGHT } from './parklight.js'
 // Reads the world in a worker of its own (world.worker.js); every call gets one worker that ends with its answer, so its memory is free again.
@@ -70,6 +71,7 @@ export class GroundMaps {
       u: urls.map(() => ({ value: null })),
       full: urls.map(() => null),
       busy: 0,
+      idle: false,
       t: 0
     })
   }
@@ -105,6 +107,7 @@ export class GroundMaps {
   }
   // a map that cannot be had now stays plain ground, and `update` tries again: the city does not wait for it
   load(p) {
+    p = DISTANCE.focus ?? p
     return Promise.all(this.urls.map((_, i) => this.set(i, this.dist(i, p) < this.far, 0).catch(() => this.miss(i))))
   }
   miss(i) {
@@ -112,7 +115,10 @@ export class GroundMaps {
     ;(this.bad ||= [])[i] = performance.now() + 15000
   }
   update(p) {
-    if (this.busy || ++this.t % 20) return
+    // A shot can start as soon as the last upload finishes and a full
+    // scan finds no other maps to replace. Keep the usual pace in play.
+    if (this.busy || (!DISTANCE.cinematic && ++this.t % 20)) return
+    p = DISTANCE.focus ?? p
     let k = -1,
       b = 0
     for (let i = 0; i < this.u.length; i++) {
@@ -123,6 +129,7 @@ export class GroundMaps {
         b = w ? d : 1e9
       }
     }
+    this.idle = k < 0
     if (k >= 0) this.set(k, !this.full[k], 1).catch(() => this.miss(k))
   }
 }

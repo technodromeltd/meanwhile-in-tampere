@@ -8,7 +8,7 @@ import { pondVertex, pondUniforms } from './drainage.js'
 import { waterPatch } from './water.js'
 import { takeLamps, lampFD, lampWet } from './lamps.js'
 import { PH, getJSON, groundGLSL, wallGLSL, buildGLSL, deckGLSL, buildPost } from './materials.js'
-import { QUAL } from './quality.js'
+import { DISTANCE, QUAL } from './quality.js'
 import { photo, Tex, pack } from './texgpu.js'
 import { work, lampMap, GroundMaps } from './worldbuild.js'
 import { Lane } from './gpuq.js'
@@ -170,6 +170,22 @@ export const buildF = {
 #endif
 `
 }
+// Both sides of the centre boundary use the same terrain distances. Three.js
+// selects the level again on each render pass. During a locked shot only
+// that selection uses the fixed point, never the projection or frustum.
+const terrainLevels = [0, 520, 1100]
+const terrainEye = DISTANCE.cinematic ? new THREE.PerspectiveCamera() : null
+export class TerrainLOD extends THREE.LOD {
+  addTerrain(mesh, level) {
+    this.addLevel(mesh, terrainLevels[level] * DISTANCE.terrain, QUAL.low ? 0 : 0.06)
+  }
+  update(camera) {
+    if (!terrainEye || !DISTANCE.focus) return super.update(camera)
+    terrainEye.matrixWorld.setPosition(DISTANCE.focus)
+    super.update(terrainEye)
+  }
+}
+
 export async function loadWorld(scene, progress, renderer, spawn) {
   const mr = await fetchPacked(DATA + 'meta.json')
   if (!mr.ok) throw new Error('meta.json ' + mr.status)
@@ -183,7 +199,13 @@ export async function loadWorld(scene, progress, renderer, spawn) {
         const n = `${i % 5}_${(i / 5) | 0}.webp`
         return QUAL.low ? [DATA + 'l' + n, DATA + 's' + n] : [DATA + 's' + n]
       }),
-      { x0: meta.x0, z0: meta.z0, px: QUAL.low ? 768 : 1536, far: QUAL.low ? 420 : 900, an: QUAL.low ? 8 : 16 }
+      {
+        x0: meta.x0,
+        z0: meta.z0,
+        px: QUAL.low ? 768 : 1536,
+        far: QUAL.low ? 420 : DISTANCE.cinematic ? 1200 : 900,
+        an: QUAL.low ? 8 : 16
+      }
     )
   // without paving and soft shade the city stands all the same; they are asked for again later
   const misc = () =>
@@ -277,8 +299,8 @@ export async function loadWorld(scene, progress, renderer, spawn) {
     ix = index.map((I) => new THREE.BufferAttribute(I, 1))
   for (let cz = 0, k = 0; cz < meta.cz; cz++)
     for (let cx = 0; cx < meta.cx; cx++) {
-      const lod = new THREE.LOD()
-      for (const [l, dd] of [0, 520, 1100].entries()) {
+      const lod = new TerrainLOD()
+      for (let l = 0; l < terrainLevels.length; l++) {
         const [P, N, lo, hi] = out[k++],
           g = new THREE.BufferGeometry()
         g.setAttribute('position', new THREE.BufferAttribute(P, 3))
@@ -287,7 +309,7 @@ export async function loadWorld(scene, progress, renderer, spawn) {
         g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (lo + hi) / 2, 0), Math.hypot(181.1, (hi - lo) / 2))
         const m = new THREE.Mesh(g, mats[((cz / 3) | 0) * 5 + ((cx / 3) | 0)])
         m.receiveShadow = true
-        lod.addLevel(m, dd)
+        lod.addTerrain(m, l)
       }
       lod.position.set(x0 + cx * 256 + 128, 0, z0 + cz * 256 + 128)
       lod.traverse((o) => {

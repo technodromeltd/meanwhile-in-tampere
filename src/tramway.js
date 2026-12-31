@@ -800,15 +800,15 @@ export class Tramway {
         .sort((p, q) => p.a - q.a)
     }
   }
-  update(P) {
+  update(P, reach = 420) {
     for (const m of this.meshes) {
       const s = m.geometry.boundingSphere
-      m.visible = Math.hypot(s.center.x - P.x, s.center.z - P.z) < 420 && P.y - s.center.y < 260
+      m.visible = Math.hypot(s.center.x - P.x, s.center.z - P.z) < reach && P.y - s.center.y < 260
     }
     this.kerb.visible = P.y < 330
     for (const m of this.rail) {
       const s = m.geometry.boundingSphere
-      m.visible = Math.hypot(s.center.x - P.x, s.center.z - P.z) - s.radius < 420
+      m.visible = Math.hypot(s.center.x - P.x, s.center.z - P.z) - s.radius < reach
     }
   }
 }

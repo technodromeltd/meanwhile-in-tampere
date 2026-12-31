@@ -2,7 +2,7 @@ import { first } from './warm.js'
 import * as THREE from 'three'
 import { U, SUN, patch } from './shared.js'
 import { LAMPS } from './lamps.js'
-import { QUAL } from './quality.js'
+import { DISTANCE, QUAL } from './quality.js'
 import { GLB, Layers, Pool, View, MODELS, getJSON, slice, warm, lin } from './crowdgpu.js'
 import { startY } from './crowdlevels.js'
 import { Cockpit, Riders } from './cockpit.js'
@@ -123,7 +123,7 @@ export const FAR = {
     0.84, 0.74, 0.73, 2.04, 0.98, 0.76, 0.65, 0.6, 2.13, 0.85, 0.6, 0.57, 0.46
   ]
 }
-const LOD = QUAL.low ? [11, 36, 80] : [24, 64, 130],
+const LOD = QUAL.low ? [11, 36, 80] : [24, 64, 130].map((d) => d * DISTANCE.vehicles),
   FARR = QUAL.low ? 520 : 1500,
   TAU = Math.PI * 2
 const wrap = (a) => a - Math.round(a / TAU) * TAU,
@@ -1584,8 +1584,12 @@ export class Vehicles3D {
       q.d.e[1][3] = 1
     }
     const d = Math.min(...[b1, mid, b4].map((q) => Math.hypot(q[0] - P.x, q[1] - P.y, q[2] - P.z))),
-      k = QUAL.low ? 0.6 : 1,
-      l = d < 65 * k ? 0 : d < 170 * k ? 1 : 2
+      // Keep the glazed body through small changes of distance at a stop.
+      k = DISTANCE.tram,
+      near = 65 * k * (!QUAL.low && t.bodyLevel === 0 ? 1.08 : 1),
+      far = 170 * k * (!QUAL.low && t.bodyLevel < 2 ? 1.08 : 1),
+      l = d < near ? 0 : d < far ? 1 : 2
+    t.bodyLevel = l
     ;[
       [0, 0, b1],
       [1, 1, mid],

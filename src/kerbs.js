@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { short } from './plaindepth.js'
 import { U, patch } from './shared.js'
-import { QUAL } from './quality.js'
+import { QUAL, DISTANCE } from './quality.js'
 import { RED } from './worldbuild.js'
 import { slice } from './gpuq.js'
 import { StreetWear, sq, mid } from './streetwear.js'
@@ -14,7 +14,7 @@ const S = 64,
   M = 10,
   N = S + 2 * M,
   H0 = 0.115,
-  FAR = QUAL.low ? 58 : 118
+  FAR = DISTANCE.kerbs
 const cv =
     typeof OffscreenCanvas === 'undefined'
       ? Object.assign(document.createElement('canvas'), { width: N, height: N })
@@ -136,6 +136,7 @@ export class Kerbs {
     this.scene = scene
     this.c = new Map()
     this.busy = 0
+    this.idle = false
     this.t = 0
     this.lods = scene.children.filter((o) => o.isLOD)
     // where people cross: ways on foot, by squares of 16 m
@@ -811,9 +812,9 @@ export class Kerbs {
   }
   update(p, high) {
     this.mow(p)
-    if (++this.t % 6) return
+    if (++this.t % DISTANCE.kerbInterval) return
     const m = this.W.meta,
-      on = high < 70,
+      on = (this.on = high < DISTANCE.kerbHeight + (this.on && !QUAL.low ? 8 : 0)),
       sn = U.uSnow.value > 0.3,
       ci = Math.floor((p.x - m.x0) / S),
       cj = Math.floor((p.z - m.z0) / S),
@@ -839,6 +840,9 @@ export class Kerbs {
         this.W.marks?.drop(k)
       }
     }
+    // An empty worker slot can also mean a tile just finished. Only a
+    // complete search with no candidates means the neighbourhood is ready.
+    this.idle = !on && !this.busy
     if (this.busy || !on) return
     let b = null,
       bd = FAR + 20
@@ -852,6 +856,7 @@ export class Kerbs {
           b = [i, j]
         }
       }
+    this.idle = !b
     if (b) {
       const o = { i: b[0], j: b[1], k: sq(b[0], b[1]) }
       this.c.set(o.k, o)

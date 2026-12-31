@@ -4,7 +4,7 @@ import { viewOf, falls } from './shadowview.js'
 import * as THREE from 'three'
 import { U } from './shared.js'
 import { prune } from './places.js'
-import { QUAL } from './quality.js'
+import { QUAL, DISTANCE } from './quality.js'
 import { Tex, photo, repack, pack, lazyPictures } from './texgpu.js'
 import { small } from './lo.js'
 import { Lane, pause } from './gpuq.js'
@@ -746,12 +746,19 @@ export class Trees3D {
       c = this.sun.shadow.camera,
       q = this.sun.target.position
     cam.updateMatrixWorld()
+    // Rebuild the budget and candidate lists once at each cut, even when
+    // the camera has not moved yet.
+    if (this.focus !== DISTANCE.focus) {
+      this.focus = DISTANCE.focus
+      this.force = true
+    }
     const mv = p.distanceToSquared(this.last) > 1,
       tn =
         this.dir.x * -e[8] + this.dir.y * -e[9] + this.dir.z * -e[10] < 0.9988 ||
         this.fov !== cam.projectionMatrix.elements[5] + cam.projectionMatrix.elements[0]
     if (mv || tn || this.force) {
-      if (this.force || p.distanceToSquared(this.lastR || this.last) > 6) this.ranges(p)
+      const centre = DISTANCE.focus ?? p
+      if (this.force || centre.distanceToSquared(this.lastR || this.last) > 6) this.ranges(centre)
       this.last.copy(p)
       this.dir.set(-e[8], -e[9], -e[10])
       this.fov = cam.projectionMatrix.elements[5] + cam.projectionMatrix.elements[0]
@@ -781,7 +788,7 @@ export class Trees3D {
     this.lastR = p.clone()
     const A = this.A,
       a = [],
-      R = LOW ? 45 : 80
+      R = LOW ? 45 : 80 * DISTANCE.trees
     for (const c of this.cells)
       if (
         Math.hypot(
@@ -798,16 +805,16 @@ export class Trees3D {
     let t0 = 0,
       t1 = 0,
       bare = F.uBare.value > 0.5,
-      d0 = LOW ? -100 : bare ? 24 : 54,
-      d1 = LOW ? (bare ? 20 : 40) : bare ? 34 : 64
+      d0 = LOW ? -100 : (bare ? 24 : 54) * DISTANCE.trees,
+      d1 = LOW ? (bare ? 20 : 40) : (bare ? 34 : 64) * DISTANCE.trees
     for (const [d, v, e] of a) {
       const l = this.near[v].lod
       if (!LOW && e < d0) {
         t0 += l[0].tris
-        if (t0 > 6e5) d0 = Math.max(9, d)
+        if (t0 > 6e5 * DISTANCE.trees) d0 = Math.max(9, d)
       }
       t1 += l[1].tris
-      if (t1 > (LOW ? 2.5e5 : 1.1e6)) {
+      if (t1 > (LOW ? 2.5e5 : 1.1e6 * DISTANCE.trees)) {
         d1 = Math.max(LOW ? 14 : 30, Math.min(d1, d))
         break
       }

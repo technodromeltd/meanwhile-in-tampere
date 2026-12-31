@@ -1,4 +1,5 @@
 // Graphics tier and input type. Phones and tablets get a lighter pipeline; ?q=low|high and ?touch override.
+import { drawDistance } from './distance.js'
 const Q = new URLSearchParams(location.search),
   q = Q.get('q'),
   mm = (s) => matchMedia(s).matches
@@ -14,6 +15,7 @@ try {
   lt = localStorage.getItem(LITE)
 } catch {}
 export const LOW = q ? q === 'low' : TOUCH || lt === '1'
+export const DISTANCE = drawDistance(LOW, Q.get('distance'))
 // pr: first pixel ratio; it moves between prMin and prMax (at most mpix million pixels) with the time that is left (pace.js); fps: most pictures a second
 export const QUAL = LOW
   ? {

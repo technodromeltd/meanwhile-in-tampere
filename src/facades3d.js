@@ -3,7 +3,7 @@ import { fetchPacked } from './packed.js'
 import * as THREE from 'three'
 import { patch } from './shared.js'
 import { PH, getJSON, buildPost } from './materials.js'
-import { QUAL } from './quality.js'
+import { DISTANCE, QUAL } from './quality.js'
 import { GONE } from './places.js'
 import { Tex, pack, prime } from './texgpu.js'
 import { Lane, pause } from './gpuq.js'
@@ -31,7 +31,7 @@ const MW = LOW ? 512 : 1024,
   BW = LOW ? 1024 : 2048,
   BH = LOW ? 512 : 1024,
   NB = LOW ? 4 : 14,
-  REACH = LOW ? 70 : 210
+  REACH = LOW ? 70 : 210 * DISTANCE.facades
 
 // ---------------------------------------------------------------- picture + mask -> one array layer with all its smaller sizes (texgpu.js)
 const layers = (r, w, h, n) => new Tex(r, w, h, n, { srgb: true, wrap: true, an: LOW ? 4 : 8 })
@@ -56,6 +56,7 @@ const both = (L, blob, mask, p) =>
 // ---------------------------------------------------------------- shader
 const FD = (nf, mod, NT) => `
 #define OPP
+uniform vec3 uDetail;
 uniform highp sampler2DArray tFm,tFl,tFh; uniform highp usampler2DArray tFi; uniform highp sampler2D tFt; uniform vec4 uFr[${nf}];
 varying vec2 vS; flat varying float vR; float gSh=0.,gCl=1.; vec3 gL=vec3(0.,1.,0.); float gG=0.; vec3 gT=vec3(1.,0.,0.),gQ=vec3(0.); vec4 gO=vec4(0.);
 vec3 rgb_(float c){ return pow(vec3(mod(c,256.),mod(floor(c/256.),256.),floor(c/65536.))/255.,vec3(2.2)); }
@@ -256,11 +257,11 @@ vec3 front_(float s,float h,float H,float L,float tr3,float tr4,vec4 a,vec3 col,
  return c; }
 `
 const FM = `
- int r_=int(vR+.5); vec4 a0=ft(r_,0),a1=ft(r_,1),a6=ft(r_,6),a7=ft(r_,7),a8=ft(r_,8); float s=vS.x,y=vW.y-a0.y,L=a0.x,tp=vS.y,sd=a6.w,dist=length(vW-cameraPosition),gh=a0.w,E=a0.z,gb=ft(r_,11).x,n=a1.x,fh=a1.y,ch=a1.z;
+ int r_=int(vR+.5); vec4 a0=ft(r_,0),a1=ft(r_,1),a6=ft(r_,6),a7=ft(r_,7),a8=ft(r_,8); float s=vS.x,y=vW.y-a0.y,L=a0.x,tp=vS.y,sd=a6.w,dist=length(vW-uDetail)/${DISTANCE.facades.toFixed(2)},gh=a0.w,E=a0.z,gb=ft(r_,11).x,n=a1.x,fh=a1.y,ch=a1.z;
  bool gable=tp>500.; if(gable) tp-=1000.;
  vec2 gx_=dFdx(vec2(tp,s)),gy_=dFdy(vec2(tp,s)); vec3 N=gN,T=vec3(N.z,0.,-N.x),col=a6.rgb; vec2 sx=dFdx(vec2(s,vW.y)),sy=dFdy(vec2(s,vW.y)),aw=abs(sx)+abs(sy)+1e-4; float px=max(aw.x,aw.y),near=smoothstep(40.,8.,dist);
  { vec3 L_=(vec4(directionalLights[0].direction,0.)*viewMatrix).xyz; gL=vec3(dot(L_,T),L_.y,dot(L_,N)); }
- vec3 V=cameraPosition-vW,vt=vec3(dot(V,T),V.y,max(dot(V,N),.02*dist)); vec2 pr=vt.xy/vt.z; float dirt=texture2D(tW,vec2(dot(vW.xz,vec2(.021,.019)),vW.y*.012)).a;
+ vec3 V=cameraPosition-vW,vt=vec3(dot(V,T),V.y,max(dot(V,N),.02*length(V))); vec2 pr=vt.xy/vt.z; float dirt=texture2D(tW,vec2(dot(vW.xz,vec2(.021,.019)),vW.y*.012)).a;
  vec3 snowA=vec3(.80,.835,.87)*(.94+.12*texture2D(tW,vW.xz*.13).a); bool blank=a7.x>.5,up=false,plain=false,shop=false,win=false,pf=false; vec3 pe=vec3(0.); vec4 a11=ft(r_,11),a13=ft(r_,13); bool dh=a13.x>.5&&!blank; int mt=int(a7.y+.5),fg=int(a7.w+.5);
  vec3 c=vec3(0.),wn=vec3(0.); float gl=0.,fk=0.,ro=.88,wid=0.,cv=0.,fx=0.,fy=0.; vec2 wq=vec2(0.),wh=vec2(.6,.9); int fi=-1; bool front=false;
 #if defined(SURFACE_GRAIN) && !defined(REPLACE_SURFACES)
@@ -1025,6 +1026,7 @@ export class Facades {
     this.state = 'waiting'
     this.big = []
     this.fr = []
+    this.forward = new THREE.Vector3()
     this.group = new THREE.Group()
     this.group.matrixAutoUpdate = false
     this.group.visible = false
@@ -1334,7 +1336,10 @@ export class Facades {
         this.group.add(g)
         this.gpu += g.stats.bytes
       })
-      .catch((e) => console.warn('house parts', e.message))
+      .catch((e) => {
+        this.partsError = e.message
+        console.warn('house parts', e.message)
+      })
     const sg = await signs(J).catch((e) => console.info('signs', e.message))
     if (sg) {
       this.signs = sg
@@ -1414,7 +1419,7 @@ export class Facades {
       'window trim'
     )
     const shape = LOW ? new THREE.BoxGeometry() : moulding(1, 1, 1, 0.12, 0.06)
-    const m = (this.trim = new THREE.InstancedMesh(shape, mat, LOW ? 1024 : 3072))
+    const m = (this.trim = new THREE.InstancedMesh(shape, mat, LOW ? 1024 : DISTANCE.cinematic ? 6144 : 3072))
     m.name = 'Window sills and headers'
     m.frustumCulled = m.matrixAutoUpdate = false
     m.receiveShadow = true
@@ -1434,7 +1439,8 @@ export class Facades {
     if (last && this.trimVersion === H.version && last.distanceToSquared(pos) < 6.25) return
     this.trimAt = new THREE.Vector3().copy(pos)
     this.trimVersion = H.version
-    const radius = LOW ? 23 : 35,
+    const radius = LOW ? 23 : 35 * DISTANCE.facades,
+      decorative = 24 * DISTANCE.facades,
       pieces = []
     H.visit(
       pos.x,
@@ -1446,7 +1452,7 @@ export class Facades {
           z = pos.z - p.z,
           along = Math.max(0, Math.abs(x * p.tx + z * p.tz) - p.width / 2)
         const d = along ** 2 + (x * p.tz - z * p.tx) ** 2 + (pos.y - p.y) ** 2
-        if (d < (p.decorative ? 24 : radius) ** 2) pieces.push({ p, d })
+        if (d < (p.decorative ? decorative : radius) ** 2) pieces.push({ p, d })
       },
       true
     )
@@ -1655,17 +1661,20 @@ export class Facades {
   update(pos, dt = 0.016, land) {
     this.land = land
     if (this.state !== 'on') return
-    {
-      const c = this.camera,
-        z = c.projectionMatrix.elements[5] / 1.6
-      for (const m of this.eave || []) {
-        const s = m.geometry.boundingSphere,
-          d = (s.center.distanceTo(c.position) - s.radius) / z
-        m.visible = d < (LOW ? 260 : 520)
-        m.castShadow = !LOW && d < 60
-      }
-    } // from further off the wall's own dark line is all one sees
-    if (this.parts) this.parts.tick(this.camera.position, this.camera.projectionMatrix.elements[5] / 1.6)
+    // A locked shot uses one detail origin and lens. The actual eye still
+    // controls parallax and reflections, even while the detail stays put.
+    const c = this.camera,
+      focus = DISTANCE.focus,
+      origin = focus ?? c.position,
+      lens = focus ? 1 : c.projectionMatrix.elements[5] / 1.6
+    for (const m of this.eave || []) {
+      const s = m.geometry.boundingSphere,
+        d = (s.center.distanceTo(origin) - s.radius) / lens
+      m.visible = d < (LOW ? 260 : 520 * DISTANCE.facades * (m.visible && !focus ? 1.06 : 1))
+      m.castShadow = !LOW && d < 60 * DISTANCE.facades
+    }
+    this.parts?.tick(origin, lens)
+    this.partsReady = !!this.parts || this.partsError !== undefined
     for (const l of GONE)
       if (!this.cuts.has(l.name)) {
         this.cuts.add(l.name)
@@ -1678,16 +1687,23 @@ export class Facades {
           this.cut(l)
           break
         }
+    pos = focus ?? pos
     this.updateTrim(pos)
-    const want = []
+    // Keep the large texture array the same size. Prefer the visible side of
+    // the street on foot, but never reshuffle the cache during a locked pan.
+    const want = [],
+      view = LOW || focus ? null : c.getWorldDirection(this.forward),
+      now = performance.now()
     this.fr.forEach((f, k) => {
-      if (f.miss || f.bad > performance.now()) return
+      if (f.miss || f.bad > now) return
       const dx = pos.x - f.x,
         dz = pos.z - f.z,
         t = Math.max(-f.w / 2, Math.min(f.w / 2, dx * f.nz - dz * f.nx)),
         side = dx * f.nx + dz * f.nz,
         d = Math.hypot(dx - f.nz * t, dz + f.nx * t, Math.max(0, pos.y - 130))
-      if (side > -2 && d < REACH * (f.layer >= 0 ? 1.15 : 1)) want.push([d * (f.layer >= 0 ? 0.88 : 1), k])
+      if (side <= -2 || d >= REACH * (f.layer >= 0 ? 1.15 : 1)) return
+      const behind = view && dx * view.x + dz * view.z > f.w / 2
+      want.push([d * (f.layer >= 0 ? 0.88 : 1) * (behind ? 1.5 : 1), k])
     })
     want.sort((a, b) => a[0] - b[0])
     want.length = Math.min(want.length, NB)
@@ -1697,17 +1713,23 @@ export class Facades {
       const f = this.fr[k]
       if (f.layer >= 0 || f.busy || this.loads >= 2) continue
       let s = this.slot.indexOf(null)
-      if (s < 0) s = this.slot.findIndex((q) => !ws.has(q) && this.fr[q].a <= 0)
+      // An upload owns its slot through its last mip and uniform update.
+      if (s < 0) s = this.slot.findIndex((q) => !ws.has(q) && !this.fr[q].busy && this.fr[q].a <= 0)
       if (s < 0) continue
       if (this.slot[s] !== null) this.fr[this.slot[s]].layer = -1
       this.slot[s] = k
       this.fetch(f, k, s)
     }
+    const spare = this.slot.includes(null)
+    this.settled = true
     this.fr.forEach((f, k) => {
-      if (f.layer < 0 || !f.ok) return
-      const full = want.length >= NB || !ws.has(k),
-        to = ws.has(k) || !full ? 1 : this.slot.includes(null) ? 1 : 0
-      f.a = Math.max(0, Math.min(1, f.a + (to ? dt * 1.6 : -dt * 2.5)))
+      if (!f.ok || f.layer < 0) {
+        if (ws.has(k)) this.settled = false
+        return
+      }
+      const target = ws.has(k) || spare ? 1 : 0
+      f.a = Math.max(0, Math.min(1, f.a + (target ? dt * 1.6 : -dt * 2.5)))
+      if (f.a !== target) this.settled = false
       this.uF[k].z = f.a
     })
   }
@@ -1740,9 +1762,9 @@ export class Facades {
       (this.state === 'on' &&
         !this.jobs.length &&
         !this.loads &&
-        this.fr.every(
-          (f) => f.layer < 0 || !f.ok || this.uF[this.fr.indexOf(f)].z >= 1 || this.uF[this.fr.indexOf(f)].z <= 0
-        ))
+        this.partsReady === true &&
+        this.settled === true &&
+        !this.land?.items?.some((l) => !this.cuts.has(l.name)))
     )
   }
   stats() {
@@ -1754,7 +1776,9 @@ export class Facades {
       gpuMB: Math.round(this.gpu / 1e5) / 10,
       downloadMB: Math.round(this.bytes / 1e5) / 10,
       big: this.fr.filter((f) => f.ok && f.layer >= 0).map((f) => f.n),
-      want: this.want
+      want: this.want,
+      partsError: this.partsError,
+      unavailable: this.fr.filter((f) => f.miss || f.bad > performance.now()).map((f) => f.n)
     }
   }
 }

@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { Tex, prime, grab } from './texgpu.js'
 import { Lane, pause } from './gpuq.js'
 import { U, patch } from './shared.js'
-import { QUAL } from './quality.js'
+import { DISTANCE, QUAL } from './quality.js'
 import { ICONS, House, Signs, recolour } from './icons3d.js'
 // Hand-built models of the best known buildings. They stream in after the world is playable, nearest first.
 // All of them share one material: every vertex carries its surface (colour, roughness, texture layer), so one
@@ -177,7 +177,9 @@ const TONE = {
   }
 // metres from the walls: switch to the simple model (window bars thinner than a pixel only flicker, so it depends on the picture height), build the detailed one
 const near = () =>
-    QUAL.low ? 60 : Math.max(75, Math.min(150, innerHeight * Math.min(devicePixelRatio, QUAL.pr) * 0.09)),
+    QUAL.low
+      ? 60
+      : Math.max(75, Math.min(150, innerHeight * Math.min(devicePixelRatio, QUAL.pr) * 0.09)) * DISTANCE.landmarks,
   KEEP = QUAL.low ? 260 : 1200
 const PX = QUAL.low ? [512, 256, 256] : [1024, 1024, 512] // colour, normal, occlusion + roughness
 
@@ -261,6 +263,7 @@ export class Landmarks {
       jobs: new Lane(1),
       layers: new Map(),
       state: 'waiting',
+      pending: 0,
       uploads: 0,
       sets: Object.fromEntries([...SETS, 'interior'].map((n, i) => [n, i]))
     })
@@ -272,6 +275,7 @@ export class Landmarks {
   async start(pos) {
     if (this.state !== 'waiting') return
     this.state = 'loading'
+    pos = DISTANCE.focus ?? pos
     const near = (l) => Math.hypot(l.origin[0] - pos.x, l.origin[2] - pos.z) - l.radius
     try {
       const [idx, mats] = await Promise.all([json('index.json'), json('materials.json')])
@@ -694,7 +698,13 @@ export class Landmarks {
       if (hit) a.needsUpdate = true
     }
   }
+  // A camera move can start a detailed model fetch after the initial
+  // loading pass, before any work for it appears in the upload queue.
+  get idle() {
+    return this.state === 'none' || (this.state === 'ready' && !this.pending && !this.jobs.length)
+  }
   async detail(it) {
+    this.pending++
     try {
       const g = it.make ? null : await this.gl.loadAsync(BASE + it.file),
         o = it.make ? await this.own(it, true) : await this.build(g, it, true)
@@ -704,10 +714,13 @@ export class Landmarks {
     } catch {
       it.req = false
       it.wait = performance.now() + 20000
+    } finally {
+      this.pending--
     }
   }
   // Once per frame: choose the level of detail.
   update(pos) {
+    pos = DISTANCE.focus ?? pos
     const NEAR = near()
     surface.uniforms.uPx.value = (2 * Math.tan(this.camera.fov * 0.00873)) / (this.r.hpx || this.r.domElement.height) // metres per pixel at one metre
     for (const it of this.items) {
