@@ -19,6 +19,8 @@ import { LampFill } from './lampfill.js'
 import { Nature } from './nature.js'
 import { YardFile, Yards } from './yards.js'
 import { Lakes, beds } from '../lakes.js'
+import { U } from '../shared.js'
+import { Flight } from '../flight.js'
 import { moor } from '../berth.js'
 export const AREA = { x0: -12096, z0: -5216, x1: 9152, z1: 8608, w: 21248, h: 13824, ti: [-40, 42], tj: [-14, 39] }
 const X0 = -1856,
@@ -52,6 +54,7 @@ export class Outer {
       low: QUAL.low,
       AREA,
       R,
+      flight: new Flight(import.meta.env.BASE_URL + 'photo/aerial/flight.webp'),
       tiles: new Map(),
       fade: new Map(),
       fail: new Map() /* how often the file of a tile did not come */,
@@ -568,6 +571,18 @@ export class Outer {
         }
     return true
   }
+  // how much of the nine squares round a place stands, 0..1
+  share(x, z) {
+    const [a, b] = this.tileOf(x, z)
+    let n = 0
+    for (let k = 0; k < 9; k++) {
+      const i = a - 1 + (k % 3),
+        j = b - 1 + ((k / 3) | 0),
+        t = this.tiles.get(i + ',' + j)
+      n += this.kind(i, j) === '.' || t?.state === 'shown' || t?.state === 'none' ? 1 : t ? 0.3 : 0
+    }
+    return n / 9
+  }
   async reach(x, z, ms = 9000, all = false) {
     if (!(await this.came)) return this.W.core(x, z)
     const near = !(x > X0 + 300 && x < X1 - 300 && z > Z0 + 300 && z < Z1 - 300)
@@ -594,6 +609,7 @@ export class Outer {
           this.update(g, Math.min(0.05, (q - n) / 1000))
           n = q
         }
+        if (this.away) this.flight.part(this.share(x, z))
         await nap(12)
       }
     } finally {
@@ -617,23 +633,28 @@ export class Outer {
     this.gid = (this.gid || 0) + 1
     if (this.pace) [GQ.ms, GQ.bytes, GQ.slice] = this.pace
     this.pace = this.goal = null
-    this.dark.style.opacity = 0
+    this.flight.end(false)
   }
   // for travel (transport): loads the place; fulfilled when the tile under x, z and its neighbours stand. The caller darkens the picture and moves the player
   jump(x, z) {
     return this.reach(x, z)
   }
-  // to a far place: dark, load, stand, light. then: what is to happen there
-  async go(x, z, then) {
-    const d = (this.dark ||= Object.assign(document.body.appendChild(document.createElement('div')), {
-      style: 'position:fixed;inset:0;background:#0b1013;opacity:0;transition:opacity .22s;pointer-events:none;z-index:3'
-    }))
+  // to a far place: a flight over the city while it loads, then stand there. then: what is to happen there
+  async go(x, z, then, name) {
+    const f = this.flight,
+      S = this.G.S
     const id = (this.away = this.trip = (this.trip || 0) + 1) // only the last of several journeys arrives
-    d.style.opacity = 1
+    f.start({ x: S.p.x, z: S.p.z }, { x, z }, { name, night: U.uNight.value, snow: S.snow })
     await nap(240)
     let ok = false
     try {
       if (id === this.trip) ok = await this.reach(x, z)
+      if (id !== this.trip) return false
+      if (ok) {
+        const g = (this.goal = { x, z }) // the squares there stay while the flight ends
+        await f.near()
+        if (this.goal === g) this.goal = null
+      }
       if (id !== this.trip) return false
       this.away = 0
       if (ok) then?.()
@@ -642,7 +663,7 @@ export class Outer {
       await nap(ok ? 260 : 0)
       if (id === this.trip) {
         this.away = 0
-        d.style.opacity = 0
+        f.end(ok)
       }
     }
     return ok

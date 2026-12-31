@@ -686,14 +686,26 @@ export class BigMap {
     }
     this.going = true
     try {
+      if (!q.name) await this.text() // for the name of the part of the city
       let ok = true
       if (O) {
-        ok = await O.go(q.x, q.z, land)
+        ok = await O.go(q.x, q.z, land, q.name || this.near(q.x, q.z))
       } else land()
       return ok !== false
     } finally {
       this.going = false
     }
+  }
+  // the part of the city that a place lies in
+  near(x, z) {
+    if (inCore(x, z)) return 'City centre'
+    let best = 1800,
+      name = ''
+    for (const [n, a, b] of this.names?.districts || []) {
+      const d = Math.hypot(a - x, b - z)
+      if (d < best) [best, name] = [d, n]
+    }
+    return name
   }
   say(t) {
     this.tip.textContent = t
