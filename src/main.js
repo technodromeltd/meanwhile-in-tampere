@@ -102,6 +102,7 @@ import { cityHour } from './clock.js'
 import { Drone, pilotSpot, sticks } from './drone.js'
 import { shareView, startView, viewLink } from './viewlink.js'
 import './drone.css'
+import { Swoop } from './swoop.js'
 const $ = (s) => document.querySelector(s)
 initControls()
 const Q = new URLSearchParams(location.search),
@@ -551,7 +552,8 @@ async function boot() {
     return [x, z]
   }
   const surfaces = (outer.parkourMap = new ParkourMap(W))
-  const drone = (S.drone = new Drone(W, surfaces, outer))
+  const drone = (S.drone = new Drone(W, surfaces, outer)),
+    swoop = (outer.swoop = new Swoop(camera, (x, z) => W.height(x, z)))
   let transport, freerun, parkourFX
   const tp = (x, z, yaw, dry) => {
     if (outer.far(x, z))
@@ -705,34 +707,31 @@ async function boot() {
       if (foto.on) foto.say(title)
       else toast(title, detail, 3600)
     })
-  const toggleDrone = () => {
-    if (S.mode === 'fly') {
-      const home = drone.home
-      const x = home?.x ?? S.p.x,
-        z = home?.z ?? S.p.z
-      const returnToPilot = () => {
-        if (S.mode !== 'fly' || home !== drone.home) return
-        S.mode = 'walk'
-        drone.acro = null
-        S.speed = S.vy = S.wet = 0
-        S.pitch = home?.pitch ?? 0
-        if (home && home.y + 0.15 >= drone.floor(x, home.y, z)) {
-          S.p.set(x, home.y, z)
-          S.yaw = home.yaw
-          S.on = true
-          trees.update(S.p, true)
-          traffic.dirty = true
-        } else {
-          const yaw = home?.yaw ?? S.yaw
-          const at = pilotSpot(W, people.net, solids, home || S.p, yaw) || [-104, 27]
-          tp(at[0], at[1], yaw, true)
-        }
-        drone.home = null
-      }
-      if (outer.far(x, z)) return outer.go(x, z, returnToPilot)
-      return returnToPilot()
+  // out of the drone: on foot right under it, on the street or on the roof there
+  const land_ = () => {
+    const { x, z } = S.p,
+      y = drone.floor(x, S.p.y, z),
+      yaw = S.yaw
+    swoop.down(undefined, 0, 0, 0.9)
+    S.mode = 'walk'
+    S.cam = 0
+    drone.acro = drone.home = null
+    S.speed = S.vy = S.wet = S.pitch = 0
+    if (W.inside(x, z) && y > W.ground(x, z) + 2 && y > W.water(x, z) + 1) {
+      S.p.set(x, y + 0.05, z)
+      S.on = true
+      S.climb = S.dry = S.dry1 = null
+      trees.update(S.p, true)
+      traffic.dirty = true
+      return
     }
+    const at = pilotSpot(W, people.net, solids, S.p, yaw)
+    at && Math.hypot(at[0] - x, at[1] - z) < 60 ? tp(at[0], at[1], yaw, true) : tp(x, z, yaw, true)
+  }
+  const toggleDrone = () => {
+    if (S.mode === 'fly') return land_()
     if (S.down || S.climb || S.parkour || hall.busy) return
+    const high = S.mode === 'drive' ? (crowd.cars.me?.kt?.bus ? 3.4 : 2) : trains.driver ? 5 : S.mount ? 2.5 : 0 // clear of the vehicle
     if (S.mount || trains.driver || S.mode === 'drive') {
       transport.travel()
       S.mode = 'walk'
@@ -742,14 +741,15 @@ async function boot() {
     if (S.mode !== 'walk') return
     freerun.reset()
     parkourFX.reset()
+    S.p.y += high
     drone.launch(S)
     toast(
       'Camera drone',
       input.pad
-        ? `Left stick to fly, right to aim. ${button(input.pad, 'R2')} / ${button(input.pad, 'L2')} for height, D-pad up / down to zoom. ${key('F')} to return.`
+        ? `Left stick to fly, right to aim. ${button(input.pad, 'R2')} / ${button(input.pad, 'L2')} for height, D-pad up / down to zoom. ${key('F')} to get out here.`
         : input.touch
-          ? 'Fly with the stick. Drag to aim, tap More for camera controls. Return goes back to the pilot.'
-          : 'WASD to fly, Space / C for height. Mouse to aim, wheel to zoom. Z looks down, X locks course. V for FPV, F to return.',
+          ? 'Fly with the stick. Drag to aim, tap More for camera controls. Return puts you on the ground there.'
+          : 'WASD to fly, Space / C for height. Mouse to aim, wheel to zoom. Z looks down, X locks course. V for FPV, F to get out here, B for a vehicle.',
       5700
     )
   }
@@ -859,7 +859,7 @@ async function boot() {
     // The volume keys are in different positions on Finnish and US keyboards.
     const volume = e.key === '+' || e.key === '=' ? 'NumpadAdd' : e.key === '-' ? 'NumpadSubtract' : null
     if ((!e.repeat || volume) && S.play) press(volume || e.code)
-    if (S.play) K[e.code] = !mapOn() && !helpOn()
+    if (S.play) K[e.code] = !mapOn() && !helpOn() && !transport.open
     else if (e.code === 'Escape') toggleHelp(false)
     else if (
       e.code === 'Enter' &&
@@ -1766,6 +1766,7 @@ async function boot() {
     if (!foto.on) dash.view(dt)
     crash.view(camera, dt)
     seat.update(dt)
+    foto.on ? swoop.stop() : swoop.update(dt)
     const cpos = camera.position,
       high = Math.max(0, cpos.y - W.height(cpos.x, cpos.z))
     sky.goal = we[1]
@@ -2045,6 +2046,7 @@ async function boot() {
   page.offer()
   const play = () => {
     S.play = true
+    if (!Q.has('x')) swoop.down(undefined, 0, 0, 2.8) // from the view of the start page down to the street
     toggleHelp(false)
     page.begin()
     $('#tips').classList.add('on')

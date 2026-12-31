@@ -634,6 +634,7 @@ export class Outer {
     if (this.pace) [GQ.ms, GQ.bytes, GQ.slice] = this.pace
     this.pace = this.goal = null
     this.flight.end(false)
+    this.swoop.stop()
   }
   // for travel (transport): loads the place; fulfilled when the tile under x, z and its neighbours stand. The caller darkens the picture and moves the player
   jump(x, z) {
@@ -644,6 +645,11 @@ export class Outer {
     const f = this.flight,
       S = this.G.S
     const id = (this.away = this.trip = (this.trip || 0) + 1) // only the last of several journeys arrives
+    const w = this.swoop,
+      a = { x: S.p.x, z: S.p.z },
+      yaw = Math.atan2(a.x - x, a.z - z)
+    await nap(w.up(a.x, a.z, yaw) * 0.7)
+    if (id !== this.trip) return false
     f.start({ x: S.p.x, z: S.p.z }, { x, z }, { name, night: U.uNight.value, snow: S.snow })
     await nap(240)
     let ok = false
@@ -657,13 +663,16 @@ export class Outer {
       }
       if (id !== this.trip) return false
       this.away = 0
-      if (ok) then?.()
-      else this.G.toast?.('Not there yet', 'This part of the city could not be loaded.', 3000)
+      if (ok) {
+        then?.()
+        w.down(x, z, yaw, 2.2, true)
+      } else this.G.toast?.('Not there yet', 'This part of the city could not be loaded.', 3000)
     } finally {
       await nap(ok ? 260 : 0)
       if (id === this.trip) {
         this.away = 0
         f.end(ok)
+        ok ? w.go() : w.stop()
       }
     }
     return ok

@@ -22,7 +22,7 @@ Then open <http://localhost:5199>. The repository is large (about 0.8 GB), becau
 ## Explore by drone
 
 [Fly over the rapids](https://meanwhile-in-tampere.pages.dev/?view=1&x=30&z=198&y=144&yaw=.04&pitch=-.42&fov=60&h=19.7) or
-choose **Camera drone** on the start page. Press **F** on foot to take off and **F** again to return. On a controller use
+choose **Camera drone** on the start page. Press **F** on foot to take off and **F** again to get out where the drone is, on the street or on a roof. **B** changes to another vehicle at any time, also while moving. On a controller use
 **LB** or **L1**. On a phone use **More → Drone** and **Return**.
 
 | Camera drone | Keyboard and mouse | Controller | Touch |

@@ -27,7 +27,7 @@ export const GROUPS = [
     'Vehicles',
     [
       ['E', 'get in or out'],
-      ['B', 'choose a vehicle'],
+      ['B', 'choose or change vehicle'],
       ['W A S D', 'drive and steer'],
       ['Space', 'handbrake'],
       ['V', 'change camera'],
@@ -41,7 +41,7 @@ export const GROUPS = [
   [
     'In the air',
     [
-      ['F', 'camera drone / return'],
+      ['F', 'camera drone / get out there'],
       ['W A S D', 'fly, or FPV pitch and roll'],
       ['Space / C', 'height or FPV thrust'],
       ['Mouse', 'aim the camera'],

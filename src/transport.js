@@ -451,6 +451,14 @@ export class Transport {
     S.told = performance.now() + 5200 // names of sights wait until this is read (sights.js)
     this.toast(S.mount?.label || title[q.kind], hint, 5200)
   }
+  // out of what one is in, moving or not: it stays behind where it is. A car is left by road(), which parks it
+  leave(q) {
+    const { S } = this
+    if (S.mode === 'walk' || (S.mode === 'drive' && (q.car || q.kind === 'bus'))) return
+    if (S.mode === 'fly') S.drone.acro = S.drone.home = null
+    else this.travel()
+    Object.assign(S, { mode: 'walk', cam: 0, td: null, speed: 0, v: 0, steer: 0 })
+  }
   travel() {
     const { S, ride, trains } = this
     S.assist?.stop()
@@ -475,19 +483,10 @@ export class Transport {
   toggle() {
     const { S } = this
     if (this.open) return this.close()
-    if (S.mode === 'train') return this.trains.switchRoof(S)
-    if (S.mode === 'tram') return S.cab ? this.ride.cab(false) : this.use({ cab: true, kind: 'tram' })
-    if (S.mode === 'boat' && S.vessel?.line) return S.vessel.helm()
-    if (S.mode === 'boat') return this.use({ cruise: true, kind: 'cruise' })
-    if (S.climb || S.down) return
-    if (S.mode !== 'walk')
-      return this.toast(
-        'One at a time',
-        S.mode === 'fly'
-          ? `Return to the pilot with ${key('F')}, then choose a vehicle.`
-          : `Get ${S.mode === 'lift' ? 'down' : 'out'} with ${key('E')}, then choose another vehicle.`,
-        2600
-      )
+    if (S.climb || S.down || ['lift', 'park'].includes(S.mode)) {
+      if (S.climb || S.down) return
+      return this.toast('One at a time', `Get down with ${key('E')}, then choose a vehicle.`, 2600)
+    }
     this.menu.hidden = false
     document.exitPointerLock?.()
     this.refresh()
@@ -498,8 +497,8 @@ export class Transport {
     this.menu.querySelector('footer').textContent = this.input.pad
       ? 'Use the D-pad to choose and ' + this.input.pad + ' to drive.'
       : this.input.touch
-        ? 'Tap a vehicle to drive. Stop before getting out.'
-        : 'Use the arrows and Enter, or click a vehicle. Stop before getting out.'
+        ? 'Tap a vehicle to drive.'
+        : 'Use the arrows and Enter, or click a vehicle. You can change while moving.'
     this.list.replaceChildren()
     for (const [name, kinds] of GROUPS) {
       const box = document.createElement('div'),
@@ -579,8 +578,24 @@ export class Transport {
   }
   choose(k) {
     const q = this.options()[k]
+    const { S, ride, trains } = this
+    // the cab and the roof of one's own train, the seat and the cab of one's own tram, the helm of the ship
+    if (S.mode === 'train' && (k === 'roof' || k === (trains.driver?.freight ? 'freight' : 'train'))) {
+      this.close()
+      if (!!S.roof !== (k === 'roof')) trains.switchRoof(S)
+      return
+    }
+    if (S.mode === 'tram' && k === 'tram' && ride.on) {
+      this.close()
+      return S.cab ? ride.cab(false) : this.use({ cab: true, kind: 'tram' })
+    }
+    if (S.mode === 'boat' && S.vessel?.line && k === 'ferry') {
+      this.close()
+      return S.vessel.helm()
+    }
     if (!q) return this.refresh()
     this.close()
+    this.leave(q)
     this.use(q)
   }
   close() {
@@ -606,10 +621,10 @@ export class Transport {
         key('B') +
         (S.mode === 'train'
           ? S.roof
-            ? ' · Return to cab'
-            : ' · Ride on roof'
+            ? ' · Vehicles or back to the cab'
+            : ' · Vehicles or onto the roof'
           : S.mode === 'boat'
-            ? ' · Take the helm'
-            : ' · Drive tram')
+            ? ' · Vehicles or take the helm'
+            : ' · Vehicles or drive the tram')
   }
 }
