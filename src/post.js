@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import { U } from './shared.js'
+import { gather } from './air.js'
 // The last steps of the picture. Phones: the scene is drawn small with four samples a pixel (thin lines without steps), gets the shade of corners and
 // feet from its own depth, a small glow round lamps and the film curve in one step; the final step of every device draws it to the size of the screen
 // along the edges (after AMD's FSR 1, MIT) with the sharpening, the grading and the lens.
@@ -49,7 +50,9 @@ export class LowScene extends Pass {
       {
         t: { value: this.rt.texture },
         z: { value: this.rt.depthTexture },
-        g: { value: this.b.texture },
+        g: { value: this.a.texture },
+        airLight: { value: this.b.texture },
+        airSize: { value: new THREE.Vector2() },
         k: { value: 0 },
         nf: { value: new THREE.Vector2() },
         pj: { value: new THREE.Vector2() },
@@ -59,9 +62,12 @@ export class LowScene extends Pass {
       },
       `#include <tonemapping_pars_fragment>
 uniform sampler2D t,g; uniform highp sampler2D z; uniform float k; uniform vec2 nf,pj; varying vec2 v;
+${gather}
 float iz(vec2 u){ return 1./nf.x-texture2D(z,u).r*(1./nf.x-1./nf.y); } // one over the distance: straight across every flat face
 float ao(){ float c=iz(v),d=1./c; if(d>90.) return 1.; float o=0.; for(int i=0;i<5;i++){ float a=float(i)*1.2566+.4,R=.16+.17*float(i); vec2 e=vec2(cos(a),sin(a))*pj*min(R*c,.09); float p=iz(v+e),q=iz(v-e),h=((p+q)*.5-c)*d*d/R; o+=smoothstep(.03,.55,h)*smoothstep(3.2,1.1,(max(p,q)-c)*d*d/R); } return 1.-.62*o*.2*smoothstep(90.,45.,d); }
-void main(){ vec3 c=texture2D(t,v).rgb*ao()+texture2D(g,v).rgb*k; gl_FragColor=sRGBTransferOETF(vec4(CustomToneMapping(c),1.)); }`
+void main(){ vec3 c=texture2D(t,v).rgb*ao()+texture2D(g,v).rgb*k;
+if(airSize.x>0.) c+=inScatter(v,1./iz(v));
+gl_FragColor=sRGBTransferOETF(vec4(CustomToneMapping(c),1.)); }`
     )
     this.q = new FullScreenQuad(this.mO)
   }
@@ -97,7 +103,16 @@ void main(){ vec3 c=texture2D(t,v).rgb*ao()+texture2D(g,v).rgb*k; gl_FragColor=s
       g.p.value.set(x / s.width, y / s.height)
       this.draw(r, this.mG, d)
     }
-    o.g.value = this.a.texture
+    // After blurring, a holds the bloom. Reuse b for scattering on
+    // low quality, at one sixth resolution, with the resolved scene depth.
+    o.airSize.value.set(0, 0)
+    if (this.indoor) {
+      const pass = this.indoor
+      this.indoor = null
+      pass.material.uniforms.sceneZ.value = this.rt.depthTexture
+      this.draw(r, pass.material, this.b)
+      o.airSize.value.set(this.b.width, this.b.height)
+    }
     o.k.value = this.strength
     o.nf.value.set(this.camera.near, this.camera.far)
     o.pj.value.set(e[0] * 0.5, e[5] * 0.5)

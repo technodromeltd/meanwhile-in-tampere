@@ -4,6 +4,8 @@ import { photo, prime } from './texgpu.js'
 import { pause } from './gpuq.js'
 import { warm } from './warm.js'
 import { build, front, WIN, HX, GY, SWX, WX } from './churchgeo.js'
+import { finishes, surfaces } from './churchsurfaces.js'
+import { ChurchLight, sunlight, glassSample } from './churchlight.js'
 import { CABL } from './people3d.js'
 import { U } from './shared.js'
 import { FROST } from './frost.js'
@@ -39,51 +41,79 @@ vec3 room(vec3 p, vec3 r, float w){
 const VERT = `attribute vec4 col; attribute vec2 lm; varying vec3 vP,vN; varying vec2 vU,vL; varying vec3 vC; varying float vK;
 void main(){ vP=position; vN=normal; vU=uv; vL=lm; vC=col.rgb*col.rgb; vK=floor(col.a*255./16.+.5); vec4 m=modelViewMatrix*vec4(position,1.);
 #ifdef PHOTO
- m.xyz*=1.-min(.5,.05/length(m.xyz)); // paintings and painted bands lie on a wall: five centimetres nearer to the eye, so the wall never shows through
+ if(vK!=11.) m.xyz*=1.-min(.5,.05/length(m.xyz)); // paintings and painted bands lie on a wall: five centimetres nearer to the eye, so the wall never shows through
 #endif
  gl_Position=projectionMatrix*m; }`
 const HEAD = (AT) => {
-  const uv = (n) => {
-    const q = AT[n]
-    return `vec4(${q
-      .slice(0, 4)
-      .map((v) => v.toFixed(5))
-      .join(',')})`
-  }
   return `varying vec3 vP,vN; varying vec2 vU,vL; varying vec3 vC; varying float vK; uniform sampler2D tD,tL,tN,tA; uniform vec3 uEye,uSunD,uSunC,uSc; uniform vec4 uP[8];
 ${ENV(AT)}
-vec3 baked(){ if(vL.x<0.) return uDay*.35+uLamp*vec3(1.,.7,.42)*.35; vec3 d=texture2D(tD,vL).rgb,l=texture2D(tL,vL).rgb; l*=l; l=mix(vec3(dot(l,vec3(.3,.6,.1))),l,.86); return d*d*uSc.x*uDay+l*uSc.y*uLamp; }
-// the sun through a coloured window: its picture on whatever stands in the way
-vec3 beam(vec3 p,vec3 c,vec3 d,float R,float H,vec4 q){ float k=dot(uSunD,d); if(k>-.05) return vec3(0.); float t=dot(c-p,d)/k; if(t<.05) return vec3(0.); vec3 h=p+uSunD*t-c; vec2 u=vec2(d.x!=0.?h.z*d.x:-h.x*d.z,h.y)*vec2(1.,1.); float w=.05+t*.010, m=1.-smoothstep(R-w,R+w,H>0.?max(abs(u.x),max(-u.y,length(vec2(u.x*1.05,max(u.y+.6,0.)*.86)))):length(u)); if(m<=0.) return vec3(0.);
-  if(p.y<${f2(GY + 0.1)}){ vec3 g=p+uSunD*((${f2(GY + 0.1)}-p.y)/uSunD.y); if(abs(g.x)>7.9||g.z>35.3||g.z<24.75-sqrt(87.4-min(57.8,g.x*g.x))) return vec3(0.); }
-  if(d.x!=0.&&abs(p.x)<${f2(HX)}){ float s=sign(c.x),a=(${f2(HX)}*s-p.x)/uSunD.x; vec3 g=p+uSunD*a; if(g.y<4.85||g.z<${f2(20.1)}&&c.z>20.||g.z>35.1) return vec3(0.); float zz=abs(g.z-27.6); if(c.z>20.&&g.y>6.4+7.8*sqrt(max(0.,1.-zz*zz/56.))) return vec3(0.); if(c.z<20.&&(g.z<8.7||g.y>11.3)) return vec3(0.); }
-  for(int i=0;i<2;i++){ vec2 b=vec2(i==0?${f2(HX)}:-${f2(HX)},19.4)-p.xz,e=normalize(uSunD.xz); float a=dot(b,e); if(a>.9) m*=smoothstep(.72,.80+a*.008,abs(b.x*e.y-b.y*e.x)); }
-  vec2 x=q.xy+(vec2(u.x,-u.y)/(H>0.?vec2(R*2.,H*2.):vec2(R*2.))+.5)*(q.zw-q.xy); vec3 g=pow(textureLod(tA,x,2.4+t*.10).rgb,vec3(2.)); return (g*1.5+.06)*m; }
-vec3 sunny(vec3 p){ if(uSunC.r<=0.||uSunD.y<.03) return vec3(0.); vec3 s=vec3(0.); ${['alt', 'org', 'dove', 's']
-    .map((k) => {
-      const w = WIN[k]
-      return `s+=beam(p,${v3(w.p)},${v3(w.d)},${f2(w.r)},${f2(w.h || 0)},${uv(w.n)});`
-    })
-    .join(' ')} return s; }
+uniform vec3 dayFloor, lampFloor;
+vec3 baked(){
+  if(vL.x<0.) {
+    // Smaller fittings share the measured mean aisle light, tipped toward
+    // daylight on upper faces and the lamps underneath.
+    float choir=smoothstep(32.,34.5,vP.z)*(1.-smoothstep(5.5,6.5,abs(vP.x)));
+    float fill=mix(1.45,3.8,choir);
+    return (uDay*dayFloor+uLamp*lampFloor)*fill*(1.+.26*vN.y+.09*vN.x);
+  }
+  vec2 lmUV=vL;
+  // Match the old two-metre runner's baked edge to today's narrower one.
+  if(vK==12.) lmUV.x+=sign(vP.x)*(.32/2048.)*mix(9.,10.,abs(vN.y))*(1.-smoothstep(.8,2.,abs(vP.x)));
+  vec3 d=texture2D(tD,lmUV).rgb,l=texture2D(tL,lmUV).rgb;
+  l*=l;
+  l=mix(vec3(dot(l,vec3(.3,.6,.1))),l,.86);
+  return d*d*uSc.x*uDay+l*uSc.y*uLamp;
+}
+${sunlight}
 `
 }
 const SOLID = (AT) => `${HEAD(AT)}
 float h1(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+${surfaces(AT)}
 void main(){ vec3 N=normalize(vN), V=normalize(uEye-vP), c=vC; vec2 u=vU; float g=.06, rough=.5, ao=1.; vec3 L=baked(); vec2 w2=abs(N.y)>.6?vP.xz:abs(N.x)>abs(N.z)?vec2(vP.z,vP.y):vec2(vP.x+7.3,vP.y); vec3 n3=texture2D(tN,w2*.23).rgb, n1=texture2D(tN,w2*2.1).rgb; int k=int(vK+.5);
 if(N.y>.7) for(int i=0;i<8;i++){ if(abs(uP[i].y-vP.y)<.3){ vec2 q=vP.xz-uP[i].xz; float e=dot(q,q); ao*=1.-uP[i].w*(.50*exp(-e*14.)+.28*exp(-e*3.2)); } } // people stand on the floor: the light under and round them
 #ifdef PHOTO
-  c=pow(texture2D(tA,u).rgb,vec3(2.2)); c*=.90+.2*n1.r; if(k==5){ c*=vec3(.50,.40,.29); g=.34; rough=.2; } else if(k==1) c*=.75+.5*texture2D(tN,w2*5.).r; else c*=.94+.12*n3.b;
+  if(k==11) pewEnd(u,c,N,g,rough);
+  else {
+  if(k==7){
+    // The lower edge of the source photo contains a second, flat set
+    // of flowers and candles. Continue the adjacent paint behind the 3D ones.
+    const vec4 rect=vec4(${AT.altar.slice(0, 4).join(',')});
+    vec2 p=(u-rect.xy)/(rect.zw-rect.xy);
+    float side=step(.49,p.x), x=mix(.328,.615,side);
+    float mask=smoothstep(.807,.824,p.y)*(1.-smoothstep(.049,.058,abs(p.x-x)));
+    vec2 clean=vec2(rect.x+(mix(.247,.686,side)+(p.x-x)*.30)*(rect.z-rect.x),u.y);
+    c=mix(texture2D(tA,u).rgb,texture2D(tA,clean).rgb,mask);
+  } else c=texture2D(tA,u).rgb;
+  c=pow(c,vec3(2.2)); c*=.90+.2*n1.r; if(k==5){ c*=vec3(.50,.40,.29); g=.34; rough=.2; } else if(k==1) c*=.75+.5*texture2D(tN,w2*5.).r; else c*=.94+.12*n3.b;
+  }
 #else
   if(k==0){ float b=texture2D(tN,w2*.09+.3).b; c*=.72+.34*n3.b+.22*b; c*=.90+.20*n1.r; c=mix(c,c*vec3(.92,.94,1.0),b); N=normalize(N+(texture2D(tN,w2*3.7).rbr-.5)*.09); g=.03; }
-  else if(k==1||k==2){ vec3 s=texture2D(tN,w2*5.3).rgb,s2=texture2D(tN,w2.yx*9.1+.37).rgb; float q=s.r*.6+s2.r*.4; c*=.60+.42*smoothstep(.18,.80,q); c=mix(c,c*vec3(1.10,.97,.86),.35+n3.b*.6); c*=.86+.2*n3.r; g=.05; rough=.6; N=normalize(N+(s.rbr-.5)*.10);
+  else if(k==1||k==2||k==12){
+    masonry(w2,k==12,c,N,g,rough);
     if(k==2){ float y=u.y/.92,r=floor(y),f=fwidth(y),e=abs(fract(y)-.5); float j=smoothstep(.5-.012-f,.5-.004,e); float x=u.x/1.9+r*.5,fx=fwidth(x); j=max(j,smoothstep(.5-.006-fx,.5-.002,abs(fract(x)-.5))*step(fx,.2)); c*=.92+.14*h1(vec2(r,floor(x+.5))); c*=1.-j*.55; } }
-  else if(k==3){ float y=vP.y,h=vP.x+vP.z,z=abs(fract(h*5.)-.5); vec3 lo=vec3(.046,.046,.0185),hi=vec3(.150,.112,.066); c=mix(lo,hi,smoothstep(1.74,1.75,y)); float bd=smoothstep(1.70,1.71,y)*(1.-smoothstep(1.80,1.81,y)); c=mix(c,vec3(.034,.031,.013),bd*step(.2+(y-1.70)*1.5,z)); c*=.78+.30*n3.b+.14*n1.r; g=.05; }
+  else if(k==3){ float y=vP.y,h=vP.x+vP.z,z=abs(fract(h*5.)-.5); vec3 lo=vec3(.038,.051,.030),hi=vec3(.099,.125,.081); c=mix(lo,hi,smoothstep(1.74,1.75,y)); float bd=smoothstep(1.70,1.71,y)*(1.-smoothstep(1.80,1.81,y)); c=mix(c,vec3(.034,.031,.013),bd*step(.2+(y-1.70)*1.5,z)); c*=.78+.30*n3.b+.14*n1.r; g=.05; }
   else if(k==4){ c*=.80+.25*texture2D(tN,w2.yx*1.1).g; g=.7; rough=.16+.2*n3.b; }
-  else if(k==5){ float w=texture2D(tN,vec2(u.y*3.3,u.x*.21).yx).g+texture2D(tN,vec2(u.x*.6,u.y*9.)).g*.5; c*=.52+.62*w; c*=.85+.3*n3.r; g=.62; rough=.10+.10*n3.r+.05*n1.b; N=normalize(N+(n3.rbr-.5)*.03); }
-  else if(k==9){ vec2 q=vP.xz/.33,i=floor(q),f=fwidth(q),e=abs(fract(q)-.5); float gr=max(smoothstep(.5-.012-f.x,.5-.006,e.x)*min(1.,.04/f.x),smoothstep(.5-.012-f.y,.5-.006,e.y)*min(1.,.04/f.y)),t=h1(i); c*=.84+.26*t; c*=.8+.4*n3.b; c=mix(c,c*.66,gr); g=1.1*(1.-gr*.7); rough=.09+.035*n3.r; N=normalize(N+vec3(t-.5,0.,h1(i+3.)-.5)*.007); }
-  else if(k==10){ float s=texture2D(tN,vP.xz*11.).r; c*=.62+.7*s; c*=.85+.3*n3.b; g=0.; }
+  else if(k==5||k==6){
+    timber(u,k==6,c,N,g,rough);
+    if(k==5 && vC.r<.018) {g*=1.45; rough*=.61;} // ebonised piano case
+  }
+  else if(k==9){
+    tiles(c,N,g,rough);
+    // The concert grand and its bench were added after the diffuse bake.
+    if(vP.y<.03 && vP.z>31. && vP.x>0. && vP.x<5.){
+      vec2 p=vP.xz, body=(p-vec2(2.42,33.48))*vec2(.91,1.56);
+      vec2 a=p-vec2(1.38,33.767), b=abs(p-vec2(3.02,33.467))-vec2(0.,.575);
+      vec2 seat=abs(p-vec2(3.435,33.465))-vec2(.157,.283);
+      float d=min(dot(a,a),min(dot(b,b),dot(seat,seat)));
+      ao*=(1.-.52*exp(-dot(body,body)*1.5))*(1.-.75*exp(-d*85.));
+    }
+  }
+  else if(k==10){cloth(w2,V,c,N);g=0.;}
 #endif
-  { float y=dot(L,vec3(.3,.55,.15)); L*=.36+1.25*y/(y+.45); L*=mix(1.,.58,smoothstep(6.5,14.,vP.y)); } L=min(L,vec3(.8))+max(L-.8,0.)/(1.+max(L-.8,0.)*.7); float sd=max(dot(N,uSunD),0.); vec3 sv=sd>0.?sunny(vP+vN*.02):vec3(0.); L*=ao; L+=uSunC*sv*sd;
+  // Give relief a soft directional key even in diffuse light.
+  L*=max(.72,1.+dot(N-vN,vec3(-.25,.60,.21)));
+  { float y=dot(L,vec3(.3,.55,.15)); L*=.21+1.35*y/(y+.59); L*=mix(1.,.52,smoothstep(6.5,14.,vP.y)); } L=min(L,vec3(.8))+max(L-.8,0.)/(1.+max(L-.8,0.)*.7); float sd=max(dot(N,uSunD),0.); vec3 sv=sunny(vP,vN,sd); L*=ao; L+=uSunC*sv;
   vec3 o=c*L; float nv=max(dot(N,V),0.), F=(.04+.96*pow(1.-nv,5.))*(1.-rough*.6); vec3 R=reflect(-V,N); float occ=clamp(dot(L,vec3(.6)),.18,1.1); if(k==9||k==5) occ=occ*.7+.30;
   if(k==4){ o=c*L*.4+c*1.9*room(vP,R,rough)*g*clamp(occ,.4,1.); }
   else if(g>0.) o+=room(vP,R,rough)*F*g*3.4*occ;
@@ -92,9 +122,19 @@ if(N.y>.7) for(int i=0;i<8;i++){ if(abs(uP[i].y-vP.y)<.3){ vec2 q=vP.xz-uP[i].xz
   #include <colorspace_fragment>
 }`
 const GLOW = (AT) => `${HEAD(AT)}
-uniform float uNt;
-void main(){ vec3 c; int k=int(vK+.5); if(k==1||k==2){ vec3 t=pow(texture2D(tA,vU).rgb,vec3(2.2)); if(k==1) t=t*.9+t*t*.7; vec3 V=normalize(vP-uEye); float s=max(0.,dot(V,uSunD)); c=t*(uSky*(k==1?2.3:2.9)*mix(.50,1.,smoothstep(4.,17.,distance(uEye,vP)))+uSunC*(.10+1.3*pow(s,24.)))+t*uLamp*.012; }
-  else c=vC*vec3(1.,.90,.66)*uLamp*(7.+5.*max(0.,dot(normalize(vN),normalize(uEye-vP))));
+${glassSample(AT)}
+void main(){
+  vec3 c;
+  int k=int(vK+.5);
+  if(k<=2){
+    vec3 t=pow(glassSample(tA,vU,vK),vec3(2.2));
+    vec3 V=normalize(vP-uEye);
+    float s=max(0.,dot(V,uSunD)), facing=max(0.,-dot(vN,uSunD));
+    vec3 daylight=uSky*(k==1?1.65:2.55)*mix(.60,1.,smoothstep(4.,17.,distance(uEye,vP)));
+    vec3 sun=uSunC*facing*(.065+.21*pow(s,32.));
+    c=t*(daylight+sun+uLamp*.017);
+  }
+  else c=vC*vec3(1.,.90,.66)*uLamp*(9.+6.*max(0.,dot(normalize(vN),normalize(uEye-vP))));
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -130,7 +170,7 @@ const TEXT = {
   pulpit: [
     'look at the pulpit',
     'Saarnatuoli',
-    'The pulpit stands on a foot of granite. Carved birds sit among branches all round it.'
+    'The pulpit stands on a foot of granite. White wings rise through a network of thorns designed by Hugo Simberg.'
   ],
   organ: [
     'look at the organ',
@@ -176,12 +216,13 @@ export class Church {
       r = this.renderer,
       tx = (n, mip) => photo(r, DIR + n, 0, 0, mip ? { an: low ? 2 : 8 } : { plain: true, lv: 1 }),
       js = (n) => fetch(DIR + n).then((q) => q.json())
-    const [AT, J, tD, tL, tA] = await Promise.all([
+    const [AT, J, tD, tL, tA, maps] = await Promise.all([
       js('art.json'),
       js('light.json'),
       tx('day.webp'),
       tx('lamp.webp'),
-      tx('art.webp', 1)
+      tx('art.webp', 1),
+      finishes(r, low)
     ])
     await pause()
     const H = (this.H = await build(AT, pause))
@@ -247,10 +288,13 @@ export class Church {
     tN.needsUpdate = true
     this.flr = J.lamp_floor
     const u = (this.u = {
+      ...maps,
       tD: { value: tD },
       tL: { value: tL },
       tN: { value: tN },
       tA: { value: tA },
+      dayFloor: { value: V3(...J.day_floor) },
+      lampFloor: { value: V3(...J.lamp_floor) },
       uEye: { value: V3(0, 0, 0) },
       uSunD: { value: V3(0, 1, 0) },
       uSunC: { value: V3(0, 0, 0) },
@@ -258,7 +302,6 @@ export class Church {
       uLamp: { value: V3(1, 1, 1) },
       uSky: { value: V3(1, 1, 1) },
       uSc: { value: V3(J.day, J.lamp, 1) },
-      uNt: { value: 0 },
       uP: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -9, 0, 0)) }
     })
     const mat = (fragmentShader, o = {}) =>
@@ -295,6 +338,8 @@ export class Church {
     add('photo', mat(SOLID(AT), { defines: { PHOTO: 1 } }))
     add('glow', mat(GLOW(AT)))
     await pause()
+    this.light = new ChurchLight(this.g, u, low, AT)
+    r.initRenderTarget(this.light.map)
     r.initTexture(tN)
     await prime(r, this.g.children)
     await warm(r, this.scene, this.camera, this.g)
@@ -440,7 +485,7 @@ export class Church {
       [-2.6, 33.75, Math.PI - 0.1, 0],
       [-3.3, 33.8, Math.PI - 0.2, 0],
       [-9.6, 33.6, Math.PI - 0.25, GY],
-      [9.5, 32.7, Math.PI + 0.2, GY],
+      [9.35, 34.05, Math.PI + 0.2, 0],
       [1.5, 6.4, Math.PI * 0.9, 0]
     ].slice(0, this.low ? 2 : 5)) {
       act.push(mk(x, z, a, y, 'wait'))
@@ -528,9 +573,9 @@ export class Church {
       lvl = up * (1 - 0.42 * dull) * (S.snow ? 1.12 : 1) + 0.004,
       blue = (1 - ss(-0.02, 0.3, el)) * (1 - dull * 0.35),
       sky = [0.88 - 0.34 * blue + 0.08 * dull, 0.95 - 0.18 * blue + 0.02 * dull, 1.06 + 0.16 * blue - 0.05 * dull]
-    const D = lvl * (this.kD ?? 0.55),
-      Lm = this.kL ?? 0.55,
-      E = (this.kE ?? 0.5) / (0.42 + 0.55 * D + 0.55 * Lm),
+    const D = lvl * (this.kD ?? 0.49),
+      Lm = this.kL ?? 0.43,
+      E = (this.kE ?? 0.41) / (0.42 + 0.55 * D + 0.55 * Lm),
       q = (this.E = this.E === undefined || now ? E : this.E + (E - this.E) * Math.min(1, dt * 1.5))
     u.uDay.value.set(sky[0], sky[1], sky[2]).multiplyScalar(D * q)
     u.uLamp.value.set(1, 1, 1).multiplyScalar(Lm * q)
@@ -539,7 +584,6 @@ export class Church {
     s.copy(d)
       .applyAxisAngle(V3(0, 1, 0), -ROT)
       .normalize()
-    if (Math.abs(s.x) < 0.02) s.x = 0.02
     u.uSunD.value.copy(s)
     const k = (1 - ss(0.35, 0.68, c)) * ss(0.04, 0.22, el) * (this.kS ?? 24) * q,
       w = ss(0.05, 0.5, el)
@@ -815,7 +859,10 @@ export class Church {
       C = this.camera,
       S = this.S
     this.move(dt)
-    this.day(dt, S.photo?.on)
+    // Restore time and weather immediately when leaving a photo preview.
+    const preview = S.photo?.on
+    this.day(dt, preview || this.preview)
+    this.preview = preview
     this.crowdMove(dt)
     u.uEye.value.copy(C.position).applyMatrix4(this.im)
     this.feet()
@@ -824,7 +871,7 @@ export class Church {
     this.bloom.enabled = true
     this.bloom.threshold = 1.3
     this.bloom.strength = 0.2
-    if (this.grade.uniforms.k) this.grade.uniforms.k.value = 0.24
+    if (this.grade.uniforms.k) this.grade.uniforms.k.value = 0.21
     const g = this.grade.uniforms
     if (g.t) g.t.value = S.time % 10
     if (g.sun) g.sun.value.w = 0
@@ -835,6 +882,7 @@ export class Church {
     this.noise(dt)
     r.info.reset()
     r.shadowMap.needsUpdate = false
+    this.light.prepare(r, C, this.ao?.air ?? this.bloom, S.time)
     this.comp.render(dt)
   }
 }

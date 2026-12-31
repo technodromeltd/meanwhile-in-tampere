@@ -87,7 +87,7 @@ void main() {
 
 // Upsample in the existing HDR composite, before bloom or exposure. Reject
 // taps across a depth edge so bright mist doesn't bleed onto a dark face.
-const gather = `
+export const gather = `
 uniform sampler2D airLight;
 uniform vec2 airSize;
 vec3 inScatter(vec2 uv, float depth) {
@@ -163,7 +163,7 @@ export class AirLight {
       )
   }
 
-  // Only outdoor frames request a draw. The market hall and arena use the
+  // Outdoor frames request a draw here. The market hall and arena use the
   // same compositor, and must never sample the previous street view.
   prepare(height, lite, wet, snow, carWidth) {
     const { sky, head, uniforms: u } = this,
@@ -186,14 +186,22 @@ export class AirLight {
 
   draw(r, scene) {
     this.size.set(0, 0)
-    if (!this.pending) return
+    // An interior can supply its own scattering integral for this frame.
+    // Reuse the HDR target and depth-aware upsample, including in photo mode.
+    const indoor = this.indoor
+    this.indoor = null
+    if (!this.pending && !indoor) return
     this.pending = false
     const { sky, head, camera, uniforms: u, target } = this,
       shadow = sky.sun.shadow
-    if (!shadow.map?.depthTexture) return
-    const d = Math.max(this.divisor, scene.width / 720, scene.height / 480)
+    if (!indoor && !shadow.map?.depthTexture) return
+    const d = Math.max(indoor ? 2 : this.divisor, scene.width / 720, scene.height / 480)
     this.size.set(Math.ceil(scene.width / d), Math.ceil(scene.height / d))
     target.setSize(this.size.x, this.size.y)
+    if (indoor) {
+      indoor.material.uniforms.sceneZ.value = scene.depthTexture
+      return this.renderToTarget(r, indoor)
+    }
     u.sceneZ.value = scene.depthTexture
     u.sunZ.value = shadow.map.depthTexture
     u.clipRange.value.set(camera.near, camera.far)
@@ -206,10 +214,13 @@ export class AirLight {
       u.cone.value = Math.cos(head.angle)
       u.innerCone.value = Math.cos(head.angle * (1 - head.penumbra))
     }
+    this.renderToTarget(r, this.quad)
+  }
+  renderToTarget(r, quad) {
     const old = r.getRenderTarget()
     try {
-      r.setRenderTarget(target)
-      this.quad.render(r)
+      r.setRenderTarget(this.target)
+      quad.render(r)
     } finally {
       r.setRenderTarget(old)
     }

@@ -1,6 +1,11 @@
 // Tampere Cathedral (Lars Sonck, 1907) from inside, as plain numbers: no three.js here, because the same code also gives Blender the walls for the light
 // (tools/church/dump.mjs, bake.py). Local metres: z from the main door in the west (0) to the altar, x to the north (left when one looks at the altar), y up.
 // Measured from photographs of the room (Wikimedia Commons) and from the windows of the model that stands in the city.
+import { pewDetails } from './churchpews.js'
+import { chancel, stairDetails } from './churchchancel.js'
+import { fittings } from './churchfittings.js'
+import { vaultDetails } from './churchvault.js'
+
 export const LM = 2048,
   LMH = 1024 // size of the light map
 export const HX = 8.2,
@@ -29,8 +34,19 @@ export const WIN = {
   n2: { n: 'w_n2', p: [WX, 6.95, 31.47], d: [-1, 0, 0], r: 1.45, h: 1.6 },
   s: { n: 'w_s', p: [-WX, 6.95, 13.7], d: [1, 0, 0], r: 1.45, h: 1.6 }
 }
-// how the surface is drawn (church.js): 0 plaster, 1 granite, 2 dressed granite with joints, 3 wall under the gallery in two colours, 4 metal, 5 varnished wood, 9 floor tiles, 10 cloth
-export const K = { PLASTER: 0, GRANITE: 1, ASHLAR: 2, WAINS: 3, METAL: 4, WOOD: 5, TILE: 9, CLOTH: 10 }
+// how the surface is drawn (church.js): 0 plaster, 1 granite, 2 dressed granite with joints, 3 wall under the gallery in two colours, 4 metal, 5 varnished wood, 6 vertical panelling, 9 floor tiles, 10 cloth
+export const K = {
+  PLASTER: 0,
+  GRANITE: 1,
+  ASHLAR: 2,
+  WAINS: 3,
+  METAL: 4,
+  WOOD: 5,
+  PANELS: 6,
+  TILE: 9,
+  CLOTH: 10,
+  TREAD: 12
+}
 const CREAM = [0.315, 0.262, 0.172],
   LOW = [0.4, 0.305, 0.145],
   GREY = [0.15, 0.125, 0.097],
@@ -38,8 +54,8 @@ const CREAM = [0.315, 0.262, 0.172],
   OCHRE = [0.31, 0.185, 0.05],
   STONE = [0.215, 0.205, 0.185],
   BLUE = [0.15, 0.15, 0.152],
-  PEW = [0.04, 0.0225, 0.0115],
-  END = [0.12, 0.085, 0.045],
+  PEW = [0.094, 0.052, 0.023],
+  END = [0.105, 0.061, 0.027],
   DARK = [0.035, 0.018, 0.011],
   COPPER = [0.13, 0.055, 0.032],
   CASE = [0.27, 0.088, 0.034],
@@ -87,7 +103,9 @@ function* steps(AT) {
     lamps = [],
     A = (n) => AT[n] || [0, 0, 0.01, 0.01, 0.3, 0.3, 0.3],
     AC = (n) => A(n).slice(4, 7)
+  let baking = true
   const patch = (w, h, d) => {
+    if (!baking) return null
     const r = {
       w: Math.max(2, Math.min(700, Math.round(w * d) + 1)),
       h: Math.max(2, Math.min(700, Math.round(h * d) + 1))
@@ -129,7 +147,7 @@ function* steps(AT) {
       }
       U = Math.max(U, s)
     }
-    const r = m === 'glow' ? null : lit || patch(U, V, d)
+    const r = m === 'glow' ? null : (lit ?? patch(U, V, d))
     for (let i = 0; i < a; i++)
       for (let j = 0; j < b; j++) {
         const p = P[i][j],
@@ -150,7 +168,7 @@ function* steps(AT) {
           N,
           uv ? uv(i / (a - 1), j / (b - 1), i, j) : [cu[i * b + j], cv[i * b + j]],
           r ? { r, s: i / (a - 1), t: j / (b - 1) } : null,
-          c,
+          typeof c === 'function' ? c(p, i, j) : c,
           k
         )
       }
@@ -537,7 +555,7 @@ function* steps(AT) {
           [0.08, yr - 0.25],
           [0, yr - 0.25]
         ],
-        [0.2, 0.18, 0.15],
+        [0.34, 0.288, 0.202],
         0,
         { n: 8, d: 6 }
       )
@@ -579,7 +597,7 @@ function* steps(AT) {
         [0, 0.5, 1].map((r) => [Math.cos(t) * r * S2.R, S2.yr + 0.2 * (1 - r * r), S2.cz + Math.sin(t) * r * S2.R])
       )
     }
-    surf(p2, [0.1, 0.075, 0.05], 0, { ref: [0, 0, S2.cz] })
+    surf(p2, [0.29, 0.235, 0.14], 0, { ref: [0, 0, S2.cz] })
   }
   // plain ribbed vault over any four corners; E: the four sides as lines from corner i to corner i+1
   const vault = (E, B, y0, c, { ribs = 1, ns = 4, ref, d = 8, rc = CREAM, rw = 0.2 } = {}) => {
@@ -793,7 +811,8 @@ function* steps(AT) {
       box(cx + a, b, 35.59, cx + c, d, 35.65, [0.26, 0.23, 0.18], 0, 'Z')
   }
   paint(-10.35, 5.0, 2.16, 1.84, 'angel')
-  paint(10.35, 5.0, 2.36, 1.84, 'garden')
+  // Kuoleman puutarha is below the north gallery, beside the pulpit.
+  paint(10.35, 0.89, 2.36, 1.84, 'garden')
   // chancel: wall with the tall opening, the niche, the altar wall with the window and Enckell's fresco
   {
     const o = [[-5.45, 0], ...arch([-5.45, 0], [5.45, 0], 5.4, 12.9, N_).map((p) => [p[0], p[1]]), [5.45, 0]],
@@ -823,7 +842,7 @@ function* steps(AT) {
       { ref: () => [0, 0, -1] }
     )
     hole(WIN.alt, rect(-5.6, 0, 5.6, 13), onZ(40.2, 1), GREY)
-    pic([5.0, 1.72, 40.14], [-10, 0, 0], [0, 3.74, 0], 'altar', 0, { d: 22 })
+    pic([5.0, 1.72, 40.14], [-10, 0, 0], [0, 3.74, 0], 'altar', 7, { d: 22 })
     const G = [0.42, 0.26, 0.075]
     for (const [a, b, c, d] of [
       [-5.1, 1.62, 5.1, 1.72],
@@ -1245,7 +1264,7 @@ function* steps(AT) {
       holed(rect(u, 0, e, 3.3), lancet(c, y, w, h, sh), F[0], F[1], [1, 1, 1], K.WAINS, {
         d: 10,
         win: 'w_low',
-        pane: 2,
+        pane: w > 0.6 ? 0 : 2,
         deep: 0.5,
         rc: [0.3, 0.27, 0.2]
       })
@@ -1388,14 +1407,16 @@ function* steps(AT) {
   }
   yield
   // ================= floor, carpet, pews
-  const TILE = [0.1, 0.092, 0.082]
+  const TILE = [0.176, 0.158, 0.136]
   quad([-WX, 0, 35.65], [2 * WX, 0, 0], [0, 0, ZR - 35.65], TILE, K.TILE, { d: 14 })
   const rug = (x0, z0, x1, z1, y = 0.012) =>
     quad([x0, y, z1], [x1 - x0, 0, 0], [0, 0, z0 - z1], RED, K.CLOTH, { d: 12 })
-  rug(-0.68, 5.3, 0.68, 33.7)
+  quad([-0.68, 0.012, 34.19], [1.36, 0, 0], [0, 0, 5.3 - 34.19], RED, K.CLOTH, { lit: patch(1.36, 33.7 - 5.3, 12) })
   for (const s of [1, -1]) rug(s > 0 ? 7.0 : -7.55, 20.6, s > 0 ? 7.55 : -7.0, 33.2)
   // a pew: f turns (along, height, forward) into the room; people look forward
-  const pew = (f, l0, l1, dir, ends = 3) => {
+  const benches = []
+  const pew = (f, l0, l1, dir, ends = 3, screen = false) => {
+    benches.push([f, l0, l1, dir, ends, screen])
     const q = (a, b, c, d, col, k, o = {}) =>
         surf(
           [
@@ -1411,18 +1432,19 @@ function* steps(AT) {
           b = f(x, y, z)
         return () => sub(b, a)
       }
-    const B = [
-      [-0.02, 0.1],
-      [-0.1, 0.9]
-    ]
-    q([l0, 0.1, -0.02], [l0, 0.9, -0.1], [l1, 0.9, -0.1], [l1, 0.1, -0.02], PEW, K.WOOD, { ref: F(0, 0.1, 1) })
-    q([l0, 0.1, -0.07], [l0, 0.9, -0.14], [l1, 0.9, -0.14], [l1, 0.1, -0.07], PEW, K.WOOD, { ref: F(0, -0.1, -1) })
-    void B
-    q([l0, 0.86, -0.07], [l0, 0.93, -0.07], [l1, 0.93, -0.07], [l1, 0.86, -0.07], PEW, K.WOOD, { ref: F(0, 0, 1) })
-    q([l0, 0.93, -0.07], [l0, 0.93, -0.2], [l1, 0.93, -0.2], [l1, 0.93, -0.07], PEW, K.WOOD, { ref: F(0, 1, 0) })
-    q([l0, 0.86, -0.2], [l0, 0.93, -0.2], [l1, 0.93, -0.2], [l1, 0.86, -0.2], PEW, K.WOOD, { ref: F(0, 0, -1) })
-    q([l0, 0.45, -0.04], [l0, 0.44, 0.38], [l1, 0.44, 0.38], [l1, 0.45, -0.04], PEW, K.WOOD, { ref: F(0, 1, 0) })
-    q([l0, 0.38, 0.38], [l0, 0.44, 0.38], [l1, 0.44, 0.38], [l1, 0.38, 0.38], PEW, K.WOOD, { ref: F(0, 0, 1) })
+    q([l0, 0.1, -0.02], [l0, 0.9, -0.1], [l1, 0.9, -0.1], [l1, 0.1, -0.02], PEW, K.PANELS, { ref: F(0, 0.1, 1) })
+    q([l0, 0.1, -0.07], [l0, 0.9, -0.14], [l1, 0.9, -0.14], [l1, 0.1, -0.07], PEW, K.PANELS, { ref: F(0, -0.1, -1) })
+    q([l0, 0.86, -0.07], [l0, 0.918, -0.07], [l1, 0.918, -0.07], [l1, 0.86, -0.07], PEW, K.WOOD, { ref: F(0, 0, 1) })
+    q([l0, 0.93, -0.081], [l0, 0.93, -0.189], [l1, 0.93, -0.189], [l1, 0.93, -0.081], PEW, K.WOOD, { ref: F(0, 1, 0) })
+    q([l0, 0.86, -0.2], [l0, 0.918, -0.2], [l1, 0.918, -0.2], [l1, 0.86, -0.2], PEW, K.WOOD, { ref: F(0, 0, -1) })
+    if (screen) {
+      // The first row is a modesty screen. Keep the two seat slots in the bake.
+      patch(l1 - l0, 0.42, 6)
+      patch(l1 - l0, 0.05, 6)
+    } else {
+      q([l0, 0.45, -0.057], [l0, 0.44, 0.38], [l1, 0.44, 0.38], [l1, 0.45, -0.057], PEW, K.WOOD, { ref: F(0, 1, 0) })
+      q([l0, 0.38, 0.39], [l0, 0.43, 0.39], [l1, 0.43, 0.39], [l1, 0.38, 0.39], PEW, K.WOOD, { ref: F(0, 0, 1) })
+    }
     for (const [l, s, on] of [
       [l0, -1, ends & 1],
       [l1, 1, ends & 2]
@@ -1434,43 +1456,45 @@ function* steps(AT) {
           [-0.24, 0.98],
           [-0.05, 1.16],
           [0.14, 0.98],
-          [0.14, 0.62],
-          [0.42, 0.56],
+          [0.14, 0.54],
+          [0.42, 0.48],
           [0.42, 0]
         ],
         g = M.photo,
-        A_ = A('pewend'),
         mk = (off, sg) => {
           const n = F(sg, 0, 0)(),
             r = patch(0.7, 1.16, 10),
-            uv = (z, y) => [
-              A_[0] + (A_[2] - A_[0]) * Math.max(0, Math.min(1, (z + 0.24) / 0.38)),
-              A_[1] + (A_[3] - A_[1]) * Math.max(0, Math.min(1, 1 - (y - 0.45) / 0.7))
-            ],
-            b = vert(g, f(l + off, 0.5, -0.02), norm(n), uv(-0.02, 0.5), { r, s: 0.35, t: 0.43 }, END, 5)
+            b = vert(g, f(l + off, 0.5, -0.02), norm(n), [-0.02, 0.5], { r, s: 0.35, t: 0.43 }, END, 11)
           for (const [z, y] of [...O, O[0]])
-            vert(g, f(l + off, y, z), norm(n), uv(z, y), { r, s: (z + 0.27) / 0.7, t: y / 1.17 }, END, 5)
+            vert(g, f(l + off, y, z), norm(n), [z, y], { r, s: (z + 0.27) / 0.7, t: y / 1.17 }, END, 11)
           for (let i = 1; i <= O.length; i++) g.i.push(b, b + i, b + i + 1)
         }
       mk(t, s)
       mk(0, -s)
+      // Close the exposed back edges of the carved ends.
+      q([l, 0, -0.26], [l + t, 0, -0.26], [l + t, 0.98, -0.24], [l, 0.98, -0.24], END, K.WOOD, {
+        ref: F(0, 0, -1),
+        lit: false
+      })
       for (let i = 1; i < O.length - 1; i++) {
         const [a, b] = [O[i], O[i + 1]]
-        if (i === 0) continue
         q([l, a[1], a[0]], [l + t, a[1], a[0]], [l + t, b[1], b[0]], [l, b[1], b[0]], END, K.WOOD, {
+          d: i === 3 ? 5 : 6,
           ref: F(0, i < 3 ? 1 : i === 4 ? 1 : 0, i === 1 ? -0.4 : i === 3 || i === 5 ? 1 : 0.4)
         })
       }
     }
-    void dir
   }
   const rows = [],
     main = (z, a, b) => {
+      const screen = a < 2 && z > 32
       for (const s of [1, -1]) {
-        pew((l, y, d) => [s * l, y, z + d], a, b, 1)
-        rows.push([s, z, a, b])
+        pew((l, y, d) => [s * l, y, z + (screen ? -d : d)], a, b, 1, 3, screen)
+        if (!screen) rows.push([s, z, a, b])
       }
-      W0.push([a, z - 0.26, b + 0.07, z + 0.42], [-b - 0.07, z - 0.26, -a, z + 0.42])
+      const rear = z - (screen ? 0.431 : 0.26),
+        front = z + (screen ? 0.26 : 0.431)
+      W0.push([a - 0.07, rear, b + 0.07, front], [-b - 0.07, rear, -a + 0.07, front])
     }
   for (let z = 7.2; z < 32.9; z += 0.93) {
     const c = Math.abs(z - 10.6) < 0.75 || Math.abs(z - front(3.4) + 0.3) < 0.75
@@ -1512,36 +1536,41 @@ function* steps(AT) {
   yield
   // ================= chancel
   const step = (y0, y1, z, x) => {
-      quad([-x, y0, z], [2 * x, 0, 0], [0, y1 - y0, 0], STONE, K.GRANITE, { n: [0, 0, -1], d: 9 })
+      quad([-x, y0, z], [2 * x, 0, 0], [0, y1 - y0, 0], STONE, K.TREAD, { n: [0, 0, -1], d: 9 })
       for (const s of [1, -1])
         quad([s * x, y0, z], [0, 0, 35.65 - z], [0, y1 - y0, 0], STONE, K.GRANITE, { n: [s, 0, 0], d: 9 })
     },
     flat = (y, z0, z1, x, c = [0.3, 0.285, 0.26], k = K.TILE) =>
       quad([-x, y, z1], [2 * x, 0, 0], [0, 0, z0 - z1], c, k, { d: 10 })
   step(0, 0.17, 34.2, 7.2)
-  flat(0.17, 34.2, 34.55, 7.2)
+  flat(0.17, 34.2, 34.55, 7.2, STONE, K.TREAD)
   step(0.17, 0.34, 34.55, 7.2)
-  flat(0.34, 34.55, 34.9, 7.2)
+  flat(0.34, 34.55, 34.9, 7.2, STONE, K.TREAD)
   step(0.34, 0.5, 34.9, 7.2)
   flat(0.5, 34.9, 40.2, 7.2)
-  rug(-1.0, 34.2, 1.0, 34.56, 0.182)
-  rug(-1.0, 34.55, 1.0, 34.91, 0.352)
-  rug(-1.0, 34.9, 1.0, 38.0, 0.512)
+  // The runner stays the width of the one in the nave. The original
+  // two-metre patches are reserved to keep the packed lightmaps stable.
+  for (const [z0, z1, y] of [
+    [34.19, 34.55, 0.182],
+    [34.54, 34.9, 0.352],
+    [34.89, 37.99, 0.512]
+  ])
+    quad([-0.68, y, z1], [1.36, 0, 0], [0, 0, z0 - z1], RED, K.CLOTH, { lit: patch(2, z1 - z0, 12) })
   for (const [y, z, h] of [
     [0.0, 34.19, 0.17],
     [0.17, 34.54, 0.17],
     [0.34, 34.89, 0.16]
   ])
-    quad([-1, y, z], [2, 0, 0], [0, h, 0], RED, K.CLOTH, { n: [0, 0, -1] })
+    quad([-0.68, y + 0.012, z], [1.36, 0, 0], [0, h, 0], RED, K.CLOTH, { n: [0, 0, -1], lit: patch(2, h, 9) })
   // rail of the altar with small arches, a cushion before it
   for (const s of [1, -1]) {
     box(s * 1.05, 0.5, 35.75, s * 5.2, 1.18, 35.9, [0.55, 0.53, 0.48], 0, 'yY')
     box(s * 1.0, 1.18, 35.68, s * 5.25, 1.26, 35.97, [0.42, 0.4, 0.36], K.GRANITE, '')
     for (let i = 0; i < 14; i++) {
       const x = s * (1.22 + i * 0.285)
-      box(x - 0.075, 0.62, 35.735, x + 0.075, 1.06, 35.76, [0.17, 0.155, 0.13], 0, 'yZ', { d: 5 })
+      box(x - 0.075, 0.62, 35.735, x + 0.075, 1.06, 35.76, [0.26, 0.25, 0.23], 0, 'yZ', { d: 5 })
     }
-    box(s * 1.05, 0.5, 35.4, s * 5.2, 0.66, 35.7, [0.09, 0.012, 0.016], K.CLOTH, 'y')
+    box(s * 1.05, 0.5, 35.4, s * 5.2, 0.66, 35.7, [0.019, 0.029, 0.01], K.CLOTH, 'y')
   }
   {
     box(-2.6, 0.5, 38.3, 2.6, 0.66, 40.2, STONE, K.GRANITE, 'yZ')
@@ -1592,13 +1621,17 @@ function* steps(AT) {
           0,
           { n: 8 }
         )
-        bulbs(s * x, 2.25, 39.1, 0.016, 3)
       }
-    bulbs(0, 2.05, 39.3, 0.001)
-    box(-0.02, 1.66, 39.35, 0.02, 2.25, 39.39, [0.5, 0.35, 0.12], 4)
-    box(-0.16, 2.02, 39.35, 0.16, 2.06, 39.39, [0.5, 0.35, 0.12], 4)
+    // Reserve the baked faces of the former tabletop cross.
+    for (const [w, h] of [
+      [0.04, 0.59],
+      [0.32, 0.04]
+    ]) {
+      for (const size of [0.04, w]) for (let i = 0; i < 2; i++) patch(size, h, 9)
+      for (let i = 0; i < 2; i++) patch(w, 0.04, 9)
+    }
   }
-  // pulpit: a granite foot, a drum with carved birds and thorns, a carved wall to the stairs behind it
+  // pulpit: a granite foot, a drum with carved wings and thorns, a carved wall to the stairs behind it
   {
     const x = 4.95,
       z = 34.5,
@@ -1671,16 +1704,16 @@ function* steps(AT) {
   }
   // big candle holder: iron globe by the pulpit; hymn boards; loudspeaker posts are left out
   {
-    const x = 3.2,
-      z = 33.75
+    const x = 3.65,
+      z = 35.13
     lathe(
       x,
       z,
       [
-        [0.2, 0],
-        [0.18, 0.05],
-        [0.03, 0.09],
-        [0.03, 0.95]
+        [0.2, PY],
+        [0.18, PY + 0.05],
+        [0.03, PY + 0.09],
+        [0.03, PY + 0.95]
       ],
       IRON,
       4,
@@ -1691,32 +1724,39 @@ function* steps(AT) {
         P = []
       for (let j = 0; j <= 16; j++) {
         const a = (j / 16) * 2 * PI
-        P.push([x + Math.cos(t) * Math.cos(a) * 0.36, 1.05 + Math.sin(a) * 0.36, z + Math.sin(t) * Math.cos(a) * 0.36])
+        P.push([
+          x + Math.cos(t) * Math.cos(a) * 0.36,
+          PY + 1.05 + Math.sin(a) * 0.36,
+          z + Math.sin(t) * Math.cos(a) * 0.36
+        ])
       }
-      rib(P, IRON, [x + 0.01, 1.05, z + 0.01], 0.018, 0.014)
+      rib(P, IRON, [x + 0.01, PY + 1.05, z + 0.01], 0.018, 0.014)
     }
     lathe(
       x,
       z,
       [
-        [0.05, 0.95],
-        [0.05, 1.15],
-        [0, 1.15]
+        [0.05, PY + 0.95],
+        [0.05, PY + 1.15],
+        [0, PY + 1.15]
       ],
       [0.8, 0.76, 0.66],
       0,
       { n: 8 }
     )
-    bulbs(x, 1.18, z, 0.02)
+    bulbs(x, PY + 1.18, z, 0.02)
     W0.push([x - 0.3, z - 0.3, x + 0.3, z + 0.3])
   }
   for (const s of [1, -1]) {
-    pic([s * 6.7 + 0.24, 2.0, 35.42], [-0.48, 0, 0], [0, 0.8, 0], 'board', 5, { n: [0, 0, -1] })
+    if (s < 0) pic([s * 6.7 + 0.24, 2.0, 35.42], [-0.48, 0, 0], [0, 0.8, 0], 'board', 5, { n: [0, 0, -1] })
+    else patch(0.48, 0.8, 14) // keep the baked slot of the old board behind the pulpit
     pic([s * 7.95 - s * 0.0 + 0.24, 4.55 + 0.3, 34.6], [-0.44, 0, 0], [0, 0.72, 0], 'board', 5, { n: [0, 0, -1] })
   }
   yield
   // ================= organs
+  const pipes = []
   const pipe = (x, y0, y1, z, r) => {
+    pipes.push([x, y0, y1, z, r])
     lathe(
       x,
       z,
@@ -1857,21 +1897,16 @@ function* steps(AT) {
       4,
       { n: 3, d: 1 }
     )
-    for (let i = 0; i < 6; i++) {
-      const t = (i / 6) * 2 * PI
-      bulbs(x + Math.cos(t) * 0.24, y - 0.05, z + Math.sin(t) * 0.24, 0.062)
-    }
-    bulbs(x, y - 0.07, z, 0.062)
     lamps.push([x, y, z])
     lights.push({ t: 'bulb', p: [x, y - 0.22, z], e: 26 * e, c: [1, 0.66, 0.36], r: 0.2 })
   }
   for (let i = 0; i < 8; i++) {
     const t = (i / 8) * 2 * PI + PI / 8
-    lamp(Math.cos(t) * 1.35, 7.0 + (i % 2) * 0.25, 27.6 + Math.sin(t) * 1.35, 17.4)
+    lamp(Math.cos(t) * 1.35, 7.0 + (i % 2) * 0.25, 27.6 + Math.sin(t) * 1.35, 17.56)
   }
   for (let i = 0; i < 4; i++) {
     const t = (i / 4) * 2 * PI + PI / 4
-    lamp(Math.cos(t) * 1.1, 7.7, S2.cz + Math.sin(t) * 1.1, 16.1)
+    lamp(Math.cos(t) * S2.R, 7.7, S2.cz + Math.sin(t) * S2.R, S2.yr - 0.21)
   }
   lamp(11.9, 7.2, 23.73, 11.7)
   lamp(11.9, 7.2, 31.47, 11.7)
@@ -1900,6 +1935,37 @@ function* steps(AT) {
       lights.push({ t: 'day', p: [s * (WX + 0.42), 2.0, z], n: [-s, 0, 0], w: 1.55, h: 1.15, e: 1, c: [1, 1, 1.02] })
   }
   yield
+  // The atlas is packed by patch size. Fine relief must not displace
+  // a single baked patch. Keep it in the same three material batches.
+  baking = false
+  const rod = (a, b, r, c, k = K.METAL, n = 6) => {
+    const axis = norm(sub(b, a)),
+      u = norm(cross(axis, Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])),
+      v = cross(axis, u)
+    const points = Array.from({ length: n + 1 }, (_, i) => {
+      const t = (2 * PI * i) / n
+      return [a, b].map((p) => add(add(p, u, r * Math.cos(t)), v, r * Math.sin(t)))
+    })
+    surf(points, c, k, {
+      ref: (p) => {
+        const w = sub(p, a)
+        return add(w, axis, -dot(w, axis))
+      }
+    })
+  }
+  const geo = { box, lathe, quad, surf, rod, K }
+  for (let i = 0; i < benches.length; i++) {
+    pewDetails(geo, ...benches[i])
+    if (i % 32 === 31) yield
+  }
+  chancel(geo)
+  stairDetails(geo)
+  W0.push([1.12, 32.78, 3.32, 34.15], [3.23, 33.13, 3.64, 33.8]) // grand piano and bench
+  yield
+  fittings({ ...geo, lamps, cols, pipes })
+  yield
+  vaultDetails({ ...geo, S1, S2 })
+  yield
   // ================= where one can walk, people, places with a text
   for (const s of [1, -1]) W0.push([s * HX - 0.92, ZP - 0.92, s * HX + 0.92, ZP + 0.92])
   W0.push(
@@ -1915,7 +1981,7 @@ function* steps(AT) {
   spots.push(
     { x: 0, z: 35.4, id: 'altar', r: 3.4 },
     { x: -10.35, z: 34.9, id: 'angel', l: 1, r: 2.6 },
-    { x: 10.35, z: 34.4, id: 'garden', l: 1, r: 2.6 },
+    { x: 10.35, z: 34.4, id: 'garden', l: 0, r: 2.6 },
     { x: 0, z: 24.5, id: 'snake', r: 1.7 },
     { x: 0, z: 18.6, id: 'boys', r: 1.8 },
     { x: 4.6, z: 33.4, id: 'pulpit', r: 1.5 },

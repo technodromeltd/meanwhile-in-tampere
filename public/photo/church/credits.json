@@ -178,5 +178,41 @@
   "licence_url": "",
   "source_url": "",
   "changes": "modelled and lit for this project"
+ },
+ {
+  "file": "photo/church/wood_table_001_diff_1k.jpg",
+  "title": "Wood Table 001 (Poly Haven)",
+  "author": "Dimitrios Savva and Rico Cilliers",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/wood_table_001",
+  "changes": "Material channels packed at load time and shaded in the cathedral"
+ },
+ {
+  "file": "photo/church/wood_table_001_nor_gl_1k.jpg",
+  "title": "Wood Table 001 (Poly Haven)",
+  "author": "Dimitrios Savva and Rico Cilliers",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/wood_table_001",
+  "changes": "Material channels packed at load time and shaded in the cathedral"
+ },
+ {
+  "file": "photo/church/wood_table_001_rough_1k.jpg",
+  "title": "Wood Table 001 (Poly Haven)",
+  "author": "Dimitrios Savva and Rico Cilliers",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/wood_table_001",
+  "changes": "Material channels packed at load time and shaded in the cathedral"
+ },
+ {
+  "file": "photo/church/velour_velvet_nor_gl_1k.jpg",
+  "title": "Velour Velvet (Poly Haven)",
+  "author": "colormass and Rico Cilliers",
+  "licence": "CC0 1.0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "source_url": "https://polyhaven.com/a/velour_velvet",
+  "changes": "Material channels packed at load time and shaded in the cathedral"
  }
 ]
