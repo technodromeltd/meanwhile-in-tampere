@@ -454,7 +454,7 @@ export class PhotoMode {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
-    return `tampere-${w}-${S.snow ? 'winter' : S.frost ? 'frost' : 'summer'}-${String(floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}-${String(++this.n).padStart(2, '0')}.${this.set.jpg ? 'jpg' : 'png'}`
+    return `tampere-2027-${w}-${S.snow ? 'winter' : S.frost ? 'frost' : 'summer'}-${String(floor(m / 60)).padStart(2, '0')}${String(m % 60).padStart(2, '0')}-${String(++this.n).padStart(2, '0')}.${this.set.jpg ? 'jpg' : 'png'}`
   }
   async shoot() {
     if (this.busy) return

@@ -60,7 +60,7 @@ function fill(into, d) {
   const n = [
     el(
       'p',
-      'Meanwhile in Tampere is built on maps, photographs, 3D models and sounds shared by the people and organisations below. They have not reviewed or endorsed this game. Each title links to its source.'
+      'Tampere 2027 is built on maps, photographs, 3D models and sounds shared by the people and organisations below. They have not reviewed or endorsed this game. Each title links to its source.'
     )
   ]
   d.sections.forEach((s, k) => {

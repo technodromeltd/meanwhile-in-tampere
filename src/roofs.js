@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { U, patch } from './shared.js'
-import { QUAL } from './quality.js'
+import { DISTANCE, QUAL } from './quality.js'
 import { pause } from './gpuq.js'
 import { BOX } from './solids.js'
 // What stands on the roofs: lift houses, ventilation boxes, pipes, skylights, solar panels, chimneys and the metal edge round flat roofs. The places
@@ -350,9 +350,9 @@ export class Roofs {
       patch(
         new THREE.MeshStandardMaterial({ roughness: 0.5, side: THREE.DoubleSide }),
         {
-          vd: 'attribute float aK; attribute vec4 iP; attribute vec2 iQ; flat varying vec2 vK_;',
+          vd: 'uniform vec3 uDetail; attribute float aK; attribute vec4 iP; attribute vec2 iQ; flat varying vec2 vK_;',
           vn: '{ float c_=cos(iP.w),s_=sin(iP.w); objectNormal=vec3(objectNormal.x*c_+objectNormal.z*s_,objectNormal.y,-objectNormal.x*s_+objectNormal.z*c_); }',
-          vb: `{ float c_=cos(iP.w),s_=sin(iP.w),z_=.62+.5*iQ.y,d_=distance(cameraPosition,iP.xyz); vec3 p_=position*vec3(z_,z_,z_); if(aK>1.5){ p_.x*=1.+d_*.0008; if(fract(iQ.y*7.7)>.48) p_*=0.; } if(d_<414.) p_*=0.; transformed=vec3(p_.x*c_+p_.z*s_,p_.y,-p_.x*s_+p_.z*c_)+iP.xyz; vK_=vec2(aK,iQ.y); }`,
+          vb: `{ float c_=cos(iP.w),s_=sin(iP.w),z_=.62+.5*iQ.y,d_=distance(cameraPosition,iP.xyz); vec3 p_=position*vec3(z_,z_,z_); if(aK>1.5){ p_.x*=1.+d_*.0008; if(fract(iQ.y*7.7)>.48) p_*=0.; } if(distance(uDetail,iP.xyz)<414.) p_*=0.; transformed=vec3(p_.x*c_+p_.z*s_,p_.y,-p_.x*s_+p_.z*c_)+iP.xyz; vK_=vec2(aK,iQ.y); }`,
           fd: 'flat varying vec2 vK_;',
           fm: `{ float r_=fract(vK_.y*13.1); vec3 c=vK_.x<.5?(r_<.72?vec3(.62,.62,.60):r_<.84?vec3(.07,.10,.19):r_<.93?vec3(.22,.12,.06):vec3(.30,.05,.04)):vK_.x<1.5?vec3(.42,.43,.44):vK_.x<2.5?vec3(.40,.41,.42):mix(vec3(.10,.14,.26),vec3(.55),step(.5,r_)); if(vK_.x<.5&&gN.y>.6) c=mix(c,vec3(.36,.31,.25),.55); diffuseColor.rgb=c; gR=.5; }`
         },
@@ -642,18 +642,21 @@ export class Roofs {
   update() {
     if (this.state !== 'ready') return
     if (this.fleet) this.fleet.visible = U.uSnow.value < 0.5
-    const e = this.cam.position,
+    const focus = DISTANCE.focus,
+      e = focus ?? this.cam.position,
       up = Math.min(1, Math.max(0, (e.y - this.W.height(e.x, e.z) - 12) / 50))
     if (this.conv) {
       const d = Math.hypot(e.x - 750, e.z + 1175)
-      this.conv.visible = d < 900 + 2400 * up
+      this.conv.visible = d < (900 + 2400 * up) * DISTANCE.facades
       this.conv.castShadow = d < 400
     }
-    const z = this.cam.projectionMatrix.elements[5] / 1.6 // how strongly the lens enlarges
+    const z = focus ? 1 : this.cam.projectionMatrix.elements[5] / 1.6
     for (const [m, small, c, r] of this.mesh) {
-      const d = Math.max(0, c.distanceTo(e) - r) / z
-      m.visible = d < (LOW ? 260 : small ? 200 + 420 * up : 700 + 1700 * up)
-      /* from the street one sees only the roofs near by */ m.castShadow = !LOW && !small && d < 260
+      const d = Math.max(0, c.distanceTo(e) - r) / z,
+        limit = LOW ? 260 : small ? 200 + 420 * up : 700 + 1700 * up,
+        retain = !LOW && !focus && m.visible ? 1.06 : 1
+      m.visible = d < limit * DISTANCE.facades * retain
+      m.castShadow = !LOW && !small && d < 260 * DISTANCE.facades
     }
   }
 }

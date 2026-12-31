@@ -105,13 +105,15 @@ export const watchCard = (canvas, again) => {
       auto = mayRestart(+sessionStorage.getItem(LOST), Date.now())
       sessionStorage.setItem(LOST, Date.now())
     } catch {}
-    const go = () => again()
+    // A saved preset that exhausts this GPU must not trap the player in a reload loop.
+    document.querySelector('#graphics[open]')?.close()
+    const go = () => again(!auto)
     notice(
       'The graphics card was interrupted',
       auto
         ? 'The game loads again. You stay where you are.'
-        : 'The game can go on where you are. If this comes back, choose Lighter graphics on the start page.',
-      'Load again',
+        : 'This happened again. Reload with Low graphics to reduce memory use.',
+      auto ? 'Load again' : 'Reload with Low graphics',
       go
     )
     if (auto) setTimeout(go, 1500)

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { patch } from './shared.js'
-import { QUAL } from './quality.js'
+import { DISTANCE, QUAL } from './quality.js'
 import { PH, getJSON } from './materials.js'
 import { merge, boxg, propMat } from './models.js'
 import { nosing } from './moulding.js'
@@ -480,8 +480,10 @@ export async function houseParts(J, wb, F, NT, W, data, skip, handholds) {
   G.tick = (e, z) => {
     for (const [m, c, r, d, sh] of M) {
       const k = Math.max(0, c.distanceTo(e) - r) / z
-      m.visible = k < d
-      m.castShadow = sh > 0 && !LOW && k < sh
+      // Keep a visible batch through small changes of zoom or viewing distance.
+      const retain = !LOW && !DISTANCE.focus && m.visible ? 1.06 : 1
+      m.visible = k < d * DISTANCE.facades * retain
+      m.castShadow = sh > 0 && !LOW && k < sh * DISTANCE.facades
     }
   }
   return G

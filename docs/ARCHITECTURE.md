@@ -70,6 +70,18 @@ Put matching `<id>.ogg` (Vorbis) and `<id>.mp3` files in `public/radio/`. Append
 ID, title, genre, duration in seconds, language and station (`manse`, `syke`, `lava` or `aamu`). All full songs play on KJR
 in order. Genre stations start with the latest addition. Kaiku uses the separate loop. Audio loads only when tuned in.
 
+## Graphics settings
+
+Open **Graphics** on the start page, press **Esc** or **F1** in play, or use **More → Graphics** on touch screens.
+The settings dialog pauses the game. Existing menus keep their own Esc action. Selecting a preset resets its draw distance
+and render scale. The displayed frame rate and render size describe the current picture before changes.
+**Apply and reload** saves the choice in this browser and rebuilds the scene. The reload keeps your position or drone view,
+time, season and weather. It ends rides and jobs and returns indoor players to the entrance.
+
+`src/graphics.js` resolves preferences and budgets. `src/quality.js` reads them once, before the game allocates textures,
+shadows and meshes. `src/distance.js` supplies the ranges shared by the centre and outer districts. Explicit query presets
+ignore saved custom settings. When browser storage is blocked the reload carries the selection in the URL.
+
 ## Addresses for testing
 
 Join them with `&` after `?`:
@@ -84,13 +96,31 @@ Join them with `&` after `?`:
 | `w=0` | weather, 0 is clear |
 | `winter` | snow |
 | `fixed` | weather and time stay |
-| `q=low`, `q=high` | quality |
+| `q=auto`, `q=low`, `q=medium`, `q=high`, `q=ultra` | Start from a preset for this visit. Auto starts touch devices on Low and other devices on High. Ultra enables cinematic distances and 64-sample ambient occlusion. |
+| `distance=standard`, `distance=extended`, `distance=cinematic` | Override the preset's draw distance. Low always retains its smaller mobile budgets. |
+| `scale=adaptive`, `scale=100`, `scale=75`, `scale=50` | Adapt resolution to frame time, or hold it at a percentage of the output resolution (up to twice the CSS size). |
+| `q=high&distance=cinematic` | Longer draw distances for filming. Costs more GPU time and memory. |
 | `grain=mixed` | Default on high quality. Keeps scanned setts, red clinker, snow, trampled snow and slush alongside generated materials. Low quality falls back to `grain=full`. |
 | `grain=full` | Previous high-quality default. Replaces red brick, asphalt and granite and keeps the remaining scans. |
 | `grain=all`, `grain=0` | All generated surfaces or original scans |
 | `edit` | the panel for contributors |
 
 The game is ready when `window.G` exists and `#go` is shown. `G` holds all systems, for the console and for tests.
+
+### Recording a drone shot
+
+Use `auto&view=1&fixed&q=high&distance=cinematic` with the starting pose. Choose the render size before recording.
+For a short glide, call `G.distance.lock(midpoint)` with a world-space `THREE.Vector3` near the middle of the path.
+The first frame sets the direction of the shadow map. Perspective, reflections and frustum culling still follow the eye.
+For a long flight leave the camera unlocked. The lock releases on `G.distance.lock(null)`, on leaving drone mode
+or once the eye is more than 96 m from the midpoint.
+
+The start button appears before the full city has loaded. Keep rendering with positive elapsed time so that
+uploads, kerb construction and texture fades can finish. At the final resolution, check for several consecutive
+frames with `G.kerbs.idle`, `G.W.maps.idle`, `G.land.idle`, `G.trees3d.idle`, `G.props3d.idle`, `G.facades.idle`
+and an empty upload queue (`G.uploads === 0`). Check the asset states as well. A failed layer can be idle.
+Wait for `G.roofs.state === 'ready'` and, for a close tram pass, `G.crowd.cabin.state === 'ready'`.
+Watch for missing images in `G.facades.stats().unavailable`. Repeat the checks after moving to a new shot.
 
 ## Files that programs wrote
 

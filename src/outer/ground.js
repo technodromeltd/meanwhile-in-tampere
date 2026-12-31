@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { U, patch } from '../shared.js'
 import { QUAL } from '../quality.js'
 import { Tex, pack, prime } from '../texgpu.js'
-import { terrainF, buildF, coreMisc } from '../world.js'
+import { terrainF, buildF, coreMisc, TerrainLOD } from '../world.js'
 import { index } from './tile.work.js'
 const NX = 83,
   NZ = 54,
@@ -479,7 +479,7 @@ export class Ground {
         return o
       },
       G = []
-    const lod = new THREE.LOD()
+    const lod = new TerrainLOD()
     t.g.L.forEach((l, k) => {
       const g = new THREE.BufferGeometry()
       g.setAttribute('position', new THREE.BufferAttribute(l.P, 3))
@@ -488,7 +488,7 @@ export class Ground {
       S(g, [0, (l.lo + l.hi) / 2, 0], Math.hypot(181.1, (l.hi - l.lo) / 2))
       const m = new THREE.Mesh(g, O.groundMat)
       m.receiveShadow = true
-      lod.addLevel(m, [0, 520][k])
+      lod.addTerrain(m, k)
       G.push(g)
     })
     lod.name = 'outer ground'

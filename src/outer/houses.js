@@ -1,7 +1,7 @@
 // Houses of the outer tiles (section HOUS, format HS01): the two meshes of the centre (build + facade), rows of the facade table, balconies, and the
 // small parts (gutters, porches, chimneys, ladders, boxes on the roofs) as one list of boxes. Everything in materials that the centre uses already.
 import * as THREE from 'three'
-import { QUAL } from '../quality.js'
+import { DISTANCE, QUAL } from '../quality.js'
 import { prime } from '../texgpu.js'
 import { propMat } from '../models.js'
 import { balcGeo, balcKind, balcTint } from '../facades3d.js'
@@ -27,6 +27,7 @@ export class Houses {
   constructor(O) {
     this.O = O
     this.lines = null
+    this.focus = null
   }
   // the walls need the table and the material of the photographed facades; without them the painted walls are used
   async wait() {
@@ -287,11 +288,12 @@ export class Houses {
   // what is worth drawing from here
   see(t) {
     const c = this.O.cam,
-      e = c.position,
-      z = c.projectionMatrix.elements[5] / 1.6
+      focus = DISTANCE.focus,
+      e = focus ?? c.position,
+      z = (focus ? 1 : c.projectionMatrix.elements[5] / 1.6) * DISTANCE.facades
     for (const [m, s, d, sh, lod] of t.houses.vis) {
       const k = Math.max(0, Math.hypot(s[0] + t.ox - e.x, s[1] - e.y, s[2] + t.oz - e.z) - s[3]) / z
-      m.visible = k < d
+      m.visible = k < d * (!LOW && !focus && m.visible ? 1.06 : 1)
       if (sh) m.castShadow = k < sh
       if (lod) {
         const g = lod[k < 45 ? 0 : 1]
@@ -300,8 +302,10 @@ export class Houses {
     }
   }
   update() {
+    const cut = this.focus !== DISTANCE.focus
+    this.focus = DISTANCE.focus
     this.k = (this.k || 0) + 1
     for (const t of this.O.tiles.values())
-      if (t.state === 'shown' && t.houses?.on && (t.ti + t.tj + this.k) % 4 === 0) this.see(t)
+      if (t.state === 'shown' && t.houses?.on && (cut || (t.ti + t.tj + this.k) % 4 === 0)) this.see(t)
   }
 }

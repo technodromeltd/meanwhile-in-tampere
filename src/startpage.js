@@ -79,7 +79,7 @@ export class StartPage {
       n = this.map.M.sights.length
     if (this.drive) return
     $('#msg').textContent = this.aerial
-      ? 'A shared view of Tampere. Start in the camera drone or choose how to explore.'
+      ? 'A shared view in Tampere 2027. Start in the camera drone or choose how to explore.'
       : `The whole city, open to explore on foot, by bike, car, boat, tram or train. It has ${n} sights to find.`
     if (O && (await O.came)) STARTS.forEach((s, i) => i && O.built(s[1], s[2]) && this.place.add(new Option(s[0], i)))
   }

@@ -2,15 +2,15 @@ import { fetchPacked } from './packed.js'
 import * as THREE from 'three'
 import { U, patch } from './shared.js'
 import { PH, getJSON } from './materials.js'
-import { QUAL } from './quality.js'
+import { QUAL, DISTANCE } from './quality.js'
 import { grit } from './streetwear.js'
 import { fitPaint } from './markfit.js'
 import { PLATE } from './outer/plate.js'
 // Paint on the streets (stop lines, solid lines, arrows, BUS, bicycles, parking bays), drain grates beside the kerbs and the name plates on the corners.
 // tools/marks.py makes the list from OpenStreetMap and from the places where cars stood in the aerial pictures; one batch for terrain paint and one for instanced details.
 const LOW = QUAL.low,
-  FAR = LOW ? 75 : 130,
-  MAX = LOW ? 1400 : 5600,
+  FAR = DISTANCE.paint,
+  MAX = DISTANCE.paintBudget,
   C = 32
 // one picture for the shapes: 1 through 2 left 3 right 4 through + left 5 through + right 6 BUS 7 bicycle; seen from above, driving direction to the right (+u), right hand down
 const shapes = () => {
@@ -236,7 +236,7 @@ export class Marks {
       vd: 'attribute vec4 aT,aY; attribute vec2 aS; varying vec2 vK; flat varying vec4 vI;',
       vb: '{ float c_=cos(aT.z),s_=sin(aT.z); vec2 q_=position.xz*(aS+.03); transformed=vec3(aT.x+c_*q_.x-s_*q_.y,(aT.w<.5||abs(aT.w-9.)<.2||abs(aT.w-14.)<.2?(position.x<-.4?aY.x:position.x<0.?aY.y:position.x<.4?aY.z:aY.w):mix(mix(aY.x,aY.y,position.x+.5),mix(aY.z,aY.w,position.x+.5),position.z+.5))+.008,aT.y+s_*q_.x+c_*q_.y); vK=q_; vI=vec4(aS,aT.w,fract(sin(dot(aT.xy,vec2(12.9,78.2)))*437.5)); }',
       vp: 'gl_Position=projectionMatrix*vec4(mvPosition.xyz*.9972,1.);',
-      fd: 'varying vec2 vK; flat varying vec4 vI; uniform sampler2D tG,tH;',
+      fd: 'varying vec2 vK; flat varying vec4 vI; uniform sampler2D tG,tH; uniform vec3 uDetail;',
       fm: `float ds=length(vW-cameraPosition),kd=vI.z,n1=texture2D(tW,vW.xz*2.3).b,n2=texture2D(tW,vW.xz*.31+vI.w).a,al; vec3 c; vec2 fw=fwidth(vK)*.7+.0008; gN=normalize(vWN); if(gN.y<0.) gN=-gN;
  #ifdef PHOTO
   vec4 sc=pd(vW.xz,L_ASPHALT),sn_=pn(vW.xz,L_ASPHALT); float hh=mix(.5,sn_.z,smoothstep(30.,8.,ds)),g_=sc.g/LM[L_ASPHALT].g;
@@ -274,7 +274,7 @@ export class Marks {
    gN=normalize(gN+vec3(sn_.x,0.,sn_.y)*.5/(1.+ds*.05));
   #endif
   al*=1.-uSnow*(.80+.2*n2); }
- al*=smoothstep(${FAR.toFixed(1)},${(FAR * 0.7).toFixed(1)},ds); if(al<.004) discard; float wt=uWet*(1.-uSnow); c*=1.-.32*wt; gR=mix(gR,.22,wt); diffuseColor=vec4(c,al); gE=c*lampL(vW,0.);`
+ al*=smoothstep(${FAR.toFixed(1)},${(FAR * 0.7).toFixed(1)},distance(vW,uDetail)); if(al<.004) discard; float wt=uWet*(1.-uSnow); c*=1.-.32*wt; gR=mix(gR,.22,wt); diffuseColor=vec4(c,al); gE=c*lampL(vW,0.);`
     }
     const add = (geometry, options, key) => {
       const m = patch(
@@ -521,13 +521,13 @@ export class Marks {
     if (this.t % 30 === 7 && high < 40) this.caps(p, cars)
     else if (this.cap && high >= 40) this.cap.visible = false
     if (!this.mesh) return
-    if (this.pl) this.pl.visible = high < 60
-    this.paint.visible = high < 90 && this.paint.geometry.drawRange.count > 0
-    this.mesh.visible = high < 90 && this.geo.instanceCount > 0
+    if (this.pl) this.pl.visible = high < DISTANCE.plates
+    this.paint.visible = high < DISTANCE.paintHeight && this.paint.geometry.drawRange.count > 0
+    this.mesh.visible = high < DISTANCE.paintHeight && this.geo.instanceCount > 0
     if (
       ++this.t % 5 ||
-      high >= 90 ||
-      (!(this.dirty && this.t % 30 === 0) && Math.hypot(p.x - this.p.x, p.z - this.p.z) < 10)
+      high >= DISTANCE.paintHeight ||
+      (!(this.dirty && (DISTANCE.cinematic || this.t % 30 === 0)) && Math.hypot(p.x - this.p.x, p.z - this.p.z) < 10)
     )
       return
     this.p.copy(p)

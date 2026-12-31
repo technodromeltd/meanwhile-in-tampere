@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { U } from './shared.js'
-import { QUAL } from './quality.js'
+import { DISTANCE, QUAL } from './quality.js'
 import { GLB, Layers, Pool, View, slice, warm } from './crowdgpu.js'
 import { CABL } from './people3d.js'
 import { gripClips } from './gripclips.js'
@@ -11,7 +11,7 @@ import { CARS, PLAN, FLOOR, JOIN, toWorld } from './cabinlayout.js'
 // Reads from every tram: t.door = [left, right] 0..1, t.load 0..1, t.free (door buttons lit green), t.info (see screen()).
 const URL_ = import.meta.env.BASE_URL + 'photo/tramride/',
   LOWQ = QUAL.low,
-  SEE = LOWQ ? 39 : 62,
+  SEE = LOWQ ? 39 : 62 * DISTANCE.tram,
   FULL = 7.5,
   MAXP = LOWQ ? 8 : 25,
   FOLKR = 40,
@@ -690,7 +690,8 @@ export class Cabin {
     if (this.cars.state !== 'ready' || !this.cars.tram3?.IN?.[2]) return false
     const c = this.camera.position
     if (this.S.mode === 'tram') return true
-    for (const t of this.T.trams) if (t.trail && Math.hypot(t.hx - c.x, t.hz - c.z) < 75) return true
+    for (const t of this.T.trams)
+      if (t.trail && Math.hypot(t.hx - c.x, t.hz - c.z) < (LOWQ ? 75 : SEE + 50)) return true
     for (const s of this.W.meta.tstops) if (Math.hypot(s[0] - c.x, s[1] - c.z) < 30) return true
     return false
   }

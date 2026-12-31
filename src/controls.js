@@ -62,7 +62,7 @@ export const GROUPS = [
       ['R', 'weather'],
       ['X', 'sound off or on'],
       ['U', 'hide or show texts'],
-      ['L', 'lighter or full graphics'],
+      ['Esc / F1', 'graphics settings'],
       ['H', 'these controls']
     ]
   ]

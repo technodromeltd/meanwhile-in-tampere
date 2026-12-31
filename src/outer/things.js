@@ -2,7 +2,7 @@
 // draw calls of the centre (props3d.js, marks.js, kerbs.js, solids.js): a tile brings rows, not meshes. Own meshes: fences, name plates, power lines, only when near.
 import * as THREE from 'three'
 import { U } from '../shared.js'
-import { QUAL } from '../quality.js'
+import { DISTANCE, QUAL } from '../quality.js'
 import { pause } from '../gpuq.js'
 import { prime } from '../texgpu.js'
 import { until, view, ns, rnd, green } from './trees.js'
@@ -267,7 +267,7 @@ export class Things {
   constructor(O) {
     this.O = O
     this.t = 0
-    this.last = 0
+    this.focus = null
   }
   async wait() {
     const G = this.O.G
@@ -963,7 +963,7 @@ export class Things {
     if (!t.own) return
     for (const m of t.own.meshes) this.O.group.add(m)
     this.O.G.props3d.force = true
-    this.last = 0
+    this.t = 0 // Check the new meshes on the next update.
   }
   hide(t) {
     const G = this.O.G,
@@ -1015,9 +1015,11 @@ export class Things {
     G.props3d.force = true
     t.own = null
   }
-  update(p) {
-    if (++this.t % 15) return
-    const c = this.O.cam.position,
+  update() {
+    if (--this.t > 0 && this.focus === DISTANCE.focus) return
+    this.t = 15
+    this.focus = DISTANCE.focus
+    const c = this.focus ?? this.O.cam.position,
       h = c.y - (this.O.W.ground(c.x, c.z) || 0)
     for (const t of this.O.tiles.values())
       if (t.own && t.state === 'shown') {
@@ -1027,8 +1029,8 @@ export class Things {
             m.name === 'outer wires'
               ? d < 900
               : m.name === 'outer fences'
-                ? d < (LOW ? 150 : 260) && h < 200
-                : d < (LOW ? 60 : 120) && h < 60
+                ? d < (LOW ? 150 : 260 * DISTANCE.props) && h < 200 * DISTANCE.props
+                : d < (LOW ? 60 : 120 * DISTANCE.props) && h < DISTANCE.plates
       }
   }
 }
