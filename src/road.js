@@ -53,7 +53,7 @@ export function rankAt(data, x, z) {
 }
 
 // Called with current wheel coordinates, even on a stationary car (changing seasons).
-export function profile(w, surface, wet, snow, frost, rail, speed, hollows) {
+export function profile(w, surface, wet, snow, frost, rail, speed, hollows, retention = 0) {
   const { x, z } = w,
     tune = surfaces[surface]
   const long = noise(x * 0.42, z * 0.42),
@@ -61,7 +61,7 @@ export function profile(w, surface, wet, snow, frost, rail, speed, hollows) {
   const soft = surface === 'grass' || surface === 'gravel'
   const rank = wet && hollows ? rankAt(hollows, x, z) : 0.5 + 0.5 * long
   const film = snow ? 0 : clamp(wet * 1.65 - rank * 0.65, 0, 1)
-  const pool = soft ? 0 : smooth(clamp((film * 0.31 - rank + 0.035) / 0.1, 0, 1)) * film
+  const pool = soft ? 0 : smooth(clamp((film * (0.31 + retention) - rank + 0.035) / 0.1, 0, 1)) * film
   const pack = snow && surface !== 'ice'
   let mu = pack ? (soft ? 0.35 : 0.41) + 0.046 * long : tune[0] * (1 - 0.21 * film - 0.14 * frost)
   // Smooth steel and standing water matter most in a fast, wet crossing.
@@ -155,6 +155,16 @@ export class Road {
     }
     this.rails ||= new Rails(W.tramway?.ways)
     const rail = ice ? 0 : this.rails.contact(x, z, g)
-    profile(w, ice ? 'ice' : w.mat, this.wet, S.snow, S.frost ? this.frost() : 0, rail, Math.abs(S.v), this.hollows)
+    profile(
+      w,
+      ice ? 'ice' : w.mat,
+      this.wet,
+      S.snow,
+      S.frost ? this.frost() : 0,
+      rail,
+      Math.abs(S.v),
+      this.hollows,
+      this.wet && !S.snow ? W.drainage?.at(x, z, w.y) : 0
+    )
   }
 }

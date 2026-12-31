@@ -22,9 +22,8 @@ export function kerbEnds(points, paved) {
   return scale
 }
 
-// Wheel lift is splatted up to 0.9 m along the tangent from each sample.
-// Interpolate along the same segments as the stone instead of extending
-// the full-height lift beyond the last point of a run.
+// Reference profile along a straight run, for checking wheel contact against
+// the taper. The live grid also accounts for the pavement across the run.
 export function kerbLift(points, scales, i, offset) {
   const dir = offset < 0 ? -1 : 1
   let d = Math.abs(offset)

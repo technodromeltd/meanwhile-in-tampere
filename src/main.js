@@ -20,6 +20,8 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js'
 import { square } from './corners.js'
 import { N8AOPass } from 'n8ao'
 import { U, coverGLSL } from './shared.js'
+import { Footprints } from './footprints.js'
+import { Drainage } from './drainage.js'
 import { COVER } from './cover.js'
 import { buildTextures } from './textures.js'
 import { loadMaterials, PH } from './materials.js'
@@ -189,6 +191,7 @@ async function boot() {
     sky.update(Wi ? 45 : 196, hr, [0.32, 0.72, 0.97][+(Q.get('w') || 0)], true)
     return ok
   })
+  const drainage = new Drainage(U) // uniforms must exist before the first terrain warm-up
   const W = await loadWorld(
       scene,
       prog,
@@ -197,6 +200,7 @@ async function boot() {
     ),
     M = W.meta,
     outer = new Outer(renderer, scene, camera, W) /* the world round the centre */
+  W.drainage = drainage
   W.tramway = new Tramway(W, scene)
   const marks = new Marks(W, scene),
     kerbs = new Kerbs(W, scene)
@@ -1237,6 +1241,7 @@ async function boot() {
   const tmpEuler = new THREE.Euler(),
     cp = new THREE.Vector3(),
     tmp = new THREE.Vector3()
+  const footprints = (people.footprints = new Footprints(scene, kerbs.W, COVER.at, QUAL.low ? 96 : 320))
   const wl = (x, z) => W.water(x, z)
   const solid = (x, z, y) => {
     const g = W.ground(x, z, y),
@@ -1301,8 +1306,10 @@ async function boot() {
     const pp = S.ph,
       stride = 0.8 + 0.16 * S.speed
     S.ph += (Math.min(S.speed * dt, Math.hypot(p.x - ox, p.z - oz)) * Math.PI) / stride
-    if (S.on && Math.floor(S.ph / Math.PI) !== Math.floor(pp / Math.PI) && S.speed > 0.6)
+    if (S.on && Math.floor(S.ph / Math.PI) !== Math.floor(pp / Math.PI) && S.speed > 0.6) {
+      if (S.snow && !swim) footprints.step(p, p.x - ox, p.z - oz, Math.floor(S.ph / Math.PI) % 2 ? 1 : -1)
       sound.step(S.snow, { x: p.x, y: p.y, z: p.z, W, speed: S.speed, damp })
+    }
   }
   // Nobody stays in the water or in a corner: pressing against a quay climbs out, the river soon puts one ashore, and who is shut in on all sides is let out.
   const climb = (dt) => {
@@ -1724,6 +1731,7 @@ async function boot() {
     damp = Math.max(wet, damp - dt * (0.008 + 0.022 * (1 - cloud)))
     U.uWet.value = damp * (1 - Math.max(0, U.uSnow.value - 0.25) / 0.75) // rain dries and snow falls at the same pace
     U.uRain.value = S.snow ? 0 : wet
+    footprints.update(dt, S.snow && U.uSnow.value > 0.45, wet, sky.dir)
     U.uWind.value = 0.6 + cloud * 0.9
     if (S.play && !foto.on && !transport.open && !S.rest) {
       if (S.mount) transport.riding.step(dt)
@@ -1780,6 +1788,7 @@ async function boot() {
     GQ.step()
     outer.update(S.play || veil || Q.has('x') ? S.p : cpos, dt)
     COVER.update(W, cpos)
+    drainage.update(W, cpos, S.time, U.uWet.value)
     community?.update(S.p, dt)
     W.maps.update(cpos)
     kerbs.update(cpos, high)
@@ -2188,6 +2197,7 @@ async function boot() {
     parkourFX,
     outer,
     kerbs,
+    footprints,
     marks,
     flora,
     assist,

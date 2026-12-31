@@ -194,3 +194,94 @@ test('a storefront cuts only the covered spans of the old trim and climbing grip
   assert.ok(pieces.every((p) => p.y > 94 || p.x + p.width / 2 <= 1.5 || p.x - p.width / 2 >= 6))
   assert.deepEqual(h.near(wall(4.5), 91, 94, 0.5), [])
 })
+
+test('door casings follow the recessed opening without adding grips or covering replacement shops', () => {
+  const { V, I, F } = building()
+  F[30] = 4.5
+  const get = (shops) => {
+    const h = new Handholds(),
+      trim = []
+    h.mesh(V, I, F, 15, { shops })
+    h.visit(
+      4.5,
+      0,
+      4,
+      (p) => {
+        if (p.decorative) trim.push(p)
+      },
+      true
+    )
+    assert.deepEqual(h.near(wall(4.5), 90, 93.5, 0.8), [])
+    return trim
+  }
+  const [left, right, head] = get()
+  near(left.x + left.width / 2, 4.5 - 0.6)
+  near(right.x - right.width / 2, 4.5 + 0.6)
+  near(head.y - head.thickness, left.y)
+  near(left.y - left.thickness, 90.04)
+  assert.deepEqual(get(new Map([[0, [{ left: 3, right: 6, top: 94 }]]])), [])
+})
+
+test('rectangular shop jambs stand at the edge of each bay, archways stay open', () => {
+  const { V, I, F } = building()
+  F[8] = 0
+  F[3] = 3.8
+  F[45] = 4
+  F[46] = 2
+  F[52] = 0
+  function jambs() {
+    const h = new Handholds(),
+      trim = []
+    h.mesh(V, I, F, 15)
+    h.visit(
+      5,
+      0,
+      10,
+      (p) => {
+        if (p.kind === 'jamb') trim.push(p)
+      },
+      true
+    )
+    const grips = h.near(wall(6), 90, 94, 6)
+    assert.ok(grips.every((p) => p.kind === 'lintel'))
+    return trim
+  }
+  const trim = jambs()
+  assert.equal(trim.length, 8)
+  for (const [i, p] of trim.entries()) {
+    const x = (Math.floor(i / 2) + 0.5) * 3
+    assert.ok(Math.abs(p.x - x) > 1.1 && Math.abs(p.x - x) < 1.5)
+    near(p.y, 92.8)
+    near(p.y - p.thickness, 90.03)
+  }
+  F[47] = 1.25
+  assert.deepEqual(jambs(), [])
+})
+
+test('raised window surrounds respect the architectural flags, from the sill to the lintel', () => {
+  const { V, I, F } = building()
+  F[52] |= 8
+  const get = () => {
+    const h = new Handholds(),
+      trim = []
+    h.mesh(V, I, F, 15)
+    h.visit(
+      1.5,
+      0,
+      3,
+      (p) => {
+        if (p.decorative) trim.push(p)
+      },
+      true
+    )
+    assert.equal(h.near(wall(1.5), 91, 94, 0.6).length, 2)
+    return trim
+  }
+  const [left, right] = get()
+  near(left.x + left.width / 2, 0.8)
+  near(right.x - right.width / 2, 2.2)
+  near(left.y, 93.5)
+  near(left.y - left.thickness, 91.9)
+  F[59] = 6
+  assert.deepEqual(get(), [])
+})

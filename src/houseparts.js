@@ -3,6 +3,7 @@ import { patch } from './shared.js'
 import { QUAL } from './quality.js'
 import { PH, getJSON } from './materials.js'
 import { merge, boxg, propMat } from './models.js'
+import { nosing } from './moulding.js'
 import { pause } from './gpuq.js'
 // What stands at the foot of the drawn houses (facades3d.js): a strip of stones between wall and yard, canopies with a lamp over the entrances, steps, the real house
 // number, and fire ladders on the ends. Everything follows from walls.bin; one mesh of a kind for a square of 256 m, drawn only from near by.
@@ -17,7 +18,13 @@ const TIN = [0.07, 0.073, 0.078],
   ST = [0.24, 0.235, 0.225],
   LA = [1, 0.8, 0.55]
 // x along the wall, z out of it, y above the pavement in front of the door
-const step = (w, d) => [boxg(w, 0.5, d, 0, -0.13, d / 2, ST), boxg(0.8, 0.02, 0.46, 0, 0.125, 0.5, [0.05, 0.05, 0.052])]
+const step = (w, d) => [
+  // The tread projects over a darker riser. Keep the 12 cm step and footprint.
+  boxg(w - 0.035, 0.43, d - 0.035, 0, -0.165, (d - 0.035) / 2, ST),
+  nosing(w, 0.07, d, 0, 0.085, d / 2, CO, 0.013),
+  boxg(0.8, 0.02, 0.46, 0, 0.125, 0.5, [0.05, 0.05, 0.052]),
+  ...(!LOW ? [0.07, 0.115].map((offset) => boxg(w - 0.14, 0.005, 0.022, 0, 0.121, d - offset, TIN)) : [])
+]
 const bell = () => [
   boxg(0.13, 0.24, 0.035, 0.86, 1.42, 0.02, [0.42, 0.43, 0.44]),
   boxg(0.09, 0.05, 0.01, 0.86, 1.48, 0.04, [0.02, 0.02, 0.02])
@@ -27,8 +34,8 @@ const CANOPY = [
     merge([
       ...step(1.9, 1.2),
       ...bell(),
-      boxg(2.3, 0.15, 1.25, 0, 2.72, 0.62, CO),
-      boxg(2.36, 0.05, 1.3, 0, 2.81, 0.64, TIN),
+      nosing(2.3, 0.15, 1.25, 0, 2.72, 0.62, CO, 0.015),
+      nosing(2.36, 0.05, 1.3, 0, 2.81, 0.64, TIN, 0.008),
       boxg(0.34, 0.05, 0.2, 0, 2.625, 0.6, LA, 1),
       boxg(0.17, 0.42, 0.14, 1.12, 0.62, 0.09, TIN)
     ]), // concrete slab of the fifties to seventies
@@ -40,7 +47,7 @@ const CANOPY = [
         boxg(0.045, 0.045, 1.0, s * 0.92, 2.55, 0.5, TIN),
         boxg(0.045, 0.75, 0.045, s * 0.92, 2.2, 0.03, TIN)
       ]),
-      ...[0, 1, 2, 3].map((i) => boxg(2.06, 0.035, 0.29, 0, 2.6 + (3 - i) * 0.085, 0.14 + i * 0.27, TIN)),
+      ...[0, 1, 2, 3].map((i) => nosing(2.06, 0.035, 0.29, 0, 2.6 + (3 - i) * 0.085, 0.14 + i * 0.27, TIN, 0.006)),
       boxg(0.16, 0.24, 0.16, -0.95, 2.12, 0.12, LA, 0.6),
       boxg(0.2, 0.03, 0.2, -0.95, 2.26, 0.12, TIN)
     ]), // sloping tin on brackets, lantern beside the door
@@ -48,7 +55,7 @@ const CANOPY = [
     merge([
       ...step(2.2, 1.1),
       ...bell(),
-      boxg(2.7, 0.09, 1.2, 0, 2.7, 0.6, TIN),
+      nosing(2.7, 0.09, 1.2, 0, 2.7, 0.6, TIN, 0.011),
       boxg(2.6, 0.02, 1.1, 0, 2.645, 0.6, [0.42, 0.3, 0.19]),
       boxg(1.1, 0.025, 0.08, 0, 2.63, 0.75, LA, 1),
       boxg(0.42, 0.34, 0.12, -1.0, 1.35, 0.07, [0.1, 0.11, 0.12])

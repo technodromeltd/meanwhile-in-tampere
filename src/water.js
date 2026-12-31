@@ -100,7 +100,7 @@ export async function loadWater(renderer) {
 const oldFM = (SNOW) =>
   SNOW +
   `
-     float fo=max(vF.x,0.),riv=vF.y; vec2 p=vW.xz; float t=uTime; float dist=length(vW-cameraPosition); vec2 fl=mix(vec2(.22,.12),normalize(vec2(.35,1.)),riv)*(riv>.5?1.9+fo*3.2:.5);
+     float fo=vF.y<0.?0.:max(vF.x,0.),riv=max(0.,vF.y); vec2 p=vW.xz; float t=uTime; float dist=length(vW-cameraPosition); vec2 fl=mix(vec2(.22,.12),normalize(vec2(.35,1.)),riv)*(riv>.5?1.9+fo*3.2:.5);
      vec3 a=texture2D(tW,(p-fl*t)*.055).xyz,b=texture2D(tW,(p*vec2(1.,-1.)-fl.yx*t*.6)*.13).xyz,c=texture2D(tW,(p-fl*t*1.3)*.41).xyz,d=texture2D(tW,p*.009+t*.002).xyz; vec2 n=((a.xy-.5)*1.1+(b.xy-.5)*.7+(c.xy-.5)*.45*smoothstep(140.,10.,dist)+(d.xy-.5)*.6)*mix(.32,1.5,max(fo,riv*.13))/(1.+dist*.0022);
      if(riv<.5) n-=swellSlope(p,t,dist);
      vec3 bodyC=mix(vec3(.010,.019,.021),vec3(.030,.030,.018),riv); diffuseColor.rgb=bodyC; gN=normalize(normalize(vWN)+vec3(n.x,0.,n.y)); gR=.05+min(.16,dist*.00012);
@@ -122,7 +122,7 @@ vec2 rip(vec2 p,vec2 f,float tile,float sp,float t,float fps,bool rv){ vec2 v=-f
 // mirror images of the lamps: bright only where a ripple stands at just the right angle, so a lamp makes a narrow column of points and no haze. n: slopes, s: spread of the slopes too small to see
 vec3 lampW(vec3 p,vec3 V,vec2 n,float s){ vec3 o=vec3(0.); float nv=max(-V.y,.05),q2=1./(s*s); for(int i=0;i<${QUAL.low ? 8 : 18};i++){ vec4 q=uLp[i]; if(q.w<=0.) continue; vec3 l=q.xyz-p; float d2=dot(l,l); l*=inversesqrt(d2); if(l.y<=0.) continue; vec3 H=normalize(l-V); vec2 e=H.xz/max(H.y,.05)+n; float x=dot(e,e)*q2; if(x>7.) continue; o+=uLc[i]*min(min(q.w/d2,.035)*(.02+.98*pow(1.-max(dot(l,H),0.),5.))*exp(-x)*q2*.085/nv,1.3); } return o/(1.+max(o.r,max(o.g,o.b))*.35)*uNight; }`
 const loopFM = `
-     float fo=max(vF.x,0.),riv=vF.y,t=uTime,dist=length(vW-cameraPosition),lf=WLOOPS/32.; vec2 p=vW.xz; vec2 F=normalize(vec2(.35,1.)),wd=normalize(vec2(.62,.45)); vec3 d=texture2D(tW,p*.009+t*.002).xyz; float pond=(1.-riv)*smoothstep(190.,150.,distance(p,vec2(1130.,170.))),gust=texture2D(tW,p*.0031-wd*t*.004).a,calm=smoothstep(.30,.62,gust);
+     float fo=vF.y<0.?0.:max(vF.x,0.),riv=max(0.,vF.y),t=uTime,dist=length(vW-cameraPosition),lf=WLOOPS/32.; vec2 p=vW.xz; vec2 F=normalize(vec2(.35,1.)),wd=normalize(vec2(.62,.45)); vec3 d=texture2D(tW,p*.009+t*.002).xyz; float pond=(1.-riv)*smoothstep(190.,150.,distance(p,vec2(1130.,170.))),gust=texture2D(tW,p*.0031-wd*t*.004).a,calm=smoothstep(.30,.62,gust);
      vec2 n; if(riv>.5){ float sp=.55,ln_=texture2D(tW,vec2(dot(p,vec2(F.y,-F.x))*.045,dot(p,F)*.0055-t*.004)).a,sl_=mix(.55,1.12,smoothstep(.33,.66,ln_)); // long lines of smooth and ruffled water along the stream. One speed everywhere: a speed that changes from place to place, times the time, winds the waves up into whirls
       float cz_=max(smoothstep(66.,96.,p.y),uNight*(1.-uWet)*.92); sl_*=mix(1.,.55,cz_); sl_*=mix(.50,1.12,calm); n=rip(p,F,13.,sp,t,10.*lf,true)*(mix(.052,.030,cz_)+1.3*fo)+rip(p,normalize(vec2(-.30,1.)),4.3,sp*.8,t,12.*lf,false)*.165*sl_+rip(p,normalize(vec2(.82,.57)),2.7,.3,t,10.*lf,false)*mix(.16,.10,smoothstep(20.,90.,dist))*sl_; }
      else { n=rip(p,wd,3.7,.2,t,12.*lf,false)*.17*mix(.35,1.,calm)+rip(p,normalize(vec2(.25,.97)),17.,.5,t,9.*lf,true)*.15*mix(.45,1.1,calm)+rip(p,normalize(vec2(.93,.36)),47.,1.4,t,6.*lf,true)*.10; } n=n*mix(.86,1.25,uWet)*mix(1.,.52,uNight*(1.-uWet)*riv*smoothstep(.25,.05,fo))*mix(1.,.55,max(uNight*(1.-uWet)*(1.-riv),smoothstep(.01,.14,uNight)*smoothstep(.72,.40,uNight)))*(1.-.80*pond)*mix(mix(.60,1.,smoothstep(5.,50.,dist)),1.,riv)+(d.xy-.5)*.02*(1.-.7*pond); /* nights are calm */ if(uRain>.02&&dist<70.) n+=(drops(p,.42,t*1.5)+drops(p+vec2(.21,.17),.31,t*1.8+3.)*.8+drops(p*.96+5.,.66,t*1.2)*.9)*uRain*.75*smoothstep(70.,12.,dist);
@@ -132,6 +132,18 @@ const loopFM = `
      vec2 v=-F,u=vec2(v.y,-v.x); float sp=2.3; vec4 wp=texture2D(tW,(p-F*t*.9)*.021); vec2 q=vec2(dot(p,u),dot(p,v)+sp*t)+(wp.xy-.5)*3.5; vec2 qx=dFdx(q),qy=dFdy(q),h=vec2(dot(p,u),vW.y),hx=dFdx(h),hy=dFdy(h); float fm=0.; if(fo>.02) fm=foG(q/5.,t*12.5*lf,qx/5.,qy/5.)*.62+foG(q.yx/11.+.37,t*7.*lf,qx.yx/11.,qy.yx/11.)*.38+(wp.a-.5)*.24;
      float fz=clamp(max(smoothstep(.52,1.,fo)*.95,steep),0.,1.),foam=smoothstep(.98-fz*.74,1.12-fz*.52,fm)*smoothstep(.03,.12,fo);
      if(steep>.01){ vec2 k1=vec2(1./2.3,1./9.),k2=vec2(1./.83,1./6.); float s1=foG(h*k1+vec2(0.,t*.55),t*12.5*lf,hx*k1,hy*k1),s2=foG(h*k2+vec2(.3,t*.8),t*12.5*lf,hx*k2,hy*k2); foam=mix(foam,smoothstep(.34,.78,s1*.55+s2*.55),steep); n*=1.-steep*.7; }
+     // Broken flecks drift downstream slowly at the banks. Leave weirs,
+     // existing white water and the winter ice shelf to their own passes.
+     vec2 bankUV=(p-uBk.xy)*uBk.zw;
+     if(riv>.5 && dist<90. && uSnow<.3 && fo<.3 && all(greaterThan(bankUV,vec2(0.))) && all(lessThan(bankUV,vec2(1.)))){
+       float bank=(1.-texture2D(tBank,bankUV).r)*16.;
+       if(bank<1.6){
+         vec2 drift=(q-vec2(0.,t*1.92))*vec2(.72,.33);
+         float flecks=foG(drift,t*4.5*lf,qx*vec2(.72,.33),qy*vec2(.72,.33));
+         float edge=(1.-smoothstep(.1,1.6,bank))*(1.-smoothstep(42.,90.,dist));
+         foam=max(foam,.36*smoothstep(.60,.84,flecks+(wp.a-.5)*.24)*edge*(1.-smoothstep(.0,.3,uSnow)));
+       }
+     }
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.78,.79)*(.55+.55*fm),foam*.95); gN=normalize(normalize(vWN)+vec3(n.x,0.,n.y)); gR=mix(.05,.75,foam); gRv=riv;
      // clear shallow water along the banks: stones on the bottom and light green weed combed by the stream, seen under the mirror. Broad beds south of Hameensilta
      if(riv>.5&&uSnow<.5&&dist<150.&&fo<.3){ float bk=(1.-texture2D(tBank,(p-uBk.xy)*uBk.zw).r)*16.,cz=smoothstep(76.,100.,p.y)*smoothstep(262.,238.,p.y),n0=texture2D(tW,p*.0127+.3).a,dep=max(.4,.7+bk*mix(.55,.20,cz)+(n0-.5)*mix(1.2,5.,cz)*smoothstep(0.,5.,bk));
@@ -151,10 +163,88 @@ const loopFM = `
 #else
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.66,.7),ice); gR=mix(gR,.7,ice);
 #endif
-     float al_=.95; if(vF.x<0.){ // lakes of the outer tiles: aF.x below 0 is the depth, (depth-3)/3 metres. Shallow water lets the bed through, its edge laps to and fro, a thread of foam at it
-      float dp_=3.+vF.x*3.; dp_+=(.022*sin(t*1.25+texture2D(tW,p*.021).a*17.)+.012*sin(t*2.3+dot(p,vec2(.9,.6))))*(1.-ice); vec3 V1_=normalize(vW-cameraPosition); float ny_=max(-V1_.y,.02),F1_=.02+.98*pow(1.-ny_,5.),T_=exp(-max(dp_,0.)*(.55+.30/max(ny_,.30)))*(1.-F1_),ed_=smoothstep(-.012,.030+dist*.0006,dp_);
-      diffuseColor.rgb+=vec3(.026,.021,.009)*(1.-exp(-max(dp_,0.)*.9))*smoothstep(3.,.9,dp_)*(1.-foam); float sw_=smoothstep(.045,.010,abs(dp_-.035))*smoothstep(.46,.66,texture2D(tW,p*.63+t*.012).b*.55+texture2D(tW,p*.117-t*.004).r*.45)*(1.-ice)*smoothstep(60.,15.,dist)*.36; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.64,.62),sw_); vec2 oc_=abs(vW.xz-uW.xy-uW.zw*.5)-uW.zw*.5; al_=mix(.95,max(min(.95,1.-T_),sw_)*ed_,smoothstep(0.,22.,max(oc_.x,oc_.y))); } // at the border of the centre it is still the centre's water
-     gIce=ice; gW=(1.-foam)*(1.-ice); diffuseColor.a=mix(al_,1.,max(foam,ice)); gE=diffuseColor.rgb*lampL(vW,0.)*.5;`
+     gIce=ice; gW=(1.-foam)*(1.-ice); diffuseColor.a=mix(.95,1.,max(foam,ice)); gE=diffuseColor.rgb*lampL(vW,0.)*.5;`
+
+// Only the near water material gets the terrain sampler. The distant landscape
+// also uses loopFM but already uses all 16 texture units on mobile.
+const shoreFD = `
+uniform highp usampler2D tBed;
+float shoreLight=1.;
+float bedHeight(ivec2 ij){ return float(texelFetch(tBed,ij,0).r)*.01; }
+// Use the same NE-SW diagonal as W.height, including the last row and column.
+float lakeDepth(vec2 p){
+  if(vF.y<0.) return vF.x;
+  vec2 uv=wuv(p);
+  if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.)))) return 3.;
+  ivec2 endCell=textureSize(tBed,0)-1;
+  vec2 grid=uv*vec2(endCell);
+  ivec2 ij=min(ivec2(grid),endCell-1);
+  vec2 f=grid-vec2(ij);
+  float a=1.-f.x-f.y;
+  float corner=bedHeight(ij+(a>=0.?ivec2(0):ivec2(1)));
+  float ne=bedHeight(ij+ivec2(1,0)),sw=bedHeight(ij+ivec2(0,1));
+  return vW.y-(abs(a)*corner+min(f.x,1.-f.y)*ne+min(f.y,1.-f.x)*sw);
+}
+// A few centimetres of run-up in phase with the long waves that tilt the surface.
+float waveHeight(vec2 p,float t){
+  vec4 phase=${bandVec('kx')}*p.x+${bandVec('kz')}*p.y-${bandVec('omega')}*t+${bandVec('phase')};
+  return dot(${bandVec('amplitude')},sin(phase))*uSwell;
+}
+`
+const shoreFM = `
+  vec2 shoreX=dFdx(p),shoreY=dFdy(p);
+  if(riv<.5 && ice<1. && dist<125.){
+    float depth=lakeDepth(p);
+    if(depth<3.){
+      float nearBank=(1.-smoothstep(70.,125.,dist))*(1.-ice);
+      float wash=waveHeight(p,t)*(1.-smoothstep(.15,.55,depth));
+#ifdef WLOOPS
+      wash*=1.-pond*.85;
+#endif
+      float water=max(0.,depth+wash);
+      float edge=smoothstep(.0,.046+dist*.0005,water);
+      vec3 eyeRay=normalize(vW-cameraPosition);
+      float down=max(.0,-eyeRay.y),through=.98*(1.-pow(1.-down,5.));
+      float shallow=nearBank*(1.-smoothstep(1.6,3.,water))*through;
+      float transmission=exp(-water*(.72+.35/max(.3,down)))*shallow;
+      // Refraction shifts the gravel slightly with the waves. The terrain itself
+      // remains visible through the top layer, especially at the waterline.
+      vec2 bottom=p+(eyeRay.xz*.48+n*.54)*water;
+      float patchiness=textureGrad(tW,bottom*.18,shoreX*.18,shoreY*.18).a;
+#ifdef PHOTO
+      vec3 gravel=pdg(bottom*.52,L_GRAVEL,shoreX*.52,shoreY*.52).rgb;
+#else
+      vec3 gravel=vec3(.25,.22,.16)*(.5+textureGrad(tW,bottom*.72,shoreX*.72,shoreY*.72).b);
+#endif
+      vec3 bedColour=gravel*vec3(.34,.32,.21)*(.48+patchiness);
+      float cover=shallow*edge*(1.-exp(-water*5.));
+      diffuseColor.rgb+=cover*(bedColour*exp(-water*vec3(1.5,1.3,1.8))+vec3(.018,.021,.011));
+      float froth=0.;
+      if(water<.33){
+        float chop=textureGrad(tW,p*.48-t*.013,shoreX*.48,shoreY*.48).b;
+        float crest=water-.105-(chop-.5)*.11;
+        float reach=1.-smoothstep(.028,.12,abs(crest));
+#ifdef WLOOPS
+        float film=foG((p-wd*t*.06)/2.4,t*5.*lf,shoreX/2.4,shoreY/2.4);
+        float breeze=mix(.43,1.,calm)*(1.-pond*.9);
+#else
+        float film=chop,breeze=.55;
+#endif
+        froth=reach*edge*smoothstep(.39,.75,film+(patchiness-.5)*.28)*nearBank*(1.-smoothstep(28.,78.,dist))
+             *(.26+.53*uSwell)*breeze;
+      }
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.54,.57,.53),froth);
+      gR=mix(gR,.68,froth);
+#ifdef WLOOPS
+      gW*=1.-froth;
+#endif
+      float alpha=mix(diffuseColor.a-transmission*.86,1.,froth);
+      diffuseColor.a=alpha*mix(1.,edge,nearBank);
+      // The sky and banks are reflected at the surface, before absorption.
+      shoreLight=.95/clamp(alpha,.06,.95);
+      gE=diffuseColor.rgb*lampL(vW,0.)*.5;
+    }
+  }`
 // mirror: traced banks first, then the pictured sky; far away the waves lean the mirror up towards higher, darker sky
 const loopPost = `
 #ifdef WLOOPS
@@ -174,7 +264,7 @@ ${ssrPost}
 export const waterPatch = (SNOW, uniforms) => ({
   uniforms,
   vd: 'attribute vec2 aF; varying vec2 vF;',
-  vb: 'vF=aF; transformed.y+=max(aF.x,0.)*.22*sin(position.x*1.7+position.z*2.3-uTime*7.)*sin(position.z*1.1+uTime*5.);',
+  vb: 'vF=aF; transformed.y+=aF.y<0.?0.:max(aF.x,0.)*.22*sin(position.x*1.7+position.z*2.3-uTime*7.)*sin(position.z*1.1+uTime*5.);',
   get fd() {
     return (
       '\n' +
@@ -184,13 +274,12 @@ export const waterPatch = (SNOW, uniforms) => ({
       ssrFD +
       skyFD +
       lampFD +
-      (WAT.on ? ssrSoftFD + loopFD : '')
+      (WAT.on ? ssrSoftFD + loopFD : '') +
+      (uniforms.tBed ? shoreFD : '')
     )
   },
   get fm() {
-    return WAT.on ? loopFM : oldFM(SNOW)
+    return (WAT.on ? loopFM : oldFM(SNOW)) + (uniforms.tBed ? shoreFM : '')
   },
-  post:
-    loopPost +
-    '\nif(vF.x<0.) outgoingLight*=.95/clamp(diffuseColor.a,.06,.95);' /* what the water mirrors stays as bright where one sees through it */
+  post: loopPost + (uniforms.tBed ? '\noutgoingLight*=shoreLight;' : '')
 })

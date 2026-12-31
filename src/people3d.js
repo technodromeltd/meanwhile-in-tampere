@@ -1517,6 +1517,7 @@ export class People3D {
         if (W.inside(c.x, c.z, c.y + 0.6) || (!c.lead && this.lane(c))) c.side *= -0.6
       } // the path runs along a wall or a carriageway: keep to its other half
       const moved = Math.hypot(c.x - x0, c.z - z0)
+      const priorFoot = c.ph < 0.5
       c.ph += moved / (c.k.speed * c.k.dur * c.s)
       c.ph -= Math.floor(c.ph)
       let h = W.ground(c.x, c.z, c.y)
@@ -1534,6 +1535,9 @@ export class People3D {
         }
       }
       /* not over the edge of a quay */ c.y += (h - c.y) * (Math.abs(h - c.y) > 1.5 ? 1 : Math.min(1, dt * 10))
+      if (this.S.snow && D < 24 && !c.ride && !c.bench && priorFoot !== c.ph < 0.5) {
+        P.footprints?.step(c, c.x - x0, c.z - z0, priorFoot ? 1 : -1, c.s)
+      }
     }
     this.tick++
     ;(this.ride ||= new Riders(this)).step(dt, p, live, hr)

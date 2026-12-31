@@ -632,9 +632,12 @@ export const groundGLSL = `
    }
  }
 #endif
- // rain: everything hard darkens, hollows of the puddle map fill with water
- float wet=clamp(uWet*1.65-ma.b*.65,0.,1.)*(1.-st)*(1.-uSnow),pud=0.; if(wet>.01){ float wf=(.24+.10*wt+.12*gut)*wet; pud=smoothstep(wf+.015,wf-.03,ma.b*.93+hgt*.09*smoothstep(60.,20.,dist))*hard*(1.-B); c*=1.-mix(.22,mix(.42,.48,uNight),hard)*wet; ro=mix(ro,mix(ro,.22+.16*fine,hard),wet); c*=1.-.25*pud; ro=mix(ro,.02,pud); nn*=1.-pud;
-  float rr=smoothstep(30.,6.,dist)*wet; if(pud*rr>.02){ for(int i=0;i<2;i++){ vec2 q=p*(2.6+float(i)*1.1)+float(i)*.37,ic=floor(q); float h=h2(ic+float(i)*17.),t=fract(uTime*1.1+h); vec2 f=fract(q)-.5-(vec2(h1(h*31.),h1(h*57.))-.5)*.5; float r=length(f),w=sin((r-t*.42)*70.)*smoothstep(.06,.0,abs(r-t*.42))*(1.-t); nn+=f/max(r,.01)*w*.35*rr*pud; } } }
+ // Keep the wet film on slopes, but reserve mirror-flat pools for water
+ // retained by the terrain, the gutter and the fine hollows in the surface.
+ float wet=clamp(uWet*1.65-ma.b*.65,0.,1.)*(1.-st)*(1.-uSnow),pud=0.; if(wet>.01){ float wf=(.24+.10*wt+.12*gut+vRetention)*wet;
+  float floorH=ma.b*.93+hgt*.09*smoothstep(60.,20.,dist);
+  pud=(1.-smoothstep(wf-.03,wf+.015,floorH))*hard*(1.-B); c*=1.-mix(.22,mix(.42,.48,uNight),hard)*wet; ro=mix(ro,mix(ro,.22+.16*fine,hard),wet); c*=1.-.25*pud; ro=mix(ro,.02,pud); nn*=1.-pud;
+  float rr=smoothstep(30.,6.,dist)*wet*uRain; if(pud*rr>.02){ for(int i=0;i<2;i++){ vec2 q=p*(2.6+float(i)*1.1)+float(i)*.37,ic=floor(q); float h=h2(ic+float(i)*17.),t=fract(uTime*1.1+h); vec2 f=fract(q)-.5-(vec2(h1(h*31.),h1(h*57.))-.5)*.5; float r=length(f),w=sin((r-t*.42)*70.)*smoothstep(.06,.0,abs(r-t*.42))*(1.-t); nn+=f/max(r,.01)*w*.35*rr*pud; } } }
  gN=normalize(gN+vec3(nn.x,0.,nn.y)*nk);
  // winter: clean snow off the paths, trodden grey on them, slush and brown wheel lanes on the streets
  if(uSnow>.01){ float sn=texture2D(tW,p*.021).a,shp=smoothstep(.72,.5,vWN.y); vec4 sd,sn_; vec3 wc,wN; float wr;
