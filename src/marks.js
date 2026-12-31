@@ -4,9 +4,10 @@ import { U, patch } from './shared.js'
 import { PH, getJSON } from './materials.js'
 import { QUAL } from './quality.js'
 import { grit } from './streetwear.js'
+import { fitPaint } from './markfit.js'
 import { PLATE } from './outer/plate.js'
 // Paint on the streets (stop lines, solid lines, arrows, BUS, bicycles, parking bays), drain grates beside the kerbs and the name plates on the corners.
-// tools/marks.py makes the list from OpenStreetMap and from the places where cars stood in the aerial pictures; one instanced draw call round the eye.
+// tools/marks.py makes the list from OpenStreetMap and from the places where cars stood in the aerial pictures; one batch for terrain paint and one for instanced details.
 const LOW = QUAL.low,
   FAR = LOW ? 75 : 130,
   MAX = LOW ? 1400 : 5600,
@@ -230,15 +231,13 @@ export class Marks {
     ])
       G.setAttribute(k, new THREE.InterleavedBufferAttribute(this.b, n, o))
     G.instanceCount = 0
-    const m = patch(
-      new THREE.MeshStandardMaterial({ roughness: 0.7, transparent: true, depthWrite: false }),
-      {
-        uniforms: { tG: { value: shapes() }, tH: { value: LOW ? null : grit() } },
-        vd: 'attribute vec4 aT,aY; attribute vec2 aS; varying vec2 vK; flat varying vec4 vI;',
-        vb: '{ float c_=cos(aT.z),s_=sin(aT.z); vec2 q_=position.xz*(aS+.03); transformed=vec3(aT.x+c_*q_.x-s_*q_.y,(aT.w<.5||abs(aT.w-9.)<.2||abs(aT.w-14.)<.2?(position.x<-.4?aY.x:position.x<0.?aY.y:position.x<.4?aY.z:aY.w):mix(mix(aY.x,aY.y,position.x+.5),mix(aY.z,aY.w,position.x+.5),position.z+.5))+.008,aT.y+s_*q_.x+c_*q_.y); vK=q_; vI=vec4(aS,aT.w,fract(sin(dot(aT.xy,vec2(12.9,78.2)))*437.5)); }',
-        vp: 'gl_Position=projectionMatrix*vec4(mvPosition.xyz*.9972,1.);',
-        fd: 'varying vec2 vK; flat varying vec4 vI; uniform sampler2D tG,tH;',
-        fm: `float ds=length(vW-cameraPosition),kd=vI.z,n1=texture2D(tW,vW.xz*2.3).b,n2=texture2D(tW,vW.xz*.31+vI.w).a,al; vec3 c; vec2 fw=fwidth(vK)*.7+.0008; gN=normalize(vWN); if(gN.y<0.) gN=-gN;
+    const shader = {
+      uniforms: { tG: { value: shapes() }, tH: { value: LOW ? null : grit() } },
+      vd: 'attribute vec4 aT,aY; attribute vec2 aS; varying vec2 vK; flat varying vec4 vI;',
+      vb: '{ float c_=cos(aT.z),s_=sin(aT.z); vec2 q_=position.xz*(aS+.03); transformed=vec3(aT.x+c_*q_.x-s_*q_.y,(aT.w<.5||abs(aT.w-9.)<.2||abs(aT.w-14.)<.2?(position.x<-.4?aY.x:position.x<0.?aY.y:position.x<.4?aY.z:aY.w):mix(mix(aY.x,aY.y,position.x+.5),mix(aY.z,aY.w,position.x+.5),position.z+.5))+.008,aT.y+s_*q_.x+c_*q_.y); vK=q_; vI=vec4(aS,aT.w,fract(sin(dot(aT.xy,vec2(12.9,78.2)))*437.5)); }',
+      vp: 'gl_Position=projectionMatrix*vec4(mvPosition.xyz*.9972,1.);',
+      fd: 'varying vec2 vK; flat varying vec4 vI; uniform sampler2D tG,tH;',
+      fm: `float ds=length(vW-cameraPosition),kd=vI.z,n1=texture2D(tW,vW.xz*2.3).b,n2=texture2D(tW,vW.xz*.31+vI.w).a,al; vec3 c; vec2 fw=fwidth(vK)*.7+.0008; gN=normalize(vWN); if(gN.y<0.) gN=-gN;
  #ifdef PHOTO
   vec4 sc=pd(vW.xz,L_ASPHALT),sn_=pn(vW.xz,L_ASPHALT); float hh=mix(.5,sn_.z,smoothstep(30.,8.,ds)),g_=sc.g/LM[L_ASPHALT].g;
  #else
@@ -276,17 +275,48 @@ export class Marks {
   #endif
   al*=1.-uSnow*(.80+.2*n2); }
  al*=smoothstep(${FAR.toFixed(1)},${(FAR * 0.7).toFixed(1)},ds); if(al<.004) discard; float wt=uWet*(1.-uSnow); c*=1.-.32*wt; gR=mix(gR,.22,wt); diffuseColor=vec4(c,al); gE=c*lampL(vW,0.);`
+    }
+    const add = (geometry, options, key) => {
+      const m = patch(
+        new THREE.MeshStandardMaterial({ roughness: 0.7, transparent: true, depthWrite: false }),
+        options,
+        key
+      )
+      const q = new THREE.Mesh(geometry, m)
+      q.frustumCulled = false
+      q.receiveShadow = true
+      q.matrixAutoUpdate = false
+      q.renderOrder = -2
+      q.userData.treatAsOpaque = true
+      q.name = key
+      this.scene.add(q)
+      return q
+    }
+    this.mesh = add(G, shader, 'streetpaint')
+    // Extra triangles only for actual road paint. Retain the cheap instanced
+    // path for wear, grates, decks and overflow on unusually busy streets.
+    const paint = new THREE.BufferGeometry()
+    this.vertices = new THREE.InterleavedBuffer(new Float32Array(MAX * 4 * 10), 10)
+    this.vertices.setUsage(THREE.DynamicDrawUsage)
+    for (const [k, n, o] of [
+      ['position', 3, 0],
+      ['aLocal', 2, 3],
+      ['aSize', 3, 5],
+      ['aCentre', 2, 8]
+    ])
+      paint.setAttribute(k, new THREE.InterleavedBufferAttribute(this.vertices, n, o))
+    paint.setDrawRange(0, 0)
+    this.paint = add(
+      paint,
+      {
+        ...shader,
+        vd: 'attribute vec2 aLocal,aCentre; attribute vec3 aSize; varying vec2 vK; flat varying vec4 vI;',
+        vn: 'objectNormal=vec3(0.,1.,0.);',
+        vb: 'transformed.y+=.008; vK=aLocal; vI=vec4(aSize,fract(sin(dot(aCentre,vec2(12.9,78.2)))*437.5));'
       },
-      'streetpaint'
+      'terrainpaint'
     )
-    const q = (this.mesh = new THREE.Mesh(G, m))
-    q.frustumCulled = false
-    q.receiveShadow = true
-    q.matrixAutoUpdate = false
-    q.renderOrder = -2
-    q.userData.treatAsOpaque = true
-    q.name = 'street paint'
-    this.scene.add(q)
+    this.fitted = new Map()
   }
   // blue plates with white letters on a post, one for each street of the corner
   plates(J) {
@@ -492,6 +522,7 @@ export class Marks {
     else if (this.cap && high >= 40) this.cap.visible = false
     if (!this.mesh) return
     if (this.pl) this.pl.visible = high < 60
+    this.paint.visible = high < 90 && this.paint.geometry.drawRange.count > 0
     this.mesh.visible = high < 90 && this.geo.instanceCount > 0
     if (
       ++this.t % 5 ||
@@ -545,14 +576,37 @@ export class Marks {
         if (r[o + 6] !== r[o + 6]) y4(r, o)
         B.set(r.subarray(o, o + 10), n++ * 10)
       }
+    const cache = new Map(),
+      V = this.vertices.array
+    let used = 0,
+      count = n
     L.sort((a, b) => a[0] - b[0])
     for (const [, c, F] of L)
       for (const i of c) {
-        if (n >= MAX) break
+        if (count >= MAX) break
+        count++
         const o = i * 10
+        if (F[o + 3] < 7.5 && used < V.length) {
+          const data = this.fitted.get(F)?.get(i) ?? fitPaint(W, F, o)
+          if (data && used + data.length <= V.length) {
+            if (!cache.has(F)) cache.set(F, new Map())
+            cache.get(F).set(i, data)
+            V.set(data, used)
+            used += data.length
+            continue
+          }
+        }
         if (F[o + 6] !== F[o + 6]) y4(F, o)
         B.set(F.subarray(o, o + 10), n++ * 10)
       }
+    this.fitted = cache
+    this.paint.geometry.setDrawRange(0, used / 10)
+    this.paint.visible = used > 0
+    if (used) {
+      this.vertices.clearUpdateRanges()
+      this.vertices.addUpdateRange(0, used)
+      this.vertices.needsUpdate = true
+    }
     this.geo.instanceCount = n
     this.b.clearUpdateRanges()
     this.b.addUpdateRange(0, n * 10)

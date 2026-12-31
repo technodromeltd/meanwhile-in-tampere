@@ -5,6 +5,7 @@ import { QUAL } from './quality.js'
 import { RED } from './worldbuild.js'
 import { slice } from './gpuq.js'
 import { StreetWear, sq, mid } from './streetwear.js'
+import { kerbEnds, kerbLift } from './kerbends.js'
 import { LAWNV } from './lawnv.js'
 // Kerb stones along the carriageways and, in winter, the ploughed snow beside them. Made while the game runs, for squares of 64 m round the player:
 // the line where the street class of the ground maps ends is traced, smoothed and given a cross-section. Road tyres sample the same lift.
@@ -379,14 +380,31 @@ export class Kerbs {
       if (a.length < 5 || (ring && a.length < 10)) continue
       const Q = clean(a, ring)
       if (Q.length < 3) continue
-      const pave = (p, n) => {
+      const station = (p, k) => {
+        const q = Q[k - 1] || p,
+          r = Q[k + 1] || p
+        let tx = r[0] - q[0],
+          tz = r[1] - q[1]
+        const l = Math.hypot(tx, tz) || 1
+        tx /= l
+        tz /= l
+        const sg = tr || side(p[0] + tz * 0.8, p[1] - tx * 0.8) > side(p[0] - tz * 0.8, p[1] + tx * 0.8) ? -1 : 1
+        return { tx, tz, sg, n: [tz * sg, -tx * sg] }
+      }
+      // Look beyond the 64 m square before culling. Otherwise each square
+      // would lower its end of a continuous kerb into the road.
+      const stations = o.t && !tr && !(ring && Q.length < 70) ? Q.map(station) : null
+      const paved = stations?.map(({ n }, k) => {
+        const p = Q[k]
         for (const q of [0.9, 1.5, 2.2]) {
           const u = Math.round(p[0] + n[0] * q),
             v = Math.round(p[1] + n[1] * q)
-          if (u >= 0 && v >= 0 && u < N && v < N && D[(v * N + u) * 4 + 1] > 110) return true
+          if (u < 0 || v < 0 || u >= N || v >= N || !D[(v * N + u) * 4 + 3]) return null
+          if (D[(v * N + u) * 4 + 1] > 110) return true
         }
         return false
-      }
+      })
+      const scales = stations && !ring ? kerbEnds(Q, paved) : null
       let s = 0,
         prev = null
       const run = [],
@@ -404,22 +422,11 @@ export class Kerbs {
         if (k % 10 === 9) await step()
         const p = Q[k],
           q = Q[k - 1] || p,
-          r = Q[k + 1] || p
-        let tx = r[0] - q[0],
-          tz = r[1] - q[1]
-        const l = Math.hypot(tx, tz) || 1
-        tx /= l
-        tz /= l
+          { tx, tz, sg, n } = stations?.[k] ?? station(p, k)
         if (k) s += Math.hypot(p[0] - q[0], p[1] - q[1])
         const x = x0 - M + p[0] + 0.5,
           z = z0 - M + p[1] + 0.5,
-          out = x < x0 - 0.6 || x > x0 + S + 0.6 || z < z0 - 0.6 || z > z0 + S + 0.6,
-          n = [tz, -tx]
-        let sg = 1
-        if (tr) sg = -1
-        else if (side(p[0] + n[0] * 0.8, p[1] + n[1] * 0.8) > side(p[0] - n[0] * 0.8, p[1] - n[1] * 0.8)) sg = -1
-        n[0] *= sg
-        n[1] *= sg
+          out = x < x0 - 0.6 || x > x0 + S + 0.6 || z < z0 - 0.6 || z > z0 + S + 0.6
         const h = W.height(x, z),
           bad =
             out ||
@@ -435,11 +442,8 @@ export class Kerbs {
           ends()
           continue
         }
-        const st =
-            !o.t ||
-            tr ||
-            (ring && Q.length < 70) ||
-            pave(p, n) /* streets outside the centre have stones only where a pavement lies beside them */,
+        const st = !paved || paved[k],
+          taper = scales && st ? scales[k] : 1,
           f = this.low(x, z, tx, tz),
           y = H0 * (0.16 + 0.84 * f),
           at = (u, v) => {
@@ -462,11 +466,12 @@ export class Kerbs {
             e: E.P.length / 3,
             z: Z.P.length / 3,
             st,
+            taper,
             w: (tr ? f : this.low(x, z, tx, tz, 2.6)) > 0.08
           }
         if (!tr)
           for (const [e, [u, v, c]] of C.entries()) {
-            K.P.push(...at(u, v))
+            K.P.push(...at(u, v > 0 ? v * taper : v))
             K.N.push(
               ...(e < 2
                 ? [0, 1, 0]
@@ -506,7 +511,7 @@ export class Kerbs {
                 [1.15, y * 0.25],
                 [1.7, -0.03]
               ]) {
-            E.P.push(...at(u, v))
+            E.P.push(...at(u, v > 0 ? v * taper : v))
             E.N.push(gx, 1, gz)
           }
         // the snow bank: a soft ridge thrown up by the plough, now and then a rounded heap; it runs out where a path or a drive crosses
@@ -536,20 +541,22 @@ export class Kerbs {
         }
         run.push([cur.z, s])
         if (!tr && st) {
-          if (prev && prev.q !== cur.q && f > 0.9)
+          if (prev && prev.q !== cur.q && f > 0.9 && taper > 0)
             dr.push(x - n[0] * 0.27, z - n[1] * 0.27, Math.atan2(tz, tx), 8, 0.46, 0.4, NaN, 0, 0, 0)
           if (this.wear && k % 2 && ns(x * 0.05 + 3, z * 0.05) * 0.75 + rnd(x, z) * 0.5 > 0.45)
             dr.push(x - n[0] * 0.33, z - n[1] * 0.33, Math.atan2(tz * sg, tx * sg), 13, 2.4, 0.6, NaN, 0, 0, 0)
-          for (let b = -0.9; b < 1; b += 0.3)
+          for (let b = -0.9; b < 1; b += 0.3) {
+            const lift = scales ? kerbLift(Q, scales, k, b) : 1
             for (const [u, v] of LIFT) {
               const i = Math.floor((x + tx * b + n[0] * u - x0) * 2),
                 j = Math.floor((z + tz * b + n[1] * u - z0) * 2)
               if (i >= 0 && j >= 0 && i < 128 && j < 128) {
                 const c = j * 128 + i,
-                  h = y * v * 1000
+                  h = y * v * lift * 1000
                 if (h > lf[c]) lf[c] = h
               }
             }
+          }
         }
         if (prev) {
           const quad = (I, a, b, m) => {
@@ -558,7 +565,7 @@ export class Kerbs {
                 ? I.push(a + q, a + q + 1, b + q, b + q, a + q + 1, b + q + 1)
                 : I.push(a + q, b + q, a + q + 1, b + q, b + q + 1, a + q + 1)
           }
-          if (!tr && st && prev.st) {
+          if (!tr && st && prev.st && (taper > 0 || prev.taper > 0)) {
             quad(K.I, prev.k, cur.k, 2)
             quad(K.I, prev.k + 2, cur.k + 2, 5)
             quad(E.I, prev.e, cur.e, 4)

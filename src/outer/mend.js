@@ -273,11 +273,18 @@ function lift(b, r, ox, oz) {
   }
 }
 export function nodes(m, H) {
+  // At-grade road adjustments from the 1 m terrain. Skip the whole set
+  // if any source vertex changed when the tile was rebuilt.
+  const p = m?.profile
+  if (p) {
+    for (let i = 0; i < p.length; i += 3) if (H[p[i]] !== p[i + 1]) return
+    for (let i = 0; i < p.length; i += 3) H[p[i]] = p[i + 2]
+  }
   for (let i = 0; i < (m?.h?.length || 0); i += 2) H[m.h[i]] = m.h[i + 1]
 }
 // all other repairs of one square. b: its BULD section or undefined; ox, oz: its middle. Gives the new section back
 export function mend(m, meta, b, ox, oz) {
-  if (!m) return b
+  if (!m || m.profile) return b
   const Q = new Quads(ox, oz),
     less = (L, o, X = []) => {
       for (let i = 0; i < X.length; i += 8)

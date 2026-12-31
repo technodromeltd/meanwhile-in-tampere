@@ -169,9 +169,8 @@ function trim({ source, offset, id }) {
   const out = [],
     tp = Math.min(V[a + 5], V[a + 12]) % 1000
   if (s1 <= s0 || L < 0.3) return out
-  openings(f, tp, modules, fronts, (kind, s, w, h, depth, thickness) => {
-    const u = Math.max(s0, s - w / 2),
-      v = Math.min(s1, s + w / 2)
+  const cutouts = source.shops?.get(V[a + 6])
+  function piece(kind, u, v, h, depth, thickness) {
     if (v - u < 0.35) return
     const start = (u - s0) / (s1 - s0),
       end = (v - s0) / (s1 - s0),
@@ -197,6 +196,22 @@ function trim({ source, offset, id }) {
       y,
       material: f[29]
     })
+  }
+  openings(f, tp, modules, fronts, (kind, s, w, h, depth, thickness) => {
+    const u = Math.max(s0, s - w / 2),
+      v = Math.min(s1, s + w / 2)
+    if (!cutouts) return piece(kind, u, v, h, depth, thickness)
+    let spans = [[u, v]]
+    for (const { left, right, top } of cutouts) {
+      if (f[1] + h - thickness > top) continue
+      spans = spans.flatMap(([l, r]) =>
+        [
+          [l, Math.min(r, left)],
+          [Math.max(l, right), r]
+        ].filter(([a, b]) => b > a)
+      )
+    }
+    for (const [l, r] of spans) piece(kind, l, r, h, depth, thickness)
   })
   return out
 }
@@ -228,9 +243,9 @@ export class Handholds {
 
   // Keep the live index buffer: landmark cutouts then invalidate the
   // corresponding intervals immediately, even after a quad was cached.
-  mesh(V, I, F, nt, { ox = 0, oz = 0, row = 0, modules, fronts, owner, skip } = {}) {
+  mesh(V, I, F, nt, { ox = 0, oz = 0, row = 0, modules, fronts, owner, skip, shops } = {}) {
     const stride = nt * 4,
-      source = { V, I, F, stride, ox, oz, row, modules, fronts }
+      source = { V, I, F, stride, ox, oz, row, modules, fronts, shops }
     for (let a = 0; a < V.length; a += 28) {
       const x = ox + V[a],
         z = oz + V[a + 2],

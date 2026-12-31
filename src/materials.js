@@ -466,7 +466,10 @@ export const groundGLSL = `
  vec2 p=vW.xz, gx=dFdx(p), gy=dFdy(p); vec2 su=(p-uO.xy)/uO.z; vec4 s4_=texture2D(tS,su); vec3 s=s4_.rgb; float wd=(s4_.a*255.-64.)*.007853-.5; vec4 mi=texture2D(tMisc,wuv(p)); float ao=mi.a;
  // smooth class borders near the eye: a cubic filter over pixels of one metre (kerbs.js builds the kerb stones on the same line)
  float near_=smoothstep(170.,130.,length(p-cameraPosition.xz)); if(near_>0.){ float lv=log2(float(textureSize(tS,0).x)/uO.z); vec2 q=su*uO.z-.5,f=fract(q),i=q-f,f2=f*f,f3=f2*f,w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f2+3.*f3)/6.,w3=f3/6.,g1=1.-w0-w1,g0=w0+w1; vec2 a=(i-.5+w1/g0)/uO.z,b=(i+1.5+w3/g1)/uO.z; s=mix(s,(textureLod(tS,a,lv).rgb*g0.x+textureLod(tS,vec2(b.x,a.y),lv).rgb*g1.x)*g0.y+(textureLod(tS,vec2(a.x,b.y),lv).rgb*g0.x+textureLod(tS,b,lv).rgb*g1.x)*g1.y,near_); }
-  float er_=s.r; { float q=(s.r-min(s.r,.06))*uEd; s.r-=q; if(s.b>s.g) s.b+=q; else s.g+=q; }
+  // Behind a kerb, extend only mapped paving or lawn. An unclassified
+  // asphalt shoulder can have faint green/blue residue from filtering.
+  float er_=s.r; if(uEd>.5){ float q=max(0.,s.r-.06),lawn=smoothstep(-.06,.06,s.b-s.g);
+    s.r-=q; s.gb+=q*smoothstep(.12,.30,max(s.g,s.b))*vec2(1.-lawn,lawn); }
   vec4 lm=texture2D(tLamp,luv(p)); float ld=(lm.g*2.-1.)*12.,hw=lm.b*16.,tb=smoothstep(.60,.70,lm.a);
  float dist=length(vW-cameraPosition), mid=texture2D(tW,p*.031+.4).a; farG_=step(230.,dist)*step(uSnow,.01)*step(uWet,.01);
  float mg_=max(1.,.13/max(length(gx),1e-5)); vec3 ma=macrog(p,gx*mg_,gy*max(1.,.13/max(length(gy),1e-5)),.02703), mb=macrog(p.yx+vec2(3.3,9.1),gx.yx*mg_,gy.yx*max(1.,.13/max(length(gy),1e-5)),.0885);
