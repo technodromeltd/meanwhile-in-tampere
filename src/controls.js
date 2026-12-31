@@ -8,6 +8,7 @@ export const GROUPS = [
       ['W A S D', 'move'],
       ['Mouse', 'look around'],
       ['Shift', 'run'],
+      ['E', 'sit down or stand up at Laikunlava'],
       ['Space', 'jump'],
       ['Shift + Space', 'vault or grab a ledge'],
       ['Ctrl', 'lower from a ledge']

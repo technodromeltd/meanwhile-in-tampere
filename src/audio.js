@@ -74,7 +74,7 @@ export class Sound {
     this.b = b
     this.out = x.createGain()
     this.out.gain.value = 0.7
-    const lim = x.createDynamicsCompressor()
+    const lim = (this.limiter = x.createDynamicsCompressor())
     lim.threshold.value = -9
     lim.ratio.value = 12
     lim.knee.value = 6

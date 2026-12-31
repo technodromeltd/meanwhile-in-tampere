@@ -96,6 +96,7 @@ import { intro, introProgress, introEnd } from './intro/index.js'
 import { initControls, helpOn, toggleHelp, watch } from './controls.js'
 import { notch, dayText, button } from './screen.js'
 import { driving } from './motion.js'
+import { concert } from './laikku.js'
 import { greetingOffer, greet } from './greetings.js'
 import { cityHour } from './clock.js'
 import { Drone, pilotSpot, sticks } from './drone.js'
@@ -551,6 +552,7 @@ async function boot() {
   const drone = (S.drone = new Drone(W, surfaces, outer))
   let transport, freerun, parkourFX
   const tp = (x, z, yaw, dry) => {
+    S.concertSeat = null
     if (outer.far(x, z))
       return outer.go(x, z, () => {
         tp(x, z, yaw, dry)
@@ -764,6 +766,7 @@ async function boot() {
       if (transport.open) return transport.key(c)
       if (!mapOn() && c === 'KeyY') return share()
       if (!mapOn() && foto.press(c)) return
+      if (S.concertSeat && !mapOn() && (c === 'KeyB' || c === 'KeyF')) show.seating.stand()
       if (c === 'KeyB' && !hall.in && !$('#map').classList.contains('on')) return transport.toggle()
       if (c === 'KeyM' || (c === 'Escape' && mapOn())) {
         map.toggle()
@@ -960,6 +963,8 @@ async function boot() {
     if (S.mode === 'park') return park.offer()
     if (S.mode === 'lift') return { t: 'down', s: 'take the lift down' }
     if (S.mode !== 'walk') return null
+    const bench = show.seating.offer()
+    if (bench) return bench
     const vehicle = transport.offer()
     if (vehicle?.fleet || vehicle?.kind === 'sail') return vehicle
     const tr = ride.offer() || boat.offer() || ferry.offer() || park.offer() || vehicle
@@ -992,6 +997,12 @@ async function boot() {
       if (driving(S) && !hall.in && Math.abs(transport.speed) > 0.85)
         toast('Stop first', `You can get out when the vehicle stands still. ${key('Space')} brakes.`, 2600)
       return
+    }
+    if (n.t === 'concertSeat') {
+      if (S.concertSeat) return show.seating.stand()
+      freerun.reset()
+      parkourFX.reset()
+      return show.seating.sit(n.place)
     }
     if (n.t === 'hall') return hall.use(n)
     if (n.t === 'greet') return greet(n, S)
@@ -1243,6 +1254,7 @@ async function boot() {
   }
   const river = W.river // running water never freezes; the picture uses the same flag
   const walk = (dt) => {
+    if (S.concertSeat) return show.seating.input(walkInput(S.yaw, K, input))
     if (S.down) {
       freerun.reset()
       crash.falls.tumble(dt)
@@ -1417,7 +1429,10 @@ async function boot() {
       roll = 0
     if (S.mount) roll = transport.riding.eye(cp, third)
     else if (trains.driver) trains.eye(S, cp, third)
-    else if (S.mode === 'walk') {
+    else if (S.concertSeat) {
+      cp.set(p.x, p.y + 1.22, p.z)
+      if (S.cam) chase.update(cp, dt, 2.1, 1.47, 0.55)
+    } else if (S.mode === 'walk') {
       const b = S.on ? Math.min(1, S.speed / 5) : 0
       cp.set(p.x, p.y + eye + Math.abs(Math.sin(S.ph)) * 0.045 * b, p.z)
       if (S.cam) chase.update(cp, dt, 3.4, 1.62, 0.45)
@@ -1462,7 +1477,9 @@ async function boot() {
             (S.mount
               ? transport.riding.extraPitch
               : S.mode === 'walk'
-                ? parkourFX.pitch
+                ? S.concertSeat && S.cam
+                  ? -0.12
+                  : parkourFX.pitch
                 : S.mode === 'drive' && S.cam === 1
                   ? dv.flat || 0
                   : 0),
@@ -1476,15 +1493,19 @@ async function boot() {
         ? drone.fov
         : S.mode === 'drive'
           ? 62 + Math.min(14, Math.abs(S.v) * 0.45)
-          : S.mode === 'walk' && S.speed > 4
-            ? 67
-            : S.mount?.land && !S.cam
-              ? S.mount.kind === 'scooter'
-                ? 82
-                : 74
-              : S.mode === 'park' && !S.cam
-                ? S.park.on?.fov || 62
-                : 62
+          : S.concertSeat
+            ? S.cam
+              ? 51
+              : 43
+            : S.mode === 'walk' && S.speed > 4
+              ? 67
+              : S.mount?.land && !S.cam
+                ? S.mount.kind === 'scooter'
+                  ? 82
+                  : 74
+                : S.mode === 'park' && !S.cam
+                  ? S.park.on?.fov || 62
+                  : 62
     if (Math.abs(camera.fov - fv) > (S.mode === 'fly' ? 0.001 : 0.05)) {
       camera.fov = S.mode === 'fly' ? fv : camera.fov + (fv - camera.fov) * Math.min(1, dt * 4)
       camera.updateProjectionMatrix()
@@ -1514,6 +1535,7 @@ async function boot() {
     cp.set(ox + dx * S.td, oy + dy * S.td + 0.1, oz + dz * S.td)
   }
   const crowd = new Crowd({ renderer, scene, camera, W, traffic, people, land, S, K, av, mine }) // real people and vehicles
+  const show = concert(scene, W, solids, S, crowd.folk, sound, toast)
   const crash = (traffic.crash = new Crash({ W, S, solids, traffic, people, crowd, sound, solid, toast })) // what happens when things meet
   const ride = new Ride({
       W,
@@ -1704,6 +1726,7 @@ async function boot() {
       pointer()
     }
     radio.update()
+    show.update(dt, hall.in)
     if (hall.frame(dt)) return
     if (foto.on) dt = foto.tick(dt) // the world stands still
     beam.visible = !!job.st && !foto.on

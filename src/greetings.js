@@ -4,7 +4,7 @@ const { abs, sin, cos, atan2, hypot, min, max } = Math
 const busyHands = 512 | 32768 | (1 << 19) // umbrella, phone or pram
 const hasDog = (c) => !!(c.w4?.[1][0] & (1 << 20))
 const standing = new Set(['wait', 'chat', 'idle', 'idle2', 'pocket', 'fold', 'hip'])
-const free = (c) => !c.cr && !c.ride && !(c.w4?.[1][0] & busyHands) && (!c.still || standing.has(c.clip))
+const free = (c) => !c.concert && !c.cr && !c.ride && !(c.w4?.[1][0] & busyHands) && (!c.still || standing.has(c.clip))
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t))
 
 export function greetingOffer(folk, S) {
