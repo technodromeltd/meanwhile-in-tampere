@@ -125,14 +125,41 @@
       body.handlebars:not(.touch) #prompt {
         bottom: 5%;
       }
-      @media (min-width: 860px) {
-        body.handlebars:not(.touch) #tips,
-        body.handlebars:not(.touch) #speed {
-          display: none;
+      body.handlebars:not(.touch) #tips,
+      body.handlebars:not(.touch) #speed {
+        display: none;
+      }
+      body.handlebars:not(.touch) #mini {
+        width: 144px;
+        height: 144px;
+      }
+      @media (max-width: 859px) {
+        body.handlebars:not(.touch) #place {
+          left: 16px;
+          bottom: 14px;
+          max-width: calc(100vw - 166px);
+        }
+        body.handlebars:not(.touch) #street {
+          font-size: 19px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        body.handlebars:not(.touch) #sub {
+          font-size: 12px;
+        }
+        body.handlebars:not(.touch) #prompt {
+          left: 16px;
+          bottom: 68px;
+          transform: none;
+          padding: 6px 10px;
+          font-size: 14px;
         }
         body.handlebars:not(.touch) #mini {
-          width: 144px;
-          height: 144px;
+          right: 16px;
+          bottom: 14px;
+          width: min(24vw, 112px);
+          height: min(24vw, 112px);
         }
       }
       #prompt.on {
@@ -1025,6 +1052,12 @@
         }
       }
       @media (max-width: 540px) {
+        body.handlebars:not(.touch) #hud:has(#toast.on) #clock {
+          visibility: hidden;
+        }
+        body.handlebars:not(.touch) #toast {
+          max-width: calc(100vw - 32px);
+        }
         .touch #hud:has(#speed.on) #toast {
           max-width: calc(100vw - 32px);
           width: 340px;
