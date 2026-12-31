@@ -247,18 +247,23 @@ export class Sound {
     layer('car_wet', roll * wet * 0.29, rr, cr)
     layer('car_snow', snow ? roll * 0.41 : 0, rr, cr)
     if (road && s.drive) this.set(this.road.g, Math.min(0.3, (S.rough || 0) * 0.16), 0.08) // what is left of the noise: the rumble of rough ground
-    // the made-up engine only plays the share that is still loading
-    this.run(
-      this.eng,
-      rpm,
-      load,
-      s.drive
-        ? ((idle ? 0 : 1 - blend) + (motor ? 0 : blend)) *
-            (0.045 + 0.05 * k + 0.075 * load * (0.5 + k)) *
-            (in_ ? 0.85 : 1)
-        : 0,
-      in_ ? 0.62 : 1
-    )
+    // Use the existing synthesized engine for the bike. Keep the car
+    // recordings silent and let its clutch and gearbox set the pitch.
+    const bike = !S.rest && S.mount?.fit?.peg && S.mount
+    if (bike)
+      this.run(this.eng, bike.rpm || 1350, bike.power, 0.038 + 0.076 * bike.power + Math.abs(bike.v) * 0.0014, 1.35)
+    else
+      this.run(
+        this.eng,
+        rpm,
+        load,
+        s.drive
+          ? ((idle ? 0 : 1 - blend) + (motor ? 0 : blend)) *
+              (0.045 + 0.05 * k + 0.075 * load * (0.5 + k)) *
+              (in_ ? 0.85 : 1)
+          : 0,
+        in_ ? 0.62 : 1
+      )
     if (s.drive) {
       if (S.shifted !== this.was) {
         if (this.was !== undefined && S.shifted) this.thump(0.05, 420, 0.05)
@@ -598,8 +603,11 @@ export class Sound {
       const S = s.S || {},
         v = Math.abs(s.v),
         r = S.rough || 0
-      this.set(this.road.g, s.drive && !S.rest ? Math.min(0.4, v * 0.0085 + v * v * 0.00022 + r * 0.16) : 0, 0.08)
-      this.set(this.road.f, 260 + v * 34 + r * 500, 0.1)
+      const cycle = !S.rest && S.mount?.land && S.mount
+      const speed = cycle ? Math.abs(cycle.v) : v
+      const roll = cycle ? Math.min(0.24, speed * (cycle.soft ? 0.024 : cycle.paved ? 0.017 : 0.009)) : 0
+      this.set(this.road.g, s.drive && !S.rest ? Math.min(0.4, v * 0.0085 + v * v * 0.00022 + r * 0.16) : roll, 0.08)
+      this.set(this.road.f, 260 + speed * 34 + (cycle ? (cycle.soft ? 340 : 0) : r * 500), 0.1)
       this.drive(s, S)
     }
   }

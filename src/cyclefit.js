@@ -29,6 +29,19 @@ export const fits = {
     grip: [0.19, 0.975, 0.18]
   }
 }
+// Upright street motorcycle. Pegs are fixed to the chassis, independent
+// of the rear wheel. Grip centres include the straight part of the throttle.
+export const motorcycleFit = {
+  x: 0,
+  radius: 0.317,
+  front: 0.706,
+  rear: -0.706,
+  seat: [0.792, -0.213],
+  peg: [0.195, 0.33, -0.12],
+  grip: [0.341, 1.076, 0.239],
+  rake: 0.462,
+  offset: 0.063
+}
 export const scooterFit = {
   x: 0,
   radius: 0.14,
@@ -55,4 +68,16 @@ export function steeringPivot(fit, p) {
 }
 export function steeringAxis(fit, p) {
   return p.set(0, 1, -(fit.rake ?? rake)).normalize()
+}
+
+// steer describes the path of the contact patch. The bars rotate about a
+// raked headstock. Give the visible front tyre some slip under cornering
+// load, exaggerated a little for a flat screen and tapered at high speed.
+// Leave the path, lean and low-speed steering stops in the physics solver.
+export function barAngle({ fit, steer, v, yawRate }) {
+  if (!fit.peg) return steer
+  const load = Math.max(-1, Math.min(1, (v * yawRate) / 6.85))
+  const slip = (0.147 * load) / (1 + (v / 22) ** 2)
+  const angle = Math.atan(Math.tan(steer) * Math.hypot(1, fit.rake)) + slip
+  return Math.max(-0.61, Math.min(0.61, angle))
 }

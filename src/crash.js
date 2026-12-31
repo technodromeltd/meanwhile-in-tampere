@@ -35,6 +35,7 @@ const THING = {
   bike0: 15,
   bike1: 15,
   bike2: 15,
+  motorcycle: 176,
   scooter: 14,
   pole_s: 12,
   parasol_b: 10,

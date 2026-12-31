@@ -146,7 +146,8 @@ export function parkourPoses(bones, nodes, texture, row) {
     incline = 0,
     close = 0.3,
     bar,
-    eye
+    eye,
+    lever = 0
   ) {
     target.set(x, y, z)
     if (eye) {
@@ -182,7 +183,8 @@ export function parkourPoses(bones, nodes, texture, row) {
       q[i].copy(q[parent[i]])
       if (flex) {
         // The thumb wraps under the grip from the other side.
-        const bend = bar && bones[i].includes('Finger0') ? -0.15 : curl[j]
+        const leverFinger = lever && /Finger1/.test(bones[i])
+        const bend = bar && bones[i].includes('Finger0') ? -0.27 : leverFinger ? curl[j] * (1 - 0.56 * lever) : curl[j]
         q[i].premultiply(rot.setFromAxisAngle(axis, bend * flex))
       }
     }
@@ -849,7 +851,7 @@ export function parkourPoses(bones, nodes, texture, row) {
   }
   const rider = riderPoses(sides, torso, hand, foot)
   function pose(k, feet, time, runner) {
-    if (k.kind === 'bike' || k.kind === 'scooter' || k.kind === 'roof' || k.kind === 'sail')
+    if (k.kind === 'bike' || k.kind === 'motorcycle' || k.kind === 'scooter' || k.kind === 'roof' || k.kind === 'sail')
       return rider[k.kind](k, time)
     const t = Math.min(1, Math.max(0, k.phase || 0)),
       g = k.grip || k.target
@@ -1014,6 +1016,11 @@ export function parkourPoses(bones, nodes, texture, row) {
       if (runner.sprint < 1) blend(gaitQ, gaitOrigin, 1 - runner.sprint)
     } else blend(gaitQ, gaitOrigin, 1)
     if (age < duration) transition(start)
+    if (k?.helmet) {
+      k.helmet.visible = !k.eyeLocal
+      k.helmet.position.copy(p[head])
+      k.helmet.quaternion.copy(q[head])
+    }
     lastDt = dt
     write()
     gait[0] = gait[1] = row
