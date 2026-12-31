@@ -91,8 +91,9 @@ function steerCycle(b, fit, steer, dt, lateral, pivot) {
   const curve = clamp((1 - riding) * b.turn * maxCurvature + riding * arc, -maxCurvature, maxCurvature)
   b.steer = Math.atan(wb * curve)
   b.yawRate = b.v * curve
-  // Below walking pace the rider can use a foot to pivot out of a tight space.
-  if (pivot && av < 0.6) b.yawRate += b.steer * (1 - av / 0.6) * 1.85
+  // Light cycles can pivot on a foot. On a stopped motorcycle only
+  // the bars turn. The chassis needs rolling tyres to change heading.
+  if (!fit.peg && pivot && av < 0.6) b.yawRate += b.steer * (1 - av / 0.6) * 1.85
   b.drift = fit.rear * b.yawRate * Math.min(1, av / 0.6)
 }
 

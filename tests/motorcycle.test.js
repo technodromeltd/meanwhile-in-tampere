@@ -36,6 +36,29 @@ test('motorcycle drives the wheel independently of the pegs and shifts under loa
   drive(b, { ...coast, throttle: -1 }, 2)
   assert.ok(b.v < 0 && b.v >= -1.05 && b.plant > 0.99)
 })
+test('steering a parked motorcycle only moves its bars until the tyres roll', () => {
+  const b = drive(start(), { ...coast, steer: 1 }, 1)
+  assert.ok(b.steer > 0.5)
+  assert.deepEqual([b.a, b.roll, b.x, b.z, b.v], [0, 0, 0, 0, 0])
+  drive(b, { ...go, steer: 1 }, 0.65)
+  assert.ok(b.a > 0 && b.roll > 0 && b.v > 1)
+})
+
+test('bicycle downstrokes rock the frame without steering and settle on coasting', () => {
+  for (const fit of Object.values(fits)) {
+    const b = { ...start(4), fit, phase: 0.22, power: 1 }
+    drive(b, go, 0.02)
+    assert.ok(b.rock < -0.01)
+    b.phase = 0.72
+    drive(b, go, 0.02)
+    assert.ok(b.rock > 0.01)
+    drive(b, coast, 1)
+    assert.ok(Math.abs(b.rock) < 0.00001)
+    assert.equal(b.a, 0)
+    assert.equal(b.x, 0)
+  }
+})
+
 test('braking compresses the fork and unloads the rear with less authority on snow', () => {
   const b = drive(start(), go, 2)
   assert.ok(b.fork < 0 && b.shock > 0)
