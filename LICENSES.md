@@ -3,6 +3,7 @@
 | What | Licence |
 | --- | --- |
 | Code: `src`, `tools`, `tests`, `index.html` | [MIT](LICENSE) |
+| Laikunlava | “Nainen joka hukkui Tammerkoskeen” in `public/laikunlava.mp3` is a supplied recording, excluded from the code licence. The dedicated performer in `public/photo/models/people/laikunlava.glb` derives from Microsoft Rocketbox Female Adult 11 (MIT, credited with the other people). It retains the full facial rig and mouth interior. The sculpt and skin atlas use the fictional singer portrait generated for this project with OpenAI ImageGen. The high bun, separate lashes, hair strands and studs were modelled for this character. The facial animation in `src/laikkuFace.bin` was timed to the supplied vocal. The seated clip comes from the existing motion assets. |
 | Map data in `public/data`, `public/outer`, `public/map` and the lists in `public/photo` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors, with data of the National Land Survey of Finland, the City of Tampere and others |
 | Pictures of house fronts in `public/photo/facades` | CC BY-SA, version 3.0 or 4.0 like the photograph each was made from |
 | Other pictures, models and sounds in `public/photo` | Each its own: CC0, CC BY, MIT, public domain or made for this project |

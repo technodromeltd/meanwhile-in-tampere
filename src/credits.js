@@ -99,7 +99,9 @@ function fill(into, d) {
       '. The stations and frequencies are fictional.'
   )
   radio.append(note, list)
-  into.replaceChildren(...n, radio)
+  const concert = fold('Laikunlava')
+  concert.append(el('p', 'Nainen joka hukkui Tammerkoskeen'))
+  into.replaceChildren(...n, radio, concert)
 }
 
 const dlg = el('dialog'),

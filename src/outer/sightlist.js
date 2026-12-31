@@ -122,6 +122,7 @@ export const PARTS = [
 // districts of the start page: name, x, z, yaw, pitch, sentence; the first one is the usual start
 export const STARTS = [
   ["City centre", 0, 0, 0, 0, ""],
+  ["Laikunlava", -44.6, -96.1, 0, 0.06, "Nainen joka hukkui Tammerkoskeen"],
   ["Pispala", -2700.5, -562.3, 2.76, -0.05, "Ridge of gravel from the ice age, between Näsijärvi and Pyhäjärvi"],
   ["Hiedanranta", -4298.9, -2113.6, -1.63, -0.02, "Site of the Lielahti pulp mill, closed in 2008, now growing into a new part of the city"],
   ["Lentävänniemi", -3058.9, -4170.6, -0.09, -0.03, "Suburb on a cape of Näsijärvi, reached by tram since 2025"],

@@ -1644,7 +1644,7 @@ export class People3D {
         c.dd_ = d
         if (vis && !(c === this.me && S.close && S.mode === 'walk')) c.av.P[c.l].vis.push(c.D) // close: chasecam.js
         if (!vis || c.l < 2) c.av.P[2].shd.push(c.D) /* shadows are always cast by the light shape */
-        if (vis && d < 60 && this.cars.on && !c.bench && !airborne) {
+        if (vis && d < 60 && this.cars.on && !c.bench && !(c === this.me && S.concertSeat) && !airborne) {
           if (cycle) return this.cycleShade(S.mount)
           this.cars.mark(c.m, 2, 0, 0.4 / c.w, 0.4 / c.w, 0.55 * Math.min(1, (60 - d) / 20))
           if (d < 26 && !c.cr && !c.ride) this.soles(c, Math.min(1, (26 - d) / 8))
@@ -1794,7 +1794,14 @@ export class People3D {
         )
       }
     }
-    if ((S.mode === 'walk' || S.mode === 'boat') && S.cam === 1 && S.play) {
+    if (S.concertSeat && S.cam === 1 && S.play) {
+      const c = this.me,
+        k = this.clip[c.av.g].sit
+      c.fw = c.roll = c.va = c.mv = c.v0 = 0
+      c.fa = S.concertSeat.angle
+      this.frame(c, k, S.time / k.dur)
+      see(c, S.p.x, S.p.y, S.p.z, c.fa)
+    } else if ((S.mode === 'walk' || S.mode === 'boat') && S.cam === 1 && S.play) {
       // the player
       const c = this.me,
         K = this.clip.m,

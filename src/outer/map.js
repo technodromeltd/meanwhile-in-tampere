@@ -368,6 +368,7 @@ export class BigMap {
     }
     this.me(g)
     const put = (t, x, y, f, c, o = {}) => this.word(t, x, y, f, c, o)
+    if (this.v.m < 3) put('♫ Laikunlava', this.X(-44.6), this.Y(-103), 'bold 14px ' + FONT, '#ffcb87')
     const to = this.goal?.()
     if (to) {
       const x = this.X(to[0]),

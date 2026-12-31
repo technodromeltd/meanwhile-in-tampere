@@ -1271,6 +1271,12 @@ export const yards = () =>
       if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error('no yards.json')
       return r.json()
     })
+    .then((items) => {
+      // Generated backyard props that otherwise occupy the Laikunlava forecourt.
+      for (const type of ['lines', 'trailer'])
+        if (items[type]) items[type] = items[type].filter(([x, z]) => x < -52 || x > -37 || z < -106 || z > -85)
+      return items
+    })
     .catch((e) => {
       console.warn('yards:', e.message)
       return {}
