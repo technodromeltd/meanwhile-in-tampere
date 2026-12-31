@@ -10,6 +10,7 @@ import { Lane, pause } from './gpuq.js'
 import { warm } from './warm.js'
 import { merge, boxg } from './models.js'
 import { LAMPS } from './lamps.js'
+import { moulding, nosing } from './moulding.js'
 import { houseParts } from './houseparts.js'
 import { Handholds } from './handholds.js'
 import { applyHouses, balcStays, trade2 } from './housetable.js'
@@ -148,7 +149,16 @@ vec3 house_(vec2 S_,float gh,float gb,float fh,float nl,float L,float tp,vec4 A,
      else if(pt<3.5) m=max(cl_(p.x,.050,aw.x),cl_(p.y+h.y*.46,.030,aw.y));
      else m=max(cl_(p.x,.050,aw.x),max(cl_(p.y-h.y*.40,.032,aw.y),cl_(p.y+h.y*.27,.018,aw.y))); }
     float fm=max(o,m); fm=mix(fm,.26,far_); gg=1.-fm; f_=min(fr*1.12,vec3(.92))*(.78+.22*smoothstep(-.02,.16,b.y+(p.y<0.?1.:0.)))*(.94+.06*step(.045,min(b.x,b.y))); if(!gr&&pt<.5&&w>.6&&mo>.05&&mo<8.&&o<.5&&far_<.5&&h1(bi*9.1+k2*5.3+sd*77.)<.08){ gg=0.; float e_=w-abs(p.x); f_=e_<.20&&e_>.06?fr*(e_<.10||abs(p.y)>h.y-.12?.72:.20):vec3(.020,.022,.025)*(.7+.6*smoothstep(-h.y,h.y,-p.y)); } /* here and there the narrow sash stands open */  q_=p; h_=h; id=h1(bi*3.17+k2*13.7+sd*91.); }
-   g=cv*gg; c=(c*(1.-cv)+f_*cv*(1.-gg))/max(1.-g,.002); wn*=1.-cv; ro=mix(ro,.35,cv); } }
+   // The inner bevel turns into the window. Fade its narrow highlight
+   // before a pixel is wide enough to cross both the bead and the gasket.
+   vec2 bevel=vec2(0.);
+   if(px<.045 && gg<1.){
+    vec2 inset=vec2(rib?1.:b.x,b.y);
+    float edge=min(inset.x,inset.y),fade=1.-smoothstep(.012,.045,px);
+    bevel=(inset.x<inset.y?vec2(-sign(p.x),0.):vec2(0.,-sign(p.y)))*cl_(edge-.045,.010,px)*.66*fade;
+    f_*=1.-.52*cl_(edge-.058,.006,px)*fade;
+   }
+   g=cv*gg; c=(c*(1.-cv)+f_*cv*(1.-gg))/max(1.-g,.002); wn=wn*(1.-cv)+vec3(bevel,0.)*cv; ro=mix(ro,.35,cv); } }
  if(bt_==5&&w_&&!gr&&v_>.02&&v_<1.13&&abs(x)<h.x+.12){ bool gl9=(b4_&2)!=0; float rb=max(cl_(v_-1.08,.028,aw.y),gl9?0.:max(cl_(v_-.12,.018,aw.y),cl_((fract(x/.11)-.5)*.11,.010,aw.x))); vec3 rc=(b4_&4)!=0?vec3(.55,.55,.53):vec3(.045,.047,.05); if(gl9&&v_>.1&&rb<.5){ rb=max(rb,.42); rc=vec3(.20,.235,.235); } if(gL.z>0.&&!gl9) gSh=max(gSh,cl_((fract((x-.12*sl_.x)/.11)-.5)*.11,.012,aw.x)*.5); float g9=g*(1.-rb); c=(c*(1.-g)*(1.-rb)+rc*rb)/max(1.-g9,.002); g=g9; }
  if(sw_&&!gr||sw_&&y>gb+DL_+2.9){ float x9=s-X4_.y,w9=X4_.z,y9=y-gb-DL_-2.95,t9=te-.55; if(abs(x9)<w9&&y9>0.&&t9>0.){ float p9=x9-pr.x*dp0*.8,b9=w9-abs(p9); if(b9<0.){ c=col*.7; g=0.; gSh=gL.x*p9>0.?1.:.2; } else { float hh=fh*.5,v9=(fract((y-gh)/hh)-.5)*hh; bool sp9=(b4_&8)!=0&&fract((y-gh)/fh)<.30; float m9=max(max(cl_(b9,.07,aw.x),cl_(p9,.026,aw.x)*step(.62,w9)),max(cl_(v9,.030,aw.y),max(cl_(y9,.06,aw.y),cl_(t9,.06,aw.y)))); m9=mix(m9,.22,far_); c=fr*.95; g=1.-m9; if(sp9&&m9<.5){ g=0.; c=rgb_(X4_.x)*.8; } float k9=floor((y-gh)/fh); q_=vec2(p9,y-gh-(k9+.5)*fh); h_=vec2(w9,.5*fh); id=h1(k9*13.7+sd*91.+4.1); if(g>.5) SG_=1.; } wn*=0.; ro=.4; } }
  if(O_&&X10_.x>0.&&abs(s-dp_)<X10_.y*.5+.07&&y>gb&&y<gb+dh_+.07){ float dx_=abs(s-dp_)-X10_.y*.5,dy_=y-gb; g=0.; ro=.5; wn=vec3(0.); gSh=0.; vec3 dc_=rgb_(X10_.w);
@@ -223,6 +233,21 @@ vec3 front_(float s,float h,float H,float L,float tr3,float tr4,vec4 a,vec3 col,
     oc*=.75+.5*smoothstep(.45,-.35,lx/cw)*(.6+.4*sin(q.y*9.+e*6.)); on*=1.-fa*.8; rc=mix(rc,oc*(1.05-.3*zz/D)*(k==0?1.+1.5*(1.-uNight):1.),on); le*=1.-on; }
    rc=mix(vec3(lum_(rc)),rc,.68); rc*=.55+.55*rc; vec3 E=rc*mix(mix(vec3(1.),lc,.5),lc,uNight)*mix(caf?.85:.62,(caf?1.15:1.45)*(.75+.5*q3),uNight)*mix(1.,mix(.05,1.,open_),uNight)+le*lc*mix(.35,1.,uNight)*mix(1.,open_,uNight);
    E=mix(E,vec3(.36)*lc*mix(.42,1.3*max(open_,.05),uNight),far); g=(1.-fm)*(1.-hd); c=mix(fr,vec3(.55),hd);
+   // Sealed glass against the frame, with the reveal darkening the first few
+   // centimetres. The material of the rail follows the existing frame colour.
+   if(px<.08){
+    float fade=1.-smoothstep(.025,.08,px),side=hw-abs(p.x),base=min(ap-p.y,p.y-pb),edge=min(side,base);
+    float rubber=cl_(edge-.060,.009,px)*fade;
+    float bead=cl_(edge-.042,.011,px)*fade;
+    E*=1.-.44*(1.-smoothstep(.05,.18,edge))*fade;
+    vec2 slope=side<base?vec2(-sign(p.x),0.):vec2(0.,p.y-pb<ap-p.y?1.:-1.);
+    wn.xy+=slope*bead*.72;
+    bool wood=q4>=.52&&q4<.8;
+    c*=1.+(wood?.26:.10)*(d.a-.5)+.20*bead;
+    c=mix(c,vec3(.014,.015,.016),rubber);
+    ro=mix(wood?.54:.32,.66,rubber);
+    g*=1.-rubber;
+   }
    // paper on the glass
    float pi_=floor((p.x+hw)/pc),e_=h1(ss*19.+bi*3.3+pi_*7.7); if(!dp&&e_>.62&&(kd<9||e_<.80)){ vec2 pq=vec2(p.x+hw-(pi_+.5)*pc+(e_-.83)*1.2,p.y-1.45); if(e_<.80){ vec2 t_=vec2(pq.x+.17,.24-pq.y); float rw=floor(t_.y/.058),cl=floor(t_.x/.017),in_=step(0.,t_.x)*step(t_.x,.34)*step(0.,t_.y)*step(rw,6.5),wr=rw<.5?step(t_.x,.26):step(t_.x,.09+.03*h1(rw+ss))+step(.19,t_.x),ink=mix(step(.38,h2(vec2(cl,rw)+floor(e_*900.)))*step(.22,fract(t_.y/.058))*step(fract(t_.y/.058),.78),.40,smoothstep(.006,.02,px)); float po=in_*wr*ink; c=mix(c,vec3(.74),po); pe+=vec3(.74)*.05*po*uNight; g*=1.-po; }
     else { vec2 hp_=vec2(.27+.10*fract(e_*57.),.40); float po=bx(pq,hp_,aw); vec2 n_2=pq/hp_; vec3 k1_=min(ware(fract(e_*91.))*1.7+.03,vec3(.75)),k2_=ware(fract(e_*173.))*1.5+.06; vec3 pc2=mix(k1_*(.85+.25*n_2.y),k2_,smoothstep(.02,.0,length(pq-vec2(.07*sin(e_*70.),-.05))-.17)); pc2=mix(pc2,vec3(.78),step(.62,n_2.y)*step(n_2.y,.80)*step(abs(n_2.x),.72)*mix(step(.3,h1(floor(pq.x/.035)+floor(e_*700.))),.6,smoothstep(.01,.03,px))); pc2=mix(pc2,vec3(.70,.68,.62),step(n_2.y,-.70)); c=mix(c,pc2,po); pe+=pc2*.14*po*uNight; g*=1.-po; } }
@@ -286,7 +311,13 @@ const FM = `
   }
   // entrance of a dwelling house, set back in the wall
   if(!pf){ bool o_=a8.x<-.5; float gd=gb+DL_; if(a7.z>0.&&y>gd-.4&&y<gd+2.75&&abs(s-a7.z)<1.1&&!up){ vec2 h=vec2(.60,1.13),q_=vec2(s-a7.z,y-gd-1.17); float sr=max(abs(q_.x)-h.x,abs(q_.y)-h.y); if(sr<.11){ if(sr>0.){ cc=o_?rgb_(a13.w)*.9:mix(col*.6,vec3(.30),.6)*(.9+.2*dirt); g=0.; } else { vec2 p=q_-pr*.20; vec3 dc=h1(sd*31.)<.45?vec3(.16,.075,.035):h1(sd*31.)<.7?vec3(.05,.06,.055):vec3(.20,.13,.08); if(o_){ float k_=h1(sd*131.+3.); dc=k_<.30?dc:k_<.45?vec3(.50,.49,.46):k_<.60?vec3(.10,.115,.125):k_<.72?vec3(.045,.10,.07):k_<.84?vec3(.15,.035,.03):vec3(.05,.085,.14); }
-     if(abs(p.x)<h.x&&abs(p.y)<h.y){ float pn_=bx(p-vec2(.05,.33),vec2(.30,.52),aw); vec4 wd=pd(p.yx*1.3,L_PAINTED_WOOD); cc=dc*(.6+.9*lum_(wd.rgb)/max(lum_(LM[L_PAINTED_WOOD]),.02)*.5); cc*=1.-.5*bx(p-vec2(.05,-.6),vec2(.32,.26),aw)*(1.-bx(p-vec2(.05,-.6),vec2(.29,.23),aw)); cc=mix(cc,vec3(.02),pn_); g=pn_*.8; win=pn_>.5; wid=h1(sd*77.+5.); wq=p; wh=vec2(.5); if(length(p-vec2(-.46,-.05))<.045) cc=vec3(.45,.42,.36); ro=.5; }
+     if(abs(p.x)<h.x&&abs(p.y)<h.y){ float pn_=bx(p-vec2(.05,.33),vec2(.30,.52),aw); vec4 wd=pd(p.yx*1.3,L_PAINTED_WOOD); cc=dc*(.6+.9*lum_(wd.rgb)/max(lum_(LM[L_PAINTED_WOOD]),.02)*.5); cc*=1.-.5*bx(p-vec2(.05,-.6),vec2(.32,.26),aw)*(1.-bx(p-vec2(.05,-.6),vec2(.29,.23),aw)); cc=mix(cc,vec3(.02),pn_); g=pn_*.8; win=pn_>.5; wid=h1(sd*77.+5.); wq=p; wh=vec2(.5); ro=.5;
+       // Brushed kick plate and a short lever on the existing lock.
+       float kick=bx(p-vec2(0.,-.993),vec2(.55,.088),aw);
+       float handle=max(cl_(length(p-vec2(-.46,-.05)),.045,px),bx(p-vec2(-.39,-.05),vec2(.075,.018),aw));
+       cc=mix(cc,vec3(.25,.25,.24)*(.8+.4*wd.a),kick);
+       cc=mix(cc,vec3(.51,.48,.42)*(.68+.32*smoothstep(-.067,-.04,p.y)),handle);
+       ro=mix(ro,.27,max(kick,handle)); }
      else { cc=col*(p.y>h.y?.4:.62); g=0.; } wn=vec3(0.); } } }
   // edge of the roof
   float te=tp-y; if(ev&&!up&&!gable&&!dh){ if(te<.14&&z!=3){ cc=mix(cc,mix(vec3(.13,.135,.14),col*.55,.35),smoothstep(.14,.12,te)); g=0.; } }
@@ -299,6 +330,16 @@ const FM = `
  if(front&&fk>.5){ uint id=texelFetch(tFi,ivec3(int(fx*256.),int((1.-fy)*128.),fi),0).r; win=id>0u; wid=h1(float(id)*1.37+float(fi)*3.1); float hs_=fy*ft(r_,9).y; shop=ft(r_,9).z<gb+.6&&(hs_<4.2&&(fg&1)==1||hs_<3.6&&gl>.3); wq=vec2((fract(s/2.7+.21*float(fi))-.5)*2.7,(fract(y/3.3)-.5)*3.0); wh=vec2(1.1,1.2); if(!win) gl*=.35; }
  // eaves shade, splash and dust at the foot of the wall
  if(!gable) c*=mix(1.,.74+.26*smoothstep(0.,.7,tp-y),1.-gl*.5); c*=mix(1.,mix(.92,1.03,smoothstep(.25,.7,dirt)),1.-gl); c*=.87+.13*smoothstep(-.25,1.1,y-gb+dirt*.9);
+ // Splash and salt collect just above the paving, broken by the surface
+ // grain. Leave the surveyed photo fronts and the glass untouched.
+ if(near>0.&&!front&&gl<.5&&y-gb<.65){
+   vec2 uv=vec2(s+sd*53.,y-gb);
+   vec2 marks=texture2D(tW,uv*vec2(.67,1.35)).ba;
+   float wet=uWet*(1.-uSnow),foot=(1.-smoothstep(.015,.18+.39*marks.y,uv.y))*near*(1.-gl);
+   c*=1.-foot*(.12+.27*marks.x+.19*wet);
+   c+=vec3(.025,.022,.018)*foot*smoothstep(.57,.84,marks.x)*(1.-wet);
+   ro=mix(ro,.73-.32*wet,foot);
+ }
  if(near>0.&&!shop&&!plain&&gl<.5&&mt!=3){ int l=mt==1?L_RED_BRICK:mt==2?L_PAINTED_WOOD:L_PLASTER; if(mt!=1){ vec4 d=pd(vec2(s,y)*1.7,l); vec4 n_=pn(vec2(s,y)*1.7,l); c*=mix(1.,clamp(lum_(d.rgb)/lum_(LM[l]),.6,1.5),.45*near*(1.-gl)); wn.xy+=n_.xy*.35*near*(1.-gl); } }
 #ifdef REPLACE_SURFACES
  // Keep the building's color and window mask. Form the courses, joints
@@ -459,7 +500,7 @@ export const balcGeo = (k, far) => {
     b(1, 0.04, 0.055, 0, 1.03, D - 0.03, k ? M : [0.12, 0.12, 0.125])
     return merge(a)
   }
-  b(1, 0.13, D + 0.6, 0, -0.04, D / 2 - 0.3, C)
+  a.push(nosing(1, 0.13, D + 0.6, 0, -0.04, D / 2 - 0.3, C, 0.015))
   b(0.98, 0.015, D - 0.04, 0, 0.032, D / 2, [0.3, 0.295, 0.285])
   if (k === 0) {
     b(1, 1.02, 0.08, 0, 0.38, D - 0.03, M)
@@ -698,9 +739,28 @@ async function signs(J) {
       fg = FG[c],
       lit = r2 < 0.8 ? 1 : 0
     const box = (a0, a1, h0, h1, d0, d1, bg, fg, uv, l, sides) => {
-      quad(at_(a0, h0, d1), at_(a1, h0, d1), at_(a1, h1, d1), at_(a0, h1, d1), bg, fg, uv, l)
+      // Fold the unlit returns over the face. The whole name still fits
+      // between the folds even on a narrow board.
+      const cut = sides && !LOW ? Math.max(0, Math.min(0.016, (h1 - h0) * 0.07)) : 0
+      const corners = (inset, d) => [
+        at_(a0 + inset, h0 + inset, d),
+        at_(a1 - inset, h0 + inset, d),
+        at_(a1 - inset, h1 - inset, d),
+        at_(a0 + inset, h1 - inset, d)
+      ]
+      const face = corners(cut, d1)
+      quad(...face, bg, fg, uv, l)
       if (!sides) return
       const e = bg.map((v) => v * 0.6)
+      if (cut) {
+        d1 -= cut
+        const edge = corners(0, d1),
+          rim = e.map((v) => v + 0.048)
+        for (let i = 0; i < 4; i++) {
+          const j = (i + 1) % 4
+          quad(edge[i], edge[j], face[j], face[i], rim, rim, 0, 0)
+        }
+      }
       quad(at_(a0, h0, d0), at_(a0, h0, d1), at_(a0, h1, d1), at_(a0, h1, d0), e, e, 0, 0)
       quad(at_(a1, h0, d1), at_(a1, h0, d0), at_(a1, h1, d0), at_(a1, h1, d1), e, e, 0, 0)
       quad(at_(a0, h1, d1), at_(a1, h1, d1), at_(a1, h1, d0), at_(a0, h1, d0), e, e, 0, 0)
@@ -876,7 +936,16 @@ async function signs(J) {
         vb: 'vB=aB; vF=aF; vT=aU;',
         fd: 'uniform sampler2D tT; varying vec4 vB; varying vec3 vF; varying vec2 vT;',
         uniforms: { tT: { value: T } },
-        fm: `float t_=vT.x<0.?0.:texture2D(tT,vT).r; t_=smoothstep(.30,.70,t_); if(vB.w>1.5&&t_<.5) discard; diffuseColor.rgb=mix(vB.rgb,vF,t_); gR=.42; gM=0.; float up_=smoothstep(.55,.8,gN.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.88),up_*uSnow); gE=diffuseColor.rgb*(uNight*(vB.w>1.5?1.7:vB.w>.5?mix(.75,1.5,t_):0.))+diffuseColor.rgb*lampL(vW,2.5)*.6;`
+        // Treat the ink and the backing separately. A backlit white letter
+        // should stay legible on a coloured panel even under a street lamp.
+        fm: `float ink=vT.x<0.?0.:smoothstep(.19,.68,texture2D(tT,vT).r);
+          if(vB.w>1.5&&ink<.5) discard;
+          vec3 board=mix(vB.rgb,vF,ink);
+          float snow=smoothstep(.55,.8,gN.y)*uSnow;
+          diffuseColor.rgb=mix(board,vec3(.8,.84,.88),snow);
+          gR=vT.x<0.?.52:.39;
+          vec3 glow=vB.w>1.5?vF*.80:vB.w>.5?mix(vB.rgb*.22,vF*.58,ink):vec3(0.);
+          gE=glow*uNight*(1.-snow)+diffuseColor.rgb*min(lampL(vW,2.5)*.52, vec3(vB.w>.5?.14:.45));`
       },
       'signs'
     )
@@ -1322,11 +1391,30 @@ export class Facades {
     const mat = patch(
       new THREE.MeshStandardMaterial({ roughness: 0.66 }),
       {
-        fm: 'if(gN.y>.5) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.88),uSnow*.95); gE=diffuseColor.rgb*lampL(vW,9.);'
+        // patch() multiplies world normals by the instance matrix. Correct
+        // for its non-uniform scale so a chamfer catches light at its true angle.
+        vd: 'varying vec3 vEdge;',
+        vn: `vec3 scale2=vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),
+          dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz));
+          objectNormal/=scale2;`,
+        vb: 'vEdge=vec3(position.zy+.5,step(scale2.y,.0082));',
+        fd: 'varying vec3 vEdge;',
+        fm: `float wear=texture2D(tW,vec2(vW.x+vW.z,vW.y)*.87).a-.5;
+          float roll=smoothstep(.92,.99,vEdge.x);
+          float lip=1.-smoothstep(.02,.08+fwidth(vEdge.y),abs(vEdge.y-.25));
+          float edgeShade=(.64+.36*smoothstep(.10,.62,vEdge.x))*(1.-.33*lip*roll);
+          float wet=uWet*(1.-uSnow);
+          diffuseColor.rgb*=edgeShade*(1.+wear*.19-.13*wet);
+          gR=clamp(mix(.71,.39,vEdge.z)+wear*.12-.17*wet,.16,.9);
+          gM=.24*vEdge.z;
+          float snow=smoothstep(.35,.8,gN.y)*uSnow;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.84,.88)/max(vColor.rgb,vec3(.025)),snow);
+          gE=diffuseColor.rgb*vColor.rgb*lampL(vW,9.);`
       },
       'window trim'
     )
-    const m = (this.trim = new THREE.InstancedMesh(new THREE.BoxGeometry(), mat, LOW ? 1024 : 3072))
+    const shape = LOW ? new THREE.BoxGeometry() : moulding(1, 1, 1, 0.12, 0.06)
+    const m = (this.trim = new THREE.InstancedMesh(shape, mat, LOW ? 1024 : 3072))
     m.name = 'Window sills and headers'
     m.frustumCulled = m.matrixAutoUpdate = false
     m.receiveShadow = true
@@ -1353,11 +1441,12 @@ export class Facades {
       pos.z,
       radius,
       (p) => {
+        if (p.decorative && LOW) return
         const x = pos.x - p.x,
           z = pos.z - p.z,
           along = Math.max(0, Math.abs(x * p.tx + z * p.tz) - p.width / 2)
         const d = along ** 2 + (x * p.tz - z * p.tx) ** 2 + (pos.y - p.y) ** 2
-        if (d < radius ** 2) pieces.push({ p, d })
+        if (d < (p.decorative ? 24 : radius) ** 2) pieces.push({ p, d })
       },
       true
     )
@@ -1366,20 +1455,24 @@ export class Facades {
     const matrix = new THREE.Matrix4(),
       tint = new THREE.Color()
     for (let i = 0; i < m.count; i++) {
-      const { x, y, z, tx, tz, width, thickness, depth, kind, material } = pieces[i].p
+      const { x, y, z, tx, tz, width, thickness, depth, kind, material, frame, seed, decorative } = pieces[i].p
+      const upright = kind === 'jamb'
+      // Turn the same extrusion upright for both sides of a doorway.
+      const along = upright ? 0 : width,
+        across = upright ? -width : 0
       const d = depth + 0.02,
         mid = depth - d / 2 // 2 cm into the wall
       matrix.set(
-        tx * width,
-        0,
+        tx * along,
+        tx * across,
         -tz * d,
         x - tz * mid,
-        0,
-        thickness,
+        upright ? thickness : 0,
+        upright ? 0 : thickness,
         0,
         y - thickness / 2,
-        tz * width,
-        0,
+        tz * along,
+        tz * across,
         tx * d,
         z + tx * mid,
         0,
@@ -1389,7 +1482,13 @@ export class Facades {
       )
       m.setMatrixAt(i, matrix)
       const c = kind === 'sill' ? 0.33 : material === 1 ? 0.43 : material === 2 ? 0.59 : material === 4 ? 0.35 : 0.49
-      m.setColorAt(i, tint.setRGB(c, c * 0.98, c * 0.93))
+      const k = 0.8 + 0.32 * rnd(seed * 51.7)
+      if (decorative && frame > 0)
+        tint.setRGB((frame & 255) / 255, ((frame >> 8) & 255) / 255, ((frame >> 16) & 255) / 255, THREE.SRGBColorSpace)
+      else if (decorative) tint.setRGB(0.1, 0.095, 0.085)
+      else if (kind === 'sill') tint.setRGB(c * 0.88, c * 0.93, c * 0.98)
+      else tint.setRGB(c, c * 0.98, c * 0.93)
+      m.setColorAt(i, tint.multiplyScalar(k))
     }
     m.visible = m.count > 0
     m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true

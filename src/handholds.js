@@ -49,8 +49,24 @@ function openings(f, tp, modules, fronts, add) {
       pitch = L / bays,
       thick = !!(f[47] & 2)
     const top = gb + clamp(H - 1, 2.4, thick ? 5.6 : H > 5 ? 4.5 : 3.3)
-    for (let i = 0; i < bays; i++)
-      add('lintel', (i + 0.5) * pitch, pitch * (thick ? 0.65 : 0.82), top + 0.09, 0.18, 0.09)
+    // Match the straight piers of front_. The jamb lies on the masonry
+    // side so that the door, including the low threshold, stays clear.
+    const seed = f[47] % 1,
+      hs = hash(f32(seed * f32(17.3)) + f32(0.2)),
+      pier = thick ? pitch * (0.17 + 0.05 * hs) : 0.13 + 0.23 * hs + (Math.floor(f[47] / 4) === 2 ? 0.22 : 0),
+      offset = pitch / 2 - pier + 0.036
+    for (let i = 0; i < bays; i++) {
+      const centre = (i + 0.5) * pitch
+      add('lintel', centre, pitch * (thick ? 0.65 : 0.82), top + 0.09, 0.18, 0.09)
+      if (offset > 0.5)
+        for (const side of [-1, 1]) add('jamb', centre + side * offset, 0.08, top, 0.085, top - gb - 0.03)
+    }
+  }
+  if (!shop && f[30] > 0) {
+    // The entrance shader draws a 1.20 m opening with 11 cm trim.
+    const top = gb + (flags ? f[45] : 0) + 2.3
+    for (const side of [-1, 1]) add('jamb', f[30] + side * 0.65, 0.1, top, 0.075, 2.26)
+    add('casing', f[30], 1.4, top + 0.1, 0.085, 0.1)
   }
   // Storey photographs with masked reveals. A module can contain two
   // storeys, and the last storey may use a different picture.
@@ -148,6 +164,10 @@ function openings(f, tp, modules, fronts, add) {
         continue
       if (bottom < gb + 0.15) continue
       window(s, w, bottom, top)
+      // Only generated houses with a window surround (house_ flag 8).
+      // Do not frame glass ribbons, bays meeting on a corner or a photograph.
+      if (flags & 8 && !(flags & 4096) && k >= 0 && !ribbon && !stair && w < pitch - 0.2 && top <= tp - 0.16)
+        for (const side of [-1, 1]) add('jamb', s + side * (w / 2 + 0.033), 0.066, top, 0.055, top - bottom)
     }
   }
 }
@@ -171,7 +191,7 @@ function trim({ source, offset, id }) {
   if (s1 <= s0 || L < 0.3) return out
   const cutouts = source.shops?.get(V[a + 6])
   function piece(kind, u, v, h, depth, thickness) {
-    if (v - u < 0.35) return
+    if (v - u < (kind === 'jamb' ? 0.04 : 0.35)) return
     const start = (u - s0) / (s1 - s0),
       end = (v - s0) / (s1 - s0),
       mid = (start + end) / 2
@@ -194,7 +214,10 @@ function trim({ source, offset, id }) {
       depth,
       thickness,
       y,
-      material: f[29]
+      material: f[29],
+      seed: f[27],
+      frame: f[55],
+      decorative: kind === 'jamb' || kind === 'casing'
     })
   }
   openings(f, tp, modules, fronts, (kind, s, w, h, depth, thickness) => {
@@ -324,7 +347,8 @@ export class Handholds {
             if (this.cache.size >= 512) this.cache.delete(this.cache.keys().next().value)
             this.cache.set(e, (pieces = trim(e)))
           }
-          for (const p of pieces) each(p)
+          // Uprights and door surrounds have no horizontal climbing grip.
+          for (const p of pieces) if (trimOnly || !p.decorative) each(p)
         }
       }
   }

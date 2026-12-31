@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { U, patch } from './shared.js'
 import './ortho.js'
 import { ssrFD, ssrWet } from './reflect.js'
+import { pondVertex, pondUniforms } from './drainage.js'
 import { waterPatch } from './water.js'
 import { takeLamps, lampFD, lampWet } from './lamps.js'
 import { PH, getJSON, groundGLSL, wallGLSL, buildGLSL, deckGLSL, buildPost } from './materials.js'
@@ -43,12 +44,14 @@ export const coreMisc = (fmt) =>
 const SNOW = `
  float sn=texture2D(tW,vW.xz*.021).a; vec3 snowC=vec3(.86,.9,.96)*(.93+.1*texture2D(tW,vW.xz*.4).b);`
 export const terrainF = {
+  vd: pondUniforms,
+  vp: pondVertex,
   post: (QUAL.ao ? ssrWet : '') + lampWet + (QUAL.low ? '' : groundPost),
   fd:
     (QUAL.ao ? ssrFD : '') +
     lampFD +
     (QUAL.low ? '' : fleckFD) +
-    'uniform sampler2D tS; uniform vec3 uO; uniform float uEd; vec4 td(vec2 p,float l){vec4 c=texture(tD,vec3(p,l)); c.rgb*=c.rgb*1.25; return c;} vec3 tn(vec2 p,float l){return texture(tN,vec3(p,l)).xyz;}',
+    'varying float vRetention; uniform float uRain; uniform sampler2D tS; uniform vec3 uO; uniform float uEd; vec4 td(vec2 p,float l){vec4 c=texture(tD,vec3(p,l)); c.rgb*=c.rgb*1.25; return c;} vec3 tn(vec2 p,float l){return texture(tN,vec3(p,l)).xyz;}',
   fm:
     '\n#ifdef PHOTO\n' +
     groundGLSL +
@@ -74,7 +77,7 @@ export const terrainF = {
  { vec4 o=ortho(p); vec3 lo=vec3(R*.115+G*.20+(1.-R-G-B)*.17+B*.10); float lc=max(dot(c,vec3(.3,.59,.11)),.004); vec3 bs=mix(mix(vec3(.115),vec3(.20),G),vec3(.10),B);
    float near=smoothstep(60.,6.,dist); vec3 hi=clamp(c/max(vec3(mix(lc,dot(bs,vec3(.333)),.65)),.004),.35,2.2); float hl=dot(hi,vec3(.3,.59,.11)); c=mix(c,o.rgb*mix(1.,hl,near*uOk.z),min(o.w,1.)); }
  c*=.62+.38*ao; diffuseColor.rgb=c; 
- float wet=uWet*(1.-st)*(1.-uSnow); float pud=smoothstep(.56,.66,texture2D(tW,p*.013+.2).a)*max(R,G*.8)*wet; diffuseColor.rgb*=1.-.42*wet*(1.-B*.6); ro=mix(ro,.42,wet*max(R,G)); ro=mix(ro,.04,pud); 
+ float wet=uWet*(1.-st)*(1.-uSnow); float pud=smoothstep(.56,.66,texture2D(tW,p*.013+.2).a+vRetention)*max(R,G*.8)*wet; diffuseColor.rgb*=1.-.42*wet*(1.-B*.6); ro=mix(ro,.42,wet*max(R,G)); ro=mix(ro,.04,pud); 
  vec3 nn=(n*2.-1.); gN=normalize(gN+vec3(nn.x,0.,nn.y)*mix(.9,.03,pud)*nk);
  float sa=uSnow*mix(1.,mix(.16,.5,sn),R)*mix(1.,mix(.55,.85,sn),G)*(1.-st*.7); float tr=smoothstep(.35,.65,sn+(as.r-.08)*1.5); sa=mix(sa,sa*(.5+tr),max(R,G)); sa=clamp(sa,0.,1.); diffuseColor.rgb=mix(diffuseColor.rgb,snowC*mix(1.,.72,R)*(.5+.5*ao),sa); ro=mix(ro,.72,sa); gN=normalize(mix(gN,normalize(vWN)+vec3(sn-.5,0.,mid-.5)*.25*nk,sa));
  gR=ro; gE=diffuseColor.rgb*lampL(vW,0.);
@@ -412,10 +415,13 @@ export async function loadWorld(scene, progress, renderer, spawn) {
         j = Math.round((z - z0) / cell)
       return i < 0 || j < 0 || i >= nx || j >= nz ? (W.out ? W.out.water(x, z) : -99) : lvl[j * nx + i]
     }
-    const far = { value: new THREE.Vector4(x0, z0, 3840, 3072) }
+    // Keep the centimetre grid for the water material. Its 8 and 32 m sheets
+    // are too coarse for vertex depths to follow a 4 m terrain triangle.
+    const bed = new THREE.DataTexture(T, nx, nz, THREE.RedIntegerFormat, THREE.UnsignedShortType)
+    bed.needsUpdate = true
     const mat = patch(
       new THREE.MeshStandardMaterial({ roughness: 0.06, metalness: 0, transparent: true }),
-      waterPatch(SNOW, { uB: far }),
+      waterPatch(SNOW, { tBed: { value: bed } }),
       'water'
     )
     mat.userData.once = true // cheap.js: not a second time over the shaded corners

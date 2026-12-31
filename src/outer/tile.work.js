@@ -231,8 +231,11 @@ export function apart(Q, wl) {
   })
   return R
 }
-// Water sheets [x0, z0, x1, z1 (metres from the corner), level, river, foam NW NE SW SE]. A lake becomes cells of 4 m where it is less than 3 m deep; there aF.x = (depth - 3) / 3, below 0: water.js lets the bed through. The cells are cut like the ground, so the depth is exact everywhere
-function sheets(H, Q) {
+// Water sheets [x0, z0, x1, z1 (metres from the corner), level, river, foam NW NE SW SE].
+// Where a lake is less than 3 m deep, match its triangles to the ground and mark aF.y = -1.
+// aF.x then holds signed metres of depth. Clipping the dry or deep end of a slope before
+// interpolation would move its waterline away from the shore.
+export function sheets(H, Q) {
   const h = (i, j) => H[(j + 1) * 67 + i + 1] / 100,
     R = []
   if (!Q.length) return null
@@ -250,8 +253,7 @@ function sheets(H, Q) {
         y - high(H, x0 - 128, z1 - 128),
         y - high(H, x1 - 128, z1 - 128)
       ]
-      if (Math.max(...e) >= -0.4)
-        R.push([x0, z0, x1, z1, y, 0, ...e.map((v) => Math.max(-1.6, Math.min(0, (v - 3) / 3)))])
+      if (Math.max(...e) >= -0.4) R.push([x0, z0, x1, z1, y, -1, ...e])
       continue
     }
     const a = x0 / 4,
@@ -272,8 +274,7 @@ function sheets(H, Q) {
         } else if (lo < 3) {
           S[(j - b) * w + i - a] = 1
           any = 1
-          const f = (v) => Math.max(-1.6, Math.min(0, (v - 3) / 3))
-          R.push([i * 4, j * 4, i * 4 + 4, j * 4 + 4, y, 0, ...e.map(f)])
+          R.push([i * 4, j * 4, i * 4 + 4, j * 4 + 4, y, -1, ...e])
         }
       } // 2: all of it lies under dry ground
     if (!any) {

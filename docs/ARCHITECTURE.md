@@ -36,17 +36,32 @@ and `src/gpuq.js` spreads the building of models over many frames.
 
 | Subject | Modules |
 | --- | --- |
-| Walking, climbing | `main`, `parkour*`, `handholds`, `solids` |
+| Walking, climbing | `main`, `parkour*`, `handholds`, `solids`, `footprints` |
 | Driving, crashes | `transport`, `chassis`, `driving`, `road`, `motion`, `assist`, `crash`, `wreck*`, `riding` |
 | Camera drone, manual FPV, shared views | `drone`, `quad`, `viewlink`, `photomode` |
 | Vehicle radio | `radio.js` schedules the stations, `radiohud.js` handles the wheel and controls, `radio.json` lists the songs |
 | Traffic, people | `actors`, `trafficrules`, `outer/drive`, `outer/flow`, `crowd*`, `people3d`, `vehicles3d`, `life`, `greetings`, `matchday` |
 | Trams, trains, buses, boats | `tram*`, `cabin*`, `trains`, `buses`, `boatride`, `lakeferry` |
-| Houses | `facades3d`, `housetable`, `houseparts`, `roofs`, `icons3d`, `landmarks`, `outer/houses` |
-| Ground, plants, water | `materials`, `grain`, `marks`, `kerbs`, `trees3d`, `flora`, `water`, `river3d`, `lakes` |
+| Houses | `facades3d`, `housetable`, `houseparts`, `moulding`, `roofs`, `icons3d`, `landmarks`, `outer/houses` |
+| Ground, plants, water | `materials`, `grain`, `marks`, `kerbs`, `kerbfit`, `drainage`, `trees3d`, `flora`, `water`, `river3d`, `lakes` |
 | Sky, light, seasons | `clock`, `sky`, `cloudshade`, `eye`, `lamps`, `nightlight`, `frost`, `riverwinter` |
 | Places to visit | `hall*`, `church*`, `arena*`, `hockey*`, `park*`, `coaster`, `hype`, `fair*`, `zoo`, `theatre` |
 | Controls, screens | `startpage` (choices before the start), `controls` (the list of keys), `gamepad`, `touch`, `photomode`, `outer/map`, `credits`, `quality` |
+
+### Close to the ground
+
+- `kerbfit` splits a kerb or pavement where the 4 m terrain bends under it. Keep the height offset of each
+  vertex so the rounded edge and lowered crossings survive the split. Wheel lift samples a finer grid across
+  neighbouring kerb tiles. The terrain itself stays put.
+- `drainage` looks for hollows, downhill exits and grates from the kerb generator near the camera. The ground
+  shader and tyre model read the same table. The shader reads it at terrain vertices to save a texture unit.
+  This estimates where rain collects. The game has no survey of the city's drains.
+- `footprints` takes steps from the player and nearby animated people. The impressions share one mesh.
+  Falling snow covers them faster. They do not change the height used for walking.
+- `moulding` shapes sills, door trim and stair edges. Decorative trim must stay out of the list of climbing
+  holds. Shop windows and signs use the existing frontage data.
+- `water` uses the ground below the lake to draw the shallows. Match the terrain diagonal when reading the
+  bed in a tile worker. The depth measures the gap to the game mesh, not a sounding.
 
 ## Adding songs
 
@@ -84,11 +99,13 @@ corrected, but not made again from here.
 
 ### Repeating the street checks
 
-Run these from the repository root. The paint audit and outer shop alignment use the shipped files. For the other two,
-set `RAW` to the external **tools** directory of the original Tampere build. Keep the input files out of Git.
+Run these from the repository root. The geometry audits, outer shop alignment and shop street audit use the shipped files.
+For the other two, set `RAW` to the external **tools** directory of the original Tampere build. Keep the input files out of Git.
 
 ```sh
 node tools/audit-paint.mjs
+node tools/audit-kerbs.mjs
+node tools/audit-banks.mjs
 node tools/storefronts.mjs "$RAW/raw/osm.json"
 node tools/outer-fronts.mjs
 node tools/shopstreets.mjs > /tmp/tampere-signs.json
@@ -96,6 +113,14 @@ python3 tools/road_profiles.py "$RAW/raw2/outer/mid/terrain"
 python3 -B -m unittest discover -s tests -p '*_test.py'
 ```
 
+- **Kerb fit.** The audit compares the original and fitted surfaces of 1.2 m test strips along mapped road
+  edges. It reports strips with a height difference above 15 mm at any sampled triangle centre. This is a
+  repeatable test of the fitting algorithm. Some strips have no kerb in play, and the actual kerbs follow
+  surface boundaries that can differ from the mapped road widths.
+- **Lake banks.** The bank audit inspects flat centre decks for long edges where the ground rises above
+  the deck at both ends but drops below lake level between them. The output gives world coordinates for
+  inspection. A bridge over a channel can fit the same pattern. Check the original elevations and the deck
+  geometry before changing paths, terrain or collision.
 - **Road paint.** `src/markfit.js` splits paint at the edges of the terrain triangles. The audit compares both versions
   against the terrain at the same triangle centres, before the drawing offset. It counts eligible centre markings.
   Decks, missing tiles and live buffer overflow keep the older instanced path. Kerbs and wheel lift use the same

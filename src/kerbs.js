@@ -5,7 +5,8 @@ import { QUAL } from './quality.js'
 import { RED } from './worldbuild.js'
 import { slice } from './gpuq.js'
 import { StreetWear, sq, mid } from './streetwear.js'
-import { kerbEnds, kerbLift } from './kerbends.js'
+import { kerbEnds } from './kerbends.js'
+import { fitKerb, kerbGrid, kerbSample } from './kerbfit.js'
 import { LAWNV } from './lawnv.js'
 // Kerb stones along the carriageways and, in winter, the ploughed snow beside them. Made while the game runs, for squares of 64 m round the player:
 // the line where the street class of the ground maps ends is traced, smoothed and given a cross-section. Road tyres sample the same lift.
@@ -32,15 +33,6 @@ const rnd = (x, z) => {
       v = b * b * (3 - 2 * b)
     return (rnd(i, j) * (1 - u) + rnd(i + 1, j) * u) * (1 - v) + (rnd(i, j + 1) * (1 - u) + rnd(i + 1, j + 1) * u) * v
   }
-const LIFT = [
-  [0.02, 1],
-  [0.25, 0.95],
-  [0.5, 0.75],
-  [0.75, 0.55],
-  [1, 0.34],
-  [1.25, 0.2],
-  [1.5, 0.08]
-] // metres behind the edge, part of the height
 // the traced line without its wiggles: smoothed without shrinking, cut down to its corners, every corner a clean arc, a point at least every 1.2 m
 const clean = (a, ring) => {
   const n = a.length,
@@ -182,7 +174,10 @@ export class Kerbs {
         vb: 'vK=aK;',
         fd: 'varying vec2 vK;',
         fm: `float w=max(fwidth(vK.x),1e-4),a=texture2D(tW,vW.xz*.9+vW.y).b,b=texture2D(tW,vW.xz*3.1+vW.y*2.).b,g=texture2D(tW,vW.xz*.05).a,st=floor(vK.x),h=mix(.5,h1(st*1.7),smoothstep(.6,.2,w)),j=min(1.,.02/w)*(1.-smoothstep(.007,.007+w,abs(fract(vK.x)-.5)*-1.+.5));
- if(vK.y<-.5&&-vK.y-1.>.07+.34*a*b+.20*g) discard; vec3 c=mix(vec3(.124,.120,.114),vec3(.198,.190,.180),h*.65+g*.35)*(.60+.40*a+.44*b); c*=1.-.62*j; c=mix(c,vec3(.082,.075,.066),smoothstep(.060,-.015,vK.y)*.7); if(vK.y<-.5) c=vec3(.088,.080,.070)*(.7+.7*b); float wt=uWet*(1.-uSnow); c*=1.-mix(.38,.55,uNight)*wt; float sn=uSnow*smoothstep(.35,.60,gN.y*.55+a*.35+g*.2); c=mix(c,mix(vec3(.34,.31,.28),vec3(.50,.48,.46),smoothstep(.3,.7,a*.5+g*.5)) /* as grey as the ploughed snow beside it: where the stone shines through the bank it was a row of white dashes */,sn); diffuseColor.rgb=c; gR=mix(mix(.82,.3,wt),.8,sn); gE=c*lampL(vW,0.);`
+ if(vK.y<-.5&&-vK.y-1.>.07+.34*a*b+.20*g) discard; vec3 c=mix(vec3(.124,.120,.114),vec3(.198,.190,.180),h*.65+g*.35)*(.60+.40*a+.44*b); c*=1.-.62*j;
+ // The exposed shoulder catches light between the dark face and the flat top.
+ float shoulder = 4.*clamp(gN.y,0.,1.)*(1.-clamp(gN.y,0.,1.))*smoothstep(.055,.085,vK.y);
+ c*=1.+.22*shoulder; c=mix(c,vec3(.082,.075,.066),smoothstep(.060,-.015,vK.y)*.7); if(vK.y<-.5) c=vec3(.088,.080,.070)*(.7+.7*b); float wt=uWet*(1.-uSnow); c*=1.-mix(.38,.55,uNight)*wt; float sn=uSnow*smoothstep(.35,.60,gN.y*.55+a*.35+g*.2); c=mix(c,mix(vec3(.34,.31,.28),vec3(.50,.48,.46),smoothstep(.3,.7,a*.5+g*.5)) /* as grey as the ploughed snow beside it: where the stone shines through the bank it was a row of white dashes */,sn); diffuseColor.rgb=c; gR=mix(mix(.82-.12*shoulder,.3,wt),.8,sn); gE=c*lampL(vW,0.);`
       },
       'kerb'
     )
@@ -201,20 +196,22 @@ export class Kerbs {
   // how far the pavement behind the stones lies above the ground of the maps: what stands there is drawn that much higher
   lift(x, z) {
     const m = this.W.meta,
-      u = (x - m.x0) / S,
-      v = (z - m.z0) / S,
-      i = Math.floor(u),
-      j = Math.floor(v),
-      l = this.c.get(sq(i, j))?.lf
-    if (!l) return 0
-    const a = Math.max(0, Math.min(126.99, (u - i) * 128 - 0.5)),
-      b = Math.max(0, Math.min(126.99, (v - j) * 128 - 0.5)),
-      p = a | 0,
-      q = b | 0,
-      k = q * 128 + p,
-      f = a - p,
-      g = b - q
-    return ((l[k] * (1 - f) + l[k + 1] * f) * (1 - g) + (l[k + 128] * (1 - f) + l[k + 129] * f) * g) / 1000
+      u = x - m.x0,
+      v = z - m.z0,
+      i = Math.floor(u / S),
+      j = Math.floor(v / S),
+      a = u - i * S,
+      b = v - j * S,
+      di = a < 4 ? -1 : a > S - 4 ? 1 : 0,
+      dj = b < 4 ? -1 : b > S - 4 ? 1 : 0
+    return kerbSample(
+      this.c.get(sq(i, j))?.lf,
+      a,
+      b,
+      di && this.c.get(sq(i + di, j))?.lf,
+      dj && this.c.get(sq(i, j + dj))?.lf,
+      di && dj && this.c.get(sq(i + di, j + dj))?.lf
+    )
   }
   // height of the stone above the street at a place: low where people cross, 0 where there is none
   low(x, z, tx, tz, far = 0) {
@@ -360,10 +357,9 @@ export class Kerbs {
     for (const k of nx.keys()) if (!st.has(k)) L.push([walk(k)[0], false])
     for (const k of nx.keys()) if (!used.has(k)) L.push([walk(k)[0], true])
     this.banks(x0, z0, L)
-    const dr = [],
-      lf = (o.lf = new Uint8Array(16384))
-    const K = { P: [], N: [], K: [], I: [] },
-      E = { P: [], N: [], I: [] },
+    const dr = []
+    const K = { P: [], N: [], K: [], I: [], D: [] },
+      E = { P: [], N: [], I: [], D: [] },
       Z = { P: [], N: [], K: [], I: [] }
     if (this.wear) {
       const at = (x, z) => {
@@ -451,12 +447,16 @@ export class Kerbs {
               Y = z + n[1] * u
             return [X, (tr ? W.ground(X, Y) : W.height(X, Y)) + v, Y]
           },
+          // A quarter-circle on the granite nose. Shrink the radius at
+          // lowered crossings, leaving the full paving height unchanged.
+          radius = Math.min(0.026, y * 0.62),
           C = [
             [-0.34, 0.006, -2],
             [0, 0.012, -1],
             [0, 0.003, 0.003],
-            [0, y - 0.012, y - 0.012],
-            [0.014, y, y],
+            [0, y - radius, y - radius],
+            [radius * (1 - Math.SQRT1_2), y - radius * (1 - Math.SQRT1_2), y - radius * (1 - Math.SQRT1_2)],
+            [radius, y, y],
             [0.135, y, y],
             [0.135, -0.05, 0.05]
           ],
@@ -471,17 +471,14 @@ export class Kerbs {
           }
         if (!tr)
           for (const [e, [u, v, c]] of C.entries()) {
-            K.P.push(...at(u, v > 0 ? v * taper : v))
+            const lift = v > 0 ? v * taper : v,
+              front = f * taper * (e === 2 || e === 3 ? 1 : e === 4 ? Math.SQRT1_2 : 0)
+            K.D.push(lift)
+            K.P.push(...at(u, lift))
             K.N.push(
-              ...(e < 2
-                ? [0, 1, 0]
-                : e < 3
-                  ? [-n[0] * f, 1.05 - f, -n[1] * f]
-                  : e === 3
-                    ? [-n[0] * 0.8 * f, 1.6 - f, -n[1] * 0.8 * f]
-                    : e < 6
-                      ? [0, 1, 0]
-                      : [n[0], 0.3, n[1]])
+              ...(e === 7
+                ? [n[0], 0.3, n[1]]
+                : [-n[0] * front, Math.max(0.05, Math.sqrt(1 - front * front)), -n[1] * front])
             )
             K.K.push(s, e > 1 ? c + 0.07 * (1 - f) : c)
           }
@@ -511,7 +508,9 @@ export class Kerbs {
                 [1.15, y * 0.25],
                 [1.7, -0.03]
               ]) {
-            E.P.push(...at(u, v > 0 ? v * taper : v))
+            const lift = v > 0 ? v * taper : v
+            E.D.push(lift)
+            E.P.push(...at(u, lift))
             E.N.push(gx, 1, gz)
           }
         // the snow bank: a soft ridge thrown up by the plough, now and then a rounded heap; it runs out where a path or a drive crosses
@@ -545,18 +544,6 @@ export class Kerbs {
             dr.push(x - n[0] * 0.27, z - n[1] * 0.27, Math.atan2(tz, tx), 8, 0.46, 0.4, NaN, 0, 0, 0)
           if (this.wear && k % 2 && ns(x * 0.05 + 3, z * 0.05) * 0.75 + rnd(x, z) * 0.5 > 0.45)
             dr.push(x - n[0] * 0.33, z - n[1] * 0.33, Math.atan2(tz * sg, tx * sg), 13, 2.4, 0.6, NaN, 0, 0, 0)
-          for (let b = -0.9; b < 1; b += 0.3) {
-            const lift = scales ? kerbLift(Q, scales, k, b) : 1
-            for (const [u, v] of LIFT) {
-              const i = Math.floor((x + tx * b + n[0] * u - x0) * 2),
-                j = Math.floor((z + tz * b + n[1] * u - z0) * 2)
-              if (i >= 0 && j >= 0 && i < 128 && j < 128) {
-                const c = j * 128 + i,
-                  h = y * v * lift * 1000
-                if (h > lf[c]) lf[c] = h
-              }
-            }
-          }
         }
         if (prev) {
           const quad = (I, a, b, m) => {
@@ -567,7 +554,7 @@ export class Kerbs {
           }
           if (!tr && st && prev.st && (taper > 0 || prev.taper > 0)) {
             quad(K.I, prev.k, cur.k, 2)
-            quad(K.I, prev.k + 2, cur.k + 2, 5)
+            quad(K.I, prev.k + 2, cur.k + 2, 6)
             quad(E.I, prev.e, cur.e, 4)
           }
           if (prev.w || cur.w) quad(Z.I, prev.z, cur.z, 8)
@@ -577,6 +564,17 @@ export class Kerbs {
       ends()
     }
     if (!(K.I.length || Z.I.length) || !this.c.has(o.k)) return
+    if (K.I.length) {
+      // Wheel contact uses the same offsets as the stones and paving, even
+      // on islands. The terrain cuts leave those interpolated offsets intact.
+      const grid = kerbGrid(x0, z0, K, E)
+      await step()
+      fitKerb(W, K)
+      await step()
+      fitKerb(W, E)
+      if (this.c.get(o.k) !== o) return
+      o.lf = grid
+    }
     if (dr.length) W.marks?.put(o.k, new Float32Array(dr))
     const geo = (g) => {
       const G = new THREE.BufferGeometry()
