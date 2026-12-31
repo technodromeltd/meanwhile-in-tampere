@@ -3,14 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
-    <title>Meanwhile in Tampere</title>
+    <title>Tampere 2027</title>
+    <meta property="og:title" content="Tampere 2027" />
     <link rel="icon" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Meanwhile in Tampere" />
+    <meta name="apple-mobile-web-app-title" content="Tampere 2027" />
     <meta name="theme-color" content="#0d1216" />
     <style>
       :root {
@@ -293,8 +294,7 @@
         display: none;
       }
       h1 {
-        max-width: 9ch;
-        font-size: clamp(44px, 7.4vw, 124px);
+        font-size: clamp(min(44px, 12vw), 7.4vw, 124px);
         font-weight: 700;
         letter-spacing: -0.045em;
         line-height: 0.94;
@@ -516,8 +516,7 @@
       }
       @media (max-height: 560px) {
         h1 {
-          max-width: none;
-          font-size: 40px;
+          font-size: min(40px, 12vw);
         }
         #start p {
           margin-top: 8px;
@@ -1065,7 +1064,7 @@
     <div id="fstip">
       <p>
         <b>Play without browser bars</b><br />Open your browser’s Share menu, choose “Add to Home Screen”, then start
-        Meanwhile in Tampere from the new icon.
+        Tampere 2027 from the new icon.
       </p>
       <button>Got it</button>
     </div>
@@ -1075,7 +1074,7 @@
       <canvas></canvas>
     </div>
     <div id="start" class="load">
-      <h1>Meanwhile in Tampere</h1>
+      <h1>Tampere 2027</h1>
       <p id="msg">Laying out streets, rapids and rooftops…</p>
       <div id="built"></div>
       <div id="bar"><i></i></div>
