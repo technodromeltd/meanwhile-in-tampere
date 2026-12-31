@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { U, SUN, lampGLSL } from './shared.js'
 import { QUAL } from './quality.js'
 import { amend, build, cables, cut, bus, poster } from './places.js'
+import { patina } from './patina.js'
 import { shipPaint } from './shippaint.js'
 import { TOWN, TSPOT, settle } from './town.js'
 import { yard, furnish } from './yards.js'
@@ -125,6 +126,21 @@ const one1 = (r, g, b) => {
   },
   WHT = one1(255, 255, 255),
   FLAT = one1(128, 128, 255)
+// Only fixed street furniture. The base is the instance origin in metres,
+// and the same location seeds every level of detail. Share the snow sample.
+const furniture = /^(mast|cpole|pole|lamp_\w+|shelter|signal[01]|bollard|bench[012]|bin[01]|rack|terrace)$/
+const scuff = `
+ if(uKd.z>.5){
+   float height_=vW3.y-vFd.w;
+   float wear_=age(vFd.z);
+   float splash_=(1.-smoothstep(.025,.19+.26*noise_.a,height_))*(.44+.80*noise_.b);
+   float film_=splash_*wear_*(1.-.55*uWet);
+   float sun_=wear_*smoothstep(.38,.93,n3_.y)*(.22+.78*noise_.a);
+   diffuseColor.rgb=roadDust(diffuseColor.rgb*(1.-.10*film_),.16*film_);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.32,.30,.27),.06*sun_);
+   roughnessFactor=mix(roughnessFactor,.8,.32*film_+.09*sun_);
+   metalnessFactor*=1.-.15*film_;
+ }`
 export function dress(m, lv, o = {}) {
   // one shader for all scanned pieces: missing pictures are one white (or flat) dot, lantern panes and leaves are numbers and not shaders of their own (plaindepth.js says why)
   const kd = !o.aE && !o.pane && !o.pad
@@ -155,12 +171,12 @@ export function dress(m, lv, o = {}) {
       uCam,
       uLv: { value: lv },
       uTime: U.uTime,
-      uKd: { value: new THREE.Vector2(o.glow ? 1 : 0, o.leaf ? 1 : 0) }
+      uKd: { value: new THREE.Vector3(o.glow ? 1 : 0, o.leaf ? 1 : 0, o.wear ? 1 : 0) }
     })
     s.vertexShader = s.vertexShader
       .replace(
         '#include <common>',
-        `#include <common>\nuniform vec3 uCam; uniform vec4 uLv; uniform float uTime; varying vec3 vW3,vN3; varying float vLy,vPt; flat varying vec2 vFd; ${o.aE ? 'attribute float aE; varying float vE;' : ''}`
+        `#include <common>\nuniform vec3 uCam; uniform vec4 uLv; uniform float uTime; varying vec3 vW3,vN3; varying float vLy,vPt; flat varying vec4 vFd; ${o.aE ? 'attribute float aE; varying float vE;' : ''}`
       )
       .replace(
         '#include <begin_vertex>',
@@ -168,12 +184,13 @@ export function dress(m, lv, o = {}) {
       )
       .replace(
         '#include <project_vertex>',
-        `#include <project_vertex>\n{ mat4 I_=modelMatrix*instanceMatrix; vec4 w_=I_*vec4(transformed,1.); vW3=w_.xyz; vN3=normalize(mat3(I_)*objectNormal); vLy=position.y; vPt=${o.tint ? 'step(1.5,instanceColor.r)' : '0.'}; float d_=distance(uCam,I_[3].xyz); vFd=vec2(clamp((d_-uLv.x)/uLv.z+.5,0.,1.),clamp((d_-uLv.y)/uLv.w+.5,0.,1.)); if(uLv.x<=0.) vFd.x=1.; if(vFd.x<=0.||vFd.y>=1.) gl_Position=vec4(0.,0.,2.,1.); ${o.aE ? 'vE=max(aE,0.);' : ''} }`
+        `#include <project_vertex>\n{ mat4 I_=modelMatrix*instanceMatrix; vec4 w_=I_*vec4(transformed,1.); vW3=w_.xyz; vN3=normalize(mat3(I_)*objectNormal); vLy=position.y; vPt=${o.tint ? 'step(1.5,instanceColor.r)' : '0.'}; float d_=distance(uCam,I_[3].xyz); vFd.zw=vec2(fract(dot(I_[3].xz,vec2(.371,.293))),I_[3].y); vFd.xy=vec2(clamp((d_-uLv.x)/uLv.z+.5,0.,1.),clamp((d_-uLv.y)/uLv.w+.5,0.,1.)); if(uLv.x<=0.) vFd.x=1.; if(vFd.x<=0.||vFd.y>=1.) gl_Position=vec4(0.,0.,2.,1.); ${o.aE ? 'vE=max(aE,0.);' : ''} }`
       )
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nuniform sampler2D tW,tLamp; uniform float uSnow,uWet,uNight; uniform vec4 uW; uniform vec2 uKd; varying vec3 vW3,vN3; varying float vLy,vPt; flat varying vec2 vFd; ${o.aE ? 'varying float vE;' : ''} ${IGN}
+        `#include <common>\nuniform sampler2D tW,tLamp; uniform float uSnow,uWet,uNight; uniform vec4 uW; uniform vec3 uKd; varying vec3 vW3,vN3; varying float vLy,vPt; flat varying vec4 vFd; ${o.aE ? 'varying float vE;' : ''} ${IGN}
+ ${patina}
  ${lampGLSL()}`
       )
       .replace(
@@ -183,7 +200,9 @@ export function dress(m, lv, o = {}) {
       .replace(
         '#include <lights_physical_fragment>',
         `${o.tint ? 'if(vPt>.5) diffuseColor.rgb=vec3(.60,.61,.59)*clamp(vColor.g*.5,0.,1.);' : ''} ${kd || o.leaf ? 'diffuseColor.rgb*=1.+uKd.y*vec3(1.5,1.9,.9)*smoothstep(.0,.03,diffuseColor.g-max(diffuseColor.b,diffuseColor.r*.92));' : ''}
- { vec3 n3_=normalize(vN3); float sn_=uSnow*smoothstep(.45,.8,n3_.y+(texture2D(tW,vW3.xz*.31).b-.5)*.5)*.95${o.aE ? '*step(vE,.25)' : ''}; diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.25*uWet*(1.-uSnow)),vec3(.80,.84,.90),sn_); roughnessFactor=mix(mix(roughnessFactor,min(roughnessFactor,.35),uWet*.6*max(n3_.y,0.)),.85,sn_); metalnessFactor*=1.-sn_; totalEmissiveRadiance+=diffuseColor.rgb*(1.-metalnessFactor)*lampL(vW3+n3_,1.5); ${kd || o.glow ? 'totalEmissiveRadiance+=uKd.x*vec3(1.,.74,.44)*uNight*4.*smoothstep(.70,.74,vLy)*(1.-smoothstep(.90,.93,vLy))*(1.-metalnessFactor);' : ''} ${o.aE ? 'totalEmissiveRadiance+=diffuseColor.rgb*vE*uNight*4.5;' : ''} }
+ { vec3 n3_=normalize(vN3); vec4 noise_=texture2D(tW,vW3.xz*.31);
+ ${scuff}
+ float sn_=uSnow*smoothstep(.45,.8,n3_.y+(noise_.b-.5)*.5)*.95${o.aE ? '*step(vE,.25)' : ''}; diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.25*uWet*(1.-uSnow)),vec3(.80,.84,.90),sn_); roughnessFactor=mix(mix(roughnessFactor,min(roughnessFactor,.35),uWet*.6*max(n3_.y,0.)),.85,sn_); metalnessFactor*=1.-sn_; totalEmissiveRadiance+=diffuseColor.rgb*(1.-metalnessFactor)*lampL(vW3+n3_,1.5); ${kd || o.glow ? 'totalEmissiveRadiance+=uKd.x*vec3(1.,.74,.44)*uNight*4.*smoothstep(.70,.74,vLy)*(1.-smoothstep(.90,.93,vLy))*(1.-metalnessFactor);' : ''} ${o.aE ? 'totalEmissiveRadiance+=diffuseColor.rgb*vE*uNight*4.5;' : ''} }
 #include <lights_physical_fragment>`
       )
     if (o.pane)
@@ -551,6 +570,7 @@ export class Props3D {
       l.ms = l.parts.map(({ g, m, cloth }) => {
         const mat = dress(m.clone(), lv, {
           glow: o.glow,
+          wear: furniture.test(k) && !m.transparent && !g.attributes.aE && !m.name.startsWith('tl_'),
           aE: !!g.attributes.aE,
           tint,
           pane: m.userData.pane,
