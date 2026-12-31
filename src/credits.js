@@ -99,9 +99,15 @@ function fill(into, d) {
       '. The stations and frequencies are fictional.'
   )
   radio.append(note, list)
+  const ice = fold('Lake skating')
+  ice.append(
+    el('p', 'Pyykkipojan polkka · Tampere Simulator'),
+    el('p', 'Skate blades and fire · OpenAI Sound'),
+    link('Kota fabrics and wood · Poly Haven CC0', 'https://polyhaven.com/license')
+  )
   const concert = fold('Laikunlava')
   concert.append(el('p', 'Nainen joka hukkui Tammerkoskeen'))
-  into.replaceChildren(...n, radio, concert)
+  into.replaceChildren(...n, radio, ice, concert)
 }
 
 const dlg = el('dialog'),

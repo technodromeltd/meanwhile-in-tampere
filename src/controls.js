@@ -55,6 +55,19 @@ export const GROUPS = [
     ]
   ],
   [
+    'Lake skating',
+    [
+      ['E', 'get skates at Särkänniemi in winter'],
+      ['A / D', 'hold and alternate as the light arrives'],
+      ['Space', 'brake on the ice'],
+      ['V', 'look back or watch the quartet'],
+      ['J', 'skip to the last 65 metres'],
+      ['P', 'pay at the café door'],
+      ['C', 'change seats in the café'],
+      ['Esc', 'return skates or choose how to leave the café']
+    ]
+  ],
+  [
     'World and screen',
     [
       ['T / G', 'time forward or back'],

@@ -581,7 +581,8 @@ export class Birds {
       }
       this.yf.update?.(dt, F, T)
     }
-    if ((this.t -= dt) < 0) {
+    if ((this.t -= dt) < 0 || this.snow !== snow) {
+      this.snow = snow
       this.t = 0.5
       const u = floor(p.x / 70),
         v = floor(p.z / 70)
@@ -617,7 +618,7 @@ export class Birds {
           (b.x - p.x) ** 2 + (b.z - p.z) ** 2 < (b.k === 'gull' && b.soar ? 2.2 : 1) * R * R &&
           !(snow && b.k === 'gull' && b.ph > 1.6) &&
           !(night && (b.k === 'dove' || b.k === 'daw' || b.k === 'crow')) &&
-          !(snow && b.k === 'swan')
+          !(snow && (b.water || b.k === 'duck' || b.k === 'swan'))
       )
       const run = (cars || []).filter((c) => c.v > 1.5 && hypot(c.x - p.x, c.z - p.z) < R)
       this.run = run

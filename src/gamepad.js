@@ -244,6 +244,13 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
       prev = b
       return
     }
+    if (S.mode === 'skate') {
+      free()
+      if (hit('menu')) press('KeyM')
+      else S.skate.pad(p, hit)
+      prev = b
+      return
+    }
     const car = driving(S),
       fly = S.mode === 'fly',
       m = Math.hypot(...p.l)

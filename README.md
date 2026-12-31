@@ -19,6 +19,27 @@ npm run dev
 
 Then open <http://localhost:5199>. The repository is large (about 0.8 GB), because the whole city is in it.
 
+## Skate across Näsijärvi
+
+Choose [**Lake skating**](https://meanwhile-in-tampere.pages.dev/?skate) (Retkiluistelu) as the starting place or open the map in winter and pick
+**Särkänniemi · Lake skating**. Walking to the red hut on the ice below Näsinneula also works. Press **E**
+at the counter. Hold **A** to push off the right leg and glide left. Switch to **D** as the light reaches it.
+Alternate long strokes, about 1.3 seconds apart. Six good switches bring company. **Space** brakes,
+**V** looks back and **U** hides the display. Touch the two edges on a phone or use both shoulder buttons on a controller.
+
+The 1.5 km trail ends at Siilinkarin Kotakahvila. Press **P** at the door to buy a €2.50 ticket from your wallet.
+It includes the quartet, coffee and a munkki. The wallet starts at €5 and deliveries in town (**J**) earn more. Use **E** to serve, eat and drink. **C** changes seats,
+**V** brings you closer to the quartet singing **Pyykkipojan polkka**, and dragging or using the arrows
+turns your head. The singing follows the performers. You can play your own local audio at the stage.
+Step outside and use **E** near the entrance to revisit the café on the same ticket while you stay nearby.
+
+Choose **Leave…** or press **Esc** at the café. Confirm **Skate to Särkänniemi** for a timed 3 km round trip
+or return the skates immediately. On the ice **Esc** returns the skates directly. Personal bests stay on your device.
+The route, admission price and performances are fictional details of the game.
+
+For testing, open the game with `?skate` to start at the rental. **J** skips to the last 65 metres in either
+direction. Trips with a skip never set records.
+
 ## Explore by drone
 
 [Fly over the rapids](https://meanwhile-in-tampere.pages.dev/?view=1&x=30&z=198&y=144&yaw=.04&pitch=-.42&fov=60&h=19.7) or
