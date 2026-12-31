@@ -1,5 +1,6 @@
 import { fetchPacked } from './packed.js'
 import { fleckFD, groundPost } from './flecks.js'
+import { patina } from './patina.js'
 import * as THREE from 'three'
 import { U, patch } from './shared.js'
 import './ortho.js'
@@ -48,6 +49,7 @@ export const terrainF = {
   vp: pondVertex,
   post: (QUAL.ao ? ssrWet : '') + lampWet + (QUAL.low ? '' : groundPost),
   fd:
+    patina +
     (QUAL.ao ? ssrFD : '') +
     lampFD +
     (QUAL.low ? '' : fleckFD) +

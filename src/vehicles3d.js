@@ -10,6 +10,7 @@ import { Extras } from './carextras.js'
 import { Boarding } from './boarding.js'
 import { BUSES } from './buses.js'
 import { rounded } from './carround.js'
+import { patina } from './patina.js'
 import { NSHOW, lineSheet } from './outer/lines.js'
 // Real cars, bus and tram. The traffic itself still lives in actors.js; this module only decides how it looks:
 // steering, wheels, body movement, lamps, level of detail, contact shadows. Anything missing leaves the simple models.
@@ -151,7 +152,7 @@ export const mat4 = (m, x, y, z, a, p, r) => {
   m[15] = 1
   return m
 }
-// ---- surfaces. aK = shade, kind of surface, wheel, texture layer. iC = paint + seed (1..2: parked), iS = steer, distance rolled, tail light, head light
+// ---- surfaces. aK = shade, kind of surface, wheel, packed model and texture layer. iC = paint + seed (1..2: parked), iS = steer, distance rolled, tail light, head light
 // One set of four poses shared by the exterior, damaged body and cockpit.
 // The driven instance uses -1 in iS.w (the headlight still decodes to 1).
 // Traffic keeps its packed lean, with no extra per-instance attributes.
@@ -170,7 +171,10 @@ function playerWheels(wheels, radius) {
 }
 // Wheel IDs 1–52 are the passenger cars and trucks, 53–58 the bus.
 // The tag axle follows its own side of the rear suspension.
-const VD = `attribute vec4 aK,iC,iS; uniform vec4 uWh[58]; uniform vec3 uTyrePose[4]; varying vec2 vU; varying vec3 vO; flat varying vec4 vC; flat varying vec2 vL; varying float vAO; flat varying vec2 vI,vHd;`
+// vL.zw = front and rear axle positions, vI.zw = wheel ID and tyre radius.
+// Reuse the wheel table and the spare bits of the layer byte at every detail level.
+const VARY = `varying vec2 vU; varying vec3 vO; flat varying vec4 vC,vL,vI; varying float vAO; flat varying vec2 vHd;`
+const VD = `attribute vec4 aK,iC,iS; uniform vec4 uWh[58]; uniform vec3 uTyrePose[4];` + VARY
 const VN = `mat3 wR=mat3(1.); vec3 wC=vec3(0.); int wi=int(aK.z+.5); float travel=0.;
  if(wi>0&&wi<=58){
    vec4 w=uWh[wi-1]; wC=w.xyz; float a=-iS.y/w.w,s=wC.z<0.?iS.x:0.;
@@ -179,7 +183,10 @@ const VN = `mat3 wR=mat3(1.); vec3 wC=vec3(0.); int wi=int(aK.z+.5); float trave
  } objectNormal=wR*objectNormal;`
 export const lean = (h, p, r) =>
   h + 2 * (1 + Math.round(clamp(p * 640 + 64, 0, 127)) * 128 + Math.round(clamp(r * 640 + 64, 0, 127)))
-const VB = `float lq=floor(iS.w*.5); if(wi>59){ float o=position.x>0.?iS.y:iS.x; transformed.x+=sign(position.x)*.075*smoothstep(0.,.22,o); transformed.z+=(wi%2==1?1.:-1.)*(wi>61?.94:.69)*smoothstep(.14,1.,o); } else if(wi>0) { transformed=wR*(transformed-wC)+wC; transformed.y+=travel; if(lq>.5){ float P=floor((lq-1.)/128.); transformed.y+=(P-64.)/640.*wC.z-(lq-1.-P*128.-64.)/640.*wC.x; } } vU=uv; vO=transformed; vC=iC; vL=vec2(iS.z,iS.w-2.*lq); vAO=aK.x/255.; vI=vec2(floor(aK.y+.5),floor(aK.w+.5)); 
+const VB = `float lq=floor(iS.w*.5); if(wi>59){ float o=position.x>0.?iS.y:iS.x; transformed.x+=sign(position.x)*.075*smoothstep(0.,.22,o); transformed.z+=(wi%2==1?1.:-1.)*(wi>61?.94:.69)*smoothstep(.14,1.,o); } else if(wi>0) { transformed=wR*(transformed-wC)+wC; transformed.y+=travel; if(lq>.5){ float P=floor((lq-1.)/128.); transformed.y+=(P-64.)/640.*wC.z-(lq-1.-P*128.-64.)/640.*wC.x; } } vU=uv; vO=transformed; vC=iC; vAO=aK.x/255.;
+ int lid=int(aK.w+.5),axle=(lid/8-1)*4;
+ vL=vec4(iS.z,iS.w-2.*lq,0.,0.); vI=vec4(floor(aK.y+.5),float(lid%8),float(wi),0.);
+ if(axle>=0){ vL.zw=vec2(uWh[axle].z,uWh[axle+2].z); vI.w=uWh[axle].w; }
 #ifdef USE_INSTANCING
  vHd=normalize(instanceMatrix[2].xz+1e-6);
 #else
@@ -192,19 +199,50 @@ const CITY = `
   vec3 sky=e*mix(vec3(1.05),vec3(.66,.84,1.12),smoothstep(.1,.8,r.y)); if(d.y<0.&&y<0.) return vec4(e*mix(vec3(.20,.20,.205),vec3(.34),smoothstep(.9,1.,1.-abs(d.y))),0.);
   vec2 w=fract(vec2(z/2.7,y/3.3)); float far=smoothstep(15.,110.,abs(z-o.z)); vec3 c=mix(vec3(.62,.52,.38),vec3(.44,.33,.28),q)*(.7+.5*h1(i+5.))*(s>0.?.72:1.); c*=1.-.68*step(.3,w.x)*step(w.x,.7)*step(.25,w.y)*step(w.y,.8)*(1.-far); if(y<3.4) c*=.6; c=e*mix(c*.8,vec3(.75),far*.8);
   float b_=.4+.045*abs(z-o.z); float k=smoothstep(H-b_,H+b_,y+(far>.5?5.:0.)); return vec4(mix(c,sky,k),k); }`
-const FD =
-  `varying vec2 vU; varying vec3 vO; flat varying vec4 vC; flat varying vec2 vL; varying float vAO; flat varying vec2 vI,vHd; float gC,gS; uniform float uMx; uniform vec3 uHzC;` +
-  CITY
-// snow on parked roofs, a little on moving ones; road dirt along the sills
-const COVER = `float pk=step(1.,vC.a),sd=fract(vC.a*7.31); float n1=texture2D(tW,vO.xz*.23+sd).a,n2=texture2D(tW,vO.zy*.31+sd*3.).a;
+const FD = VARY + `float gC,gS; uniform float uMx; uniform vec3 uHzC;` + CITY
+// Snow on parked roofs, a little on moving ones.
+const COVER = `float pk=step(1.,vC.a),sd=fract(vC.a*7.31); float n1=texture2D(tW,vO.xz*.23+sd).a;
  float sn=uSnow*smoothstep(.55,.86,vWN.y+(n1-.5)*.35)*mix(.12,step(.18,sd)*(.55+.45*sd)+.1,pk)*smoothstep(.6,.95,vO.y);`
+// Keep the first line as the damage insertion point in wreck.js. The plate's
+// fractional seed stays with the car even when it switches from parked to driven.
+// Use the coarse and fine channels of the same sample. Tilt the grain towards
+// the back, where spray is thrown up behind the wheel arches.
+const FILM = `
+ float dirt=smoothstep(-.75,-.15,-vO.y-(grain.y-.5)*.5);
+ float coatWear=0.;
+ if(uLit>.5){ // trams and buses are washed often
+   dirt*=(.10+.30*sd)*(1.+uSnow)*step(gM,.6)*.22;
+   col=mix(col,vec3(.16,.145,.125)*(.6+.8*uSnow),dirt*.75); gC*=1.-dirt; gR=mix(gR,.8,dirt*.6);
+ } else {
+   float wear=age(fract(fract(vC.a)*53.+.17)),dry=1.-.55*uWet;
+   if(k<.5||abs(k-2.)<.5){
+     float r=vI.w, dz=vO.z-(vO.z<0.?vL.z:vL.w);
+     float spray=smoothstep(.45,.78,abs(vO.x))*smoothstep(.15,.26,r)*(1.-smoothstep(.08,.58,abs(dz-r)));
+     // Fine grains break up the softer dust line. The gradient channels
+     // are already filtered by the noise texture's mip chain.
+     float speck=smoothstep(.57,.72,grime.r+.45*(grime.g-.5));
+     float h=vO.y+.20*(grain.y-.5)+.13*(grain.x-.5)-.27*spray;
+     float dust=1.-smoothstep(.15,.80,h);
+     float sprayDots=(1.-smoothstep(.35,.91,h))*speck;
+     float film=(dust*(.47+.64*grain.x+.42*grain.y)+.94*sprayDots)*(.23+.77*wear);
+     film=min(1.55,film*dry*(1.+.45*uSnow));
+     col=roadDust(col*(1.-.13*film),.235*film);
+     coatWear=.032*wear*dry+.13*film;
+     gC*=1.-.06*wear*dry-.26*film; gR=mix(gR,.72,.065*wear*dry+.28*film);
+   } else if(vI.z>0.&&vI.z<=58.&&(abs(k-1.)<.5||abs(k-10.)<.5)){
+     // Dust the rubber uniformly so a spinning sidewall cannot slide through a stationary pattern.
+     float rubber=(1.-smoothstep(.02,.07,dot(col,vec3(.333))))*(1.-smoothstep(.18,.5,gM));
+     col=roadDust(col,rubber*(.016+.064*wear)*dry);
+   }
+ }`
 export const body = (T) => ({
   uniforms: { ...T, uWh: { value: null }, uTyrePose, uMx: MX },
   vd: VD,
   vn: VN,
   vb: VB,
-  fd: 'uniform highp sampler2DArray tVC,tVA,tVN,tVE; uniform float uLit;' + FD,
+  fd: 'uniform highp sampler2DArray tVC,tVA,tVN,tVE; uniform float uLit;' + FD + patina,
   fm: `${COVER}
+ vec4 grime=texture2D(tW,uLit<.5?vec2(vO.z+.67*vO.x,vO.y-.14*vO.z)*vec2(.89,1.36)+fract(vC.a)*3.:vO.zy*.31+sd*3.); vec2 grain=grime.ba;
  float sL=floor(vL.x*.25+.01),tL=vL.x-4.*sL; if(sL>.5&&(sL>1.5)==(vO.x>0.)) tL=2.; float am=step(1.5,tL);
  float k=vI.x,ao=vAO; vec3 col=vC.rgb,em=vec3(0.),N=gN; gC=0.; gS=1.;
  float bL=floor(fract(vC.a)*192.); bool bus=uLit>.92;
@@ -230,9 +268,8 @@ export const body = (T) => ({
  else if(k<14.5){ float cn=floor(fract(vC.a)*4096.),i=vU.x<.575?mod(cn,64.):floor(cn/64.); col=texture(tVC,vec3((vec2(mod(i,4.),floor(i/4.))+vU)/vec2(4.,16.),7.)).rgb*.86; gR=.42; em=col*tL*uNight*step(0.,vO.z)*.35; }
  else { vec3 q=vec3(vU,vI.y),o=texture(tVA,q).rgb; col=texture(tVC,q).rgb; float l=dot(col,vec3(.33)); gR=o.g; gM=o.b; ao*=o.r;
   if(k<15.5) em=mix(vec3(1.,.95,.84)*vL.y*mix(.10+.5*l,2.2+13.*smoothstep(.04,.5,l),uNight),vec3(1.,.3,.01)*(1.+4.*l),am*step(.52,abs(vO.x))); else { col=mix(col,col*vec3(1.3,.25,.22)+vec3(.05,0.,0.),.6); em=mix(vec3(1.,.035,.02),vec3(1.,.3,.01),step(1.5,tL))*tL*(.35+l)*mix(1.2,2.6,uNight); } }
- float dirt=smoothstep(.75,.15,vO.y+(n2-.5)*.5)*(.10+.30*sd)*(1.+uSnow)*step(gM,.6)*(uLit<.5?1.:.22); // trams and buses are washed often
  if(k>3.5&&k<4.5&&!gl_FrontFacing){ em=vec3(0.); col=vec3(.01); } // a display from behind
- col=mix(col,vec3(.16,.145,.125)*(.6+.8*uSnow),dirt*.75); gC*=1.-dirt; gR=mix(gR,.8,dirt*.6);
+ ${FILM}
  col=mix(col,vec3(.86,.9,.96),sn); gR=mix(gR,.75,sn); gM*=1.-sn; gC*=1.-sn; em*=1.-sn; N=normalize(mix(N,vWN*(gl_FrontFacing?1.:-1.),sn));
  gC*=mix(.35,1.,ao); gS=mix(.25,1.,ao); col*=mix(.3,1.,ao); diffuseColor.rgb=col; gN=N; gE=em+col*lampL(vW+vWN*1.5,vO.y)*(.35+.65*smoothstep(-.3,.9,N.y))*ao;`,
   post: `outgoingLight-=totalSpecular*(1.-gS);
@@ -252,7 +289,7 @@ export const glass = {
   vb: VB,
   fd: FD,
   f0: true,
-  fm: `${COVER} sn=max(sn,uSnow*pk*.35*smoothstep(.2,.7,n1+n2-.6)); diffuseColor.rgb=mix(vec3(.004,.006,.006),vec3(.8,.84,.9),sn); gR=mix(.03,.7,sn); gM=0.; gF=mix(.05,.02,sn); gC=0.; gS=sn; gE=vec3(0.);`,
+  fm: `${COVER} float n2=texture2D(tW,vO.zy*.31+sd*3.).a; sn=max(sn,uSnow*pk*.35*smoothstep(.2,.7,n1+n2-.6)); diffuseColor.rgb=mix(vec3(.004,.006,.006),vec3(.8,.84,.9),sn); gR=mix(.03,.7,sn); gM=0.; gF=mix(.05,.02,sn); gC=0.; gS=sn; gE=vec3(0.);`,
   post: 'float fr=pow(1.-abs(dot(normal,geometryViewDir)),4.); { vec3 v_=normalize(cameraPosition-vW); vec4 cr=cityR(reflect(-v_,gN),vO,uHzC*1.35); float f_=.045+.955*pow(1.-abs(dot(v_,gN)),5.); outgoingLight=mix(outgoingLight*.3+cr.rgb*f_,outgoingLight,max(cr.a,gS)); } diffuseColor.a=max(mix(mix(.64,.52,uNight),.96,fr),gS*.95); outgoingLight=min(outgoingLight,vec3(uMx));'
 }
 export const material = (def, key, o = {}) => {
@@ -272,7 +309,7 @@ export const material = (def, key, o = {}) => {
       f(s, r)
       s.fragmentShader = s.fragmentShader.replace(
         '#include <lights_physical_fragment>',
-        '#include <lights_physical_fragment>\nmaterial.clearcoat=gC;'
+        '#include <lights_physical_fragment>\nmaterial.clearcoat=gC; material.clearcoatRoughness=min(1.,material.clearcoatRoughness+coatWear);'
       )
     } // paint has a coat, rubber and plastic do not
   if (o.glass)
@@ -313,7 +350,7 @@ const decal = () =>
   })
 const F180 = new THREE.Matrix4().makeRotationY(Math.PI) // the models look along +Z, the game drives along -Z
 // joins mesh parts into one buffer: position, uv, normal, aK. list = [{ part, m, kind, wheel, layer }]
-async function join(list, step) {
+async function join(list, step, model = -1) {
   let nv = 0,
     ni = 0
   for (const { part: p } of list) {
@@ -357,7 +394,7 @@ async function join(list, step) {
       B[k] = c ? c.a[c.o + i * c.s] * c.k * 255 : 255
       B[k + 1] = fix ? fix(F[o], F[o + 1], F[o + 2], kind, r, i) : kind
       B[k + 2] = wheel
-      B[k + 3] = layer
+      B[k + 3] = layer | ((model + 1) << 3)
       if (!(i & 1023)) await step()
     }
     const ia = r.i.a,
@@ -435,6 +472,7 @@ function rigBusWheels(geo, wh) {
 // the distant version: about 150 triangles lofted through the stations, painted sides, dark glass, dark wheels, lamps
 function farGeo(name, wheels, rad) {
   const d = FAR[name],
+    tag = (TYPES.indexOf(name) + 1) << 3,
     belt = d[0],
     P = [],
     K = [],
@@ -510,7 +548,7 @@ function farGeo(name, wheels, rad) {
       const o = (i + j) * 8
       F.set(P.slice((i + j) * 3, (i + j) * 3 + 3), o)
       H.set([C.x * 32767, C.y * 32767, C.z * 32767], o * 2 + 10)
-      B.set([K[i] === 10 ? 120 : 255, K[i], 0, 0], o * 4 + 28)
+      B.set([K[i] === 10 ? 120 : 255, K[i], 0, tag], o * 4 + 28)
     }
   }
   return geom(
@@ -898,7 +936,7 @@ export class Vehicles3D {
             if (w[c][0] < 0) m.multiply(F180)
             s.solid.push(...split(tyre(await g.parts(nd, nd)), { m, layer, wheel: k * 4 + i + 1, fix: fixW }).solid)
           }
-        const geo = await join(s.solid, step)
+        const geo = await join(s.solid, step, k)
         t.P[l] = await pool(geo, this.mat, l ? 48 : 10, { cast: l === 2 })
         if (s.glass.length && l === 0)
           t.G = await pool(await join(s.glass, step), this.gmat, 10, { recv: false, order: 3, opaqueAO: true })

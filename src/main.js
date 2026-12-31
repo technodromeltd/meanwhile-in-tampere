@@ -50,6 +50,8 @@ import { Facades, balcGeo, balcList, balcKind, balcTint } from './facades3d.js'
 import { Crowd } from './crowd.js'
 import { Wreck } from './wreck.js'
 import { Trees3D } from './trees3d.js'
+import { saddleFov, saddlePitch } from './cycleview.js'
+import { barAngle } from './cyclefit.js'
 import { Props3D } from './props3d.js'
 import { Birds } from './life.js'
 import { River } from './river3d.js'
@@ -821,7 +823,7 @@ async function boot() {
           S.cam = (S.cam + 1) % 2
           if (S.mount || trains.driver) {
             S.yaw = S.mount?.a ?? S.roof?.a ?? trains.a
-            S.pitch = S.cam ? (S.mount?.land ? -0.17 : -0.26) : S.mount?.fit ? -0.405 : -0.075
+            S.pitch = S.cam ? (S.mount?.land ? -0.17 : -0.26) : S.mount?.fit ? saddlePitch(S.mount) : -0.075
             S.idle = 5
             S.td = null
           }
@@ -1510,9 +1512,7 @@ async function boot() {
             : S.mode === 'walk' && S.speed > 4
               ? 67
               : S.mount?.land && !S.cam
-                ? S.mount.kind === 'scooter'
-                  ? 82
-                  : 74
+                ? saddleFov(S.mount, camera.aspect)
                 : S.mode === 'park' && !S.cam
                   ? S.park.on?.fov || 62
                   : 62
@@ -1851,11 +1851,21 @@ async function boot() {
     }
     mine.position.set(S.car.x, S.car.y + 0.02, S.car.z)
     mine.rotation.set(S.car.p, S.car.a, S.car.r, 'YXZ')
-    rig.position.copy(mine.position)
-    rig.rotation.copy(mine.rotation)
     mine.visible = !(S.mode === 'drive' && S.cam === 0)
-    head.position.z = -(crowd.cars.me?.kt?.L || 4.4) / 2 + 0.1
-    head.intensity = S.mode === 'drive' ? U.uNight.value * 260 : 0
+    // Share the existing spotlight, so changing vehicles never recompiles
+    // the lighting shaders. Aim along the steering assembly, not the camera.
+    const cycle = S.mount?.fit && !S.mount.fit.deck && S.mount
+    if (cycle) {
+      rig.position.set(cycle.x, cycle.y, cycle.z)
+      rig.rotation.set(cycle.pitch, cycle.a + barAngle(cycle), cycle.roll, 'YXZ')
+      head.position.set(0, 0.8, cycle.fit.peg ? -0.69 : -0.55)
+      head.intensity = U.uNight.value * (cycle.fit.peg ? 118 : 40)
+    } else {
+      rig.position.copy(mine.position)
+      rig.rotation.copy(mine.rotation)
+      head.position.z = -(crowd.cars.me?.kt?.L || 4.4) / 2 + 0.1
+      head.intensity = S.mode === 'drive' ? U.uNight.value * 260 : 0
+    }
     solids.season(!!S.snow)
     crowd.update(dt)
     foto.on || wreck.update(dt)

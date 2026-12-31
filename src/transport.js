@@ -12,6 +12,7 @@ const title = {
   truck: 'Truck',
   bus: 'City bus',
   bike: 'Bicycle',
+  motorcycle: 'Motorcycle',
   scooter: 'E-scooter',
   row: 'Rowboat',
   motor: 'Cabin boat',
@@ -27,7 +28,7 @@ const title = {
   roof: 'Train roof'
 }
 const GROUPS = [
-  ['On the road', ['car', 'taxi', 'van', 'truck', 'bus', 'bike', 'scooter']],
+  ['On the road', ['car', 'taxi', 'van', 'truck', 'bus', 'bike', 'motorcycle', 'scooter']],
   ['On the water', ['row', 'motor', 'launch', 'day', 'sail', 'ferry', 'ship', 'cruise']],
   ['On rails', ['tram', 'train', 'freight', 'roof']]
 ]
@@ -197,6 +198,7 @@ export class Transport {
     const verb =
       {
         bike: 'ride',
+        motorcycle: 'ride',
         scooter: 'ride',
         row: 'take',
         ship: 'pilot',
@@ -609,6 +611,10 @@ export class Transport {
   hud() {
     const { S } = this,
       show = driving(S)
+    document.body.classList.toggle(
+      'handlebars',
+      !!S.mount?.fit && !S.cam && !S.mount.fit.deck && cos(S.yaw - S.mount.a) > 0.9 && S.pitch < -0.07
+    )
     $('#speed').classList.toggle('on', show)
     if (show) {
       $('#speed b').textContent = Math.round(abs(this.speed) * 3.6)

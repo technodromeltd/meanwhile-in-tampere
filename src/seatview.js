@@ -1072,6 +1072,10 @@ export class SeatView {
       const c = S.car
       rearLook(this.W, c.x, c.y, c.z, c.a, this.way, U.uNight.value, n ? 1.9 : 1.2, S.snow ? 1 : 0)
     }
+    if (S.mount?.fit?.peg && !S.cam) {
+      const b = S.mount
+      rearLook(this.W, b.x, b.y, b.z, b.a, this.way, U.uNight.value, 1.26, S.snow ? 1 : 0)
+    }
     if (!n && !row) return
     const u = this.u,
       q = n ? this.k[n] : null

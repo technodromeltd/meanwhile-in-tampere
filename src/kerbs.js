@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { short } from './plaindepth.js'
 import { U, patch } from './shared.js'
 import { QUAL, DISTANCE } from './quality.js'
+import { patina } from './patina.js'
 import { RED } from './worldbuild.js'
 import { slice } from './gpuq.js'
 import { StreetWear, sq, mid } from './streetwear.js'
@@ -173,9 +174,19 @@ export class Kerbs {
       {
         vd: 'attribute vec2 aK; varying vec2 vK;',
         vb: 'vK=aK;',
-        fd: 'varying vec2 vK;',
+        fd: patina + 'varying vec2 vK;',
         fm: `float w=max(fwidth(vK.x),1e-4),a=texture2D(tW,vW.xz*.9+vW.y).b,b=texture2D(tW,vW.xz*3.1+vW.y*2.).b,g=texture2D(tW,vW.xz*.05).a,st=floor(vK.x),h=mix(.5,h1(st*1.7),smoothstep(.6,.2,w)),j=min(1.,.02/w)*(1.-smoothstep(.007,.007+w,abs(fract(vK.x)-.5)*-1.+.5));
  if(vK.y<-.5&&-vK.y-1.>.07+.34*a*b+.20*g) discard; vec3 c=mix(vec3(.124,.120,.114),vec3(.198,.190,.180),h*.65+g*.35)*(.60+.40*a+.44*b); c*=1.-.62*j;
+ // Splash marks on the lower face and chipped granite beside the joints.
+ // vK.x follows the kerb in metres. Negative heights belong to loose gravel.
+ if(vK.y>=0. && w<.07){
+   float wear=age(.65*h+.35*g)*(1.-uSnow)*(1.-uWet)*(1.-smoothstep(.012,.07,w));
+   float toe=1.-smoothstep(.015,.055+.054*a,vK.y);
+   float end=.5-abs(fract(vK.x)-.5);
+   float chip=(1.-smoothstep(.008,.025+.046*a,end))*(1.-j);
+   c=roadDust(c,.18*wear*toe);
+   c*=1.+wear*(chip*(smoothstep(.34,.64,b)-.56)-.26*toe*(1.-a));
+ }
  // The exposed shoulder catches light between the dark face and the flat top.
  float shoulder = 4.*clamp(gN.y,0.,1.)*(1.-clamp(gN.y,0.,1.))*smoothstep(.055,.085,vK.y);
  c*=1.+.22*shoulder; c=mix(c,vec3(.082,.075,.066),smoothstep(.060,-.015,vK.y)*.7); if(vK.y<-.5) c=vec3(.088,.080,.070)*(.7+.7*b); float wt=uWet*(1.-uSnow); c*=1.-mix(.38,.55,uNight)*wt; float sn=uSnow*smoothstep(.35,.60,gN.y*.55+a*.35+g*.2); c=mix(c,mix(vec3(.34,.31,.28),vec3(.50,.48,.46),smoothstep(.3,.7,a*.5+g*.5)) /* as grey as the ploughed snow beside it: where the stone shines through the bank it was a row of white dashes */,sn); diffuseColor.rgb=c; gR=mix(mix(.82-.12*shoulder,.3,wt),.8,sn); gE=c*lampL(vW,0.);`

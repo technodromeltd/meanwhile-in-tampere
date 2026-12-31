@@ -160,7 +160,12 @@ const surface = (T, n, smooth) => ({
  if((fl&32768)!=0&&bP.x>.45){ vec3 K=fem?vec3(.577,.994,.066):vec3(.646,.977,.111),F=fem?vec3(.562,-.736,.378):vec3(.615,-.722,.317),B=fem?vec3(.802,.597,-.029):vec3(.774,.63,-.066),w=bP-K; float s=dot(w,F)+.006; if(s>0.){ float n=dot(w,B),R=.017,th=min(s/R,2.6),st=max(0.,s-2.6*R),C=cos(th),S=sin(th),a=dot(objectNormal,F),b=dot(objectNormal,B); bP=K+w-F*(s-.006)-B*n+F*((R+n)*S+st*C-.006)+B*((R+n)*C-st*S-R); objectNormal+=F*(a*C+b*S-a)+B*(b*C-a*S-b); } }
  if((fl&16)!=0&&bP.y<.5&&bP.y>.02&&aC.y>.5){ float t=(.5-bP.y)/.4,R=(fem?.88:1.)*(t<.42?mix(.062,.06,t/.42):mix(.06,.037,min(1.,(t-.42)/.58))); vec2 c=vec2(sign(bP.x)*mix(fem?.104:.109,fem?.118:.117,t),mix(fem?-.032:.016,fem?-.063:-.015,t)-.012*sin(3.14*clamp(t,0.,1.))),d=bP.xz-c; float l=max(length(d),.004),k=smoothstep(0.,.05,t); bP.xz=c+d*mix(1.,R/l,l>R?k:k*smoothstep(.85,.6,t)); objectNormal=normalize(mix(objectNormal,vec3(d.x/l,.05,d.y/l),k)); } if((fl&16384)!=0&&bP.y<.47&&bP.y>.07&&abs(bP.x)<.3){ float t=(.5-bP.y)/.4,R=.88*(t<.42?mix(.062,.06,t/.42):mix(.06,.037,min(1.,(t-.42)/.58))); vec2 c=vec2(sign(bP.x)*mix(.104,.118,t),mix(-.032,-.063,t)-.012*sin(3.14*clamp(t,0.,1.))),d=bP.xz-c; float l=length(d); if(l>R) bP.xz=c+d*mix(1.,R/l,smoothstep(.07,.12,bP.y)*smoothstep(.47,.435,bP.y)); } if((fl&64)!=0&&bP.y>kP.y) bP=kP+(bP-kP)*vec3(1.24,1.2,1.24); if((fl&130)!=0&&bP.y<.12) bP-=normal*.012; }
  ${smooth ? 'faceV(bP,uv,iT.z); vBd=bendV(position,fem,fl);' : ''} turnH(bP,objectNormal,kP,floor(iT.xy+.5)*.001); objectNormal=mat3(cM)*objectNormal;`,
-  vb: 'transformed=(cM*vec4(bP,1.)).xyz; vP=position; vHr=iH; vT=iT; vU=uv; vCl=aC.xy; vTu=iU; vTl=iL; vLa=iB.y; vSk=iB.z; vIn=iB.w; vH=transformed.y;',
+  vb: `transformed=(cM*vec4(bP,1.)).xyz; vP=position; vHr=iH; vT=iT; vU=uv; vCl=aC.xy; vTu=iU; vTl=iL; vLa=iB.y; vSk=iB.z; vIn=iB.w; vH=transformed.y;
+  // Continue the upper sleeves past the near plane at full steering lock.
+  // Only in the saddle view, leaving the forearm, wrist and fingers alone.
+  if(iB.w == -2. && isArm(position,fem)){
+    transformed+=vec3(.055*sign(position.x),-.087,-.208)*(1.-smoothstep(.14,.306,pArm(position,fem)));
+  }`,
   fd:
     'uniform highp sampler2DArray tVC,tVN,tVA; uniform vec3 uEyM[2]; varying vec2 vU; varying vec2 vCl; flat varying vec3 vTu,vTl; flat varying float vLa,vSk,vIn; varying float vH; varying vec3 vP; flat varying vec4 vHr,vT; float gA,gK,gEy,gHr,gSk=0.; vec3 gHT; uniform float uOld,uLodB; uniform vec3 uInA,uInN,uInP,uInX; const vec3 LU=vec3(.2126,.7152,.0722);' +
     places() +
@@ -168,7 +173,7 @@ const surface = (T, n, smooth) => ({
     (smooth ? 'varying float vBd; float gThin;' + LOOK : ''),
   fm: `int fl=int(vSk+.5); bool fem=(fl&32)!=0; float al=pArm(vP,fem); bool arm=isArm(vP,fem),coat=(fl&2)!=0; vec3 nk=pNeck(fem);
  // Leave arms, hands and knees in the cyclist's view, even on a steep hill.
- if(vIn<-.5&&vP.y>1.0&&(!arm||al<.24)) discard;
+ if(vIn<-.5&&vIn>-2.5&&vP.y>.885&&(!arm||al<.14)) discard;
  if(coat){ float hem=(fl&768)==0?.86:(fl&768)==256?.76:(fl&768)==512?.64:.5; if(arm?al<armL(fem)-.012:vP.y>hem+.025&&pCol(vP,fem)<-.012) discard; } if((fl&4)!=0&&((fl&8192)==0?pRim(vP-eyeO(vLa),fem)>-.002:capR(vP-eyeO(vLa)-uEyM[fem?0:1])>.006)||(fl&128)!=0&&vP.y<.17&&max(vCl.x,vCl.y)<.5) discard;
  vec3 q=vec3(vU,floor(vLa+.5)); gEy=0.; ${
    smooth
@@ -219,6 +224,15 @@ const surface = (T, n, smooth) => ({
  }
  ${smooth ? 'vec2 nn=(texture(tVN,q).xy*2.-1.)*(1.-bare)*mix(1.45,.75,ks)*(1.-.35*hm)*(head&&vU.y>.7?.4:1.)+on; if(eye) nn=vec2(0.); { vec3 p0=dFdx(vW),p1=dFdy(vW); vec2 s0=dFdx(vU),s1=dFdy(vU); vec3 a1=cross(p1,N),a0=cross(N,p0),T=a1*s0.x+a0*s1.x,B=a1*s0.y+a0*s1.y; float dt=max(dot(T,T),dot(B,B)); if(dt>0.) N=normalize(N+(T*nn.x-B*nn.y)*inversesqrt(dt)); } if(!eye) N=bumpN(N,H);' : ''}
  gA=mix(gA,1.,bare); gR=clamp(o.g,mix(.42,.74,max(vCl.x,vCl.y)),1.); ${smooth ? 'gR=mix(gR,.8,hm); gR=eye&&lid>0.?.12:mix(gR,mix(.6,.47,face)-gSk,ks);' : ''} gM=0.; float n1=texture2D(tW,vW.xz*.9).a, sn=(1.-max(vIn,0.))*uSnow*.14*smoothstep(.7,.98,vWN.y+(n1-.5)*.4); col=mix(col,vec3(.86,.9,.96),sn); col*=1.-.25*(1.-max(vIn,0.))*uWet*smoothstep(.2,.8,vWN.y); col*=mix(.55,1.,gA);
+ // The motorcycle gloves follow the skinned fingers, including the two
+ // fingers reaching for the levers. Keep the seams in hand space.
+ if(vIn<-1.5&&arm&&al>armL(fem)-.04){
+   float d=al-armL(fem);
+   float seam=1.-smoothstep(.001,.0035,abs(d+.013));
+   col=mix(vec3(.027,.029,.032)*(.58+min(1.,Y*2.7)),vec3(.39,.27,.12),seam);
+   gR=.63;
+   ${smooth ? 'gK=0.; gThin=0.;' : ''}
+ }
  diffuseColor.rgb=col; diffuseColor.a=${smooth ? 'ha' : '1.'}; gN=N; gE=col*lampL(vW+vWN*.6,max(vH,1.));`,
   post:
     (smooth
@@ -1553,6 +1567,7 @@ export class People3D {
     mat4(m, b.x, b.y - 0.008, b.z, b.a, b.pitch, 0)
     this.cars.mark(m, 2, -fit.rear, 0.115, 0.24, 0.74)
     this.cars.mark(m, 2, -fit.front, 0.115, 0.24, 0.74)
+    if (fit.peg) this.cars.mark(m, 2, 0.05, 0.36, 0.74, 0.53)
     if (fit.deck) this.cars.mark(m, 2, 0.07, 0.22, 0.49, 0.39)
   }
   // the dark line under a shoe: where the foot bones are in this frame of the movement
@@ -1749,7 +1764,9 @@ export class People3D {
     }
     const mount = S.mount
     if (this.me.e_[1][3] < 0) this.me.e_[1][3] = 0
-    if (mount?.fit && !S.cam) this.me.e_[1][3] = -1
+    // Negative values select rider clothing and the cutaway for the saddle camera.
+    if (mount?.fit?.peg) this.me.e_[1][3] = S.cam ? -3 : -2
+    else if (mount?.fit && !S.cam) this.me.e_[1][3] = -1
     if (S.roof && S.cam) {
       const c = this.me,
         r = S.roof

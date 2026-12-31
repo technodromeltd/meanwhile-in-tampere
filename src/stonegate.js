@@ -1,8 +1,8 @@
 // The gate house in the wall before the cathedral. The model of the city had a closed box of planks there; in photographs (Wikimedia Commons) it is a small house of granite
-// with an arch one walks through and a steep pointed roof of red tiles. One mesh in the common material of the small things, so no picture and no new shader.
+// with an arch one walks through and a steep pointed roof of red tiles. One mesh using the same stone scans as the surrounding streets.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { propMat } from './models.js'
+import { patch } from './shared.js'
 import { GONE, CUT } from './places.js'
 // outline in the city model, its middle, and the turn that brings z to the street; all heights from Y0, the pavement before the arch
 const BOX = [
@@ -35,12 +35,16 @@ export const gateHouse = () => {
     },
     box = (w, h, t, x, y, z, k, rz = 0) => put(new THREE.BoxGeometry(w, h, t).rotateZ(rz).translate(x, y, z), k),
     granite = () => {
-      const v = 0.17 + rnd() * 0.13,
+      const v = 0.112 + rnd() * 0.135,
         w = rnd()
-      return w < 0.22 ? [v * 1.14, v * 0.93, v * 0.84] : [v, v * 0.985, v * 0.95]
+      return w < 0.22
+        ? [v * 1.14, v * 0.93, v * 0.84]
+        : w < 0.52
+          ? [v * 0.87, v * 0.94, v * 1.04]
+          : [v, v * 0.975, v * 0.91]
     },
     JOINT = [0.085, 0.082, 0.077],
-    CO = 0.4
+    CO = 0.31
   // the two fronts: courses of blocks, the ring of the arch, dark joints behind them
   for (const f of [1, -1]) {
     for (let y = -0.5; y < EAVE - 0.01; y += CO) {
@@ -62,26 +66,30 @@ export const gateHouse = () => {
         run(in_, H)
       } else run(-H, H)
     }
+    // Taper each voussoir to the intrados. Rectangular blocks left daylight
+    // through the haunches. Recess a continuous mortar bed behind the stones.
+    const arch = new THREE.Shape()
+    arch.moveTo(-H, -0.5)
+    arch.lineTo(-R, -0.5)
+    arch.lineTo(-R, S)
+    arch.absarc(0, S, R, Math.PI, 0, true)
+    arch.lineTo(R, -0.5)
+    arch.lineTo(H, -0.5)
+    arch.lineTo(H, EAVE)
+    arch.lineTo(-H, EAVE)
+    arch.closePath()
+    put(new THREE.ShapeGeometry(arch, 24).rotateY(f > 0 ? 0 : Math.PI).translate(0, 0, f * (H - 0.012)), JOINT)
+    const da = Math.PI / 13
     for (let i = 0; i < 13; i++) {
-      const t = (Math.PI * (i + 0.5)) / 13
-      box(
-        0.4,
-        (Math.PI * (R + 0.2)) / 13 - 0.012,
-        0.4,
-        Math.cos(t) * (R + 0.2),
-        S + Math.sin(t) * (R + 0.2),
-        f * (H + 0.06),
-        granite(),
-        t
-      )
-    }
-    const N = 24
-    for (let i = 0; i < N; i++) {
-      const w = (2 * H) / N,
-        x = -H + (i + 0.5) * w,
-        e = Math.max(0, Math.abs(x) - w / 2),
-        b = e < R + 0.05 ? S + Math.sqrt(Math.max(0, (R + 0.05) ** 2 - e * e)) : -0.5
-      if (EAVE - b > 0.02) box(w, EAVE - b, 0.12, x, (EAVE + b) / 2, f * (H - 0.1), JOINT)
+      const t = da * (i + 0.5),
+        p = new THREE.BoxGeometry(1, 1, 0.43),
+        a = p.attributes.position
+      for (let j = 0; j < a.count; j++) {
+        const r = a.getX(j) < 0 ? R - 0.004 : R + 0.409
+        a.setXY(j, r * Math.cos(da / 2), Math.sign(a.getY(j)) * (r * Math.sin(da / 2) - 0.005))
+      }
+      p.computeVertexNormals()
+      put(p.rotateZ(t).translate(0, S, f * (H + 0.055)), granite())
     }
   }
   // the sides, outside and in the passage, and the vault over it
@@ -125,6 +133,7 @@ export const gateHouse = () => {
     pos = [],
     nor = [],
     col = [],
+    uv = [],
     n = [0, E, TIP - y1],
     l = Math.hypot(...n),
     v = (x, y, z, m, k, u) => {
@@ -149,7 +158,7 @@ export const gateHouse = () => {
           x1 = za * ((2 * (j + 1)) / m - 1),
           f = zb / za,
           g = 0.78 + rnd() * 0.4,
-          k = [0.4 * g, 0.088 * g, 0.034 * g],
+          k = [0.262 * g, 0.052 * g, 0.017 * g],
           d = [0.13 * g, 0.03 * g, 0.014 * g]
         for (const [x, t] of [
           [x0, 0],
@@ -158,8 +167,10 @@ export const gateHouse = () => {
           [x0, 0],
           [x1, 1],
           [x0, 1]
-        ])
+        ]) {
           v(t ? x * f : x, t ? yb : ya, t ? zb : za, n, k, u)
+          uv.push(x === x0 ? 0 : 1, t)
+        }
         for (const [x, t] of [
           [x0, 1],
           [x1, 1],
@@ -167,16 +178,18 @@ export const gateHouse = () => {
           [x0, 1],
           [x1, 0],
           [x0, 0]
-        ])
-          v(x, t ? ya - 0.05 : ya, za - (t ? 0.02 : 0), [0, -0.3, 0.95], d, u)
+        ]) {
+          v(x, t ? ya - 0.034 : ya, za - (t ? 0.02 : 0), [0, -0.3, 0.95], d, u)
+          uv.push(x === x0 ? 0 : 1, 0)
+        }
       }
     }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2))
-  g.setAttribute('aE', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3), 1))
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  g.setAttribute('aE', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(1), 1))
   box(2 * E - 0.04, 0.07, 2 * E - 0.04, 0, EAVE - 0.08, 0, [0.13, 0.075, 0.04])
   put(new THREE.ConeGeometry(0.09, 0.5, 8).translate(0, TIP + 0.16, 0), [0.1, 0.13, 0.12])
   return mergeGeometries([...P.map((q) => (q.index ? q.toNonIndexed() : q)), g])
@@ -205,9 +218,49 @@ export const stoneGate = (W) => {
         [R, -H - 0.2]
       ].flatMap(([x, z]) => [C[0] + c * x * k + s * z, C[1] - s * x * k + c * z])
     ])
-  const m = new THREE.Mesh(gateHouse().rotateY(A).translate(C[0], Y0, C[1]), propMat({ r: 0.86, m: 0 }))
+  const m = new THREE.Mesh(gateHouse().rotateY(A).translate(C[0], Y0, C[1]), gateFinish())
   m.name = 'gate of the cathedral'
   m.receiveShadow = m.castShadow = true
   m.matrixAutoUpdate = false
   return m
 }
+
+// Stones keep an individual colour and deep joints even inside the arch.
+// Roof UVs run from 0 to 1 over each actual overlapping clay tile.
+const gateFinish = () =>
+  patch(
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0 }),
+    {
+      vd: 'attribute float aE; varying vec3 vTile;',
+      vb: 'vTile=vec3(uv,aE);',
+      fd: 'varying vec3 vTile;',
+      fm: `
+ vec3 p=vW-vec3(356.93,95.2,-441.4);
+ vec3 t=abs(gN.y)>.94?vec3(1.,0.,0.):normalize(vec3(gN.z,0.,-gN.x));
+ vec3 b=normalize(cross(gN,t));
+ vec2 q=vec2(dot(p,t),dot(p,b));
+ vec4 a=texture2D(tW,q*.41),f=texture2D(tW,q*2.7);
+ vec2 slope=(a.rg-.5)*1.84+(f.rg-.5);
+ float factor=.99+.56*(f.b-.5)+.39*(a.a-.5);
+ if(vTile.z>.5){
+   float edge=min(vTile.x,1.-vTile.x);
+   float lip=1.-smoothstep(.0,.14,edge);
+   factor*=.79+.21*sin(vTile.x*3.14159)-.38*lip;
+   slope*=.6;
+   slope.x+=.32*lip*sign(vTile.x-.5);
+ }else{
+ #ifdef L_GRANITE_KERB
+   vec3 scan=pd(q*1.36,L_GRANITE_KERB).rgb;
+   factor*=mix(1.,dot(scan/LM[L_GRANITE_KERB],vec3(.333)),.66);
+ #endif
+   factor*=.7+.3*smoothstep(-.1,.64,p.y+.13*(a.a-.5));
+   factor*=1.-.33*(1.-smoothstep(0.,2.34,abs(dot(p.xz,vec2(-.989,.147)))));
+ }
+ gN=normalize(gN+t*slope.x+b*slope.y);
+ float snow=uSnow*smoothstep(.35,.68,vWN.y+(a.b-.5)*.24);
+ diffuseColor.rgb=mix(diffuseColor.rgb*factor*(1.-.24*uWet),vec3(.86,.9,.96),snow);
+ gR-=.27*uWet*(1.-snow);
+ gE=diffuseColor.rgb*lampL(vW+vWN,p.y);`
+    },
+    'cathedral gate'
+  )

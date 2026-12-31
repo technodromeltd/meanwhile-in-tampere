@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three'
-import { pedalAngle, pedalPosition, steeringAxis, steeringPivot } from './cyclefit.js'
+import { barAngle, pedalAngle, pedalPosition, steeringAxis, steeringPivot } from './cyclefit.js'
 
 const { abs, sin, cos, min, max, PI } = Math
 const mix = (a, b, t) => a + (b - a) * t
@@ -11,20 +11,29 @@ export function riderPoses(sides, torso, hand, foot) {
     pivot = new Vector3(),
     p = new Vector3(),
     bar = new Quaternion()
-  function handlebars({ fit, steer, roll, bracing, eyeLocal }) {
+  function handlebars(b) {
+    const { fit, roll, bracing, eyeLocal, power, shift } = b
     const [x, y, z] = fit.grip
     steeringPivot(fit, pivot)
-    bar.setFromAxisAngle(steeringAxis(fit, axis), steer)
+    bar.setFromAxisAngle(steeringAxis(fit, axis), barAngle(b))
     for (const side of sides) {
       const s = side.s
       // Rotate the whole grip, including the offset from the palm to the
       // wrist. Let the inside elbow fold while the outside arm extends.
-      p.set(fit.x + s * x, y + 0.04, z - 0.069)
+      // Roll the right hand about the twist grip, keeping the fingers
+      // wrapped around the same point as the wrist moves.
+      const throttle = fit.peg && s < 0 ? -0.29 * power : 0
+      const lever = fit.peg && s > 0 ? Math.min(1, (shift || 0) * 8) : bracing
+      p.set(
+        fit.x + s * x,
+        y + 0.04 * cos(throttle) + 0.069 * sin(throttle),
+        z - 0.069 * cos(throttle) + 0.04 * sin(throttle)
+      )
         .sub(pivot)
         .applyQuaternion(bar)
         .add(pivot)
       const spread = 0.43 + s * roll * 0.38 + bracing * 0.15
-      hand(side, p.x, p.y, p.z, 0, -s * 0.08, spread, 0.25, 1.23, bar, eyeLocal)
+      hand(side, p.x, p.y, p.z, 0, -s * 0.08, spread, 0.25 + throttle, 1.23, bar, eyeLocal, lever)
     }
   }
   // The vehicle transform already applies the entire bank. Keep the pelvis
@@ -72,6 +81,44 @@ export function riderPoses(sides, torso, hand, foot) {
         pitch,
         0,
         0.087 + 0.13 * max(0, s * b.roll)
+      )
+    }
+  }
+  function motorcycle(b) {
+    const { fit, roll, plant, bracing } = b
+    const steer = barAngle(b)
+    const [height, back] = fit.seat
+    const [width, y, z] = fit.peg
+    const tuck = min(1, max(0, (b.v - 6) / 22))
+    const walk = min(1, max(0, -b.v * 2) + abs(b.yawRate) * plant)
+    const lean = 0.37 + 0.27 * tuck + 0.09 * bracing + 0.11 * abs(steer)
+    // Keep weight on the saddle and let the shoulders follow the turn.
+    // The inside knee opens slightly, the outside knee holds the tank.
+    torso(
+      height + 0.105 - 0.037 * plant - 0.021 * (b.compression || 0),
+      lean,
+      0.22 * roll,
+      0.61 * steer + 0.085 * roll,
+      0.03 - 0.1 * tuck,
+      0.036 * roll + 0.032 * plant,
+      back + 0.025 + 0.08 * abs(steer) - 0.02 * bracing,
+      0.06,
+      gaze(b),
+      0.78 * roll
+    )
+    handlebars(b)
+    for (const side of sides) {
+      const s = side.s,
+        down = plant * (s > 0 ? 1 : walk)
+      const step = b.step * 2 * PI + (s > 0 ? 0 : PI)
+      foot(
+        side,
+        s * mix(width, 0.317, down),
+        mix(y + 0.108, 0.104 + walk * max(0, sin(step)) * 0.069, down),
+        mix(z - 0.083, back + 0.105 + 0.134 * walk * cos(step), down),
+        0.04 * (1 - down),
+        0,
+        0.24 + 0.24 * max(0, s * roll)
       )
     }
   }
@@ -137,5 +184,5 @@ export function riderPoses(sides, torso, hand, foot) {
       else hand(side, -0.55, deck + 0.52, aft + 0.35)
     }
   }
-  return { bike, scooter, roof, sail }
+  return { bike, motorcycle, scooter, roof, sail }
 }

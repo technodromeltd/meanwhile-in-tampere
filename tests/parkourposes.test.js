@@ -4,7 +4,16 @@ import { readFileSync } from 'node:fs'
 import { DataTexture, DataUtils, Matrix4, Quaternion, Vector3 } from 'three'
 import { Parkour } from '../src/parkour.js'
 import { Holds, boundPath, contact } from '../src/parkourholds.js'
-import { fits, scooterFit, pedalPosition, rake, steeringPivot, steeringAxis } from '../src/cyclefit.js'
+import {
+  barAngle,
+  fits,
+  scooterFit,
+  motorcycleFit,
+  pedalPosition,
+  rake,
+  steeringPivot,
+  steeringAxis
+} from '../src/cyclefit.js'
 import { parkourPoses } from '../src/parkourposes.js'
 
 // Use the shipped bind skeleton, without fetching or decoding meshes and textures.
@@ -119,6 +128,58 @@ test('hands wrap around the turning bars in both views and the torso balances ag
         }
       }
   }
+})
+
+test('motorcyclist reaches the turning throttle and brake, holds the pegs and puts a boot down at rest', () => {
+  const { sample } = rig()
+  const fit = motorcycleFit
+  const pivot = steeringPivot(fit, new Vector3()),
+    axis = steeringAxis(fit, new Vector3())
+  const b = {
+    kind: 'motorcycle',
+    fit,
+    v: 12,
+    step: 0,
+    phase: 0.21,
+    power: 1,
+    plant: 0,
+    roll: 0,
+    yawRate: 0,
+    bracing: 0
+  }
+  for (const eyeLocal of [null, new Vector3(0, 1.48, -0.292)])
+    for (const steer of [-0.575, -0.5, -0.14, 0, 0.14, 0.5, 0.575])
+      for (const brake of [0, 1]) {
+        const rider = {
+          ...b,
+          steer,
+          eyeLocal,
+          bracing: brake,
+          power: 1 - brake,
+          roll: steer * 0.52,
+          yawRate: steer * 2.5
+        }
+        const pose = sample(rider)
+        for (const [s, id] of [
+          [1, 'L_'],
+          [-1, 'R_']
+        ]) {
+          const wrist = pose[id + 'Hand'].clone().sub(pivot).applyAxisAngle(axis, -barAngle(rider)).add(pivot)
+          const grip = new Vector3(s * fit.grip[0], fit.grip[1], fit.grip[2])
+          assert.ok(
+            wrist.distanceTo(grip) < 0.087,
+            id + ' hand lost grip at ' + steer + ' by ' + wrist.distanceTo(grip)
+          )
+          const toe = pose[id + 'Toe0'],
+            peg = new Vector3(s * fit.peg[0], fit.peg[1], fit.peg[2])
+          assert.ok(
+            toe.distanceTo(peg) < 0.071 && toe.y >= peg.y,
+            id + ' toe relative to peg ' + toe.sub(peg).toArray()
+          )
+        }
+      }
+  const stop = sample({ ...b, steer: 0, v: 0, plant: 1, power: 0 })
+  assert.ok(Math.abs(stop.L_Toe0.y) < 0.016 && stop.R_Toe0.y > 0.3)
 })
 
 test('scooter stance keeps the front shoe planted during push-off and flexes both knees on braking', () => {

@@ -616,6 +616,30 @@ export const groundGLSL = `
   smoothstep(48.,66.,dist);
 #endif
   float k2=smoothstep(.13,.06,abs(s.r-.43))*smoothstep(.16,.3,s.r)*(1.-max(hk,kq))*kd*smoothstep(420.,250.,dist); c=mix(c,vec3(.215,.203,.186)*(.7+.6*ma.g),k2*.7); ro=mix(ro,.7,k2); float ke=hk*smoothstep(0.,.35,rd*(1.-rd)*4.)*(1.-kd); c=mix(c,vec3(.25,.235,.21)*(.8+.4*ma.g),ke*.7); } // far kerbs are a line only
+ // Dust settles in the gutter and paving joints. Wheels and feet polish
+ // the high spots, not the recesses. All fields are already in world metres.
+ if(dist<58. && pxl<.12 && R+G>.98 && uSnow<1. && uWet<1.){
+   float dry=(1.-uSnow)*(1.-uWet)*(1.-st0_)*(1.-smoothstep(18.,58.,dist))*(1.-smoothstep(.03,.12,pxl));
+   float worn=dry*age(.28+.52*mid+.27*ma.g+.86*(mb.b-.5));
+   float flecks=smoothstep(.33,.66,.48*groundNoise.x+.32*fine+.20*mb.g);
+   float raised=smoothstep(.36,.56,N.z)*smoothstep(.78,.97,N.w);
+   float soil=worn*flecks*max(R*gut,G*(1.-raised));
+   c=roadDust(c,.17*soil);
+   c*=1.-.25*soil*G;
+   // Small exposed grains and traces of sand break up smooth paving.
+   // Their contrast dies away before they can shimmer in the distance.
+   float grit=(fine-.5)*.49+(groundNoise.x-.5)*.16;
+   c*=1.+worn*grit*(.45+.55*G)*(1.-smoothstep(.005,.025,pxl));
+   // Follow the footway about 1.5 m back from the kerb, allowing for
+   // places where it widens into a square or leaves the mapped street.
+   float side=abs(ld)-hw-1.5+(ma.g-.5);
+   float walk=G*mix(.35,1.-smoothstep(.38,1.35,abs(side)),smoothstep(.5,1.5,hw));
+   float rub=worn*raised*max(wt,walk);
+   float asphalt=R*(1.-tb), seal=asphalt*smoothstep(.05,.23,1.-rp_);
+   c*=1.+.11*rub+.16*asphalt*worn*(raised-.5)*(1.-seal);
+   ro-=.115*rub+.065*dry*seal;
+   N.xy*=1.-.19*rub;
+ }
  // steep banks: dressed stone by the quays, bedrock in the woods
  float st=smoothstep(mix(.70,.80,hard),mix(.56,.68,hard),vWN.y)*(1.-R*smoothstep(.72,.82,vWN.y)); vec2 bn=vec2(0.); if(st>.01){ float vy=vW.y/max(.45,sqrt(max(0.,1.-vWN.y*vWN.y))); vec2 q1=vec2(p.y,vy),q2=vec2(p.x,vy); vec2 ax=dFdx(q1),ay=dFdy(q1),bx_=dFdx(q2),by_=dFdy(q2); bool xf=abs(vWN.x)>abs(vWN.z); if(xf){q2=q1;bx_=ax;by_=ay;} int l=B>.5?L_BEDROCK:L_GRANITE_ASHLAR; d=pdg(q2,l,bx_,by_); n=png(q2,l,bx_,by_); d.rgb*=(.62+.55*mb.r)*mix(1.,n.w,.7); c=mix(c,d.rgb*.86,st); ro=mix(ro,d.a,st); vec3 t=xf?vec3(0.,0.,1.):vec3(1.,0.,0.); vec3 bb=normalize(cross(cross(vWN,vec3(0.,1.,0.)),vWN)+1e-5); gN=normalize(gN+(t*n.x+bb*n.y)*st); N.xy*=1.-st; }
  c*=mix(.60+.40*ao,.82+.18*ao,B);

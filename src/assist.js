@@ -1,4 +1,4 @@
-// The drive assistant: car, van, truck, bus, bicycle and e-scooter follow the street by themselves, on the right side, slower in bends,
+// The drive assistant: car, van, truck, bus, motorcycle, bicycle and e-scooter follow the street by themselves, on the right side, slower in bends,
 // waiting at red lights and behind others. A and D choose the next turn, the brake or O gives the wheel back. During a city walk it heads for the next sight.
 import { controls, clamp, wrap } from './motion.js'
 const { hypot, atan2, sin, cos, abs, min, max, sqrt } = Math
@@ -22,7 +22,11 @@ export class Assist {
     if (this.on) return this.stop('You have the wheel.')
     const b = this.me
     if (!b)
-      return this.toast('Drive assistant', 'It works in a car, van, truck or bus and on a bicycle or e-scooter.', 3600)
+      return this.toast(
+        'Drive assistant',
+        'It works in a car, van, truck or bus and on a motorcycle, bicycle or e-scooter.',
+        3600
+      )
     if (!this.find(b)) return this.toast('Drive assistant', 'No street here. Drive to one and try again.', 3600)
     this.on = true
     this.toast(
@@ -52,7 +56,7 @@ export class Assist {
       L = []
     let own = null
     if (!D) return false
-    const bike = !!this.S.mount
+    const bike = !!this.S.mount && !this.S.mount.fit?.peg
     for (const e of N.e) {
       if (e.q.t || abs(e.p[0][0] - b.x) > e.L + 24 || abs(e.p[0][1] - b.z) > e.L + 24) continue
       for (let i = 1; i < e.p.length; i++) {
@@ -371,7 +375,7 @@ export class Assist {
     const bike = !!S.mount,
       kt = bike ? null : this.crowd.cars.me?.kt,
       hl = bike ? 0.9 : (kt?.L || 4.4) / 2,
-      WB = bike ? 1.08 : kt?.wb || 2.65,
+      WB = bike ? b.fit.front - b.fit.rear : kt?.wb || 2.65,
       big = kt?.bus || kt?.name === 'truck',
       none = { steer: 0, throttle: 0, brake: false }
     if (this.uturn) return this.round(dt, b, v, hl)
@@ -416,7 +420,10 @@ export class Assist {
     c.n2f = null
     if (P.e.length === ci + 2) c.n2 = null
     // how fast: the sign, whoever is in front, who has the way, red lights (outer/drive.js, the same rules as for all the others); the bends of the way itself; people, wrecks and trams on it
-    let vt = min(D.think(c, e, dt, b, true, 0, 230) ?? 0, bike ? (S.mount.kind === 'scooter' ? 6.2 : 5.6) : 99),
+    let vt = min(
+        D.think(c, e, dt, b, true, 0, 230) ?? 0,
+        bike ? (b.fit.peg ? 13 : S.mount.kind === 'scooter' ? 6.2 : 5.6) : 99
+      ),
       why = c.why
     const n2 = P.e[ci + 2]?.e || null
     if (c.n2 !== n2) c.n2 = n2
@@ -546,7 +553,7 @@ export class Assist {
       al = atan2(-u, max(0.4, f)),
       de = Math.atan((2 * WB * sin(al)) / l)
     const lim = bike
-        ? min(0.73, Math.atan((5 * WB) / (v * v + 0.01)))
+        ? min(b.fit.peg ? 0.575 : 0.73, Math.atan(((b.fit.peg ? 6.85 : 5) * WB) / (v * v + 0.01)))
         : min(kt?.bus ? 0.76 : 0.61, Math.atan((WB * 7) / (v * v + 0.1)) + 0.09),
       steer = clamp(de / lim, -1, 1),
       dv = vt - v

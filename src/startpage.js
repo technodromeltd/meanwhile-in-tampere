@@ -6,6 +6,7 @@ const $ = (s) => document.querySelector(s)
 const WAYS = [
   ['walk', 'On foot', 'Start walking'],
   ['bike', 'Bicycle', 'Start cycling'],
+  ['motorcycle', 'Motorcycle', 'Start riding'],
   ['car', 'Car', 'Start driving'],
   ['fly', 'Camera drone', 'Launch drone']
 ]
@@ -41,7 +42,12 @@ export class StartPage {
       }
     this.place = fill('#t-place', [[0, this.here ? 'This place' : STARTS[0][0]]], 0)
     this.aerial = S.mode === 'fly'
-    this.way = fill('#t-way', WAYS, this.aerial ? 'fly' : 'walk')
+    const preferred = new URLSearchParams(location.search).get('ride')
+    this.way = fill(
+      '#t-way',
+      WAYS,
+      this.aerial ? 'fly' : ['bike', 'motorcycle'].includes(preferred) ? preferred : 'walk'
+    )
     this.place.onchange = () => this.label()
     this.season = fill('#t-season', SEASONS, S.snow ? 'winter' : S.frost ? 'frost' : 'summer')
     const now = TIMES.some((t) => Math.abs(t[0] - S.hour) < 0.01) ? [] : [[S.hour, 'Now']]
@@ -120,6 +126,6 @@ export class StartPage {
     const q = transport.options()[kind]
     if (q && q.d < 900) return transport.use(q)
     if (performance.now() < till) return setTimeout(() => this.board(kind, till, from), 300)
-    this.toast(`No ${kind === 'bike' ? 'bicycle' : 'car'} close by`, 'Open the vehicle list to see what there is.')
+    this.toast(`No ${kind === 'bike' ? 'bicycle' : kind} close by`, 'Open the vehicle list to see what there is.')
   }
 }
