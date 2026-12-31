@@ -1,3 +1,4 @@
+import { graniteGLSL } from './churchgranite.js'
 import { packedModels } from './packed.js'
 import { opened } from './later.js'
 import { SHOPROOM, SKYPANE } from './walls2.js'
@@ -194,14 +195,18 @@ const surface = {
   fd:
     `uniform highp sampler2DArray tLC,tLN,tLA; uniform float uFl,uPx; varying vec2 vU; varying vec3 vK; varying float vH; flat varying vec4 vA,vB; flat varying float vF; float gG=0.; vec3 gQ=vec3(0.);
  const vec3 SHOPS_[5]=vec3[5](vec3(366.6,.8,7.),vec3(375.6,-.6,3.),vec3(393.5,-3.4,3.),vec3(192.,57.4,7.),vec3(186.8,64.7,7.)); // signs on the houses of icons3d.js: an optician, two places to eat, an optician
-` + SHOPROOM,
+` +
+    SHOPROOM +
+    graniteGLSL,
   post: '\n' + SKYPANE,
   fm: `
  float kd=mod(vB.z,8.),gl=0.,ao=1.; vec3 N=gN,col=vA.rgb*vA.rgb*2.,em=vec3(0.); gR=vA.a; gM=floor(vB.z*.125)/15.;
  float dist=length(vW-cameraPosition),wl_=1.-smoothstep(.25,.6,abs(N.y));
  float big=texture2D(tW,vec2(dot(vW.xz,vec2(.021,.019)),vW.y*.012)).a, fin=texture2D(tW,vec2(dot(vW.xz,vec2(.31,.29)),vW.y*.045)).a;
  if(kd<1.5){ ao=vK.r;
-  if(kd<.5){ float tl=vB.y/25.; vec3 q=vec3(vU.x/tl,-vU.y/tl,vB.x),tc=texture(tLC,q).rgb; if(vB.x==11.) tc*=mix(vec3(1.),textureLod(tLC,q,12.).rgb/max(textureLod(tLC,q,6.).rgb,.02),.75); col*=tc; vec2 ar=texture(tLA,q).rg; ao*=ar.r; gR=max(gR*ar.g,vB.x==1.?.72:.34);
+  if(vB.w==201.||vB.w==202.){
+    dressedStone(vB.w==201.,col,N,gR);
+  } else if(kd<.5){ float tl=vB.y/25.; vec3 q=vec3(vU.x/tl,-vU.y/tl,vB.x),tc=texture(tLC,q).rgb; if(vB.x==11.) tc*=mix(vec3(1.),textureLod(tLC,q,12.).rgb/max(textureLod(tLC,q,6.).rgb,.02),.75); col*=tc; vec2 ar=texture(tLA,q).rg; ao*=ar.r; gR=max(gR*ar.g,vB.x==1.?.72:.34);
    vec2 nn=(texture(tLN,q).xy*2.-1.)*(1.-smoothstep(60.,260.,dist)*.7);
    vec3 p0=dFdx(vW),p1=dFdy(vW); vec2 s0=dFdx(vU),s1=dFdy(vU); vec3 a1=cross(p1,N),a0=cross(N,p0),T=a1*s0.x+a0*s1.x,B=a1*s0.y+a0*s1.y; float dt=max(dot(T,T),dot(B,B)); if(dt>0.) N=normalize(N+(T*nn.x+B*nn.y)*inversesqrt(dt)); }
 #ifdef PHOTO
@@ -212,7 +217,12 @@ const surface = {
   // weather: large soft patches, darker foot of the wall, thin rain streaks
   // window bars narrower than a pixel break up into dashes, so they lose contrast against the pane instead
   if(kd>.5&&abs(vB.w-41.)<.5) col=mix(vec3(.05,.055,.06),col,clamp(.045/(dist*uPx),.3,1.));
-  float gr=vB.w/100.; if(kd<.5&&vB.w>240.){ gr=1.; float pt=textureLod(tW,vec2(dot(vW.xz,vec2(1.7,1.3)),vW.y*.16),log2(1.+dist*.05)).a+.35*(textureLod(tW,vec2(dot(vW.xz,vec2(4.3,3.1)),vW.y*1.3),log2(1.+dist*.12)).a-.5); pt=smoothstep(.22,.85,vK.g*.75+(pt-.5)*1.1+.18); col=mix(vec3(.030,.043,.036)*(.6+.8*dot(col,vec3(1.))),col,pt); gR=mix(.46,.85,pt); } // bronze: dark metal under light green patina (green channel of the vertex colour)
+  float gr=vB.w/100.;
+  if(vB.w>=201.&&vB.w<=204.){
+    gr=1.;
+    if(vB.w==203.){col*=.72+.44*big;gR=max(gR,.66);}
+    if(vB.w==204.) oakGrain(col,N,gR);
+  } if(kd<.5&&vB.w>240.){ gr=1.; float pt=textureLod(tW,vec2(dot(vW.xz,vec2(1.7,1.3)),vW.y*.16),log2(1.+dist*.05)).a+.35*(textureLod(tW,vec2(dot(vW.xz,vec2(4.3,3.1)),vW.y*1.3),log2(1.+dist*.12)).a-.5); pt=smoothstep(.22,.85,vK.g*.75+(pt-.5)*1.1+.18); col=mix(vec3(.030,.043,.036)*(.6+.8*dot(col,vec3(1.))),col,pt); gR=mix(.46,.85,pt); } // bronze: dark metal under light green patina (green channel of the vertex colour)
   col*=1.+gr*(-.16+.30*big); col*=1.-wl_*.17*gr*smoothstep(.42,.75,fin); col*=mix(1.,mix(1.-.36*gr,1.,smoothstep(-.3,1.8,vH+big*.9)),wl_);
  } else if(kd<2.5){ // window: a painted room behind the pane
   vec2 q=vec2(vU.x*.125,clamp(1.-vU.y,.004,.996)*.5); vec3 rm=texture(tLC,vec3(q,vB.x)).rgb; float dy_=step(60.,vB.w)*(1.-uNight),on=step(.55,vK.g)*max(uNight,dy_*.62); gl=1.; // shops (rooms in icons3d.js) burn their lamps by day too
@@ -226,6 +236,12 @@ const surface = {
   col+=vec3(.012,.016,.018)*r; em=vec3(1.,.74,.44)*uNight*vB.w*.02*mix(.18,smoothstep(.45,1.,r)*(.3+.7*fract(c.y)),f)*.8; N=normalize(N+vec3(h2(i)-.5,0.,h2(i+7.)-.5)*.012);
  } else if(kd<4.5){ em=col*uNight*vB.w*.02*2.;
  } else { gl=1.; em=mix(vec3(1.),col,.35)*vec3(1.,.80,.50)*uNight*vK.g*.42; } // pale mill glass of icons3d.js, green channel: how bright the room is at night
+ if(vB.w==205.) cathedralGlass(col,N,em);
+ // Diffuse bounce from the granite landing into the recessed west portal.
+ if(vB.w==202.||vB.w==204.) {
+   float reach=1.-smoothstep(1.05,2.5,distance(vW.xz,vec2(368.358,-442.795)));
+   em+=col*vec3(.115,.101,.084)*reach*(1.-smoothstep(4.5,6.,vH))*(1.-uNight);
+ }
  if(gl>.5){ gM=.22; col+=vec3(.11,.14,.16)*.07; gG=1.; vec2 w_=texture2D(tW,vec2(dot(vW.xz,vec2(.61,.79)),vW.y)*.21+vA.rg*3.).rg-.5; N=normalize(N+vec3(w_.x,w_.y*.8,w_.x)*.05/(1.+dist*.004)); }
  // floodlights from the ground
  if(vF>0.&&uFl>.5&&uNight>.01){ vec3 g_=normalize(vec3(vWN.x,min(vWN.y,0.),vWN.z)+1e-5),l_=normalize(vec3(g_.x,-(.8+min(max(vH,0.)*.12,1.6)),g_.z)); float a=smoothstep(.5,-.05,vWN.y)*exp(-max(vH-2.,0.)*vK.b*.05)*clamp(dot(N,l_)/max(dot(g_,l_),.2),0.,2.1);
@@ -405,14 +421,25 @@ export class Landmarks {
       fl = FLOOD[it.name],
       fa = fl ? fl[0] * 255 : 0,
       fb = fl ? (20 / fl[1]) * 255 : 0
+    const cathedral = it.name === 'cathedral' ? await import('./churchexterior.js') : null
     let t0 = performance.now()
     for (const k of both ? [1, 0] : [1]) {
       const root = g.scene.getObjectByName(it.name + '_lod' + k),
         ms = []
       if (!root) continue
       root.traverse((o) => o.isMesh && o.material.name !== 'rv_bronze' && ms.push(o)) // rv_bronze: the old statues of hameensilta.glb, now 'patsaat'
-      let nv = 0,
-        ni = 0
+      // Additional joinery shares the landmark's interleaved buffers and
+      // texture arrays at both distances, including its shadow pass.
+      let detail = null
+      if (cathedral) {
+        const h = new House(it.origin, k, SETS)
+        cathedral.exterior(h)
+        detail = h.geo(null, cathedral.finishes)
+        h.sets.forEach((s) => sets.add(s))
+        await pause()
+      }
+      let nv = detail?.attributes.position.count || 0,
+        ni = detail?.index.count || 0
       for (const m of ms) {
         nv += m.geometry.attributes.position.count
         ni += m.geometry.index.count
@@ -439,28 +466,34 @@ export class Landmarks {
         const pk = pq.normalized ? 1 / (2 ** (P.BYTES_PER_ELEMENT * 8 - 1) - 1) : 1,
           nk = qq.normalized && Q.BYTES_PER_ELEMENT === 1 ? 1 : qq.normalized ? 127 / 32767 : 127,
           ck = C && C[0].BYTES_PER_ELEMENT === 1 ? 1 : 1 / 257
-        const kind = d.glass
-          ? 2
-          : m.material.name.startsWith('glass_') && d.em
-            ? 3
-            : d.em
-              ? 4
-              : d.tex && SETS.includes(d.tex)
-                ? 0
-                : 1
-        if (kind === 0) sets.add(d.tex)
+        const override = cathedral?.finishes[m.material.name]
+        const kind = override
+          ? (override.k ?? (override.t ? 0 : 1))
+          : d.glass
+            ? 2
+            : m.material.name.startsWith('glass_') && d.em
+              ? 3
+              : d.em
+                ? 4
+                : d.tex && SETS.includes(d.tex)
+                  ? 0
+                  : 1
+        if (kind === 0) sets.add(override?.t ?? d.tex)
         if (kind === 2) sets.add('interior')
         const A = [
-          ...d.col.map((c, i) => Math.round(Math.sqrt(Math.min(1, c * tn[i] * 0.5)) * 255)),
-          Math.round(d.ro * 255),
-          kind === 2 ? INT : kind ? 0 : SETS.indexOf(d.tex),
-          Math.min(255, Math.round(d.tile * 25)),
+          ...(override?.c ?? d.col).map((c, i) =>
+            Math.round(Math.sqrt(Math.min(1, c * (override ? 1 : tn[i]) * 0.5)) * 255)
+          ),
+          Math.round((override?.r ?? d.ro) * 255),
+          kind === 2 ? INT : kind ? 0 : SETS.indexOf(override?.t ?? d.tex),
+          Math.min(255, Math.round((override?.m ?? d.tile) * 25)),
           kind + 8 * Math.round((d.met || 0) * 15),
-          kind > 2
-            ? Math.min(255, d.em * 50)
-            : kind === 1 && k === 0 && m.material.name.startsWith('frame_')
-              ? 41
-              : Math.round((kind ? 0.4 : (d.gr ?? 1)) * 100)
+          override?.tag ??
+            (kind > 2
+              ? Math.min(255, d.em * 50)
+              : kind === 1 && k === 0 && m.material.name.startsWith('frame_')
+                ? 41
+                : Math.round((kind ? 0.4 : (d.gr ?? 1)) * 100))
         ]
         for (let i = 0; i < n; i++) {
           const o = (v0 + i) * 5,
@@ -487,13 +520,36 @@ export class Landmarks {
           B[b + 3] = fa
           for (let j = 0; j < 8; j++) B[b + 4 + j] = A[j]
         }
-        for (let i = 0; i < ix.length; i++) I[i0 + i] = ix[i] + v0
+        if (cathedral && m.material.name === 'frame_brown') {
+          // Remove only triangles superseded by the radial glazing bars.
+          const centre = (a, b, c, axis) => it.origin[axis] + (F[a + axis] + F[b + axis] + F[c + axis]) / 3
+          for (let i = 0; i < ix.length; i += 3) {
+            const a = (v0 + ix[i]) * 5,
+              b = (v0 + ix[i + 1]) * 5,
+              c = (v0 + ix[i + 2]) * 5
+            if (cathedral.removeFrame(centre(a, b, c, 0), centre(a, b, c, 1), centre(a, b, c, 2))) continue
+            for (let j = 0; j < 3; j++) I[i0++] = v0 + ix[i + j]
+          }
+        } else {
+          for (let i = 0; i < ix.length; i++) I[i0 + i] = ix[i] + v0
+          i0 += ix.length
+        }
         v0 += n
-        i0 += ix.length
         if (performance.now() - t0 > 4) {
           await pause()
           t0 = performance.now()
         }
+      }
+      if (detail) {
+        const a = detail.attributes
+        F.set(a.position.data.array, 5 * v0)
+        B.set(a.aK.data.array, 12 * v0)
+        I8.set(a.normal.array, 4 * v0)
+        for (let i = v0; i < nv; i++) {
+          B[i * 12 + 2] = fb
+          B[i * 12 + 3] = fa
+        }
+        for (const v of detail.index.array) I[i0++] = v + v0
       }
       if (it.name === 'quays') await lawnEdge(F, B, I, it.origin, this.W)
       const geo = new THREE.BufferGeometry(),
@@ -505,7 +561,7 @@ export class Landmarks {
       geo.setAttribute('aK', new THREE.InterleavedBufferAttribute(u8, 4, 0, true))
       geo.setAttribute('aA', new THREE.InterleavedBufferAttribute(u8, 4, 4, true))
       geo.setAttribute('aB', new THREE.InterleavedBufferAttribute(u8, 4, 8))
-      geo.setIndex(new THREE.BufferAttribute(I, 1))
+      geo.setIndex(new THREE.BufferAttribute(i0 === ni ? I : I.subarray(0, i0), 1))
       geo.computeBoundingSphere()
       out[k] = geo
       await pause()

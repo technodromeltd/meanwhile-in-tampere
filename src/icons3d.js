@@ -635,23 +635,27 @@ class House {
         top
       )
   }
-  geo(flood) {
+  geo(flood, extra) {
+    const palette = extra ? { ...M, ...extra } : M
     const { n, SETS } = this,
       F = new Float32Array(this.F),
       B = new Uint8Array(n * 12),
       I8 = new Int8Array(this.N),
       INT = SETS.length,
       C = {}
-    for (const k of NAMES) {
-      const d = M[k],
+    for (const k of extra ? Object.keys(palette) : NAMES) {
+      const d = palette[k],
         kind = d.k || (d.t ? 0 : 1)
       C[k] = [
         ...d.c.map((c) => Math.round(Math.sqrt(Math.min(1, c * 0.5)) * 255)),
         Math.round((d.r ?? 1) * 255),
         kind === 2 ? INT : kind ? 0 : SETS.indexOf(d.t),
         Math.min(255, Math.round((d.m || 1) * 25)),
-        kind,
-        kind > 2 ? Math.min(255, (d.e || 0) * 50) : Math.round((kind ? (kind === 2 && d.e) || 0.4 : (d.g ?? 1)) * 100)
+        kind + 8 * Math.round((d.met || 0) * 15),
+        d.tag ??
+          (kind > 2
+            ? Math.min(255, (d.e || 0) * 50)
+            : Math.round((kind ? (kind === 2 && d.e) || 0.4 : (d.g ?? 1)) * 100))
       ]
     }
     for (let i = 0; i < n; i++) {
@@ -663,8 +667,8 @@ class House {
       B[b + 2] = flood ? ((255 / flood[1]) * 20) / 20 : 0
       B[b + 3] = flood ? flood[0] * 255 : 0
       for (let j = 0; j < 8; j++) B[b + 4 + j] = A[j]
-      if (M[k].t) this.sets.add(M[k].t)
-      if (M[k].k === 2) this.sets.add('interior')
+      if (palette[k].t) this.sets.add(palette[k].t)
+      if (palette[k].k === 2) this.sets.add('interior')
     }
     const geo = new THREE.BufferGeometry(),
       ff = new THREE.InterleavedBuffer(F, 5),

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "built": "2026-12-30",
+ "built": "2026-12-31",
  "folders": [
   "aerial",
   "arena",
@@ -2235,6 +2235,19 @@
      ]
     },
     {
+     "author": "colormass and Rico Cilliers",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Velour Velvet",
+       "url": "https://polyhaven.com/a/velour_velvet"
+      }
+     ]
+    },
+    {
      "author": "cookies+policy (Freesound)",
      "licence": {
       "name": "CC0 1.0",
@@ -2296,6 +2309,19 @@
       {
        "title": "Car Horn Honk.wav",
        "url": "https://freesound.org/people/DeVern/sounds/349922/"
+      }
+     ]
+    },
+    {
+     "author": "Dimitrios Savva and Rico Cilliers",
+     "licence": {
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "works": [
+      {
+       "title": "Wood Table 001",
+       "url": "https://polyhaven.com/a/wood_table_001"
       }
      ]
     },
