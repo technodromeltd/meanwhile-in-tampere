@@ -722,11 +722,26 @@
       }
       .tb.more {
         display: none;
+        z-index: 1;
+        max-height: calc(100dvh - 200px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        overflow-y: auto;
+        touch-action: pan-y;
         right: calc(16px + env(safe-area-inset-right));
         top: calc(132px + env(safe-area-inset-top));
         flex-wrap: wrap;
         justify-content: flex-end;
         max-width: min(330px, 70vw);
+      }
+      .tb.more button {
+        touch-action: pan-y;
+      }
+      body:has(#touch.on .more.on) :is(#toast, #hint) {
+        display: none;
+      }
+      @media (max-height: 560px) {
+        #touch:has(.more.on) .main {
+          visibility: hidden;
+        }
       }
       .tb.more.on {
         display: flex;
@@ -815,8 +830,8 @@
       }
       @media (orientation: landscape) {
         .tb.more {
-          max-width: none;
-          flex-wrap: nowrap;
+          max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
+          flex-wrap: wrap;
         }
       }
       @media (max-height: 350px) {
@@ -1150,7 +1165,7 @@
           <nav>
             <button type="button" data-help>All controls</button>
             <button type="button" data-full="long">Full screen</button>
-            <button type="button" id="gfx" hidden>Lighter graphics</button>
+            <button type="button" id="gfx" aria-haspopup="dialog">Graphics</button>
             <button type="button" data-credits>Credits</button>
           </nav>
         </div>
@@ -1160,6 +1175,35 @@
         Tampere and Copernicus. Sources and licences are in Credits.
       </div>
     </div>
+    <dialog id="graphics" aria-labelledby="graphics-title">
+      <form>
+        <header>
+          <div>
+            <h2 id="graphics-title">Graphics settings</h2>
+            <p class="stats"></p>
+          </div>
+          <button type="button" class="dismiss" data-dismiss aria-label="Close settings">×</button>
+        </header>
+        <fieldset>
+          <legend>Quality preset</legend>
+          <div class="levels"></div>
+          <p aria-live="polite" class="desc"></p>
+        </fieldset>
+        <label class="option">
+          <div><b>Draw distance</b><small class="range-help"></small></div>
+          <select name="distance" aria-label="Draw distance"></select>
+        </label>
+        <label class="option">
+          <div><b>Render scale</b><small class="scale-help"></small></div>
+          <select name="scale" aria-label="Render scale"></select>
+        </label>
+        <p class="restart"></p>
+        <footer>
+          <button type="button" data-dismiss>Cancel</button>
+          <button type="submit">Apply and reload</button>
+        </footer>
+      </form>
+    </dialog>
     <div id="help" role="dialog" aria-label="Controls">
       <button type="button" class="ghost close">Close</button>
       <h2>Controls</h2>

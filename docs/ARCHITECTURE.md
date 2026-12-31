@@ -70,6 +70,18 @@ Put matching `<id>.ogg` (Vorbis) and `<id>.mp3` files in `public/radio/`. Append
 ID, title, genre, duration in seconds, language and station (`manse`, `syke`, `lava` or `aamu`). All full songs play on KJR
 in order. Genre stations start with the latest addition. Kaiku uses the separate loop. Audio loads only when tuned in.
 
+## Graphics settings
+
+Open **Graphics** on the start page, press **Esc** or **F1** in play, or use **More → Graphics** on touch screens.
+The settings dialog pauses the game. Existing menus keep their own Esc action. Selecting a preset resets its draw distance
+and render scale. The displayed frame rate and render size describe the current picture before changes.
+**Apply and reload** saves the choice in this browser and rebuilds the scene. The reload keeps your position or drone view,
+time, season and weather. It ends rides and jobs and returns indoor players to the entrance.
+
+`src/graphics.js` resolves preferences and budgets. `src/quality.js` reads them once, before the game allocates textures,
+shadows and meshes. `src/distance.js` supplies the ranges shared by the centre and outer districts. Explicit query presets
+ignore saved custom settings. When browser storage is blocked the reload carries the selection in the URL.
+
 ## Addresses for testing
 
 Join them with `&` after `?`:
@@ -84,7 +96,9 @@ Join them with `&` after `?`:
 | `w=0` | weather, 0 is clear |
 | `winter` | snow |
 | `fixed` | weather and time stay |
-| `q=low`, `q=high` | Quality. High keeps street and building details further away. Low retains the smaller mobile budgets. |
+| `q=auto`, `q=low`, `q=medium`, `q=high`, `q=ultra` | Start from a preset for this visit. Auto starts touch devices on Low and other devices on High. Ultra enables cinematic distances and 64-sample ambient occlusion. |
+| `distance=standard`, `distance=extended`, `distance=cinematic` | Override the preset's draw distance. Low always retains its smaller mobile budgets. |
+| `scale=adaptive`, `scale=100`, `scale=75`, `scale=50` | Adapt resolution to frame time, or hold it at a percentage of the output resolution (up to twice the CSS size). |
 | `q=high&distance=cinematic` | Longer draw distances for filming. Costs more GPU time and memory. |
 | `grain=mixed` | Default on high quality. Keeps scanned setts, red clinker, snow, trampled snow and slush alongside generated materials. Low quality falls back to `grain=full`. |
 | `grain=full` | Previous high-quality default. Replaces red brick, asphalt and granite and keeps the remaining scans. |

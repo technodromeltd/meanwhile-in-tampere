@@ -54,7 +54,7 @@ export function initRadio(S, input, sound) {
     lastWheel = -Infinity,
     nextPreview = 0
   const touch = () => input.touch && !input.pad
-  const ready = () => S.play && hasRadio(S) && !document.hidden && !S.photo?.on
+  const ready = () => S.play && !S.settingsOpen && hasRadio(S) && !document.hidden && !S.photo?.on
   const help = document.querySelector('#help')
   const available = () => ready() && !S.map?.on && !S.transport?.open && !help?.classList.contains('on')
   $('.sectors').style.setProperty('--step', angle + 'deg')

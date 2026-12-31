@@ -40,7 +40,9 @@ import { EYE } from './eye.js'
 import { FROST, rime, nextSeason } from './frost.js'
 import { SeatView } from './seatview.js'
 import { leanAO, leanUniforms } from './cheap.js'
-import { QUAL, LITE, TOUCH, DISTANCE } from './quality.js'
+import { QUAL, TOUCH, DISTANCE } from './quality.js'
+import { saveGraphics } from './graphics.js'
+import { graphicsMenu } from './settings.js'
 import { initTouch, input } from './touch.js'
 import { initFullscreen } from './fullscreen.js'
 import { initPad } from './gamepad.js'
@@ -142,8 +144,11 @@ const renderer = card(
       depth: false /* everything with a depth is drawn into pictures of its own; the screen gets the last step only */
     })
 )
-let again = () => location.reload() // from the start of the game on: at the same place
-watchCard($('#c'), () => again())
+let reloadPlace = () => new URL(location.href)
+watchCard($('#c'), (low) => {
+  const url = reloadPlace()
+  location.replace(low ? saveGraphics(url, { preset: 'low', distance: 'preset', scale: 'adaptive' }, write) : url)
+})
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 renderer.shadowMap.autoUpdate = false
@@ -463,7 +468,7 @@ async function boot() {
     ao.configuration.gammaCorrection = false
     ao.configuration.halfRes = true
     ao.configuration.depthAwareUpsampling = true
-    ao.setQualityMode('Medium')
+    ao.setQualityMode(QUAL.aoMode)
     comp.addPass(ao)
     leanAO(ao, scene, camera)
     ao.air = new AirLight(ao, sky, head)
@@ -635,62 +640,36 @@ async function boot() {
     clearTimeout(toast.t)
     toast.t = setTimeout(() => e.classList.remove('on'), t)
   }
-  // full or lighter graphics on computers: L asks, L again starts the game anew at the same place
-  const gfx = {
-    till: 0,
-    name: QUAL.low ? 'Full graphics' : 'Lighter graphics',
-    go() {
-      write(LITE, QUAL.low ? '0' : '1')
-      this.again(true)
-    },
-    // the page once more, where one stands; other: with the other graphics
-    again(other) {
-      const u = this.here()
-      if (other) u.searchParams.delete('q')
-      location.replace(u)
-    },
-    // the address of this place, hour, weather and season
-    here() {
-      if (S.play && S.mode === 'fly') {
-        const shot = new URL(viewLink(location.href, S, camera))
-        if (Q.has('q')) shot.searchParams.set('q', Q.get('q'))
-        return shot
+  // Geometry, textures and post-processing are allocated at boot. Keep the view when rebuilding them.
+  let settings,
+    slowHint = false
+  const here = () => {
+    const u = new URL(location.href),
+      s = u.searchParams
+    if (S.play) {
+      // Indoor coordinates are in a separate room underneath the city.
+      if (hall.in || S.mode === 'fly') {
+        const view = new URL(viewLink(location.href, S, camera, hall.in ? hall.at.doors[0] : null))
+        for (const k of ['x', 'z', 'yaw', 'view', 'y', 'pitch', 'roll', 'fov', 'h', 'w', 'winter', 'frost']) s.delete(k)
+        view.searchParams.forEach((v, k) => s.set(k, v))
+        return u
       }
-      const u = new URL(location.href),
-        s = u.searchParams
-      if (S.play) {
-        for (const [k, v] of [
-          ['x', S.p.x],
-          ['z', S.p.z],
-          ['yaw', S.yaw],
-          ['h', S.hour]
-        ])
-          s.set(k, v.toFixed(2))
-        for (const k of ['view', 'y', 'pitch', 'roll', 'fov']) s.delete(k)
-        s.set('w', S.weather)
-      } else s.set('h', S.hour.toFixed(2))
-      S.snow ? s.set('winter', '') : s.delete('winter')
-      S.frost ? s.set('frost', '') : s.delete('frost')
-      return u
-    },
-    ask(h, ms = 8000) {
-      const n = performance.now()
-      if (n < this.till && !h) return this.go()
-      this.till = n + ms
-      toast(
-        h || this.name,
-        `Press L ${h ? 'for lighter graphics' : 'again to switch'}. The game loads again and you stay where you are.`,
-        ms
-      )
+      for (const [k, v] of [
+        ['x', S.p.x],
+        ['z', S.p.z],
+        ['yaw', S.yaw],
+        ['pitch', S.pitch]
+      ])
+        s.set(k, v.toFixed(4))
+      for (const k of ['view', 'y', 'roll', 'fov']) s.delete(k)
+      s.set('w', S.weather)
     }
+    s.set('h', String(Math.floor(S.hour * 1e5) / 1e5))
+    S.snow ? s.set('winter', '') : s.delete('winter')
+    S.frost ? s.set('frost', '') : s.delete('frost')
+    return u
   }
-  again = () => gfx.again()
-  if (!TOUCH) {
-    const b = $('#gfx')
-    b.hidden = false
-    b.textContent = gfx.name
-    b.onclick = () => gfx.go()
-  }
+  reloadPlace = here
   const mapOn = () => $('#map').classList.contains('on')
   // the mouse pointer: caught while one plays, free on every page that has something to click
   const lock = () => {
@@ -762,8 +741,19 @@ async function boot() {
     )
   }
   const radio = (S.radio = initRadio(S, input, sound))
+  const canConfigure = () =>
+    settings &&
+    !helpOn() &&
+    !mapOn() &&
+    !transport.open &&
+    !radio.open &&
+    !hall.busy &&
+    !foto.on &&
+    !$('#halt,dialog[open]')
   const K = {},
     press = (c) => {
+      if (settings?.open) return
+      if ((c === 'KeyL' || c === 'F1' || c === 'Escape') && canConfigure()) return settings.toggle()
       if (helpOn() && c !== 'KeyH') {
         // the page of keys can be moved; every other key closes it and does what the page says
         if (PAGE[c]) return $('#help').scrollBy(0, PAGE[c])
@@ -851,7 +841,6 @@ async function boot() {
         toast(['Clear sky', 'Overcast', S.snow ? 'Snowfall' : 'Rain'][S.weather], '', 2200)
       }
       if (c === 'KeyT' || c === 'KeyG') S.hour = (S.hour + (c === 'KeyT' ? 1 : 23)) % 24
-      if (c === 'KeyL' && !TOUCH) gfx.ask()
       if (c === 'KeyX') toast(sound.mute() ? 'Sound off' : 'Sound on', '', 1600)
       if (c === 'KeyO') assist.toggle()
       if (c === 'KeyC' && S.mode !== 'fly') dash.toggle()
@@ -860,6 +849,22 @@ async function boot() {
       if (c === 'KeyE') use()
     }
   addEventListener('keydown', (e) => {
+    // Leave Tab, arrows, Space and Enter to the native settings dialog.
+    const menuKey = e.code === 'F1' || e.code === 'Escape'
+    if (e.code === 'F1') e.preventDefault()
+    if (settings?.open) {
+      if (menuKey) {
+        e.preventDefault()
+        if (!e.repeat) settings.toggle()
+      }
+      return
+    }
+    if (menuKey && canConfigure() && (S.play || e.code === 'F1' || document.activeElement === document.body)) {
+      // Otherwise the same Escape can dismiss a dialog it just opened.
+      e.preventDefault()
+      if (!e.repeat) settings.toggle()
+      return
+    }
     // a Mac does not tell when a key is let go while Cmd is down: everything is let go when Cmd comes
     if (e.metaKey) return letGo()
     // Ctrl lowers from a ledge and flies down, so the keys that move must work beside it
@@ -868,7 +873,7 @@ async function boot() {
     // The volume keys are in different positions on Finnish and US keyboards.
     const volume = e.key === '+' || e.key === '=' ? 'NumpadAdd' : e.key === '-' ? 'NumpadSubtract' : null
     if ((!e.repeat || volume) && S.play) press(volume || e.code)
-    if (S.play) K[e.code] = !mapOn() && !helpOn() && !transport.open
+    if (S.play) K[e.code] = !settings?.open && !mapOn() && !helpOn() && !transport.open
     else if (e.code === 'Escape') toggleHelp(false)
     else if (
       e.code === 'Enter' &&
@@ -904,7 +909,14 @@ async function boot() {
   const free = $('#free')
   let lost = 0,
     drag = false
-  document.addEventListener('pointerlockchange', () => (lost = document.pointerLockElement ? 0 : 1))
+  // Some browsers consume Escape to release the mouse without dispatching a key event.
+  let locked = false
+  document.addEventListener('pointerlockchange', () => {
+    const wasLocked = locked
+    locked = !!document.pointerLockElement
+    lost = locked ? 0 : 1
+    if (wasLocked && !locked && S.play && document.hasFocus() && !document.hidden && canConfigure()) settings.toggle()
+  })
   document.addEventListener('pointerlockerror', () => (lost = 2))
   const pointer = () => {
     const on = lost && !input.touch && !input.pad && !mapOn() && !helpOn() && !transport.open && !foto.on
@@ -923,6 +935,7 @@ async function boot() {
     S.idle = 0
   }
   addEventListener('mousemove', (e) => {
+    if (settings?.open) return
     if (drag && !e.buttons) drag = false // let go outside the window
     if (document.pointerLockElement || drag) look(e.movementX, e.movementY)
   })
@@ -936,6 +949,7 @@ async function boot() {
   addEventListener(
     'wheel',
     (e) => {
+      if (settings?.open) return
       if (S.play && e.ctrlKey) e.preventDefault() // two fingers on a trackpad would enlarge the page
       if (
         !radio.wheel(e) &&
@@ -2118,41 +2132,83 @@ async function boot() {
     $('#start').classList.add('off')
     $('#hud').classList.add('on')
   }
+  settings = graphicsMenu({
+    snapshot: () => ({
+      pixels: buf.x + ' × ' + buf.y,
+      fps: S.play && ft > 0 ? Math.round(1000 / ft) : null,
+      note: hall.in
+        ? 'Reloading returns you to the entrance.'
+        : S.play && S.mode === 'fly'
+          ? 'Reloading keeps your drone view and the weather.'
+          : S.play
+            ? 'Reloading keeps your location and ends any ride or job.'
+            : 'The game reloads to apply changes on this device.'
+    }),
+    pause(on) {
+      S.settingsOpen = on
+      sound.sleep(on)
+      radio.update()
+      if (on) {
+        dispatchEvent(new Event('blur'))
+        document.exitPointerLock?.()
+      } else {
+        letGo()
+        last = performance.now()
+        if (!$('#halt')) lock()
+      }
+    },
+    apply: (choice) => location.replace(saveGraphics(here(), choice, write))
+  })
+  $('#gfx').onclick = () => settings.toggle()
   const top = () =>
       Math.min(
         devicePixelRatio,
         Math.max(QUAL.pr, Math.min(QUAL.prMax, Math.sqrt((QUAL.mpix * 1e6) / (innerWidth * innerHeight))))
       ),
-    pace = Q.has('fixed')
-      ? null
-      : new Pace(renderer.getContext(), {
-          pr,
-          min: QUAL.prMin,
-          max: top,
-          fps: QUAL.fps,
-          set: (v) => {
-            pr = v
-            size()
-          },
-          light:
-            ao &&
-            ((k) => {
-              lite = k
-              ao.setQualityMode(k ? 'Performance' : 'Medium')
-              if (smaa) smaa.enabled = k < 2
-              if (k > 2 && !gfx.told) ((gfx.told = 1), gfx.ask('The game runs slowly on this computer', 25e3))
-            }),
-          loading: () =>
-            land.state === 'loading' ||
-            trees3d.state === 'loading' ||
-            props3d.state === 'loading' ||
-            facades.state === 'loading' ||
-            n0 + 3000 > performance.now()
-        }),
+    pace =
+      Q.has('fixed') || !QUAL.adaptive
+        ? null
+        : new Pace(renderer.getContext(), {
+            pr,
+            min: QUAL.prMin,
+            max: top,
+            fps: QUAL.fps,
+            set: (v) => {
+              pr = v
+              size()
+            },
+            light:
+              ao &&
+              ((k) => {
+                lite = k
+                ao.setQualityMode(k ? 'Performance' : QUAL.aoMode)
+                if (smaa) smaa.enabled = k < 2
+                if (k > 2 && !slowHint) {
+                  slowHint = true
+                  toast(
+                    'The game is running slowly',
+                    TOUCH
+                      ? 'Choose a lower graphics preset in More → Graphics.'
+                      : 'Press F1 or Esc to choose a lower graphics preset.',
+                    12000
+                  )
+                }
+              }),
+            loading: () =>
+              land.state === 'loading' ||
+              trees3d.state === 'loading' ||
+              props3d.state === 'loading' ||
+              facades.state === 'loading' ||
+              n0 + 3000 > performance.now()
+          }),
     n0 = performance.now()
   const loop = () => {
     requestAnimationFrame(loop)
     const n = performance.now()
+    if (settings.open) {
+      last = n
+      return
+    }
     if (pace && !pace.tick(n)) return
     const dt = Math.min(0.05, (n - last) / 1000)
     ft += (n - last - ft) * 0.05
@@ -2222,7 +2278,7 @@ async function boot() {
     }
     chk()
     setInterval(chk, 30000)
-    $('#upd').onclick = () => location.replace(gfx.here())
+    $('#upd').onclick = () => location.replace(here())
   }
   import('./community/index.js')
     .then(({ Community }) => {

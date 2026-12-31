@@ -176,12 +176,13 @@ const TONE = {
     'vapriikki frame_pink': [0.72, 0.62, 0.6],
     'station brick_station': [0.66, 1.18, 1.6]
   }
-// metres from the walls: switch to the simple model (window bars thinner than a pixel only flicker, so it depends on the picture height), build the detailed one
-const near = () =>
-    QUAL.low
-      ? 60
-      : Math.max(75, Math.min(150, innerHeight * Math.min(devicePixelRatio, QUAL.pr) * 0.09)) * DISTANCE.landmarks,
-  KEEP = QUAL.low ? 260 : 1200
+// Both the centre and the districts switch models when the window bars become thinner than a pixel.
+export function landmarkRange() {
+  if (QUAL.low) return 60
+  const height = innerHeight * Math.min(devicePixelRatio, QUAL.pr)
+  return Math.max(75, Math.min(150, height * 0.09)) * DISTANCE.landmarks
+}
+const KEEP = QUAL.low ? 260 : 1200
 const PX = QUAL.low ? [512, 256, 256] : [1024, 1024, 512] // colour, normal, occlusion + roughness
 
 const surface = {
@@ -777,7 +778,7 @@ export class Landmarks {
   // Once per frame: choose the level of detail.
   update(pos) {
     pos = DISTANCE.focus ?? pos
-    const NEAR = near()
+    const NEAR = landmarkRange()
     surface.uniforms.uPx.value = (2 * Math.tan(this.camera.fov * 0.00873)) / (this.r.hpx || this.r.domElement.height) // metres per pixel at one metre
     for (const it of this.items) {
       const d = Math.hypot(it.origin[0] - pos.x, it.origin[2] - pos.z, Math.max(0, pos.y - it.max[1])) - it.radius

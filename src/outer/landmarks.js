@@ -1,7 +1,8 @@
 // Landmarks of the districts (tools/acquire/landmarks): models made from laser points, outlines and photographs, in the one material of the centre's landmarks (src/landmarks.js).
 // The simple form of every landmark stands from the start and is seen from far; the detailed one comes when the player is near. The plain houses in their place are left out by lmskip.js.
 import * as THREE from 'three'
-import { QUAL } from '../quality.js'
+import { DISTANCE, QUAL } from '../quality.js'
+import { landmarkRange } from '../landmarks.js'
 import { prime } from '../texgpu.js'
 const BASE = new URL(import.meta.env.BASE_URL + 'photo/landmarks2/', document.baseURI).href,
   LOW = QUAL.low,
@@ -86,19 +87,21 @@ export class OuterMarks {
   }
   update(p) {
     if (!this.land) return
-    const near = LOW ? 60 : Math.max(75, Math.min(150, innerHeight * Math.min(devicePixelRatio, QUAL.pr) * 0.09)),
+    const near = landmarkRange(),
+      eye = DISTANCE.focus ?? this.O.cam.position,
       now = performance.now()
     for (const l of this.L) {
-      const d = this.far(l, p)
-      if (d < KEEP && !l.req[0] && this.on && !(l.wait > now)) this.get(l, 0)
-      else if (d > KEEP + 500 && l.lod[0] && l.cur !== 0) {
+      const range = this.far(l, p)
+      if (range < KEEP && !l.req[0] && this.on && !(l.wait > now)) this.get(l, 0)
+      else if (range > KEEP + 500 && l.lod[0] && l.cur !== 0) {
         const m = l.lod[0]
         m.removeFromParent()
         m.geometry.dispose()
         l.lod[0] = null
         l.req[0] = 0
       }
-      const k = l.lod[0] && (d < near * (l.cur ? 1 : 1.1) || !l.lod[1]) ? 0 : 1
+      const d = this.far(l, eye),
+        k = l.lod[0] && (d < near * (l.cur ? 1 : 1.1) || !l.lod[1]) ? 0 : 1
       if (k !== l.cur && l.lod[k]) {
         if (l.lod[l.cur]) l.lod[l.cur].visible = false
         l.lod[k].visible = true
