@@ -78,7 +78,7 @@ export function initTouch({ K, S, press, look }) {
     (e) => {
       if (e.pointerType === 'mouse') return
       on()
-      if (!S.play || ui(e.target)) return
+      if (!S.play || S.mode === 'skate' || ui(e.target)) return
       e.preventDefault()
       const left = e.clientX < innerWidth * 0.5
       if (left) {

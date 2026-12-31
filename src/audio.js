@@ -390,6 +390,7 @@ export class Sound {
   }
   // A looping sound with a smooth volume. It is only a running source while it can be heard.
   loop(id, name, v, { pos, ref = 10, roll = 1, rate = 1, cut = 0, fade = 0.5 } = {}) {
+    if (this.winter && name === 'river_calm') return false
     let o = this.lp[id]
     const x = this.x
     if (o) o.told = this.clock
@@ -564,6 +565,7 @@ export class Sound {
   }
   update(s) {
     if (!this.x) return
+    this.winter = !!s.snow
     const x = this.x,
       P = s.pos,
       dt = s.dt || 0.016
@@ -571,7 +573,7 @@ export class Sound {
     // Who plays a loop says so in every picture. One that nobody speaks for any more (the map holds its ship, a door has closed behind the player) falls silent and ends.
     for (const id in this.lp) {
       const quiet = this.clock - this.lp[id].told
-      if (quiet > 5) this.drop(id)
+      if (quiet > 5 || (this.winter && this.lp[id].name === 'river_calm')) this.drop(id)
       else if (quiet > 0.6) this.set(this.lp[id].g.gain, 0, 0.25)
     }
     if (P) {
@@ -595,9 +597,10 @@ export class Sound {
     }
     if (s.drone || this.rotors) this.quad(s.drone)
     const real = this.idx && P ? this.world(s, dt) : {}
-    this.set(this.wind.g, real.wind ? 0 : 0.05 + s.high * 0.35 + s.wind * 0.05, 0.5)
-    this.set(this.water.g, real.water ? 0 : s.water * 0.6, 0.5)
-    this.set(this.city.g, real.city ? 0.05 : 0.22, 0.5)
+    const skating = s.mode === 'skate'
+    this.set(this.wind.g, skating || real.wind ? 0 : 0.05 + s.high * 0.35 + s.wind * 0.05, 0.5)
+    this.set(this.water.g, s.snow || real.water ? 0 : s.water * 0.6, s.snow ? 0.03 : 0.5)
+    this.set(this.city.g, skating ? 0 : real.city ? 0.05 : 0.22, 0.5)
     this.set(this.rain.g, real.rain ? 0 : s.rain * 0.1, 0.5)
     {
       const S = s.S || {},
@@ -616,7 +619,7 @@ export class Sound {
       W = s.W,
       T = s.traffic,
       h = s.hour,
-      in_ = s.drive ? 0.45 : (T.ride?.deaf ?? 1),
+      in_ = s.mode === 'skate' ? 0 : s.drive ? 0.45 : (T.ride?.deaf ?? 1),
       near = 1 - s.high * 0.75,
       busy = ss(5, 8, h) * (1 - ss(20, 24, h)) + 0.12,
       out = {},
@@ -679,7 +682,8 @@ export class Sound {
     out.wind = this.loop(
       'wind',
       'wind_trees',
-      cl((0.07 + s.wind * 0.12 + s.high * 0.85 + (s.snow ? 0.08 : 0)) * gust, 0.02, 1) * (s.drive ? 0.4 : 1),
+      cl((0.07 + s.wind * 0.12 + s.high * 0.85 + (s.snow ? 0.08 : 0)) * gust, 0.02, 1) *
+        (s.mode === 'skate' ? 0.06 : s.drive ? 0.4 : 1),
       { cut: s.snow ? 2600 : 7000, fade: 0.8 }
     )
     out.rain = this.loop('rain', 'rain_yard', s.rain * 0.75 * (s.drive ? 0.5 : 1), { fade: 0.8 })

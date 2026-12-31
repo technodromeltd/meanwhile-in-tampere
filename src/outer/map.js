@@ -1,5 +1,6 @@
 // The big map (M): the whole area, 21 x 14 km. Wheel, pinch, + and - or the triggers zoom; dragging, arrow keys or the stick move it; a click, tap, Enter or A travels there.
 import { AREA } from './chartink.js'
+import { rental } from '../skate/landing.js'
 import { ARRIVE } from '../arrive.js'
 import { read, write } from '../store.js'
 import { SIGHTS, VIEW, PARTS, STARTS } from './sightlist.js'
@@ -15,6 +16,8 @@ const FONT = '"Avenir Next","Segoe UI",system-ui,sans-serif',
 const inCore = (x, z, e = 0) => x > CORE[0] + e && x < CORE[2] - e && z > CORE[1] + e && z < CORE[3] - e
 const CSS = `#map{overflow:hidden;user-select:none;-webkit-user-select:none}#map canvas{left:0;top:0;transform:none;max-width:none;max-height:none;width:100%;height:100%;cursor:grab;touch-action:none}#map canvas.on{cursor:pointer}#map canvas.drag{cursor:grabbing}
 #map>.tip{left:20px;top:18px;z-index:1;max-width:min(520px,calc(100vw - 420px));padding:9px 14px;border-radius:8px;background:var(--plate);font-weight:500;font-size:14px;pointer-events:none}
+#map .skating{font-size:14px;padding:10px 14px;background:none;color:#b9e8ff}#map .skating:hover{color:white;background:#1d252c}
+#map>.skating{position:absolute;bottom:78px;left:20px;z-index:1;border-radius:8px;background:var(--plate)}
 #map aside{position:absolute;right:16px;top:16px;bottom:84px;width:290px;background:#12171cee;border:1px solid #fff2;border-radius:10px;overflow-y:auto;overscroll-behavior:contain;padding:6px 0 10px;scrollbar-width:thin;scrollbar-color:#fff4 transparent}#map aside h4{position:sticky;top:-6px;display:flex;align-items:baseline;gap:8px;margin:0;padding:10px 14px 7px;background:#12171c;font-size:15px;font-weight:600;cursor:pointer}#map aside h4::before{content:'';flex:none;width:6px;height:6px;border:solid #fffa;border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(-45deg);transition:transform .15s}#map aside h4.open::before{transform:translateY(-3px) rotate(45deg)}#map aside h4 small{margin-left:auto;color:var(--dim);font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}#map aside h4:hover{color:#fff;background:#1d252c}
 #map aside a{display:flex;align-items:center;gap:9px;padding:3px 14px;color:var(--dim);font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#map aside a i{flex:none;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #e9867f}#map aside a.f{color:var(--ink)}#map aside a.f i{background:var(--red);box-shadow:none}#map aside a.cw i{background:#ffd23c;box-shadow:none}#map aside a:hover,#map aside a.on{background:#fff2;color:#fff}#map aside section[hidden]{display:none}
 #map .zoom{position:absolute;left:20px;bottom:20px;display:flex;gap:6px;align-items:center}#map .zoom button{padding:9px 13px;font-size:15px;line-height:1.1;background:var(--plate);box-shadow:inset 0 0 0 1px #fff3;border-radius:7px}#map .zoom button.sq{width:38px;padding:9px 0;font-size:18px}#map .bar{left:0;top:0;height:7px;border:1.5px solid #fffc;border-top:0;margin-left:10px;font:600 12px ${FONT};position:relative}#map .bar b{font-weight:600;position:absolute;left:0;right:0;bottom:7px;text-align:center;white-space:nowrap;text-shadow:0 1px 2px #000}
@@ -119,6 +122,10 @@ export class BigMap {
     for (const q of this.secs) q.c.textContent = `${q.L.filter((s) => f.has(s[0])).length} of ${q.L.length}`
   }
   buttons() {
+    // A seasonal stop doesn't change the permanent city sightseeing totals.
+    const skate = (this.skate = el('button', 'skating', 'Särkänniemi · Lake skating'))
+    skate.type = 'button'
+    skate.onclick = () => this.travel(rental)
     const z = el('div', 'zoom'),
       b = (t, f, c, l) => {
         const e = el('button', c, t)
@@ -210,6 +217,8 @@ export class BigMap {
   open() {
     const p = this.S.p
     this.el.classList.add('on')
+    this.skate.hidden = !this.S.snow
+    ;(this.list.offsetWidth ? this.list : this.el).prepend(this.skate)
     this.keys = {}
     this.over(null)
     this.marks()

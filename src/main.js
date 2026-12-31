@@ -103,6 +103,9 @@ import { intro, introProgress, introEnd } from './intro/index.js'
 import { initControls, helpOn, toggleHelp, watch } from './controls.js'
 import { notch, dayText, button } from './screen.js'
 import { driving } from './motion.js'
+import { iceSkating } from './skate/index.js'
+import { skateLink } from './skate/landing.js'
+import { wallet, euros, reward } from './wallet.js'
 import { concert } from './laikku.js'
 import { greetingOffer, greet } from './greetings.js'
 import { cityHour } from './clock.js'
@@ -123,6 +126,7 @@ const Q = new URLSearchParams(location.search),
 // Explicit coordinates (e.g. after changing graphics settings) take priority.
 // Old parkour links open the normal city in third person.
 const sharedView = startView(Q)
+const skateStart = skateLink(Q)
 if (Q.has('parkour')) Q.set('third', '')
 const testDrive = !Q.has('x') && Q.get('physics')
 const driveStart =
@@ -568,6 +572,7 @@ async function boot() {
     swoop = (outer.swoop = new Swoop(camera, (x, z) => W.height(x, z)))
   let transport, freerun, parkourFX
   const tp = (x, z, yaw, dry) => {
+    S.skate?.travel()
     S.concertSeat = null
     if (outer.far(x, z))
       return outer.go(x, z, () => {
@@ -622,6 +627,11 @@ async function boot() {
     await outer.reach(+Q.get('x'), +Q.get('z'))
     tp(+Q.get('x'), +Q.get('z'), +(Q.get('yaw') || 0))
     S.pitch = +(Q.get('pitch') || 0)
+    if (skateStart) {
+      // Walking puts the feet on the ice, but it doesn't run behind the start page.
+      S.p.y = W.water(S.p.x, S.p.z) + 0.03
+      if (!Q.has('auto') && !TOUCH) S.yaw += 0.42
+    }
     if (Q.has('y')) {
       // Keep the exact lens position, even over a roof or a lake.
       S.mode = 'fly'
@@ -673,14 +683,17 @@ async function boot() {
   const mapOn = () => $('#map').classList.contains('on')
   // the mouse pointer: caught while one plays, free on every page that has something to click
   const lock = () => {
-    if (S.play && !input.touch && !input.pad && !document.pointerLockElement)
+    if (S.play && S.mode !== 'skate' && !input.touch && !input.pad && !document.pointerLockElement)
       $('#c')
         .requestPointerLock?.()
         ?.catch?.(() => {})
   }
   // what the player steers stands still while the map or the page of keys is open; whoever is carried rides on
   const resting = () => (mapOn() || helpOn()) && !['tram', 'boat', 'park'].includes(S.mode)
-  const letGo = () => Object.keys(K).forEach((k) => (K[k] = false))
+  const letGo = () => {
+    Object.keys(K).forEach((k) => (K[k] = false))
+    S.skate?.release()
+  }
   watch.help = (open) => {
     letGo()
     open ? document.exitPointerLock?.() : lock()
@@ -741,8 +754,11 @@ async function boot() {
     )
   }
   const radio = (S.radio = initRadio(S, input, sound))
-  const canConfigure = () =>
+  // The trip uses Escape for skates and departure. Keep F1 available,
+  // and avoid opening Graphics when the trip releases the mouse.
+  const canConfigure = (code) =>
     settings &&
+    (S.mode !== 'skate' || code === 'F1') &&
     !helpOn() &&
     !mapOn() &&
     !transport.open &&
@@ -753,7 +769,7 @@ async function boot() {
   const K = {},
     press = (c) => {
       if (settings?.open) return
-      if ((c === 'KeyL' || c === 'F1' || c === 'Escape') && canConfigure()) return settings.toggle()
+      if ((c === 'KeyL' || c === 'F1' || c === 'Escape') && canConfigure(c)) return settings.toggle()
       if (helpOn() && c !== 'KeyH') {
         // the page of keys can be moved; every other key closes it and does what the page says
         if (PAGE[c]) return $('#help').scrollBy(0, PAGE[c])
@@ -761,6 +777,7 @@ async function boot() {
         toggleHelp(false)
         if (c === 'Escape') return
       }
+      if (S.mode === 'skate' && !mapOn() && !['KeyM', 'KeyH', 'KeyT', 'KeyG', 'KeyR'].includes(c)) return S.skate.key(c)
       if (hall.in && hall.key(c)) return // inside the market hall
       if (transport.open) return transport.key(c)
       if (!mapOn() && c === 'KeyY') return share()
@@ -859,7 +876,7 @@ async function boot() {
       }
       return
     }
-    if (menuKey && canConfigure() && (S.play || e.code === 'F1' || document.activeElement === document.body)) {
+    if (menuKey && canConfigure(e.code) && (S.play || e.code === 'F1' || document.activeElement === document.body)) {
       // Otherwise the same Escape can dismiss a dialog it just opened.
       e.preventDefault()
       if (!e.repeat) settings.toggle()
@@ -926,6 +943,7 @@ async function boot() {
         lost > 1 ? 'Hold the mouse button and move the mouse to look around' : 'Click to look around with the mouse'
   }
   const look = (x, y) => {
+    if (S.mode === 'skate') return
     if (S.mode === 'fly' && !foto.on) {
       if (!resting() && !transport.open) drone.look(S, x, y)
       return
@@ -986,6 +1004,8 @@ async function boot() {
     if (S.mode === 'park') return park.offer()
     if (S.mode === 'lift') return { t: 'down', s: 'take the lift down' }
     if (S.mode !== 'walk') return null
+    const ice = S.skate.offer()
+    if (ice) return ice
     const bench = show.seating.offer()
     if (bench) return bench
     const vehicle = transport.offer()
@@ -1021,6 +1041,7 @@ async function boot() {
         toast('Stop first', `You can get out when the vehicle stands still. ${key('Space')} brakes.`, 2600)
       return
     }
+    if (n.t === 'skate') return S.skate.use(n)
     if (n.t === 'concertSeat') {
       if (S.concertSeat) return show.seating.stand()
       freerun.reset()
@@ -1048,6 +1069,10 @@ async function boot() {
       tp(S.lift.x, S.lift.z + S.lift.r + 6)
     }
   }
+  const money = wallet((value) => {
+    $('#wallet').textContent = value
+  }, toast)
+  S.skate = iceSkating({ S, scene, W, camera, input, K, sound, toast, lock, letGo, money, night: U.uNight })
   // delivery job
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(1.6, 1.6, 160, 24, 1, true).translate(0, 80, 0),
@@ -1116,12 +1141,12 @@ async function boot() {
       $('#job').textContent =
         this.st === 1
           ? `Pick up at Laukontori, ${Math.round(d)} m`
-          : `${this.name}, ${Math.round(d)} m, ${Math.ceil(this.t)} s left`
+          : `${this.name}, ${Math.round(d)} m, ${Math.ceil(this.t)} s left · +${euros(reward(this.d))}`
       if (d < 9) {
         sound.bell(0.1, [880, 1320])
         if (this.st === 2) {
           this.n++
-          toast('Delivered', `${this.n} so far. Next address coming up.`, 2600)
+          toast('Delivered', `+${money.earn(this.d)} · ${this.n} so far. Next address coming up.`, 2600)
         }
         this.next()
       }
@@ -1450,6 +1475,7 @@ async function boot() {
     dv.step(dt)
   } // driving.js
   const cam = (dt) => {
+    if (S.mode === 'skate') return // the trail has positioned the camera
     const p = S.p
     let eye = 1.68,
       roll = 0
@@ -1799,6 +1825,7 @@ async function boot() {
         t.bell = false
         if (Math.hypot(t.hx - S.p.x, t.hz - S.p.z) < 90) sound.bell(0.05)
       }
+    S.skate.update(dt)
     if (foto.on) foto.cam()
     else if (S.play || veil || Q.has('x')) cam(dt)
     else {
@@ -1885,7 +1912,7 @@ async function boot() {
     foto.on || wreck.update(dt)
     for (const [o, k] of [
       [rain, S.snow ? 0 : 1],
-      [flakes, S.snow ? 1 : 0]
+      [flakes, S.snow && !S.skate.indoors ? 1 : 0]
     ]) {
       const u = o.material.uniforms
       u.uC.value.copy(cpos)
@@ -2103,6 +2130,7 @@ async function boot() {
     toast,
     press,
     here: Q.has('x'),
+    skateStart,
     drive: !!driveStart
   }))
   page.offer()

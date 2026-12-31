@@ -1,6 +1,7 @@
 // The start page: where to begin, how to move, which season and what time. The city behind the page changes at once with
 // season and time; place and vehicle are used when the game starts.
 import { STARTS } from './outer/sightlist.js'
+import { rental } from './skate/landing.js'
 
 const $ = (s) => document.querySelector(s)
 const WAYS = [
@@ -40,7 +41,7 @@ export class StartPage {
         e.replaceChildren(...rows.map(([v, t]) => new Option(t, v, false, String(v) === String(on))))
         return e
       }
-    this.place = fill('#t-place', [[0, this.here ? 'This place' : STARTS[0][0]]], 0)
+    this.place = fill('#t-place', [[0, this.skateStart ? rental.name : this.here ? 'This place' : STARTS[0][0]]], 0)
     this.aerial = S.mode === 'fly'
     const preferred = new URLSearchParams(location.search).get('ride')
     this.way = fill(
@@ -48,7 +49,21 @@ export class StartPage {
       WAYS,
       this.aerial ? 'fly' : ['bike', 'motorcycle'].includes(preferred) ? preferred : 'walk'
     )
-    this.place.onchange = () => this.label()
+    if (this.skateStart) this.way.value = 'walk'
+    this.place.add(new Option('Lake skating', 'skate'))
+    if (this.skateStart) this.place.value = 'skate'
+    this.place.onchange = () => {
+      if (this.place.value === 'skate') {
+        this.way.value = 'walk'
+        this.season.value = 'winter'
+        this.season.onchange()
+        if (!this.timeChosen) {
+          this.time.value = '13'
+          S.hour = 13
+        }
+      }
+      this.label()
+    }
     this.season = fill('#t-season', SEASONS, S.snow ? 'winter' : S.frost ? 'frost' : 'summer')
     const now = TIMES.some((t) => Math.abs(t[0] - S.hour) < 0.01) ? [] : [[S.hour, 'Now']]
     this.time = fill(
@@ -59,9 +74,17 @@ export class StartPage {
     this.season.onchange = () => {
       S.snow = +(this.season.value === 'winter')
       S.frost = +(this.season.value === 'frost')
+      if (!S.snow && this.place.value === 'skate') this.place.value = '0'
+      this.label()
     }
-    this.time.onchange = () => (S.hour = +this.time.value)
-    this.way.onchange = () => this.label()
+    this.time.onchange = () => {
+      this.timeChosen = true
+      S.hour = +this.time.value
+    }
+    this.way.onchange = () => {
+      if (this.place.value === 'skate' && this.way.value !== 'walk') this.place.value = '0'
+      this.label()
+    }
     this.fields = [this.place, this.way, this.season, this.time]
     this.at = 0
     this.label()
@@ -106,11 +129,13 @@ export class StartPage {
       if (!s && way === 'fly') return
       this.press('KeyF')
     }
+    if (this.place.value === 'skate') return this.map.travel(rental)
     if (s) {
       if (!(await this.map.travel({ x: s[1], z: s[2], yaw: s[3], pitch: s[4], dry: true, name: s[0] }))) return
       this.toast(s[0], s[5], 6500)
       this.S.told = performance.now() + 6500 // the names of the sights here come after this
-    } else this.map.welcome()
+    } else if (this.skateStart) await this.map.go([rental.name])
+    else this.map.welcome()
     if (way === 'fly') {
       if (this.S.mode === 'walk') this.press('KeyF')
       if (this.S.mode === 'fly') {

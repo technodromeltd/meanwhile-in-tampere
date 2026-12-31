@@ -92,6 +92,18 @@
         top: 22px;
         text-align: right;
       }
+      #wallet {
+        display: block;
+        width: fit-content;
+        margin: 6px 0 0 auto;
+        padding: 3px 9px;
+        border-radius: 6px;
+        background: #102b24dc;
+        color: #c1ffd9;
+        font-weight: 650;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
       #clock b {
         font-size: 30px;
         font-weight: 600;
@@ -1102,7 +1114,7 @@
         <p></p>
       </div>
       <div id="job" class="sh"></div>
-      <div id="clock" class="sh"><b>14:00</b><span></span></div>
+      <div id="clock" class="sh"><b>14:00</b><span></span><output id="wallet" aria-label="Wallet"></output></div>
       <div id="place" class="sh">
         <div id="street"></div>
         <div id="sub"></div>

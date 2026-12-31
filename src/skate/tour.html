@@ -1,0 +1,69 @@
+<div id="topBar">
+  <div id="tripInfo">
+    <span id="destination"></span>
+    <div id="meters"></div>
+  </div>
+  <div id="tripButtons">
+    <button id="jump">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 10 7-10 7zM19 5v14" /></svg><span></span>
+    </button>
+    <button id="view">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9V7h5l2-3h4l2 3h5v12H3Z" />
+        <circle cx="12" cy="12.5" r="3.5" />
+      </svg>
+    </button>
+    <button id="quiet" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3Z" />
+        <path class="loud" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+        <path class="silent" d="m16 10 5 5m0-5-5 5" />
+      </svg>
+    </button>
+    <button id="backTrip" hidden></button>
+    <button id="leaveIce">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19" /></svg>
+    </button>
+  </div>
+</div>
+<div id="stride">
+  <div id="cadence">
+    <div id="timing"></div>
+    <button id="leftFoot">A</button>
+    <div id="swing" aria-hidden="true">
+      <svg viewBox="0 0 200 30" preserveAspectRatio="none">
+        <path d="M0 10 Q100 32 200 10" />
+        <path id="glideLine" pathLength="1" d="M0 10 Q100 32 200 10" /></svg
+      ><i></i>
+    </div>
+    <button id="rightFoot">D</button>
+  </div>
+  <button id="snowplow"></button>
+</div>
+<div id="stop" hidden>
+  <audio id="polkka" preload="none"></audio>
+  <div id="ticket" role="status">
+    <div id="included"></div>
+    <div id="balance"></div>
+  </div>
+  <div id="music" role="status"></div>
+  <div id="cafeButtons">
+    <button id="admit"></button>
+    <button id="order"></button>
+    <button id="toggleSong"></button>
+    <button id="restartSong" class="alt"></button>
+    <button id="listen" class="alt"></button>
+    <button id="recording" class="alt"></button>
+    <input type="file" id="musicFile" accept="audio/*" hidden />
+    <button id="seat" class="alt"></button>
+    <button id="explore" class="alt"></button>
+  </div>
+</div>
+<div id="departure" role="dialog" aria-modal="true" aria-labelledby="leaveQuestion" hidden>
+  <div>
+    <h2 id="leaveQuestion"></h2>
+    <button id="stay"></button>
+    <button id="confirmSkate" class="alt"></button>
+    <button id="returnNow" class="alt"></button>
+  </div>
+</div>
