@@ -179,7 +179,8 @@ export class Driving {
       car = S.car,
       b = crash.me,
       model = this.crowd.cars.me?.kt
-    const input = S.assist?.on ? S.assist.keys(dt) : controls(this.K, this.input)
+    const keys = S.assist?.on ? S.assist.keys(dt) : controls(this.K, this.input),
+      input = S.pedals ? S.pedals.step(keys, dt, S.v) : keys // the soft foot of a bus driver: moments/bus
     this.road.weather(this.wet())
     if (!b.drv || b.kt !== model || !this.chassis || Math.abs(car.x - b.x) + Math.abs(car.z - b.z) > 4) {
       this.reset()
