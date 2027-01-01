@@ -22,6 +22,23 @@ export async function makeHands(name = 'm03') {
     mat = skin.material
   skin.frustumCulled = false
   skin.receiveShadow = true
+  // only the arms are drawn: when one leans forward nobody wants to look into his own collar
+  const ours = new Set()
+  for (const s of ['R', 'L']) bone(s + '_UpperArm').traverse((o) => ours.add(skin.skeleton.bones.indexOf(o)))
+  const { skinIndex: si, skinWeight: sw } = skin.geometry.attributes,
+    part = new Float32Array(si.count)
+  for (let i = 0; i < si.count; i++)
+    for (let k = 0; k < 4; k++) if (ours.has(si.getComponent(i, k))) part[i] += sw.getComponent(i, k)
+  skin.geometry.setAttribute('aArm', new T.BufferAttribute(part, 1))
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aArm; varying float vArm;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvArm=aArm;')
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vArm;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nif(vArm<.4) discard;')
+  }
+  mat.customProgramCacheKey = () => 'troutarm'
   mat.emissive.set(0xffdfb8)
   mat.emissiveMap = mat.map
   mat.emissiveIntensity = 0

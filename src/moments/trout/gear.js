@@ -140,7 +140,7 @@ export function makeLine() {
     e = new V()
   return {
     mesh,
-    shape(a, b, sag, floor, eye, hum = 0) {
+    shape(a, b, sag, floor, eye, zoom = 1, hum = 0) {
       const at = (k, o) => {
         o.copy(a).lerp(b, k)
         o.y -= sag * 4 * k * (1 - k)
@@ -159,7 +159,7 @@ export function makeLine() {
         const d = e.length()
         t.cross(e.normalize())
           .normalize()
-          .multiplyScalar(0.0006 + 0.00065 * d)
+          .multiplyScalar((0.0006 + 0.00065 * d) * zoom)
         pos.setXYZ(i * 2, p.x + t.x, p.y + t.y, p.z + t.z)
         pos.setXYZ(i * 2 + 1, p.x - t.x, p.y - t.y, p.z - t.z)
       }
@@ -177,7 +177,7 @@ export function makeFloat() {
 }
 export function makeBoot() {
   const p = pieces(),
-    rubber = '#36513c',
+    rubber = '#2d4534',
     shaft = new T.LatheGeometry(
       [
         [0.052, 0],

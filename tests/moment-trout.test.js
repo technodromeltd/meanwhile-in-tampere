@@ -1,10 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Day, DAY, STONES, SEAM, ZONE, castTo, makeFish, points, quality, right } from '../src/moments/trout/rules.js'
+import {
+  Day,
+  DAY,
+  LAIR,
+  LIMITS,
+  STONES,
+  SEAM,
+  ZONE,
+  castTo,
+  makeFish,
+  points,
+  quality,
+  right
+} from '../src/moments/trout/rules.js'
 
 const random = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646
 // plays like a person: aims at a rise or a stone, reacts late by `slow` seconds, and looks at the tension
-function play(seed, { slow = 0.32, keep = (f) => !f.wild, reel = 'good', strike = true } = {}) {
+function play(seed, { slow = 0.32, old = false, late = 6, keep = (f) => !f.wild, reel = 'good', strike = true } = {}) {
   const rng = random(seed)
   let bit = 0,
     time = 0,
@@ -12,21 +25,22 @@ function play(seed, { slow = 0.32, keep = (f) => !f.wild, reel = 'good', strike 
     side = 0
   const day = new Day({ rng, on: (n) => n === 'bite' && (bit = time) })
   for (; day.state !== 'done' && time < 400; time += 1 / 30) {
-    const act = { hold: false, tap: false, lean: 0, aim: 0 },
+    const act = { hold: false, tap: false, lean: 0, aim: 0, keep: false },
       s = day.state
     if (s === 'ready') act.tap = act.hold = day.t > 0.4
     if (s === 'load') {
-      const q = day.rise || { o: STONES[0][0], f: 0 }
+      const q = (old && day.old) || day.rise || { o: STONES[0][0], f: 0 }
       act.aim = Math.atan2(q.f, q.o)
       act.hold = day.power < (Math.hypot(q.o, q.f) - 5) / 21
     }
     if (s === 'drift' && strike && day.bite?.hit) act.tap = time - bit > slow
     if (s === 'fight') {
       // what one saw a fifth of a second ago
-      if (Math.round(time * 30) % 6 === 0) ((T = day.tension), (side = day.fish.side))
+      if (Math.round(time * 30) % late === 0) ((T = day.tension), (side = day.fish.side))
       act.hold = reel === 'good' ? T < 0.58 && day.fish.mode === 'swim' : reel === 'always'
       act.lean = reel === 'good' ? -side : 0
     }
+    act.keep = s === 'free' && day.strength < 1
     if (s === 'show' && day.t > 1.5) day.choose(keep(day.fish))
     day.update(1 / 30, act)
   }
@@ -105,4 +119,91 @@ test('a tap during the small dips frightens the fish, and another one comes', ()
     })
   }
   assert.ok(heard.includes('early') && heard.includes('hook'), String(new Set(heard).size))
+})
+test('the first fish is on the hook within a quarter of a minute', () => {
+  for (let i = 0; i < 60; i++) {
+    let t = 0
+    const day = new Day({ rng: random(400 + i * 311) })
+    for (; day.state !== 'fight' && t < 60; t += 1 / 30) {
+      const q = day.rise || { o: STONES[0][0], f: 0 }
+      day.update(1 / 30, {
+        tap: (day.state === 'ready' && day.t > 0.5) || !!day.bite?.hit,
+        hold: day.state === 'ready' || (day.state === 'load' && day.power < (Math.hypot(q.o, q.f) - 5) / 21),
+        aim: Math.atan2(q.f, q.o)
+      })
+    }
+    assert.ok(t < 15, t.toFixed(1))
+  }
+})
+// one fish on the hook, nothing else
+const fight = (id, kind, act, seed = 9) => {
+  const heard = [],
+    day = new Day({ rng: random(seed), on: (n) => heard.push(n) })
+  day.n = 1
+  day.next = () => (day.n++, makeFish(id, random(seed), { kind }))
+  day.lure = { o: 11, f: 0 }
+  day.hook(0.3)
+  for (let t = 0; day.state === 'fight' && t < 90; t += 1 / 30) day.update(1 / 30, act(day))
+  return { day, heard }
+}
+test('who pulls while the fish is in the air loses it', () => {
+  const { day, heard } = fight('trout', 'jumper', (d) => ({
+    hold: d.fish.mode === 'jump' || (d.fish.mode === 'swim' && d.tension < 0.55)
+  }))
+  assert.ok(heard.includes('jump') && heard.includes('off'))
+  assert.equal(day.why, 'jump')
+})
+test('every kind of fish shows what it is', () => {
+  const act = (d) => ({ hold: d.fish.mode === 'swim' && d.tension < 0.56, lean: -d.fish.side })
+  const often = (kind, what) =>
+    Array.from({ length: 12 }, (_, i) => fight('trout', kind, act, 50 + i * 77).heard.filter((n) => n === what).length)
+  assert.ok(often('jumper', 'jump').every((n) => n > 0))
+  assert.ok(often('runner', 'run').reduce((a, b) => a + b) > often('sulker', 'run').reduce((a, b) => a + b))
+  assert.ok(often('sulker', 'sulk').some((n) => n > 0) && often('runner', 'sulk').every((n) => !n))
+})
+test('the Old Master comes to a good cast only, and goes back behind his stone', () => {
+  const met = many({ old: true }, 80).filter((q) => q.day.caught.some((c) => c.fish.id === 'old'))
+  assert.ok(met.length > 10, met.length + ' of 80')
+  for (const { day, r } of met) {
+    const c = day.caught.find((q) => q.fish.id === 'old')
+    assert.ok(c.fish.cm > 60 && c.fish.wild && !c.keep)
+    assert.equal(r.old, 'met')
+  }
+  const day = new Day({ rng: random(3) })
+  day.old = { ...LAIR, age: 0, next: 99 }
+  for (const [far, comes] of [
+    [0.8, true],
+    [3, false]
+  ]) {
+    day.to = { o: LAIR.o, f: LAIR.f + far }
+    day.time = 0
+    day.fly()
+    assert.equal(!!day.bite?.old, comes)
+  }
+})
+test('a fish is held until it is strong, and a good moment to let go counts', () => {
+  const back = (act, t = 20) => {
+    const day = new Day({ rng: random(21) })
+    day.caught = []
+    day.fish = { ...makeFish('trout', random(2), { wild: true }), react: 0.3, good: 1, all: 1 }
+    day.state = 'show'
+    day.t = 2
+    day.choose(false)
+    let n = 0
+    for (; day.state === 'free' && n < t * 30; n++) day.update(1 / 30, act(day))
+    return { day, t: n / 30 }
+  }
+  const gentle = back((d) => ({ keep: d.strength < 1 })),
+    never = back(() => ({})),
+    clings = back(() => ({ keep: true }))
+  for (const q of [gentle, never, clings]) assert.equal(q.day.state, 'after')
+  assert.ok(gentle.day.gentle === 1 && !never.day.gentle && !clings.day.gentle)
+  assert.ok(gentle.t < 4 && never.t < 10 && clings.t < 7)
+})
+test('the result names what was missing for the next star', () => {
+  const all = [...many({}, 20), ...many({ reel: 'always' }, 20), ...many({ strike: false }, 5)]
+  for (const { r } of all) assert.equal(!!r.missing, r.stars < 3)
+  const poor = many({ reel: 'always' }, 20).map((q) => q.r.missing[0])
+  assert.ok(poor.includes('broken') || poor.includes('more'), poor.join())
+  assert.ok(LIMITS.every((v, i) => !i || v > LIMITS[i - 1]))
 })

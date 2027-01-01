@@ -12,8 +12,10 @@ export const night = {
         m.glow * U.uNight.value + ((m.fill || 0) * (1 - 0.7 * U.uNight.value)) / Math.max(0.05, exposure)
   }
 }
-export function material(o = {}, glow = 0.16, key = '', edit = null) {
-  const m = new T.MeshStandardMaterial({ roughness: 0.7, ...o })
+export const material = (o = {}, glow, key, edit) =>
+  dress(new T.MeshStandardMaterial({ roughness: 0.7, ...o }), glow, key, edit)
+/** gives a material that little light of its own */
+export function dress(m, glow = 0.16, key = '', edit = null) {
   m.glow = glow
   m.emissive.set(0xffdfb8)
   m.emissiveIntensity = 0

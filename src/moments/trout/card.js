@@ -28,7 +28,8 @@ export default {
       )
     ],
     [tr('Mouse', 'Hiiri'), tr('choose where to cast', 'valitse heiton suunta')],
-    ['A D', tr('lean the rod against the fish', 'kallista vapaa kalaa vastaan')]
+    ['A D', tr('lean the rod against the fish', 'kallista vapaa kalaa vastaan')],
+    ['E', tr('hold the fish until it is strong, then let go', 'pitele kalaa, kunnes se virkoaa, ja päästä')]
   ],
   load: () => import('./game.js')
 }
