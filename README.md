@@ -8,7 +8,7 @@ The city was built with three.js from open map data, laser scans and photographs
 **Watch the 48-second trailer.** See laser scans turn into city streets, step inside Tampere Cathedral
 and catch the sunset from Näsinneula.
 
-https://github.com/user-attachments/assets/d52bd6d4-025c-4e40-a43c-9c9be487dd9e
+https://github.com/user-attachments/assets/68becefc-52a5-4e15-aeee-2720bf41e11b
 
 **You can add to the map.** Pick a place you know, describe a detail in one small file, and send a pull request with a
 picture from before and after. No game code is needed, and an AI agent can do the work: point it at [AGENTS.md](AGENTS.md).
