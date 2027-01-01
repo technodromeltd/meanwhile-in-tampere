@@ -1,30 +1,41 @@
 import * as T from 'three'
 import { U } from '../../shared.js'
+import { readJSON, write } from '../../store.js'
 import { starsOf } from '../score.js'
-import { Steam, Dip, LIMITS, WISHES, points } from './rules.js'
-import { HELLO, CHAT, WINTER, SAY, ASKED, DIP, DEPTH, REST } from './lines.js'
-import { makeRoom, puffs, SEATS, STOVE, HEAP, PAIL, REACH, FORE, UPPER, LAYER } from './room.js'
+import { Steam, Dip, LIMITS, LAG, plan, points, missed } from './rules.js'
+import { HELLO, STORY, SEASON, SAY, ASKED, DIP, DEPTH, DRY, LADLE, NEXT } from './lines.js'
+import { makeRoom, puffs, SEATS, STOVE, HEAP, PAIL, REACH, LAYER, DROPS, LONG, WIDE } from './room.js'
 import { makeJetty, makeExtras, railCurve, DECK, YAW } from './jetty.js'
+import { makeHands, grip } from './hands.js'
 import { Fog, airColour } from './fog.js'
 import { Sounds } from './sounds.js'
 import { Voices } from './voices.js'
+import { Hud } from './hud.js'
 
 // Löyly and a dip: first the steam of a real sauna, which answers late, then cold water and a calm breath. rules.js counts, room.js and
-// jetty.js are the two places, and this file moves the eye, the hand and the steam between them.
-const DEEP = -320, // the room lies so far below the jetty
+// jetty.js are the two places, hands.js the arms, hud.js what lies over the picture, and this file moves the eye between them.
+// The parts: steam, go (to the door), deck (boards and steps), swim, rest (the bench with the towel).
+const KEY = 'tre-sauna', // how many rounds, and the best of them
+  DEEP = -320, // the room lies so far below the jetty
+  FLY = 0.31, // seconds from the ladle to the stones
+  RUN = 0.17, // and in which the ladle empties
+  NERVE = 0.6, // the step on which everybody stops
   clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   ease = (t) => t * t * (3 - 2 * t),
+  part = (t, a, b) => ease(clamp((t - a) / (b - a))),
+  rnd = (a, b) => a + Math.random() * (b - a),
   V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   EYE = 1.62
-const CHATS_AT = [12, 33, 53, 71]
 
 export async function make(ctx) {
   const { S, scene, camera, renderer, sound, ui, act, tr } = ctx,
     jetty = makeJetty(ctx),
     extra = makeExtras(),
+    hands = await makeHands(),
     sounds = new Sounds(sound),
     air = {
       uAir: { value: new T.Color() },
+      uSea: { value: 0 },
       uK: { value: 1 },
       uHot: { value: 0 },
       uT: U.uTime,
@@ -34,407 +45,640 @@ export async function make(ctx) {
       uSky: { value: V() },
       uEye: { value: V() }
     },
-    breath = puffs(40, air, false),
+    breath = puffs(64, air, false),
     vapour = new Fog(breath),
     eye = V(),
     look = { x: 0, y: 0, yaw: 0, pitch: 0 }
   // built in the dark before the first game: the work of a tenth of a second, which nobody should feel who only walks by
-  let room, fog, flying
+  let room, fog, skinIn
   function build() {
     room = makeRoom()
     fog = new Fog(room.steam)
     room.g.position.set(jetty.g.position.x, DEEP, jetty.g.position.z)
     room.g.updateMatrixWorld(true)
     room.u.uRoom.value.copy(room.g.matrixWorld).invert()
+    skinIn = room.skin(hands.mat)
     scene.add(room.g)
-    flying = room.spray.children.map(() => ({ t: 9, v: V() }))
   }
-  breath.visible = false
-  scene.add(breath, extra.rings)
-  jetty.g.add(extra.towel)
-  extra.towel.position.set(-1.05, 1.05, 1.02)
+  breath.visible = hands.body.visible = false
+  scene.add(breath, extra.rings, hands.body)
+  jetty.g.add(extra.towel, extra.hold)
+  extra.towel.position.set(-1.05, 1.085, 1.0)
 
   let phase = 'off',
     t = 0, // seconds in this phase
+    ago = -1, // the same one picture earlier
     steam,
     dip,
     voices,
-    lens,
-    ring,
+    hud,
     winter = false,
     fov = 62,
+    story,
     chat = [],
+    chatAt = 0,
     press = 0, // a tap on W or S shorter than one picture counts too
     held = false, // W or S is still down from the last step
     swing = null, // the throw under way
+    pour = null, // and its water
+    beads = [],
+    cues = [], // what comes a little later: [seconds of this phase, what]
     lean = 0,
-    mist = 0, // on the lens
+    aim = 0, // the eye goes with the throw
+    mist = 0,
+    bow = 0, // the head goes down under the heat
+    kick = 0,
+    kickV = 0,
     splash = { x: 0, z: 0, v: 0 },
-    hiss = 0,
+    wishTold = -9,
+    benchTold = 0,
+    hazeIn = 0,
+    breathIn = 0,
+    fire = 1,
+    brim = false,
     depth = 0,
     deepest = 0,
+    nerve = 0, // 0: not there yet, 1: one stands and thinks, 2: now
+    stood = 0,
     away = 0, // how far one swam from the steps
     up = 0,
     heart = 0,
+    beat = 0,
     mine = 1, // the disc of one's own breath
+    shown = 0, // the ring
+    still = 0, // the reward: everything is quiet
     rate = 1,
-    low = false,
-    next = null, // what comes after the dark
-    last = 0,
+    good = 0,
+    calmTold = false,
+    births = 0,
+    next = null, // what comes after the veil
     over = false
   const said = {}
 
   // ------------------------------------------------------------------ places and changes between them
+  const night = () => U.uNight.value
+  const told = (at) => t >= at && ago < at // once, in the picture that passes this second
+  const cue = (after, f) => cues.push([t + after, f])
   function enter(name) {
     phase = name
     t = 0
-    last = 0
+    ago = -1
+    cues = []
     look.x = look.y = 0
     const inside = name === 'steam'
     room.g.visible = inside
     camera.layers.set(inside ? LAYER : 0)
+    hands.skin.layers.set(inside ? LAYER : 0)
+    hands.skin.material = inside ? skinIn : hands.mat
+    hands.stand(inside ? room.g.position : jetty.g.position)
+    hands.body.visible = true
+    hands.left.hide()
+    hands.right.hide()
     breath.visible = !inside
-    ui.bar('heat')
-    ui.bar('cold')
-    ui.say()
     ui.keys()
+    hud.bar(false)
+    hud.way()
+    hud.fog(0)
+    hud.cold(0)
+    hud.breathe({ v: 0 })
     voices.hush()
-    ring.box.classList.remove('on')
     vapour.clear()
-    lens.style.opacity = 0
-    lens.classList.toggle('cold', !inside)
-    extra.towel.visible = name === 'rest'
-    for (const a of jetty.arms) a.visible = false
-    if (inside) {
-      sounds.city(0.1)
-      for (let i = 0; i < 14; i++) haze(true)
-    } else {
-      sounds.city(1)
-      sounds.muffle(0)
-    }
+    sounds.hush()
+    extra.towel.visible = extra.hold.visible = name === 'rest'
+    extra.rings.visible = false
+    sounds.muffle(0)
+    sounds.city(inside ? 0.1 : 1, 0.9)
+    if (inside) for (let i = 0; i < 16; i++) haze(true)
   }
-  /** through the dark to the next part. Time only runs while the game is not paused */
-  function change(name) {
+  /** through a veil of light to the next part: a seconds until it is closed, b until it is open again */
+  function change(name, a, b, colour) {
     if (next) return
-    next = { name, t: 0, done: false }
-    ui.dark(true)
+    next = { name, t: 0, a, b, colour, done: false }
     ui.keys()
+    hud.way()
   }
+  const daylight = () => (night() > 0.5 ? '#0a121c' : winter ? '#eef4fa' : '#e6eef2')
   function passing(dt) {
     next.t += dt
-    if (!next.done && next.t > 0.45) {
+    const { a, b } = next
+    hud.cover(next.done ? 1 - ease(clamp((next.t - a - 0.12) / b)) : ease(clamp(next.t / a)), next.colour)
+    if (!next.done && next.t > a) {
       next.done = true
       enter(next.name)
-      if (next.name === 'deck') {
-        sounds.door()
-        voices.say(winter ? DIP.ice : DIP.hello)
-      }
-    } else if (next.done && next.t > 0.75) {
+    } else if (next.t > a + b + 0.12) {
       next = null
-      ui.dark(false)
+      hud.cover(0)
     }
   }
 
   // ------------------------------------------------------------------ act 1
-  const rest = { g: V(), b: V(), roll: 0 },
-    now = { g: V(0.3, 1.1, 0.4), b: V(0.1, 1.1, -0.3), roll: 0 },
+  const now = { g: V(), b: V(), gv: V(), bv: V(), roll: 0, rv: 0 },
     want = { g: V(), b: V(), roll: 0 },
     tmp = V(),
     tmp2 = V(),
     dir = V(),
-    Z = V(0, 0, 1),
-    quat = new T.Quaternion(),
-    shoulder = V(),
-    elbow = V(),
-    wrist = V()
+    axis = V(),
+    face = V(),
+    arm = { shoulder: V(), palm: V(), dir: V(), face: V(), out: V(), curl: 0.9, thumb: 0.9 }
   function haze(first) {
     const k = clamp(steam.air * 1.6)
     fog.add({
-      x: -2 + Math.random() * 4,
-      y: 1.5 + Math.random() * 0.9,
-      z: -1.9 + Math.random() * 2.4,
-      vx: 0.06 - Math.random() * 0.12,
+      x: rnd(-2, 2),
+      y: rnd(1.5, 2.4),
+      z: rnd(-1.9, 0.5),
+      vx: rnd(-0.06, 0.06),
       vy: 0,
       vz: 0.05,
-      size: 0.6 + Math.random() * 0.5,
+      size: rnd(0.6, 1.1),
       grow: 0.04,
-      a: 0.07 + 0.3 * k,
-      life: 7 + Math.random() * 5,
+      a: 0.06 + 0.3 * k,
+      life: rnd(7, 12),
       soft: 3,
       age: first ? 2 : 0
     })
   }
   function burst(p) {
-    const n = Math.round(14 + 42 * p)
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.283,
+    const x0 = STOVE[0] + splash.x,
+      z0 = STOVE[2] + splash.z
+    // the first white jet out of the stones
+    for (let i = 0; i < 8 + 16 * p; i++) {
+      const a = rnd(0, 6.283),
         q = Math.random()
       fog.add({
-        x: STOVE[0] + splash.x + 0.12 * Math.cos(a),
+        x: x0 + 0.1 * Math.cos(a),
+        y: HEAP - 0.02,
+        z: z0 + 0.1 * Math.sin(a),
+        vx: rnd(0.2, 1) * Math.cos(a),
+        vy: 2.4 + 2.2 * q * (0.5 + p),
+        vz: rnd(0.2, 0.9) * Math.sin(a),
+        rx: Math.cos(a) * 0.5 - 0.3,
+        rz: 0.3 + 0.5 * q,
+        top: 2.5,
+        drag: 1.6,
+        size: 0.05 + 0.06 * q,
+        grow: 0.7 + 0.3 * q,
+        a: 0.55 + 0.4 * p,
+        life: 1.1 + 0.9 * q,
+        soft: 24,
+        wait: i * 0.006
+      })
+    }
+    // the steam itself: up, and what reaches the ceiling goes on along it, most of it to the benches
+    const n = Math.round(12 + 40 * p)
+    for (let i = 0; i < n; i++) {
+      const a = rnd(0, 6.283),
+        q = Math.random()
+      fog.add({
+        x: x0 + 0.12 * Math.cos(a),
         y: HEAP + 0.02,
-        z: STOVE[2] + splash.z + 0.12 * Math.sin(a),
+        z: z0 + 0.12 * Math.sin(a),
         vx: 0.35 * Math.cos(a),
         vy: 1.9 + 1.5 * q,
         vz: 0.3 * Math.sin(a) + 0.1,
-        // what reaches the ceiling goes on along it, most of it to the benches
         rx: Math.cos(a) * 0.55 - 0.3,
-        rz: 0.45 + 0.75 * Math.random(),
+        rz: 0.5 + 0.9 * Math.random(),
         top: 2.5,
         drag: 0.25,
         size: 0.1 + 0.1 * q,
         grow: 0.4 + 0.2 * q,
-        a: (0.42 + 0.4 * p) * (0.7 + 0.5 * q),
-        life: 3.4 + 3 * Math.random(),
+        a: (0.42 + 0.42 * p) * (0.7 + 0.5 * q),
+        life: rnd(3.4, 6.4),
         sink: 0.07,
         soft: 14,
-        wait: i * 0.018
+        wait: 0.05 + i * 0.02 * (0.6 + p)
+      })
+    }
+    // the front that rolls under the ceiling and comes down over the eyes when the heat does
+    for (let i = 0; i < 44 * p; i++) {
+      const q = Math.random()
+      fog.add({
+        x: rnd(-1.5, 1.6),
+        y: 2.34 - 0.3 * q,
+        z: -0.9 + 0.6 * q,
+        vx: rnd(-0.15, 0.15),
+        vy: -0.12 - 0.34 * Math.random(),
+        vz: 0.75 + 0.5 * q,
+        drag: 0.35,
+        size: 0.36 + 0.24 * q,
+        grow: 0.3,
+        a: 1.1 * (0.4 + 0.6 * p),
+        life: rnd(2.6, 4),
+        sink: 0.13,
+        soft: 5,
+        wait: LAG - 0.55 + rnd(0, 0.9)
       })
     }
   }
-  function arm(dt) {
-    const bench = SEATS[Math.round(steam.level)],
-      cy = Math.cos(look.yaw),
-      sy = Math.sin(look.yaw)
+  const spring = (p, v, to, k, d, dt) => {
+    // in small steps, so that a slow picture cannot throw it about
+    const n = Math.max(1, Math.ceil(dt / 0.009)),
+      h = dt / n
+    for (let i = 0; i < n; i++) {
+      v.addScaledVector(tmp2.copy(to).sub(p), k * h).multiplyScalar(Math.exp(-d * h))
+      p.addScaledVector(v, h)
+    }
+  }
+  const at = (x, y, z, o) => {
+    const c = Math.cos(look.yaw),
+      s = Math.sin(look.yaw)
+    return o.set(eye.x + x * c + z * s, eye.y + y, eye.z - x * s + z * c)
+  }
+  function ladle(dt) {
+    const filling = act.hold && !next && !steam.shut && phase === 'steam',
+      from = SEATS[Math.round(steam.level)].eye[2]
+    let k = 150,
+      d = 17
     // at rest the ladle lies across the knees, low in the picture
-    const local = (x, y, z, o) => o.set(eye.x + x * cy + z * sy, eye.y + y, eye.z - x * sy + z * cy)
-    local(0.3, -0.37 + 0.004 * Math.sin(S.time * 1.7), -0.56, rest.g)
-    local(0.03, -0.34, -1.2, rest.b)
-    const from = bench.eye[2]
+    // and on the way to the door it is put down
+    const low = phase === 'go' ? 1.1 * part(t, 0, 0.5) : 0
+    at(0.26, -0.4 - low + 0.004 * Math.sin(S.time * 1.7), -0.5, want.g)
+    at(-0.02, -0.35 - low, -1.12, want.b)
+    want.roll = 0
     if (swing) {
       swing.t += dt
-      const k = clamp(swing.t / 0.34)
-      tmp.set(STOVE[0] - 0.16, HEAP + 0.2, STOVE[2] + 0.3)
-      want.b.copy(tmp)
-      want.b.y += 0.22 * Math.sin(k * Math.PI)
-      want.g.set(0.42, HEAP + 0.28, STOVE[2] + 0.3 + REACH * 0.8)
-      want.roll = -2.1 * ease(clamp((k - 0.45) / 0.55))
-      if (k > 0.75 && !swing.out) {
-        swing.out = true
-        pour()
+      const q = swing.t
+      k = 430
+      d = 27
+      if (q < 0.12) {
+        // a little back first: the weight of the water
+        want.b.set(PAIL[0] + 0.16, HEAP + 0.06, PAIL[2] + 0.3)
+        want.g.set(PAIL[0] + 0.34, HEAP + 0.1, PAIL[2] + 0.3 + REACH)
+      } else {
+        want.b.set(STOVE[0] - 0.26, HEAP + 0.4, STOVE[2] + 0.5)
+        want.g.set(0.46, HEAP + 0.28, STOVE[2] + 0.5 + REACH * 0.86)
+        want.roll = -2.3 * part(q, 0.19, 0.4)
       }
-      if (swing.t > 0.72) swing = null
-    } else if (act.hold && !next) {
+      if (q > 0.27 && !swing.out) {
+        swing.out = true
+        empty()
+      }
+      if (q > 0.95) swing = null
+    } else if (filling) {
       // the bowl goes down into the pail and comes up full
-      want.b.set(PAIL[0], PAIL[1] + 0.02 - 0.05 * Math.sin(Math.PI * clamp(steam.water * 1.2)), PAIL[2])
-      want.g.set(PAIL[0] + 0.17, PAIL[1] + 0.4, PAIL[2] + 0.56)
-      want.roll = 0.5 * (1 - steam.water)
-    } else {
-      want.g.copy(rest.g)
-      want.b.copy(rest.b)
-      want.roll = 0
+      const w = steam.water
+      want.b.set(PAIL[0], PAIL[1] + 0.03 - 0.06 * Math.sin(Math.PI * clamp(w * 1.15)) + 0.06 * part(w, 0.8, 1), PAIL[2])
+      want.g.set(PAIL[0] + 0.19, PAIL[1] + 0.42, PAIL[2] + 0.55)
+      want.roll = 0.55 * (1 - w)
+      k = 240
+      d = 24
     }
-    const k = 1 - Math.exp(-dt * (swing ? 17 : 10))
-    now.g.lerp(want.g, k)
-    now.b.lerp(want.b, k)
-    now.roll += (want.roll - now.roll) * k
+    spring(now.g, now.gv, want.g, k, d, dt)
+    spring(now.b, now.bv, want.b, k, d, dt)
+    now.rv += (want.roll - now.roll) * 420 * dt
+    now.rv *= Math.exp(-28 * dt)
+    now.roll += now.rv * dt
     dir.copy(now.b).sub(now.g).normalize()
-    const { tool, fore, arm } = room
+    const { tool } = room,
+      { water } = tool.userData
     tool.position.copy(now.g)
-    tmp.copy(now.g).sub(dir)
-    tool.up.set(0, 1, 0)
     // lookAt of an object turns its +z to the point, and the ladle lies along -z
-    tool.matrix.lookAt(now.g, tmp2.copy(now.g).add(dir), tool.up)
+    tool.matrix.lookAt(now.g, tmp.copy(now.g).add(dir), tool.up)
     tool.quaternion.setFromRotationMatrix(tool.matrix)
     tool.rotateZ(now.roll)
-    tool.userData.water.visible = steam.water > 0.03 && !(swing && swing.out)
-    tool.userData.water.position.y = -0.02 + 0.036 * steam.water
-    tool.userData.water.scale.set(0.6 + 0.4 * steam.water, 1, 0.6 + 0.4 * steam.water)
-    tool.userData.water.position.z = -REACH * (1 - tool.userData.water.scale.z)
-    // the arm comes from the shoulder beside the eye; when it is too short one leans forward
-    local(0.3, -0.5, 0.06, shoulder)
-    wrist.set(0.04, 0.02, 0.075).applyQuaternion(tool.quaternion).add(now.g)
-    const max = FORE + UPPER - 0.02,
-      busy = swing ? swing.t < 0.5 : act.hold && !next
-    // (measured from where one sits, not from where one leans to)
+    water.visible = steam.water > 0.03 && !swing?.out
+    water.position.y = -0.02 + 0.036 * steam.water + 0.002 * Math.sin(S.time * 11)
+    water.scale.set(0.6 + 0.4 * steam.water, 1, 0.6 + 0.4 * steam.water)
+    water.position.z = -REACH * (1 - water.scale.z)
+    // the arm comes from the shoulder beside the eye; when it is too short one leans forward (measured from where one sits)
+    const busy = swing ? swing.t < 0.55 : filling
+    at(0.24, -0.24, 0.06, arm.shoulder)
     const far = busy
       ? Math.max(
           0,
           tmp
             .copy(want.g)
-            .sub(tmp2.copy(shoulder).setZ(from + 0.06))
-            .length() - max
+            .sub(tmp2.copy(arm.shoulder).setZ(from + 0.06))
+            .length() -
+            hands.right.reach +
+            0.08
         )
       : 0
     lean += (far - lean) * Math.min(1, dt * 9)
-    local(0.3, -0.5, 0.06, shoulder)
-    tmp.copy(wrist).sub(shoulder)
-    const l = Math.min(tmp.length(), max * 0.999)
-    tmp.normalize()
-    // two lengths and the distance give the elbow; it hangs down and out
-    const a = (UPPER * UPPER - FORE * FORE + l * l) / (2 * l),
-      h = Math.sqrt(Math.max(0, UPPER * UPPER - a * a))
-    tmp2
-      .set(0.45, -1, 0.1)
-      .addScaledVector(tmp, -tmp2.set(0.45, -1, 0.1).dot(tmp))
-      .normalize()
-    elbow
-      .copy(wrist)
-      .addScaledVector(tmp, -(l - a))
-      .addScaledVector(tmp2, h)
-    fore.position.copy(wrist)
-    fore.quaternion.copy(quat.setFromUnitVectors(Z, tmp.copy(elbow).sub(wrist).normalize()))
-    arm.position.copy(elbow)
-    arm.quaternion.copy(quat.setFromUnitVectors(Z, tmp.copy(shoulder).sub(elbow).normalize()))
-    arm.scale.setScalar(1)
+    at(0.24, -0.24, 0.06, arm.shoulder).add(room.g.position)
+    // the palm lies against the handle from the right, and the wrist turns with it
+    face.set(-1, -0.2, 0).applyAxisAngle(dir, now.roll * 0.72)
+    face.addScaledVector(dir, -face.dot(dir))
+    grip(arm, tmp.copy(now.g).add(room.g.position), dir, face.normalize(), -0.002, 0.5, 1)
+    arm.out.set(0.8, -0.6, 0.15)
+    arm.curl = arm.thumb = 0.93
+    hands.right(arm)
   }
-  function pour() {
+  /** the wrist has turned: the water leaves the ladle */
+  function empty() {
     const n = steam.water
-    splash = { x: (Math.random() - 0.6) * 0.2, z: (Math.random() - 0.3) * 0.16, v: splash.v }
-    flying.forEach((f, i) => {
-      if (i > 5 + n * 9) return
-      f.t = -i * 0.008
-      f.p = now.b.clone().add(tmp.set((Math.random() - 0.5) * 0.05, 0.02, (Math.random() - 0.5) * 0.05))
-      const T0 = 0.2
-      f.v.set(
-        (STOVE[0] + splash.x + (Math.random() - 0.5) * 0.2 - f.p.x) / T0,
-        (HEAP - f.p.y) / T0 + 4.9 * T0,
-        (STOVE[2] + splash.z + (Math.random() - 0.5) * 0.2 - f.p.z) / T0
-      )
-    })
+    splash = { x: rnd(-0.16, 0.06), z: rnd(-0.06, 0.1), v: splash.v }
     const power = steam.throw()
-    hiss = power === null ? 0 : power
-    swing.power = power
-    swing.w = n
-  }
-  function water(dt) {
-    flying.forEach((f, i) => {
-      const o = room.spray.children[i]
-      f.t += dt
-      o.visible = f.t > 0 && f.t < 0.2
-      if (o.visible) o.position.set(f.p.x + f.v.x * f.t, f.p.y + f.v.y * f.t - 4.9 * f.t * f.t, f.p.z + f.v.z * f.t)
+    if (power === null) return
+    pour = { t: 0, n, power, hit: false, from: now.b.clone().add(tmp.set(0.03, 0.03, -0.03)) }
+    const to = tmp.set(STOVE[0] + splash.x, HEAP, STOVE[2] + splash.z)
+    pour.v = V((to.x - pour.from.x) / FLY, (to.y - pour.from.y) / FLY + 4.9 * FLY, (to.z - pour.from.z) / FLY)
+    for (let i = 0; i < 6 + 16 * n; i++)
+      beads.push({
+        p: pour.from.clone().add(tmp.set(rnd(-0.04, 0.04), rnd(-0.01, 0.03), rnd(-0.04, 0.04))),
+        v: pour.v.clone().add(tmp.set(rnd(-0.3, 0.3), rnd(-0.25, 0.45), rnd(-0.3, 0.3))),
+        t: -rnd(0, RUN),
+        end: FLY,
+        s: rnd(0.0035, 0.0095)
+      })
+    cues = []
+    // a good one: nobody says a word until it has passed
+    if (power > 0.4 || steam.shut) voices.still = 4.7
+    cue(FLY + 2.5 + power, () => sounds.nose(0.5 + 0.6 * power))
+    cue(FLY + 3.3 + power * 0.5, () => {
+      if (steam.fits && power > 0.25) sounds.sigh(steam.throws)
+      if (steam.shut && power > 0.25) {
+        sounds.sigh(steam.throws + 1, 0.35, 0.8)
+        sounds.sigh(steam.throws + 2, 0.8, 0.9)
+      }
     })
-    if (hiss && flying[0].t > 0.17) {
-      // the water lands: the sound first, the heat later
-      sounds.hiss(hiss)
-      burst(hiss)
-      splash.v = clamp(0.35 + hiss)
-      hiss = 0
+    for (const at of [4.6, 5.9]) cue(at, () => power > 0.25 && sounds.tick())
+  }
+  const m4 = new T.Matrix4(),
+    quat = new T.Quaternion(),
+    size = V(),
+    Z = V(0, 0, 1)
+  function water(dt) {
+    // drops
+    let n = 0
+    beads = beads.filter((b) => {
+      b.t += dt
+      if (b.t < 0) return true
+      b.v.y -= 9.8 * dt
+      b.p.addScaledVector(b.v, dt)
+      if (b.t > b.end || n >= DROPS) return false
+      const v = b.v.length(),
+        k = b.s * Math.min(1, (b.end - b.t) * 30)
+      quat.setFromUnitVectors(Z, tmp.copy(b.v).divideScalar(v || 1))
+      room.spray.setMatrixAt(n++, m4.compose(b.p, quat, size.set(k, k, k * (1 + v * 0.34))))
+      return true
+    })
+    room.spray.count = n
+    room.spray.instanceMatrix.needsUpdate = true
+    room.spray.visible = n > 0 || t < 0.3
+    // the sheet between ladle and stones
+    const { sheet } = room,
+      P = sheet.geometry.attributes.position,
+      A = sheet.geometry.attributes.aA
+    sheet.visible = !!pour || t < 0.3
+    if (!pour) {
+      if (sheet.visible) P.array.fill(0)
+      return
     }
-    splash.v = Math.max(0, splash.v - dt * 0.13)
+    pour.t += dt
+    dir.set(pour.v.z, 0, -pour.v.x).normalize()
+    for (let j = 0; j < LONG; j++) {
+      const q = j / (LONG - 1),
+        raw = pour.t - q * RUN,
+        a = clamp(raw, 0, FLY),
+        w = (0.03 + 0.17 * (a / FLY)) * (0.5 + 0.5 * pour.n) * (1 - 0.35 * q)
+      for (let i = 0; i < WIDE; i++) {
+        const x = (i / (WIDE - 1)) * 2 - 1,
+          b = j * WIDE + i
+        tmp
+          .copy(pour.from)
+          .addScaledVector(pour.v, a)
+          .addScaledVector(dir, x * w)
+        P.setXYZ(b, tmp.x, tmp.y - 4.9 * a * a - 0.03 * x * x * (a / FLY) + 0.01 * Math.sin(x * 4 + q * 9), tmp.z)
+        A.setX(
+          b,
+          raw <= 0 || raw >= FLY
+            ? 0
+            : (1 - 0.45 * (a / FLY)) * clamp(raw / 0.03) * clamp((FLY - raw) / 0.03) * (0.5 + 0.5 * pour.n)
+        )
+      }
+    }
+    P.needsUpdate = A.needsUpdate = true
+    sheet.geometry.computeVertexNormals()
+    sheet.material.uniforms.uRun.value = pour.t * 3
+    if (!pour.hit && pour.t > FLY) {
+      // the water lands: the sound at once, the heat later
+      pour.hit = true
+      const p = pour.power
+      sounds.hiss(p)
+      burst(p)
+      splash.v = clamp(0.4 + p)
+      kickV += 0.35 + 0.9 * p
+      // some of it jumps off again and dances on the stones
+      for (let i = 0; i < 6 + 22 * p; i++) {
+        const a = rnd(0, 6.283),
+          r = rnd(0.02, 0.16)
+        beads.push({
+          p: V(STOVE[0] + splash.x + r * Math.cos(a), HEAP + 0.02, STOVE[2] + splash.z + r * Math.sin(a)),
+          v: V(rnd(0.1, 0.9) * Math.cos(a), rnd(0.7, 2.1), rnd(0.1, 0.9) * Math.sin(a)),
+          t: -rnd(0, 0.5) * p,
+          end: rnd(0.12, 0.34),
+          s: rnd(0.002, 0.0052)
+        })
+      }
+    }
+    if (pour.t > FLY + RUN) pour = null
   }
   const pick = (k) => {
     const l = SAY[k]
     said[k] = (said[k] ?? Math.floor(Math.random() * l.length)) + 1
     return l[said[k] % l.length]
   }
+  const MUTE = { wait: 1, hush: 1, big: 1 }
   function steaming(dt) {
     if (t === 0) voices.say(HELLO)
-    const y = press || (Math.abs(act.y) > 0.5 ? Math.sign(act.y) : 0)
+    const y = press || (Math.abs(act.y) > 0.5 ? Math.sign(act.y) : 0),
+      last = steam.wish?.id === 'last'
     press = 0
-    if (y && !held && steam.move(y)) sounds.bench()
-    held = !!y
-    if (act.tap) {
-      sounds.scoop()
-      if (swing && !swing.out) pour()
-      swing = null
+    if (y && !held && steam.move(y)) {
+      sounds.bench()
+      kickV -= 0.25 * y
+      benchTold = 99
     }
-    if (act.up && steam.water > 0.06) {
-      swing = { t: 0, out: false }
-      sounds.tap()
-    } else if (act.up && steam.throws === 0)
-      ui.flash(tr('Hold to fill the ladle', 'Pidä pohjassa, niin kauha täyttyy'), '', 1600)
+    held = !!y
+    if (!steam.shut) {
+      if (act.tap) {
+        sounds.scoop()
+        brim = false
+        if (swing && !swing.out) empty()
+        swing = null
+      }
+      if (act.up && steam.water > 0.06) {
+        swing = { t: 0, out: false }
+        sounds.tap()
+        sounds.whoosh(steam.water)
+      } else if (act.up && steam.throws === 0) hud.way(tr('Hold it down', 'Pidä pohjassa'))
+      if (steam.water >= 1 && !brim) {
+        brim = true
+        sounds.brim()
+      }
+    }
     for (const e of steam.update(dt, act.hold && !swing)) {
-      if (e === 'wait') continue
+      if (MUTE[e]) continue
       const asked = e.startsWith('ask:'),
-        met = e.startsWith('met:')
-      if (asked || met || !voices.busy) voices.say(pick(e), asked || met)
+        loud = asked || e.startsWith('met:') || e.startsWith('last:')
+      if (asked) wishTold = t
+      if (e === 'hot' || e === 'ask:boast') benchTold = Math.max(benchTold, 0.01)
       if (e === 'ask:door') sounds.door()
-      if (met) ui.flash(tr('A happy bench', 'Laude kiittää'), 'good', 1300)
+      if (e === 'met:last') {
+        // the best thing in a sauna: nothing
+        voices.hush(2.6)
+        voices.say(pick(e))
+      } else if (loud || (!voices.busy && !(e === 'good' && chat.length))) voices.say(pick(e), loud)
+      if (e.startsWith('met:')) {
+        sounds.sigh(steam.met.length, 0.1, 0.9)
+        good = 1
+      }
+      if (e === 'last:strong') for (const i of [0, 1, 2]) cue(0.3 + i * 0.5, () => sounds.bench(1.3))
     }
     if (steam.door > 0 && steam.door - dt <= 0) sounds.door()
-    if (chat.length && steam.t > CHATS_AT[4 - chat.length] && !voices.busy) voices.say(chat.shift())
-    arm(dt)
+    // the two regulars go on where nothing else is going on
+    const coming = steam.wishes[steam.next]?.at ?? 0
+    if (
+      chat.length &&
+      !steam.wish &&
+      !steam.final &&
+      !voices.busy &&
+      voices.idle > 0.8 &&
+      t > chatAt &&
+      coming - steam.t > 5
+    ) {
+      voices.say(chat.shift())
+      chatAt = t + 8
+    }
+    ladle(dt)
     water(dt)
-    if ((last -= dt) < 0) {
-      last = 0.9
+    if ((hazeIn -= dt) < 0) {
+      hazeIn = 0.8
       haze()
     }
     fog.update(dt)
-    // what comes through the air is felt: the picture fogs up and the ears close
-    const soon = steam.coming.reduce((s, [at, v]) => s + v * clamp(1 - Math.abs(steam.t - at - 2.1) / 1.3), 0)
-    mist += (clamp(soon * 2.1 + Math.max(0, steam.heat - steam.to) * 1.1, 0, 0.85) - mist) * Math.min(1, dt * 2.6)
-    lens.style.opacity = mist.toFixed(3)
-    sounds.muffle(mist * 0.95)
-    sounds.fire(dt)
+    // what comes through the air is felt: the picture goes soft, the ears close, the head bows by itself
+    const wave = steam.coming.reduce((s, [at, v]) => s + v * clamp(1 - Math.abs(steam.t - at - 2.2) / 1.4), 0),
+      over = Math.max(0, steam.heat - steam.to)
+    mist += (clamp(wave * 1.9 + over * 1.3, 0, 0.9) - mist) * Math.min(1, dt * 2.4)
+    bow += (ease(clamp((wave - 0.12) / 0.3)) - bow) * Math.min(1, dt * 2.6)
+    hud.fog(mist)
+    hud.sweat(dt, clamp((steam.heat - 0.28) * 1.5))
+    sounds.muffle(mist * 0.9)
+    fire += ((voices.still > 0 || steam.final ? 0.35 : 1) - fire) * Math.min(1, dt * 1.5)
+    sounds.fire(dt, fire)
+    if (wave > 0.12) heartbeat(dt, 84 + 60 * wave, 0.35 + wave)
+    // one hears oneself breathe, the more the hotter it is
+    if ((breathIn -= dt) < 0) {
+      breathIn = 4.6 - 1.8 * steam.heat
+      if (wave < 0.1 && t > 3) sounds.nose(0.1 + 0.3 * steam.heat)
+    }
     const u = room.u
     u.uHot.value += (0.3 + 0.7 * steam.stones - u.uHot.value) * Math.min(1, dt * 2)
-    u.uFog.value += (0.1 + 0.9 * steam.air - u.uFog.value) * Math.min(1, dt)
+    u.uFog.value += (0.1 + 0.9 * steam.air + 0.8 * wave - u.uFog.value) * Math.min(1, dt * 1.6)
     u.uWetS.value = clamp(steam.throws / 9)
+    splash.v = Math.max(0, splash.v - dt * 0.13)
     u.uSpl.value.set(splash.x, splash.z, splash.v)
-    u.uDoor.value += ((steam.door > 0 ? 1 : 0) - u.uDoor.value) * Math.min(1, dt * 5)
-    room.door.rotation.y = -1.25 * ease(clamp(u.uDoor.value))
-    room.door.userData.back.visible = u.uDoor.value > 0.02
-    // the strip only says what one can feel
-    const { heat, from, to, pending, stones, fits } = steam
-    ui.say(
-      steam.wish ? ASKED[steam.wish.id] : tr('Löyly', 'Löyly'),
-      steam.throws === 0 && steam.t < 20
-        ? tr('The bench would like some steam.', 'Lauteilla kaivataan löylyä.')
-        : pending > 0.09
-          ? tr('The steam is on its way.', 'Löyly on tulossa.')
-          : heat > to
-            ? tr('Too hot for them. Wait, or come down a bench.', 'Liian kuuma. Odota tai tule laudetta alemmas.')
-            : stones < 0.45
-              ? tr('The stones are wet. Let them dry.', 'Kivet ovat märät. Anna niiden kuivua.')
-              : fits
-                ? tr('Just right.', 'Juuri sopiva.')
-                : tr('A little more would be good.', 'Vähän lisää olisi hyvä.')
-    )
-    ui.bar('heat', tr('Heat on the bench', 'Lämpö lauteilla'), heat, {
+    doorTo(steam.door > 0 ? 1 : 0, dt)
+    // the small bar only confirms what one feels: light is what is still on its way
+    const { heat, from, to, fits } = steam
+    good = Math.max(0, good - dt * 0.6)
+    hud.bar(
+      !steam.final && t > 1.2,
+      heat,
+      steam.shut ? heat : heat + steam.pending * 1.02,
       from,
       to,
-      tone: fits ? 'good' : heat > to ? 'bad' : ''
-    })
-    ui.keys([
-      [
-        'Space',
-        act.hold
-          ? tr('let go to throw', 'päästä, niin löyly lähtee')
-          : tr('hold: fill the ladle', 'pidä pohjassa: täytä kauha')
-      ],
-      ['W S', tr('a bench up, down', 'laudetta ylös, alas')]
-    ])
-    if (steam.done) change('deck')
+      fits ? 'good' : heat > to ? 'bad' : '',
+      steam.wish && (t - wishTold < 7 || last) ? ASKED[steam.wish.id] : ''
+    )
+    // a key is named when it is needed, and then no more
+    if (benchTold > 0 && benchTold < 7) benchTold += dt
+    if (steam.throws > 0 || act.hold) hud.way()
+    ui.keys(
+      steam.shut || next
+        ? []
+        : steam.throws < 2 || (last && !act.hold)
+          ? [
+              [
+                'Space',
+                act.hold
+                  ? tr('let go: throw', 'päästä: heitä')
+                  : tr('hold: fill the ladle', 'pidä pohjassa: täytä kauha')
+              ]
+            ]
+          : benchTold > 0 && benchTold < 7
+            ? [['W S', tr('a bench up, down', 'laudetta ylös, alas')]]
+            : []
+    )
+    if (steam.done) {
+      phase = 'go'
+      t = 0
+      ago = -1
+      cues = []
+      ui.keys()
+      voices.hush(1)
+      hud.bar(false)
+      cue(0.45, () => sounds.door())
+      for (const at of [0.9, 1.45]) cue(at, () => sounds.step(false))
+      cue(1.1, () => change('deck', 1.1, 1.5, daylight()))
+    }
+  }
+  function doorTo(v, dt) {
+    const u = room.u.uDoor
+    u.value += (v - u.value) * Math.min(1, dt * 4)
+    room.door.rotation.y = -1.25 * ease(clamp(u.value))
+    room.door.userData.back.visible = u.value > 0.02
+  }
+  /** up from the bench and to the door, where the light is */
+  function going(dt) {
+    ladle(dt)
+    water(dt)
+    fog.update(dt)
+    mist *= Math.exp(-dt * 2)
+    bow *= Math.exp(-dt * 3)
+    hud.fog(mist)
+    hud.sweat(dt, 0.5)
+    sounds.fire(dt, 0.5)
+    sounds.city(0.1 + 0.5 * part(t, 0.5, 2), 0.3)
+    if (t > 0.5) {
+      room.tool.visible = false
+      hands.right.hide()
+    }
+    doorTo(t > 0.45 ? 2.6 : 0, dt)
+    room.u.uFog.value *= Math.exp(-dt * 0.25)
   }
 
   // ------------------------------------------------------------------ act 2
-  const cool = () => airColour(air.uAir.value, U.uNight.value, renderer.toneMappingExposure)
+  const cool = () => airColour(air.uAir.value, night(), renderer.toneMappingExposure)
   /** steam from the skin and breath, near the eye and a little before it */
   function warm(dt, much, out) {
     cool()
-    if ((rate -= dt * much) < 0) {
-      rate = 0.16
-      const a = camera.rotation.y + (Math.random() - 0.5) * 1.5,
-        d = 0.55 + Math.random() * 0.7
+    air.uSea.value = jetty.g.position.y + (phase === 'rest' ? DECK : 0) + 0.01
+    if (much && (rate -= dt * much) < 0) {
+      rate = 0.13
+      const a = camera.rotation.y + rnd(-0.75, 0.75),
+        d = rnd(0.5, 1.15)
       vapour.add({
         x: camera.position.x - Math.sin(a) * d,
-        y: camera.position.y - 0.62 + Math.random() * 0.1,
+        y: camera.position.y - rnd(0.5, 0.64),
         z: camera.position.z - Math.cos(a) * d,
         vx: 0.05,
-        vy: 0.22 + 0.16 * Math.random(),
+        vy: rnd(0.22, 0.4),
         vz: 0.02,
         drag: 0.1,
-        size: 0.06 + 0.07 * Math.random(),
-        grow: 0.13,
-        a: 0.17,
+        size: rnd(0.06, 0.13),
+        grow: 0.14,
+        a: winter ? 0.26 : 0.19,
         life: 2.6,
         soft: 3
       })
     }
-    if (out) {
+    // in July nobody sees his own breath
+    if (out && winter) {
       const s = Math.sin(camera.rotation.y),
         c = Math.cos(camera.rotation.y)
       vapour.add({
         x: camera.position.x - s * 0.42,
         y: camera.position.y - 0.13,
         z: camera.position.z - c * 0.42,
-        vx: -s * 0.5 + (Math.random() - 0.5) * 0.1,
+        vx: -s * 0.5 + rnd(-0.05, 0.05),
         vy: 0.05,
-        vz: -c * 0.5 + (Math.random() - 0.5) * 0.1,
+        vz: -c * 0.5 + rnd(-0.05, 0.05),
         drag: 1.3,
         size: 0.035,
         grow: 0.17,
-        a: winter ? 0.26 : 0.06,
+        a: 0.15,
         life: 1.9,
         soft: 5
       })
@@ -442,160 +686,236 @@ export async function make(ctx) {
     vapour.update(dt)
   }
   function heartbeat(dt, bpm, v) {
+    beat *= Math.exp(-dt * 9)
     if ((heart -= dt) < 0) {
       heart = 60 / bpm
+      beat = 1
       sounds.heart(v)
     }
   }
+  const birds = () => !winter && night() < 0.35
+  const WALK = 4.3,
+    PACE = 0.56
   function onDeck(dt) {
-    warm(dt, 1)
-    sounds.lap(dt, winter)
-    heartbeat(dt, 104, 0.5)
-    const on = clamp(t / 3.2)
-    if (on < 1) {
-      if ((last -= dt) < 0) {
-        last = 0.56
-        sounds.step(true)
+    warm(dt, 1.5 * (1 - 0.6 * depth))
+    sounds.lap(dt, winter, birds())
+    hud.sweat(dt, 0)
+    if (t < WALK) {
+      if (Math.floor(ago / PACE) !== Math.floor(t / PACE)) sounds.step(winter)
+      if (t > 1.3 && !said.hello) {
+        said.hello = 1
+        voices.say(winter ? DIP.ice : DIP.hello)
       }
+      heartbeat(dt, 96, 0.25)
+      press = 0
       return
     }
-    // W goes down the steps, S up again
-    const v = act.y > 0.3 ? 1 : act.y < -0.3 && depth > 0 ? -1 : 0
-    depth = clamp(depth + v * dt * (depth < 0.5 ? 0.27 : 0.21))
-    for (const [i, d] of [0.3, 0.55, 0.8].entries())
-      if (depth >= d && deepest < d) {
-        ui.flash(DEPTH[i], '', 1700)
-        sounds.splash(0.35 + i * 0.3)
-        if (i) sounds.gasp()
+    const thinking = nerve === 1
+    heartbeat(dt, 100 + 30 * depth + (thinking ? Math.min(40, stood * 14) : 0), 0.3 + 0.6 * depth)
+    if (nerve < 2) {
+      // W goes down the steps, S up again, and at the stomach everybody stops
+      const v = act.y > 0.3 ? 1 : act.y < -0.3 && depth > 0 ? -1 : 0
+      depth = clamp(depth + v * dt * (depth < 0.3 ? 0.27 : 0.2), 0, NERVE)
+      if (thinking && depth < NERVE - 0.04) nerve = 0
+    }
+    for (const [i, d] of [0.28, 0.45, NERVE].entries())
+      if (depth >= d - 0.001 && deepest < d - 0.001) {
+        ui.flash(DEPTH[i], '', 1200)
+        sounds.splash(0.3 + i * 0.2)
+        if (i) sounds.gasp(0.5 + 0.3 * i)
+        kickV -= 0.3 + 0.3 * i
+        extra.u.uB.value[births++ % 6] = U.uTime.value
       }
     deepest = Math.max(deepest, depth)
+    extra.rings.visible = !winter && depth > 0.2
+    if (nerve === 0 && depth >= NERVE) {
+      nerve = 1
+      stood = 0
+      press = 0
+      held = true
+    }
+    if (nerve === 1) {
+      stood += dt
+      if (stood > 5 && !said.nerve) {
+        said.nerve = 1
+        voices.say(DIP.nerve[births % DIP.nerve.length])
+      }
+      if (stood > 0.55 && (act.tap || press > 0)) {
+        nerve = 2
+        sounds.gasp(0.9)
+      }
+    } else if (nerve === 2) depth += dt * (0.35 + 2.6 * (depth - NERVE + 0.05) * 4)
+    press = 0
     if (depth === 0) up += dt
-    lens.style.opacity = (deepest > 0.3 ? 0.4 * depth : 0).toFixed(3)
-    ui.say(
-      winter ? tr('The opening in the ice', 'Avanto') : tr('The lake', 'Järvi'),
-      depth > 0.25
-        ? tr('The body protests. That is its job.', 'Keho panee vastaan. Se on sen tehtävä.')
-        : winter
-          ? tr('The water is one degree.', 'Vesi on yhden asteen.')
-          : tr('The water is nineteen degrees.', 'Vesi on yhdeksäntoista asteista.')
+    hud.cold(deepest > 0.28 ? 0.55 * depth : 0)
+    hud.way(nerve === 1 && stood > 0.55 ? tr('Now.', 'Nyt.') : '')
+    ui.keys(
+      nerve === 2
+        ? []
+        : nerve === 1
+          ? stood > 0.55
+            ? [['Space', tr('in', 'sisään')]]
+            : []
+          : [
+              ['W', tr('down the steps', 'portaat alas')],
+              ...(up > 8 && depth === 0 ? [['E', tr('stay dry today', 'jää tänään kuivaksi')]] : [])
+            ]
     )
-    ui.keys([
-      ['W', tr('down the steps', 'portaat alas')],
-      ...(up > 8 && depth === 0 ? [['E', tr('stay dry today', 'jää tänään kuivaksi')]] : [])
-    ])
     if (up > 15 && !said.wait) {
       said.wait = 1
       voices.say(DIP.wait)
     }
-    if (up > 34) change('rest')
-    if (depth >= 1) {
-      press = 0
-      phase = 'swim'
-      t = 0
-      dip = new Dip(winter)
-      mine = 1
-      ring.box.classList.add('on')
-      sounds.splash(1)
-      sounds.gasp()
-      ui.flash(tr('Breathe', 'Hengitä'), '', 1500)
-      extra.rings.visible = !winter
-    }
+    if (up > 34) dryOff()
+    if (depth >= 0.95) plunge()
+  }
+  const dryOff = () => change('rest', 0.8, 1.1, daylight())
+  const UNDER = 0.95
+  function plunge() {
+    phase = 'swim'
+    t = 0
+    ago = -1
+    depth = 1
+    cues = []
+    dip = new Dip(winter)
+    mine = 1
+    voices.hush()
+    ui.keys()
+    hud.way()
+    sounds.splash(1.2)
+    sounds.under()
+    hud.bubbles(34)
+    // behind the swimmer already, so that nothing has to be made ready in front of his eyes
+    extra.towel.visible = extra.hold.visible = true
   }
   function swimming(dt) {
-    warm(dt, 0.5, dip.out && act.hold && Math.random() < dt * 24)
-    sounds.lap(dt, winter)
-    heartbeat(dt, 112 - 46 * dip.calm, 0.75 - 0.25 * dip.calm)
-    const was = dip.out,
-      said1 = dip.update(dt, act.hold)
-    if (dip.out !== was) sounds.breath(dip.out, dip.long(dip.out))
-    if (said1 === 'calm') {
-      ui.flash(tr('Calm', 'Rauhassa'), 'good', 1100)
-      if (dip.kept === 2) voices.say(DIP.calm)
-    } else if (said1 === 'short' && dip.breaths < 4) ui.flash(tr('Longer out', 'Pidempi ulos'), '', 1100)
-    else if (said1 === 'enough') voices.say(DIP.enough, true)
-    if (dip.ready && !low) {
-      low = true
-      voices.say(DIP.ready)
+    sounds.lap(dt, winter && t > UNDER, birds() && t > 4)
+    hud.draw(dt)
+    extra.rings.visible = !winter && t > UNDER
+    if (t < UNDER + 0.9) {
+      // the first second: white, then dark and far away, then up into the noise and the light with no air at all
+      const [top, mid, low] = night() > 0.5 ? ['#123848', '#05202c', '#010a10'] : ['#a5dcd8', '#1d707a', '#07303b'],
+        dark = `radial-gradient(ellipse at 50% -12%, ${top}, ${mid} 42%, ${low} 92%)`,
+        white = t < 0.09
+      hud.cover(white ? 0.9 : t < UNDER ? 1 : 1 - part(t, UNDER, UNDER + 0.28), white ? '#e9f7ff' : dark)
+      hud.cold(1)
+      if (told(UNDER)) {
+        sounds.muffle(0, 0.05)
+        sounds.city(1, 0.05)
+        sounds.splash(0.8)
+        sounds.gasp(1.5)
+        hud.rain(30)
+        kickV += 1.6
+        for (const i of [0, 1]) extra.u.uB.value[births++ % 6] = U.uTime.value - i * 0.5
+      }
+      heartbeat(dt, 148, 1)
+      warm(dt, 0)
+      press = 0
+      return
     }
+    hud.cover(0)
+    heartbeat(dt, 146 - 84 * dip.calm, 0.95 - 0.6 * dip.calm)
+    warm(dt, 0.5, dip.out && act.hold && Math.random() < dt * 24)
+    const was = dip.out,
+      before = dip.ring,
+      word = dip.update(dt, act.hold)
+    if (dip.out !== was) {
+      if (dip.out) extra.u.uB.value[births++ % 6] = U.uTime.value
+      // the cold still breathes for you now and then
+      if (!dip.out && dip.calm < 0.3) sounds.gasp(0.55)
+    }
+    const settled = dip.kept >= dip.need && dip.calm > 0.8
+    still = clamp(still + (settled ? dt * 0.3 : -dt * 0.5))
+    sounds.calm(clamp((Math.abs(dip.ring - before) / Math.max(dt, 0.004)) * 1.5), dip.out, still)
+    if (word === 'calm') {
+      good = 1
+      if (dip.kept === 2 && !calmTold) {
+        calmTold = true
+        voices.say(DIP.calm)
+      }
+    } else if (word === 'short' && dip.breaths < 5) ui.flash(tr('Longer', 'Pidempään'), '', 900)
+    else if (word === 'enough') voices.say(DIP.enough, true)
+    good = Math.max(0, good - dt * 1.4)
     // one's own disc grows and shrinks at the speed of the ring, so one sees how well they fit
-    const k = act.hold ? -dt / dip.long(true) : dt / dip.long(false)
-    mine = clamp(mine + k)
-    const size = (v) => `scale(${(0.34 + 0.66 * ease(v)).toFixed(3)})`
-    ring.ring.style.transform = `scale(${(0.34 + 0.66 * dip.ring).toFixed(3)})`
-    ring.mine.style.transform = size(mine)
-    ring.box.classList.toggle('out', dip.out)
-    ring.box.classList.toggle('held', act.hold)
-    ring.word.textContent =
-      dip.breaths < 3 ? (dip.out ? tr('Out: hold', 'Ulos: pidä pohjassa') : tr('In: let go', 'Sisään: päästä')) : ''
-    ring.dots.forEach((e, i) => e.classList.toggle('full', i < dip.kept))
-    lens.style.opacity = (0.15 + 0.6 * dip.cold * (1 - 0.5 * dip.calm)).toFixed(3)
-    away += ((winter ? 0 : 1) - away) * Math.min(1, dt * 0.22)
-    const d = dip
-    ui.say(
-      winter ? tr('The opening in the ice', 'Avanto') : tr('The lake', 'Järvi'),
-      d.ready
-        ? d.cold > d.to
-          ? tr('Time for the towel.', 'Nyt pyyhkeen luo.')
-          : tr('A good moment to come up.', 'Hyvä hetki nousta.')
-        : tr('Breathe out as the ring gets smaller.', 'Hengitä ulos, kun rengas pienenee.')
-    )
-    ui.bar('cold', tr('Cold', 'Kylmä'), d.cold, {
-      from: d.from,
-      to: d.to,
-      tone: d.cold > d.to ? 'bad' : d.ready ? 'good' : ''
+    mine = clamp(mine + (act.hold ? -dt / dip.long(true) : dt / dip.long(false)))
+    shown += (1 - 0.72 * still - shown) * Math.min(1, dt * 2.5)
+    hud.breathe({
+      ring: dip.ring,
+      mine: ease(mine),
+      out: dip.out,
+      held: act.hold,
+      rough: clamp(1.15 * (1 - dip.calm)) ** 1.3,
+      time: S.time,
+      v: shown,
+      good,
+      beat
     })
-    ui.keys([
-      ['Space', tr('breathe out', 'hengitä ulos')],
-      ['S', tr('come up', 'nouse ylös')]
-    ])
-    if (press < 0 || act.y < -0.5 || d.over) leaveWater()
+    hud.way(
+      dip.breaths < 2 && !next
+        ? dip.out
+          ? tr('Out: hold', 'Ulos: pidä pohjassa')
+          : tr('In: let go', 'Sisään: päästä')
+        : ''
+    )
+    // the cold creeps in again from the edges when one stays too long
+    hud.cold(
+      (0.75 * (1 - dip.calm) + 0.9 * clamp((dip.cold - 0.66) * 3)) * (1 - 0.6 * still * (dip.cold < dip.to ? 1 : 0))
+    )
+    away += ((winter ? 0 : 1) - away) * Math.min(1, dt * 0.2)
+    ui.keys(dip.ready || t > 16 ? [['S', tr('come up', 'nouse ylös')]] : [])
+    if (press < 0 || act.y < -0.5 || dip.over) leaveWater()
     press = 0
   }
   function leaveWater() {
-    if (phase !== 'swim' || next) return
-    ring.box.classList.remove('on')
-    ui.bar('cold')
-    sounds.splash(0.8)
-    change('rest')
+    if (phase !== 'swim' || next || t < UNDER + 1) return
+    sounds.splash(0.9)
+    change('rest', 0.7, 1.3, daylight())
   }
   function resting(dt) {
-    warm(dt, winter ? 2.2 : 1.3, Math.random() < dt * 3)
-    sounds.lap(dt, false)
-    heartbeat(dt, 74 - 2 * Math.min(6, t), 0.35)
-    if (over) return
-    if (last === 0) {
-      last = 1
-      ui.say()
-      ui.keys()
-      extra.rings.visible = false
-    } else if (last === 1 && t > 2) {
-      last = 2
-      winter ? sounds.bell() : sounds.horn()
-      voices.say([[null, dip ? REST[winter ? 'winter' : 'summer'] : REST.dry]])
-    } else if (t > 8.5) {
-      over = true
-      const score = points(steam, dip),
-        part = Math.round((100 * steam.good) / Math.max(1, steam.time))
-      ctx.finish({
-        stars: starsOf(score, LIMITS),
-        score,
-        lines: [
-          tr(`Good steam for ${part}% of the time`, `Löyly oli hyvä ${part} % ajasta`),
-          tr(
-            `${steam.met.length} of ${WISHES.length} wishes from the bench met`,
-            `Lauteiden toiveista täyttyi ${steam.met.length}/${WISHES.length}`
-          ),
-          !dip
-            ? tr('You stayed dry, and that is fine too', 'Jäit kuivaksi, ja sekin on ihan hyvä')
-            : tr(`${dip.kept} calm breaths, `, `${dip.kept} rauhallista hengitystä, `) +
-              (dip.timing === 1
-                ? tr('up at a good moment', 'nousit hyvään aikaan')
-                : dip.cold < dip.from
-                  ? tr('up a little early', 'nousit vähän aikaisin')
-                  : tr('up rather cold', 'nousit aika kylmissäsi'))
-        ]
+    warm(dt, winter ? 2.2 : 1.6, Math.random() < dt * 3)
+    sounds.lap(dt, false, birds())
+    hud.draw(dt)
+    heartbeat(dt, 72 - 2 * Math.min(6, t), 0.3)
+    // what one holds steams as well
+    if (Math.random() < dt * 9) {
+      extra.hold.getWorldPosition(tmp)
+      vapour.add({
+        x: tmp.x + rnd(-0.02, 0.02),
+        y: tmp.y + (extra.things[1].visible ? 0.12 : 0.05),
+        z: tmp.z + rnd(-0.02, 0.02),
+        vx: 0.02,
+        vy: rnd(0.1, 0.2),
+        vz: 0.01,
+        size: 0.018,
+        grow: 0.045,
+        a: 0.3,
+        life: 1.5,
+        soft: 5
       })
     }
+    if (over) return
+    if (told(1.5)) winter ? sounds.bell() : sounds.horn()
+    if (told(4.1)) voices.say([['quiet', dip ? story.word : DRY]])
+    if (told(7.2)) result()
+  }
+  function result() {
+    over = true
+    const score = points(steam, dip),
+      stars = starsOf(score, LIMITS),
+      old = readJSON(KEY, {}),
+      best = Math.max(old.best || 0, score),
+      why = dip ? missed(steam, dip) : 'dry'
+    write(KEY, JSON.stringify({ n: (old.n || 0) + 1, best }))
+    ctx.finish({
+      stars,
+      score,
+      lines: [
+        LADLE[steam.final || 'none'],
+        old.best
+          ? tr(`${score} points, your best is ${best}`, `${score} pistettä, paras ${best}`)
+          : tr(`${score} points out of 100`, `${score} pistettä sadasta`),
+        NEXT[(stars === 3 && score > 97) || !why ? 'none' : why]
+      ]
+    })
   }
 
   // ------------------------------------------------------------------ the eye
@@ -608,50 +928,91 @@ export async function make(ctx) {
   }
   function camera_(cam, dt) {
     if (phase === 'off') return false
-    if (over) resting(dt) // the steam goes on behind the result
+    if (over) {
+      resting(dt) // the steam goes on behind the result
+      ago = t
+      t += dt
+    }
     const k = 1 - Math.exp(-dt * 14),
       wide = phase === 'steam' ? [0.75, 0.42] : [1.15, 0.5]
     look.x = clamp(look.x, -wide[0], wide[0])
     look.y = clamp(look.y, -wide[1], wide[1])
     look.yaw += (look.x - look.yaw) * k
     look.pitch += (look.y - look.pitch) * k
-    const b = Math.sin(S.time * 1.5)
+    // a knock that swings out: water on the stones, a cold step, the surface
+    const h = Math.min(dt, 0.04)
+    kickV += -kick * 210 * h
+    kickV *= Math.exp(-13 * h)
+    kick += kickV * h
+    const b = Math.sin(S.time * 1.5),
+      jerk = kick * 0.5
     let f = 62
-    if (phase === 'steam') {
+    if (phase === 'steam' || phase === 'go') {
       const l = Math.min(1, Math.floor(steam.level)),
         q = ease(steam.level - l),
         A = SEATS[l].eye,
-        B = SEATS[l + 1].eye
-      eye.set(A[0], A[1] + (B[1] - A[1]) * q + 0.004 * b, A[2] + (B[2] - A[2]) * q - lean)
+        B = SEATS[l + 1].eye,
+        g = phase === 'go' ? ease(clamp(t / 2.5)) : 0
+      aim += ((swing && swing.t < 0.8 ? 1 : 0) - aim) * Math.min(1, dt * 7)
+      eye.set(A[0], A[1] + (B[1] - A[1]) * q + 0.004 * b - 0.05 * bow, A[2] + (B[2] - A[2]) * q - lean + jerk * 0.4)
+      if (g) eye.lerp(tmp.set(-1.05, 1.58 + 0.02 * Math.sin(t * 9), -0.45), g)
       room.u.uEye.value.copy(eye)
       cam.position.copy(eye).add(room.g.position)
-      cam.rotation.set(-0.16 - 0.05 * steam.level + look.pitch, 0.02 + look.yaw, 0.003 * b)
-      f = 64
-    } else if (phase === 'deck') {
-      const w = ease(clamp(t / 3.2)),
-        bob = Math.abs(Math.sin(t * 5.6)) * 0.03 * (w < 1 ? 1 : 0)
-      const z = 1.4 - 2.75 * w,
-        d = depth
-      // down the steps: forward and down at the same slope, and then the eye is just above the water
-      stand(
-        0.35 * (1 - w),
-        DECK + EYE + bob - ease(d) * 1.9 + 0.006 * b,
-        z - 2.3 * d,
-        0,
-        -0.1 - 0.12 * w * (1 - d) - 0.16 * Math.sin(Math.PI * Math.min(1, d * 1.1))
+      cam.rotation.set(
+        (-0.16 - 0.05 * steam.level) * (1 - g) + look.pitch - 0.3 * bow + jerk - 0.02 * aim,
+        0.02 + look.yaw - 0.13 * aim + 1.38 * g,
+        0.003 * b + 0.012 * aim
       )
-      hands(d)
+      f = 64 - 3 * aim
+    } else if (phase === 'deck') {
+      const w = clamp(t / WALK),
+        q = part(t, 0, WALK),
+        bob = Math.abs(Math.sin((t / PACE) * Math.PI)) * 0.032 * (w < 1 ? Math.sin(Math.PI * w) ** 0.5 : 0),
+        d = depth,
+        shake = nerve === 1 ? 0.0035 * Math.min(1, stood) : 0
+      // the boards first, then the lake. Down the steps: forward and down at the same slope, until the eye is just above the water
+      stand(
+        0.3 * (1 - q) + 0.012 * Math.sin((t / PACE) * Math.PI) * (1 - q),
+        DECK + EYE + bob - ease(d) * 1.9 + 0.006 * b + (nerve === 1 ? 0.025 * part(stood, 0, 0.5) : 0) + jerk * 0.3,
+        1.95 - 3.3 * q - 2.3 * d,
+        0.1 * (1 - q),
+        -0.1 -
+          0.34 * (1 - part(t, 0.9, 3)) -
+          0.12 * q * (1 - d) -
+          0.16 * Math.sin(Math.PI * Math.min(1, d * 1.1)) +
+          jerk
+      )
+      cam.rotation.x += shake * Math.sin(S.time * 47)
+      cam.rotation.z = shake * Math.sin(S.time * 39)
+      rails(d, 0)
     } else if (phase === 'swim') {
-      const s = 0.02 * Math.sin(S.time * 1.1)
-      stand(0.5 * away, 0.22 + s + 0.05 * (1 - dip.ring) * -1 + 0.02, -3.65 - 5.5 * away, -0.05 * away, 0.035 + 0.3 * s)
-      cam.rotation.z = 0.25 * s
-      hands(1, away)
+      const s = 0.018 * Math.sin(S.time * 1.1),
+        rough = (1 - dip.calm) * (0.3 + 0.7 * Math.exp(-t / 8)),
+        rise = part(t, UNDER - 0.3, UNDER + 0.25),
+        n = S.time
+      stand(
+        0.5 * away,
+        0.25 - (winter ? 0.1 : 0.55) * (1 - rise) + s - 0.05 * dip.ring * 0.4 + jerk * 0.5,
+        -3.62 - 5.5 * away,
+        -0.05 * away,
+        0.035 + 0.3 * s + jerk + (0.03 + 0.09 * night()) * still
+      )
+      cam.rotation.x += rough * 0.0055 * (Math.sin(n * 43) + Math.sin(n * 31.7))
+      cam.rotation.y += rough * 0.004 * Math.sin(n * 37.3)
+      cam.rotation.z = 0.25 * s + rough * 0.005 * Math.sin(n * 29)
+      rails(1, away)
       extra.rings.position.set(cam.position.x, jetty.Y + 0.025, cam.position.z)
-      extra.u.uC.value.copy(air.uAir.value).multiplyScalar(0.62)
-      extra.u.uA.value = clamp(t * 0.7)
+      f = 62 - 3 * still + 5 * (1 - part(t, UNDER, UNDER + 1.4))
     } else {
-      stand(-1.05, 1.66 + 0.006 * b, 1.6, -0.1, -0.25)
+      const q = part(t, 1.4, 3.6)
+      stand(-1.05, 1.68 + 0.006 * b, 1.58, -0.06 - 0.1 * (1 - q), -0.5 + 0.17 * q)
       f = 58
+      knees()
+    }
+    if (extra.rings.visible) {
+      if (phase === 'deck') jetty.at(0, 0.025, -3.3 - 1.2 * depth, extra.rings.position)
+      extra.u.uC.value.copy(air.uAir.value).multiplyScalar(0.8)
+      extra.u.uA.value = phase === 'deck' ? 0.5 : clamp(0.7 + 0.3 * still)
     }
     if (Math.abs(cam.fov - f) > 0.01) {
       cam.fov = f
@@ -660,16 +1021,21 @@ export async function make(ctx) {
     cam.updateMatrixWorld()
     return true
   }
-  const curve = railCurve()
-  function hands(d, gone = 0) {
-    for (const a of jetty.arms) {
-      const s = a.userData.side,
-        { hand, fore } = a.userData
-      a.visible = d > 0.04 && gone < 0.12
-      if (!a.visible) continue
+  const curve = railCurve(),
+    turn = (v) => v.applyQuaternion(jetty.g.quaternion)
+  /** both hands on the rails of the steps. gone: 0..1 how far one has swum from them */
+  function rails(d, gone) {
+    const on = d > 0.02 && gone < 0.06 && !(phase === 'swim' && t < UNDER && !winter)
+    for (const s of [1, -1]) {
+      const pose = s > 0 ? hands.right : hands.left
+      if (!on) {
+        pose.hide()
+        continue
+      }
       // a little before the eye: the place on the rail is found by halving, it only runs outwards there
       jetty.g.worldToLocal(tmp.copy(camera.position))
-      const z = Math.max(-4.36, Math.min(-2.16, tmp.z - 0.46 - 0.2 * d * d - gone * 9))
+      const reach = 0.3 + 0.2 * part(d, 0.02, 0.3),
+        z = Math.max(-4.36, Math.min(-2.02, tmp.z - reach - 0.14 * d * d - 0.03 * s * Math.sin(d * 14)))
       let u = 0.2,
         u1 = 0.8
       for (let i = 0; i < 12; i++) {
@@ -678,81 +1044,99 @@ export async function make(ctx) {
       }
       curve.getPointAt(u, from)
       curve.getTangentAt(u, to)
-      hand.position.set(from.x * s, from.y, from.z + gone * 2)
-      tmp.copy(hand.position).add(to)
-      hand.matrix.lookAt(hand.position, tmp, V(0, 1, 0))
-      hand.quaternion.setFromRotationMatrix(hand.matrix)
-      wrist
-        .set(0.032 * s, 0.03, 0.06)
-        .applyQuaternion(hand.quaternion)
-        .add(hand.position)
-      fore.position.copy(wrist)
-      // towards the elbows, beside and below the eye
-      jetty.g.worldToLocal(tmp.copy(camera.position))
-      tmp.x = s * 0.4
-      tmp.y -= 0.42
-      tmp.z += 0.12
-      fore.quaternion.setFromUnitVectors(Z, tmp.sub(wrist).normalize())
+      from.x *= s
+      turn(axis.copy(to))
+      turn(face.set(s * 0.45, -1, 0))
+      jetty.g.localToWorld(from)
+      grip(arm, from, axis, face, 0.019, 0.62, s)
+      jetty.g.localToWorld(arm.shoulder.set(tmp.x + s * 0.27, tmp.y - 0.25, tmp.z - 0.05))
+      turn(arm.out.set(s * 0.8, -0.7, 0.5))
+      arm.curl = 0.8
+      arm.thumb = 0.55
+      pose(arm)
     }
+  }
+  /** the end: one hand holds something warm, the other rests on the towel */
+  function knees() {
+    const q = part(t, 3.2, 4.3) * (1 - part(t, 5.4, 6.6)),
+      meat = extra.things[1].visible,
+      o = extra.hold
+    o.position.set(-0.865 - 0.1 * q, 1.285 + 0.05 * q + 0.003 * Math.sin(S.time * 1.5), 1.105 + 0.07 * q)
+    o.rotation.set(-0.2 + 0.35 * q, 0.5, meat ? 0.35 : 0.04)
+    o.updateMatrixWorld(true)
+    hands.stand(jetty.g.position)
+    axis.set(0, 1, 0).transformDirection(o.matrixWorld)
+    turn(face.set(-0.85, 0, -0.5))
+    grip(arm, o.getWorldPosition(from), axis, face, meat ? 0.021 : 0.026, meat ? 1.1 : 1.45, -1)
+    arm.palm.addScaledVector(axis, -0.004)
+    if (!meat) arm.palm.addScaledVector(arm.dir, -0.016)
+    jetty.g.localToWorld(arm.shoulder.set(-0.84, 1.41, 1.66))
+    turn(arm.out.set(0.9, -0.9, 0.2))
+    arm.curl = meat ? 0.86 : 0.66
+    arm.thumb = meat ? 0.8 : 0.5
+    hands.right(arm)
+    // flat on the thigh
+    jetty.g.localToWorld(arm.palm.set(-1.2, 1.178, 1.12))
+    turn(arm.dir.set(0.24, -0.06, -1)).normalize()
+    turn(arm.face.set(0.1, -1, 0.06))
+    arm.face.addScaledVector(arm.dir, -arm.face.dot(arm.dir)).normalize()
+    jetty.g.localToWorld(arm.shoulder.set(-1.27, 1.41, 1.66))
+    turn(arm.out.set(-1, -0.6, 0.3))
+    arm.curl = 0.17
+    arm.thumb = 0.1
+    arm.spread = 0.09
+    hands.left(arm)
+    arm.spread = 0
   }
 
   function begin() {
     if (!room) build()
     winter = !!S.snow
     fov = camera.fov
-    steam = new Steam()
-    dip = null
-    swing = null
-    held = false
-    press = 0
-    over = low = false
-    lean = mist = hiss = depth = deepest = away = up = heart = 0
+    steam = new Steam(plan())
+    dip = swing = pour = next = null
+    beads = []
+    cues = []
+    held = over = brim = calmTold = false
+    press = lean = aim = mist = bow = kick = kickV = depth = deepest = nerve = stood = away = up = heart = beat = 0
+    shown = still = good = benchTold = 0
+    fire = 1
+    wishTold = -9
+    chatAt = 8.5
     splash.v = 0
-    next = null
-    delete said.wait
+    extra.u.uB.value.fill(-99)
+    for (const k of ['wait', 'hello', 'nerve']) delete said[k]
     look.yaw = look.pitch = 0
-    now.g.set(0.35, 1.1, 0.5)
-    now.b.set(0.08, 1.1, -0.2)
-    chat = [...CHAT, ...(winter ? [WINTER, WINTER] : [])]
-      .sort(() => Math.random() - 0.5)
-      .filter((c, i, a) => a.indexOf(c) === i)
-      .slice(0, 4)
+    // the argument goes on where it was last time; in one of its pauses somebody remembers the season
+    const { n = 0 } = readJSON(KEY, {})
+    story = STORY[n % STORY.length]
+    chat = [...story.parts]
+    if (n > 0) chat.splice(1 + (n % 2), 1, SEASON[winter ? 'winter' : 'summer'])
+    extra.things.forEach((o, i) => (o.visible = i === (n + 1) % 2))
     voices = new Voices(ui.stage)
-    lens = document.createElement('div')
-    lens.className = 'lens'
-    voices.box.prepend(lens)
-    const box = document.createElement('div'),
-      el = (c, n = 'i') => {
-        const e = document.createElement(n)
-        e.className = c
-        box.append(e)
-        return e
-      }
-    box.className = 'breath'
-    ring = { box, far: el('far'), mine: el('mine'), ring: el('ring'), word: el('', 'b'), dots: [] }
-    const row = el('dots', 'div')
-    for (let i = 0; i < new Dip(winter).need; i++) {
-      const e = document.createElement('u')
-      row.append(e)
-      ring.dots.push(e)
-    }
-    voices.box.append(box)
+    hud = new Hud(voices.box)
     jetty.season(winter)
-    const low1 = 0.45 + 0.55 * clamp(1 - Math.abs(S.hour - (winter ? 15 : 20.5)) / 4)
-    room.outside(U.uNight.value, low1, winter ? 1 : 0)
+    const low = 0.45 + 0.55 * clamp(1 - Math.abs(S.hour - (winter ? 15 : 20.5)) / 4)
+    room.outside(night(), low, winter ? 1 : 0)
+    room.u.uDoor.value = 0
+    doorTo(0, 1)
     fog.clear()
     sounds.begin()
     ctx.freeze = true
     enter('steam')
+    room.tool.visible = true
     steam.update(0.001)
     eye.set(...SEATS[1].eye)
+    at(0.26, -0.4, -0.5, now.g)
+    at(-0.02, -0.35, -1.12, now.b)
+    now.gv.set(0, 0, 0)
+    now.bv.set(0, 0, 0)
+    now.roll = now.rv = 0
   }
-  function end() {
+  function end(why) {
     phase = 'off'
     next = null
-    if (room) room.g.visible = false
-    breath.visible = extra.rings.visible = extra.towel.visible = false
-    for (const a of jetty.arms) a.visible = false
+    breath.visible = extra.rings.visible = extra.towel.visible = extra.hold.visible = hands.body.visible = false
     camera.layers.set(0)
     camera.fov = fov
     camera.rotation.z = 0
@@ -760,6 +1144,16 @@ export async function make(ctx) {
     ctx.freeze = false
     voices?.box.remove()
     sounds.end()
+    if (!room) return
+    room.g.visible = false
+    // the graphics card forgets the room; it comes back from memory when somebody wants it again
+    if (why !== 'again') {
+      const drop = (o) => o.geometry?.dispose()
+      room.g.traverse(drop)
+      for (const o of [hands.skin, extra.towel, extra.rings, ...extra.things]) drop(o)
+      for (const x of [room.u.tC.value, room.u.tNm.value, hands.mat.map, hands.mat.normalMap, extra.towel.material.map])
+        x.dispose()
+    }
   }
 
   return {
@@ -768,11 +1162,18 @@ export async function make(ctx) {
     update(dt) {
       voices.update(dt)
       if (next) passing(dt)
-      if (phase === 'steam') steaming(next ? 0 : dt)
+      if (phase === 'steam') steaming(dt)
+      else if (phase === 'go') going(dt)
       else if (phase === 'deck') onDeck(dt)
       else if (phase === 'swim') swimming(dt)
       else if (phase === 'rest') resting(dt)
+      ago = t
       t += dt
+      const due = cues.filter(([at]) => at <= t)
+      if (due.length) {
+        cues = cues.filter(([at]) => at > t)
+        for (const [, f] of due) f()
+      }
     },
     camera: camera_,
     look(x, y) {
@@ -782,8 +1183,8 @@ export async function make(ctx) {
     key(c) {
       press = c === 'KeyW' || c === 'ArrowUp' ? 1 : c === 'KeyS' || c === 'ArrowDown' ? -1 : press
       if (c !== 'KeyE' || next) return false
-      if (phase === 'swim' && t > 1) leaveWater()
-      else if (phase === 'deck' && depth === 0 && up > 8) change('rest')
+      if (phase === 'swim') leaveWater()
+      else if (phase === 'deck' && depth === 0 && up > 8) dryOff()
       return true
     },
     idle() {
@@ -791,10 +1192,24 @@ export async function make(ctx) {
     },
     // for tests: what goes on, and a jump to a part
     get state() {
-      return { phase, t, steam, dip, depth, over }
+      return {
+        phase,
+        t,
+        steam,
+        dip,
+        depth,
+        nerve,
+        still,
+        over,
+        sounds,
+        hands,
+        extra,
+        score: steam && points(steam, dip)
+      }
     },
     skip(name) {
-      steam.t = name === 'steam' ? 0 : 99
+      next = null
+      hud.cover(0)
       enter(name)
     }
   }

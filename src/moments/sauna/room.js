@@ -27,7 +27,6 @@ const WOOD = 0,
   IRON = 2,
   TILE = 3,
   GLOW = 4,
-  SKIN = 5,
   WATER = 6,
   CLOTH = 7
 
@@ -378,94 +377,30 @@ function ladle() {
       WOOD
     )
   )
+  // dark where the hand lies on it: its shadow
+  const { position, color } = P.at(-1).attributes
+  for (let i = 0; i < position.count; i++) {
+    const k = 1 - 0.6 * Math.exp(-((position.getZ(i) / 0.05) ** 4))
+    color.setXYZ(i, color.getX(i) * k, color.getY(i) * k, color.getZ(i) * k)
+  }
   return P
 }
-// A closed hand round the handle, and the arm that comes to it along +z.
-const TAN = [0.66, 0.42, 0.31]
-function hand(m = 1) {
-  const P = [],
-    ball = (x, y, z, a, b, c, rz = 0) =>
-      P.push(
-        mark(
-          new T.SphereGeometry(1, 18, 14)
-            .scale(a, b, c)
-            .rotateZ(rz * m)
-            .translate(x * m, y, z),
-          TAN,
-          SKIN
-        )
-      )
-  // the back of the hand lies over the handle to the outer side, the fingers go round below
-  for (let i = 0; i < 4; i++) {
-    const z = -0.034 + i * 0.0215,
-      r = [0.0098, 0.0104, 0.01, 0.0088][i],
-      q = [0.029, 0.031, 0.0295, 0.0265][i],
-      pts = []
-    for (let k = 0; k <= 8; k++) {
-      const a = 1.25 - k * 0.52
-      pts.push([m * q * Math.cos(a) * (k === 8 ? 0.9 : 1), 0.006 + q * 0.94 * Math.sin(a), z + 0.002 * Math.sin(k)])
-    }
-    P.push(tube(pts, r, TAN, SKIN, 0, 10, 20))
-    const e = pts[8]
-    P.push(mark(new T.SphereGeometry(r, 10, 8).translate(...e), TAN, SKIN))
-    ball(pts[1][0] * m * 1.02, pts[1][1], z, r * 1.15, r * 1.15, r * 1.12)
-  }
-  ball(0.03, 0.021, 0.006, 0.021, 0.028, 0.046, -0.5)
-  ball(0.024, 0.026, 0.04, 0.025, 0.021, 0.034, -0.4)
-  // the thumb along the top
-  P.push(
-    tube(
-      [
-        [m * 0.016, 0.034, 0.046],
-        [m * 0.002, 0.037, 0.018],
-        [m * -0.012, 0.031, -0.012],
-        [m * -0.016, 0.026, -0.03]
-      ],
-      0.0118,
-      TAN,
-      SKIN,
-      0,
-      10
-    )
-  )
-  ball(-0.0165, 0.0255, -0.032, 0.0112, 0.0112, 0.013)
-  return P
-}
-// forearm from the wrist at the origin to the elbow at +z, and a piece of the upper arm
-const limb = (rings) => {
-  const g = new T.CylinderGeometry(1, 1, 1, 20, rings.length - 1, true).rotateX(-Math.PI / 2),
-    p = g.attributes.position
-  for (let i = 0; i < p.count; i++) {
-    const t = Math.round((p.getZ(i) + 0.5) * (rings.length - 1)),
-      [z, a, b] = rings[t]
-    p.setXYZ(i, p.getX(i) * a, p.getY(i) * b, z)
-  }
-  g.computeVertexNormals()
-  return mark(g, TAN, SKIN)
-}
-export const FORE = 0.27,
-  UPPER = 0.3
-const forearm = () =>
-  limb([
-    [-0.045, 0.019, 0.024],
-    [-0.02, 0.0235, 0.0285],
-    [0.02, 0.0245, 0.029],
-    [0.08, 0.029, 0.033],
-    [0.15, 0.038, 0.041],
-    [0.21, 0.043, 0.044],
-    [FORE, 0.041, 0.041],
-    [FORE + 0.03, 0.03, 0.03]
-  ])
-const upper = () =>
-  limb([
-    [-0.03, 0.03, 0.03],
-    [0, 0.041, 0.041],
-    [0.1, 0.046, 0.048],
-    [UPPER, 0.055, 0.058]
-  ])
 
-const VERT = `attribute vec2 aK; varying vec3 vP,vN,vC; varying vec2 vU,vK;
-void main(){ vU=uv; vK=aK; vC=color; vP=(uRoom*modelMatrix*vec4(position,1.)).xyz; vN=mat3(uRoom)*mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }`
+const VERT = `uniform mat4 uRoom; attribute vec2 aK; varying vec3 vP,vN,vC; varying vec2 vU,vK;
+void main(){ vU=uv; vK=aK; vC=color; vec4 p=vec4(position,1.); vec3 n=normal;
+  #ifdef USE_INSTANCING
+  p=instanceMatrix*p; n=mat3(instanceMatrix)*n;
+  #endif
+  vP=(uRoom*modelMatrix*p).xyz; vN=mat3(uRoom)*mat3(modelMatrix)*n; gl_Position=projectionMatrix*viewMatrix*modelMatrix*p; }`
+// the bather's arm: the same lights, on bones
+const SKIN_V = `uniform mat4 uRoom; varying vec3 vP,vN; varying vec2 vU;
+#include <common>
+#include <skinning_pars_vertex>
+void main(){ vU=uv; vec3 objectNormal=normal,transformed=position;
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <skinning_vertex>
+  vec4 w=modelMatrix*vec4(transformed,1.); vP=(uRoom*w).xyz; vN=mat3(uRoom)*mat3(modelMatrix)*objectNormal; gl_Position=projectionMatrix*viewMatrix*w; }`
 // The lights of the room: the lamp in the corner, the glow of the stones and the fire, the window, and steam that carries light.
 const LIGHT = `uniform float uK,uHot,uT,uFog,uDoor,uWetS; uniform vec3 uSky,uEye;
 const vec3 LAMP=vec3(${-X + 0.24},1.75,${Z0 + 0.24}), HEAPP=vec3(${STOVE[0]},${HEAP + 0.05},${STOVE[2]}), FIRE=vec3(${STOVE[0] - 0.03},.25,${STOVE[2] + 0.5}), PANE=vec3(${(WIN[0] + WIN[1]) / 2},${(WIN[2] + WIN[3]) / 2},${Z0 + 0.05}), BENCH=vec3(0.,.62,.9);
@@ -505,10 +440,9 @@ void main(){ vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.),v=normalize(uEye-vP),c
   else if(k<2.5){ gl=.35+vK.y*.5; pw=30.; }
   else if(k<3.5){ c*=.8+.4*no(vP.xz*9.); gl=.28*(.4+.6*no(vP.xz*2.3)); pw=46.; }
   else if(k<4.5){ float f=no(vP.xy*vec2(13.,8.)-vec2(0.,uT*2.1)); em=vC*(vK.y<.5?.25+1.6*uHot*uHot:vK.y<1.5?.12+2.4*pow(f,3.)*smoothstep(.36,.14,vP.y):2.3); c*=.02; }
-  else if(k<5.5){ float q=no(vP.xy*vec2(90.,70.)+vP.z*50.); c*=.93+.12*q; c=mix(c,vec3(.78,.33,.24),.22*uFog+.08); gl=.16+.12*uFog; pw=18.; }
   else if(k<6.5){ n=normalize(n+vec3(no(vP.xz*40.+uT*2.)-.5,0.,no(vP.zx*40.-uT*1.7)-.5)*.25); gl=1.; pw=60.; }
   else { c*=.9+.2*no(vU*90.); }
-  vec3 L=light(vP,n), o=c*L*1.35; if(k>4.5&&k<5.5) o+=c*vec3(.9,.25,.12)*.12*light(vP,normalize(n+v));
+  vec3 L=light(vP,n), o=c*L*1.35;
   // what the glossy things see: lamp, stones and window
   vec3 S=vec3(0.),r=reflect(-v,n),q; 
   q=normalize(LAMP-vP); S+=vec3(1.,.58,.27)*pow(max(0.,dot(r,q)),pw)*2.; q=normalize(HEAPP-vP); S+=vec3(1.,.27,.06)*uHot*pow(max(0.,dot(r,q)),pw*.6); q=normalize(PANE-vP); S+=uSky*1.5*pow(max(0.,dot(r,q)),pw*.5);
@@ -516,6 +450,36 @@ void main(){ vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.),v=normalize(uEye-vP),c
   // the air itself: thicker under the ceiling
   float dist=length(uEye-vP),h=uFog*(.10+.55*smoothstep(1.1,2.4,vP.y)); o=mix(o,vec3(.42,.27,.17)*(.55+uSky*.3),1.-exp(-dist*h*.55));
   gl_FragColor=vec4(o*uK,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`
+// Skin in the heat: light goes a little way in and comes out red, and a film of sweat with single drops catches the lamp and the stones.
+const SKIN_F = `varying vec3 vP,vN; varying vec2 vU; uniform sampler2D tS,tSn;
+${LIGHT}
+void main(){ vec3 n0=normalize(vN)*(gl_FrontFacing?1.:-1.),v=normalize(uEye-vP),c=texture2D(tS,vU).rgb,m=texture2D(tSn,vU).rgb*2.-1.;
+  vec3 dx=dFdx(vP),dy=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); vec3 t=cross(dy,n0)*ux.x+cross(n0,dx)*uy.x,b=cross(dy,n0)*ux.y+cross(n0,dx)*uy.y; float s=inversesqrt(max(dot(t,t),dot(b,b))+1e-12);
+  vec3 n=normalize(t*s*m.x-b*s*m.y+n0*max(.2,m.z));
+  float wet=smoothstep(.05,.6,uFog+uWetS*.5); vec2 g=vU*vec2(150.,84.),i=floor(g),f=fract(g)-.5; float h=h2(i),r=.16+.24*h; vec2 e=f-(vec2(h2(i+3.),h2(i+7.))-.5)*.4; float d=smoothstep(r,r*.4,length(e))*step(.72-.25*wet,h)*wet;
+  vec3 nd=normalize(n+(t*e.x-b*e.y)*s*d*1.6);
+  c*=vec3(1.24,1.44,1.5)*mix(vec3(1.),vec3(1.06,.91,.88),uFog);
+  vec3 L=light(vP,n),W=light(vP,normalize(n0+v*.6)); vec3 o=c*(L*1.25+W*vec3(.50,.27,.17)+vec3(.030,.024,.020));
+  vec3 S=vec3(0.),q; float F=.05+.95*pow(1.-max(0.,dot(n,v)),5.);
+  for(int k=0;k<2;k++){ vec3 rr=reflect(-v,k==0?n:nd); float pw=k==0?13.:70.,a=k==0?(.22+.38*wet)*(.55+.9*no(vU*vec2(420.,240.))):(.35*wet+3.*d);
+    q=normalize(LAMP-vP); S+=vec3(1.,.66,.36)*a*pow(max(0.,dot(rr,q)),pw); q=normalize(HEAPP-vP); S+=vec3(1.,.3,.08)*uHot*a*.6*pow(max(0.,dot(rr,q)),pw*.6); q=normalize(PANE-vP); S+=uSky*1.2*a*pow(max(0.,dot(rr,q)),pw*.5); q=normalize(vec3(1.7,2.1,1.5)-vP); S+=vec3(1.,.68,.4)*a*.35*pow(max(0.,dot(rr,q)),pw); }
+  o+=S*(.22+F); float dist=length(uEye-vP),hz=uFog*(.10+.55*smoothstep(1.1,2.4,vP.y)); o=mix(o,vec3(.42,.27,.17)*(.55+uSky*.3),1.-exp(-dist*hz*.55));
+  gl_FragColor=vec4(o*uK,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`
+// Water on its way from the ladle to the stones: a thin sheet that tears, seen mostly by the light it bends.
+const SHEET_V = `uniform mat4 uRoom; attribute float aA; varying vec3 vP,vN; varying vec2 vU; varying float vA;
+void main(){ vU=uv; vA=aA; vP=position; vN=normal; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }`
+const SHEET_F = `varying vec3 vP,vN; varying vec2 vU; varying float vA; uniform float uRun;
+${LIGHT}
+void main(){ vec3 v=normalize(uEye-vP); vec2 q=vec2(vU.x*3.2,vU.y*5.-uRun*2.); float a=no(q*2.+3.),b=no(q*5.3-7.); vec3 n=normalize(normalize(vN)*(dot(vN,v)<0.?-1.:1.)+vec3(a-.5,b-.5,a-b)*1.5),r=reflect(-v,n);
+  float edge=abs(vU.x*2.-1.),hole=smoothstep(.30,.52,a*.62+b*.38+.34*(1.-edge)-.34*(1.-vA)),A=vA*hole*smoothstep(1.,.72,edge+.25*b);
+  vec3 S=vec3(1.,.70,.42)*2.6*pow(max(0.,dot(r,normalize(LAMP-vP))),9.)+vec3(1.,.36,.10)*1.5*(.3+uHot)*pow(max(0.,dot(r,normalize(HEAPP-vP))),3.)+uSky*2.2*pow(max(0.,dot(r,normalize(PANE-vP))),7.)+vec3(1.,.7,.4)*pow(max(0.,dot(r,normalize(vec3(1.7,2.1,1.5)-vP))),12.);
+  float F=pow(1.-abs(dot(n,v)),2.); vec3 o=light(vP,n)*(.20+.5*F)+S; gl_FragColor=vec4(o*uK,A*clamp(.25+.5*F+dot(S,vec3(.45)),0.,.95));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -537,13 +501,14 @@ void main(){ vec3 d=normalize(vP-uEye); vec2 a=vec2(d.x/-d.z,d.y/-d.z); a.y+=.03
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
-const PUFF_V = `attribute vec4 aP; attribute vec3 aQ; varying vec2 vU; varying vec3 vW; varying float vA,vS;
-void main(){ vU=position.xy; float a=aQ.y,c=cos(a),s=sin(a); vec4 w=modelMatrix*vec4(aP.xyz,1.); vec4 m=viewMatrix*w; float d=-m.z; m.xy+=mat2(c,s,-s,c)*position.xy*aP.w; m.z+=aP.w*.3; vW=aP.xyz; vS=aQ.z; vA=aQ.x*smoothstep(.15,.7,d); gl_Position=projectionMatrix*m; }`
-const PUFF_F = `varying vec2 vU; varying vec3 vW; varying float vA,vS; uniform vec3 uAir; ${LIGHT}
+const PUFF_V = `attribute vec4 aP; attribute vec3 aQ; varying vec2 vU; varying vec3 vW; varying float vA,vS,vY;
+void main(){ vU=position.xy; float a=aQ.y,c=cos(a),s=sin(a); vec4 w=modelMatrix*vec4(aP.xyz,1.); vec4 m=viewMatrix*w; float d=-m.z; m.xy+=mat2(c,s,-s,c)*position.xy*aP.w; m.z+=aP.w*.3; vW=aP.xyz; vS=aQ.z; vA=aQ.x*smoothstep(.15,.7,d); vY=cameraPosition.y+dot(viewMatrix[1].xyz,m.xyz); gl_Position=projectionMatrix*m; }`
+const PUFF_F = `varying vec2 vU; varying vec3 vW; varying float vA,vS,vY; uniform vec3 uAir; uniform float uSea; ${LIGHT}
 void main(){ float r=length(vU); if(r>1.) discard; float n=no(vU*2.1+vS*13.)*.6+no(vU*4.7-vS*7.)*.4; float a=vA*pow(1.-r,1.3)*smoothstep(.18,.85,n+.35*(1.-r));
   #ifdef ROOM
   vec3 o=light(vW,vec3(0.,.5,.3))*1.5+vec3(.15,.12,.095);
   #else
+  a*=smoothstep(uSea,uSea+.16,vY); // thin towards the water or the boards, which would cut it off in a line
   vec3 o=uAir;
   #endif
   gl_FragColor=vec4(min(o,vec3(1.6))*uK,a);
@@ -598,7 +563,10 @@ export function puffs(n, uniforms, inside) {
   m.material.userData.once = true // cheap.js: not a second time over the shaded corners
   return m
 }
-const COUNT = 120
+export const COUNT = 190,
+  DROPS = 46,
+  LONG = 15, // rows of the sheet, each with WIDE points
+  WIDE = 5
 export function makeRoom() {
   const g = new T.Group()
   g.name = 'sauna'
@@ -631,14 +599,14 @@ export function makeRoom() {
   const mat = new T.ShaderMaterial({
       uniforms: u,
       vertexColors: true,
-      vertexShader: 'uniform mat4 uRoom; ' + VERT,
+      vertexShader: VERT,
       fragmentShader: FRAG,
       side: T.DoubleSide
     }),
     pane = new T.ShaderMaterial({
       uniforms: u,
       vertexColors: true,
-      vertexShader: 'uniform mat4 uRoom; ' + VERT,
+      vertexShader: VERT,
       fragmentShader: PANE
     }),
     mesh = (P, m = mat) => {
@@ -679,29 +647,54 @@ export function makeRoom() {
     door.userData.back = back
     g.add(door, back)
   }
-  // ladle and arm
+  // the ladle; the hand that holds it comes from hands.js
   const tool = new T.Group(),
     drop = mesh([
       mark(new T.CircleGeometry(0.056, 24).rotateX(-Math.PI / 2).translate(0, 0, -REACH), [0.06, 0.06, 0.055], WATER)
-    ]),
-    fore = mesh([forearm()]),
-    arm = mesh([upper()])
-  tool.add(mesh([...ladle(), ...hand()]), drop)
+    ])
+  tool.add(mesh(ladle()), drop)
   tool.userData.water = drop
-  // steam, and the drops that fly from the ladle
+  // steam, the drops that fly from the ladle and jump off the stones, and the sheet of water between them
   const steam = puffs(COUNT, u, true)
   steam.layers.set(LAYER)
-  const bead = mark(new T.IcosahedronGeometry(1, 1), [0.5, 0.45, 0.4], WATER)
-  const spray = new T.Group()
-  for (let i = 0; i < 14; i++) {
-    const o = new T.Mesh(bead, mat)
-    o.layers.set(LAYER)
-    o.visible = false
-    o.scale.setScalar(0.005 + 0.006 * rnd(i))
-    spray.add(o)
+  const spray = new T.InstancedMesh(mark(new T.IcosahedronGeometry(1, 1), [0.62, 0.55, 0.47], WATER), mat, DROPS)
+  spray.layers.set(LAYER)
+  spray.frustumCulled = false
+  spray.visible = false
+  const sg = new T.PlaneGeometry(1, 1, WIDE - 1, LONG - 1)
+  sg.setAttribute('aA', new T.BufferAttribute(new Float32Array(WIDE * LONG), 1))
+  const sheet = new T.Mesh(
+    sg,
+    new T.ShaderMaterial({
+      uniforms: { ...u, uRun: { value: 0 } },
+      vertexShader: SHEET_V,
+      fragmentShader: SHEET_F,
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide
+    })
+  )
+  sheet.material.userData.once = true
+  sheet.layers.set(LAYER)
+  sheet.frustumCulled = false
+  sheet.visible = false
+  sheet.renderOrder = 5
+  g.add(walls, win, tool, steam, spray, sheet)
+  return {
+    g,
+    u,
+    tool,
+    door,
+    steam,
+    spray,
+    sheet,
+    outside: (...a) => outside(u, ...a),
+    /** the skin of an arm under the lights of this room */
+    skin: (m) =>
+      new T.ShaderMaterial({
+        uniforms: { ...u, tS: { value: m.map }, tSn: { value: m.normalMap } },
+        vertexShader: SKIN_V,
+        fragmentShader: SKIN_F
+      })
   }
-  g.add(walls, win, tool, fore, arm, steam, spray)
-  return { g, u, tool, fore, arm, door, steam, spray, outside: (...a) => outside(u, ...a) }
 }
-/** a hand that holds something along z and its forearm, for the rails of the steps. side: 1 right, -1 left */
-export const armGeometry = (side) => [mergeGeometries(hand(side)), forearm()]

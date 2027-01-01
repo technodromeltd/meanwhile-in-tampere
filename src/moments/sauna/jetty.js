@@ -3,7 +3,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { patch, U } from '../../shared.js'
 import { BOX } from '../../solids.js'
 import timber from '../../skate/materials/rough_wood.webp'
-import { armGeometry } from './room.js'
 
 // The swimming jetty below Kuuma: a floating deck with wide steps into the lake, a bench, a lantern; in winter an opening in the ice
 // with a frame of beams. It always lies there, the game only borrows it.
@@ -313,14 +312,14 @@ export function makeJetty({ scene, W, solids }) {
   lamp.value.set(-2.02, 1.42, -2.1).applyMatrix4(g.matrixWorld)
   const pump = { value: new T.Vector3(0.9, 0, -4.55).applyMatrix4(g.matrixWorld) }
   // the lantern reaches only as far as the jetty, so it is no lamp of the scene
-  const glow = (o) => ({
+  const glow = (o, k = 2.3) => ({
     uniforms: { uLan: lamp, uPump: pump },
     fd: 'uniform vec3 uLan;' + (o.fd || ''),
     vd: o.vd,
     vb: o.vb,
     fm: o.fm,
     post:
-      'vec3 l_=uLan-vW; float d_=dot(l_,l_); outgoingLight+=diffuseColor.rgb*(lampL(vW,1.)+uNight*vec3(1.,.56,.24)*2.3*(.25+.75*max(0.,dot(normalize((vec4(normal,0.)*viewMatrix).xyz),l_*inversesqrt(d_))))/(.35+d_));' +
+      `vec3 l_=uLan-vW; float d_=dot(l_,l_); outgoingLight+=diffuseColor.rgb*(lampL(vW,1.)+uNight*vec3(1.,.56,.24)*${k.toFixed(2)}*(.25+.75*max(0.,dot(normalize((vec4(normal,0.)*viewMatrix).xyz),l_*inversesqrt(d_))))/(.35+d_));` +
       (o.post || '')
   })
   const wood = patch(
@@ -337,13 +336,8 @@ export function makeJetty({ scene, W, solids }) {
     ),
     white = patch(
       new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }),
-      glow({ vd: 'attribute float aE;', vb: '' }),
+      glow({ vd: 'attribute float aE;', vb: '' }, 0.9),
       'saunasnow'
-    ),
-    skin = patch(
-      new T.MeshStandardMaterial({ color: 0xe8d2c8, vertexColors: true, roughness: 0.42 }),
-      glow({ vb: '' }),
-      'saunaskin'
     )
   const mesh = (P, m, shade = true) => {
     const o = new T.Mesh(mergeGeometries(P), m)
@@ -373,18 +367,6 @@ export function makeJetty({ scene, W, solids }) {
     )
   pool.receiveShadow = true
   g.add(pool)
-  // hands for the rails: one pair, hidden until the game wants them
-  const arms = [1, -1].map((s) => {
-    const [h, f] = armGeometry(s),
-      H = new T.Mesh(h, skin),
-      F = new T.Mesh(f, skin),
-      o = new T.Group()
-    o.add(H, F)
-    o.visible = false
-    o.userData = { hand: H, fore: F, side: s }
-    g.add(o)
-    return o
-  })
   // what one cannot walk or sail through
   const wall = (x, z, hx, hz, y0, y1) => {
     const p = new T.Vector3(x, 0, z).applyMatrix4(g.matrixWorld)
@@ -399,7 +381,6 @@ export function makeJetty({ scene, W, solids }) {
   season(false)
   return {
     g,
-    arms,
     Y,
     season,
     /** a point of the jetty in the world */
@@ -407,19 +388,246 @@ export function makeJetty({ scene, W, solids }) {
   }
 }
 
-/** rings that run out from the swimmer, and the towel over the knees: only while the game is on */
+// terry cloth: small loops in rows, one 256 px tile for six centimetres
+function terry() {
+  const c = document.createElement('canvas'),
+    x = c.getContext('2d')
+  c.width = c.height = 256
+  x.fillStyle = '#9a9a9a'
+  x.fillRect(0, 0, 256, 256)
+  for (let i = 0; i < 2600; i++) {
+    const a = (i % 32) * 8 + (rnd(i) - 0.5) * 7,
+      b = Math.floor(i / 32) * 3.2 + (rnd(i + 0.5) - 0.5) * 6,
+      v = 150 + 105 * rnd(i + 0.2)
+    for (const [dx, dy] of [
+      [0, 0],
+      [256, 0],
+      [0, 256],
+      [-256, 0],
+      [0, -256]
+    ]) {
+      x.fillStyle = '#0003'
+      x.beginPath()
+      x.ellipse(a + dx, b + dy + 1.6, 3.4, 2.6, rnd(i) * 3, 0, 6.3)
+      x.fill()
+      x.fillStyle = `rgb(${v},${v},${v})`
+      x.beginPath()
+      x.ellipse(a + dx, b + dy, 2.7, 1.9, rnd(i) * 3, 0, 6.3)
+      x.fill()
+    }
+  }
+  const t = new T.CanvasTexture(c)
+  t.wrapS = t.wrapT = T.RepeatWrapping
+  t.colorSpace = T.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
+// the towel lies over two thighs, sags between them, bends over the knees and hangs down in folds. Its own place: between the knees
+function towel() {
+  const NX = 92,
+    NZ = 84,
+    g = new T.PlaneGeometry(1, 1, NX, NZ),
+    p = g.attributes.position,
+    u = g.attributes.uv,
+    C = new Float32Array(p.count * 3),
+    R = 0.062,
+    LAP = 0.5,
+    BEND = (R * Math.PI) / 2
+  for (let i = 0; i < p.count; i++) {
+    const x0 = p.getX(i) * 0.94,
+      s = (p.getY(i) + 0.5) * 1.02, // metres of cloth from the belly to the hem
+      near = Math.min(1, s / LAP),
+      half = 0.09 + 0.045 * near, // the knees lie further apart than the hips
+      d = (Math.abs(x0) - half) / 0.1,
+      leg = Math.exp(-(d ** 2) * (d < 0 ? 1.1 : 0.9)),
+      side = Math.max(0, Math.abs(x0) - half - 0.075),
+      // folds run from between the knees to the hips, sharp on top as thick cloth lies
+      fan = Math.atan2(x0 + 0.03 * Math.sin(s * 8), 0.68 - Math.min(s, LAP)) * 8.5,
+      crest = (1 - Math.abs(Math.sin(fan))) ** 2 * 0.019 * (0.3 + 0.7 * (1 - leg)) * Math.min(1, s * 4),
+      // folds pulled from knee to knee, and quiet waves
+      pull = Math.sin(s * 47 + 9 * x0 * x0 * 20 + 2 * Math.sin(x0 * 9)) * 0.009 * (1 - leg) * near,
+      wave =
+        0.0065 * Math.sin(x0 * 31 + s * 9 + 2 * Math.sin(s * 11)) * (0.4 + near) +
+        0.005 * Math.sin(s * 27 - x0 * 21 + 1) +
+        0.003 * Math.sin(s * 58 + x0 * 40)
+    let y = 0.07 * leg + 0.012 * (1 - leg) * near - side * 0.95 - side * side * 2 + pull + wave + crest,
+      z = LAP - s,
+      hang = 0
+    const x = x0 * (1 - 0.2 * Math.min(1, side * 4))
+    if (s > LAP) {
+      const a = Math.min(1, (s - LAP) / BEND)
+      hang = Math.max(0, s - LAP - BEND)
+      z = -R * Math.sin((a * Math.PI) / 2)
+      y -= R * (1 - Math.cos((a * Math.PI) / 2)) + hang
+      // over the knee it stands off, between the knees it falls in
+      z -=
+        (0.05 * leg - 0.055 * (1 - leg)) * a + 0.016 * Math.sin(x0 * 44 + 3 * Math.sin(s * 5)) * Math.min(1, hang * 9)
+    }
+    p.setXYZ(i, x, y, z)
+    u.setXY(i, x0 / 0.045, s / 0.045)
+    const h = 1.02 - s,
+      edge = Math.abs(x0),
+      band =
+        (edge > 0.255 && edge < 0.263) ||
+        (edge > 0.275 && edge < 0.305) ||
+        (edge > 0.317 && edge < 0.325) ||
+        (s > 0.33 && s < 0.337) ||
+        (s > 0.345 && s < 0.375) ||
+        (s > 0.383 && s < 0.39) ||
+        (h > 0.05 && h < 0.062) ||
+        (h > 0.075 && h < 0.115) ||
+        (h > 0.128 && h < 0.14),
+      dark = 1 - 0.42 * (1 - leg) * Math.min(1, near * 1.4) - 0.2 * Math.min(1, side * 4)
+    C.set(
+      (band ? [0.05, 0.1, 0.19] : [0.74, 0.69, 0.6]).map((v) => v * dark),
+      i * 3
+    )
+  }
+  g.setAttribute('color', new T.BufferAttribute(C, 3))
+  g.computeVertexNormals()
+  return g
+}
+const ring = (pts, n = 36) =>
+  new T.LatheGeometry(
+    pts.map(([a, b]) => new T.Vector2(Math.max(a, 1e-4), b)),
+    n
+  )
+/** an enamel mug; its middle is where the hand holds it, y up */
+function mug() {
+  const W = [0.95, 0.93, 0.87],
+    B = [0.05, 0.09, 0.2],
+    P = [
+      flat(
+        paint(
+          ring([
+            [0, -0.044],
+            [0.036, -0.044],
+            [0.0385, -0.04],
+            [0.0405, 0.044]
+          ]),
+          W
+        )
+      ),
+      flat(
+        paint(
+          ring([
+            [0.0405, 0.043],
+            [0.0425, 0.0455],
+            [0.0405, 0.048],
+            [0.0385, 0.0455]
+          ]),
+          B
+        )
+      ),
+      flat(
+        paint(
+          ring([
+            [0.0385, 0.046],
+            [0.037, -0.035],
+            [0, -0.035]
+          ]),
+          [0.6, 0.58, 0.53]
+        )
+      ),
+      flat(paint(new T.CircleGeometry(0.038, 30).rotateX(-Math.PI / 2).translate(0, 0.031, 0), [0.05, 0.02, 0.01])),
+      flat(
+        paint(
+          new T.TorusGeometry(0.023, 0.0042, 8, 22, Math.PI)
+            .rotateZ(-Math.PI / 2)
+            .translate(0.0395, 0.002, 0)
+            .rotateY(2.1),
+          W
+        )
+      )
+    ]
+  return mergeGeometries(P)
+}
+/** black sausage would be too dark to see: a grilled one in a napkin, mustard on it. It stands along y, the hand is at the napkin */
+function sausage() {
+  const line = new T.CatmullRomCurve3(
+      [
+        [0.004, -0.045, 0],
+        [0, 0, 0],
+        [0.002, 0.05, 0],
+        [0.009, 0.1, 0],
+        [0.02, 0.142, 0]
+      ].map((q) => new T.Vector3(...q))
+    ),
+    N = 60,
+    M = 18,
+    g = new T.TubeGeometry(line, N, 0.0165, M),
+    p = g.attributes.position,
+    c = new T.Vector3()
+  // a round end
+  for (let i = 0; i < p.count; i++) {
+    // by the ring and not by the height: the rings lean at the tip, and it would stay open
+    const t = Math.floor(i / (M + 1)) / N,
+      k = t > 0.88 ? Math.sqrt(Math.max(0, 1 - ((t - 0.88) / 0.12) ** 2)) : 1
+    line.getPointAt(t, c)
+    p.setXYZ(i, c.x + (p.getX(i) - c.x) * k, c.y + (p.getY(i) - c.y) * k, c.z + (p.getZ(i) - c.z) * k)
+  }
+  g.computeVertexNormals()
+  for (let i = p.count - 2 * (M + 1); i < p.count; i++) g.attributes.normal.setXYZ(i, 0.2, 0.98, 0)
+  const body = paint(g, [1, 1, 1]),
+    q = body.attributes.position,
+    C = body.attributes.color
+  for (let i = 0; i < q.count; i++) {
+    const a = Math.atan2(q.getZ(i), q.getX(i)),
+      y = q.getY(i),
+      char =
+        Math.max(0, Math.sin(y * 210 + 0.6 * Math.sin(a * 2))) ** 5 * (y < 0.122 ? 0.75 : 0) +
+        0.18 * rnd(Math.round(y * 400) + Math.round(a * 4) * 31)
+    C.setXYZ(i, 0.3 * (1 - char), 0.085 * (1 - char), 0.03 * (1 - char))
+  }
+  const must = []
+  for (let i = 0; i <= 26; i++) {
+    const t = 0.38 + 0.56 * (i / 26)
+    line.getPointAt(t, c)
+    must.push(
+      new T.Vector3(c.x - 0.0145 + 0.002 * (t > 0.85 ? (t - 0.85) * 20 : 0), c.y, c.z + 0.0052 * Math.sin(i * 1.15))
+    )
+  }
+  const nap = new T.CylinderGeometry(0.03, 0.019, 0.085, 28, 6, true).translate(0.001, -0.005, 0),
+    n = nap.attributes.position
+  for (let i = 0; i < n.count; i++) {
+    const a = Math.atan2(n.getZ(i), n.getX(i)),
+      up = (n.getY(i) + 0.05) / 0.09,
+      k = 1 + 0.13 * up * Math.sin(a * 5 + up * 2)
+    n.setXYZ(i, n.getX(i) * k, n.getY(i) + 0.012 * up * Math.sin(a * 4), n.getZ(i) * k)
+  }
+  nap.computeVertexNormals()
+  return mergeGeometries([
+    flat(body),
+    flat(paint(new T.TubeGeometry(new T.CatmullRomCurve3(must), 60, 0.0042, 8), [0.72, 0.42, 0.03])),
+    flat(paint(nap, [0.8, 0.79, 0.76]))
+  ])
+}
+
+/** rings that run out from the swimmer, the towel over the knees, and what one holds at the end: only while the game is on */
 export function makeExtras() {
-  const u = { uT: U.uTime, uC: { value: new T.Color() }, uA: { value: 0 } },
+  const u = {
+      uT: U.uTime,
+      uC: { value: new T.Color() },
+      uA: { value: 0 },
+      // when the last rings were born
+      uB: { value: [-99, -99, -99, -99, -99, -99] }
+    },
     rings = new T.Mesh(
-      new T.PlaneGeometry(7, 7).rotateX(-Math.PI / 2),
+      new T.PlaneGeometry(22, 22).rotateX(-Math.PI / 2),
       new T.ShaderMaterial({
         uniforms: u,
         transparent: true,
         depthWrite: false,
         vertexShader:
-          'varying vec2 vU; void main(){ vU=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-        fragmentShader: `uniform float uT,uA; uniform vec3 uC; varying vec2 vU; void main(){ float r=length(vU)+.03*sin(atan(vU.y,vU.x)*3.+uT*.6)+.015*sin(atan(vU.y,vU.x)*7.-uT); float w=sin(r*8.5-uT*2.6)+.35*sin(r*15.-uT*3.7);
-          float a=smoothstep(.45,1.3,w)*smoothstep(3.3,.9,r)*smoothstep(.25,.6,r); float k=smoothstep(-.5,-1.25,w)*smoothstep(3.3,.9,r)*smoothstep(.25,.6,r); gl_FragColor=vec4(uC*a,(a*.55+k*.42)*uA);
+          'varying vec2 vU; varying vec3 vE; void main(){ vU=position.xz; vec4 w=modelMatrix*vec4(position,1.); vE=w.xyz-cameraPosition; gl_Position=projectionMatrix*viewMatrix*w; }',
+        fragmentShader: `uniform float uT,uA,uB[6]; uniform vec3 uC; varying vec2 vU; varying vec3 vE;
+        void main(){ float an=atan(vU.y,vU.x),r=length(vU)*(1.+.025*sin(an*3.+uT*.5)+.012*sin(an*7.-uT)),s=0.;
+          // every breath sends out a few rings; they get wider and lower on their way
+          for(int i=0;i<6;i++){ float t=uT-uB[i]; if(t<0.||t>12.) continue; float q=r-.35-t*.62,w=.34+.10*t; s+=cos(q*19./(1.+.07*t))*exp(-q*q/(w*w))*exp(-t*.11)*smoothstep(0.,.5,t); }
+          s+=.16*sin(r*9.-uT*2.1)*smoothstep(3.4,.8,r);
+          s*=smoothstep(.5,2.1,r)*1.25*smoothstep(10.5,6.,r);
+          // the side of a wave that looks at the sky shines, the other shows the deep
+          float up=smoothstep(.12,1.,s),dn=smoothstep(.05,.9,-s),gz=smoothstep(.75,.12,-normalize(vE).y),a=(up*up*.62*mix(.35,1.,gz)+dn*.5)*uA; gl_FragColor=vec4(uC*(up*up*.8+.05*dn)/max(.001,up*up+dn),a);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`
@@ -428,47 +636,37 @@ export function makeExtras() {
   rings.renderOrder = 4
   rings.material.userData.once = true
   rings.visible = false
-  // the towel: two knees under it, folds between them, and it falls over the edge
-  const g = new T.PlaneGeometry(1.15, 1.05, 46, 42),
-    p = g.attributes.position,
-    C = new Float32Array(p.count * 3)
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i),
-      z = -p.getY(i), // -.52 out at the knees, +.52 at the belly
-      knee = Math.exp(-(((Math.abs(x) - 0.145) / 0.115) ** 2)),
-      out = Math.max(0, -z - 0.17),
-      side = Math.max(0, Math.abs(x) - 0.3),
-      fold = 0.011 * Math.sin(x * 27 + z * 5) * (0.3 + 2 * out) + 0.006 * Math.sin(z * 31 + x * 11)
-    p.setXYZ(
-      i,
-      x * (1 - 0.18 * out),
-      0.15 * knee +
-        0.045 * (1 - knee) * (z + 0.5) -
-        out * 1.55 * (0.72 + 0.28 * knee) -
-        side * 1.5 +
-        fold -
-        0.05 * Math.max(0, z),
-      z + out * 0.62
-    )
-    const t = -z + 0.525,
-      blue = Math.abs(t - 0.5) < 0.02 || Math.abs(t - 0.58) < 0.04 || Math.abs(t - 0.66) < 0.02,
-      weave = 0.95 + 0.05 * Math.sin(x * 300) * Math.sin(z * 300)
-    C.set(
-      (blue ? [0.09, 0.15, 0.27] : [0.6, 0.57, 0.51]).map((v) => v * weave),
-      i * 3
-    )
-  }
-  g.setAttribute('color', new T.BufferAttribute(C, 3))
-  g.computeVertexNormals()
-  const towel = new T.Mesh(
-    g,
-    patch(
-      new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: T.DoubleSide }),
-      { post: 'outgoingLight+=diffuseColor.rgb*(lampL(vW,1.)+uNight*vec3(1.,.56,.24)*.11);' },
-      'saunatowel'
-    )
-  )
-  towel.receiveShadow = true
-  towel.visible = false
-  return { rings, towel, u }
+  const lantern = 'uNight*vec3(1.,.56,.24)*.13',
+    cloth = new T.Mesh(
+      towel(),
+      patch(
+        new T.MeshStandardMaterial({ map: terry(), vertexColors: true, roughness: 0.95, side: T.DoubleSide }),
+        {
+          fm: 'float l_=diffuseColor.g/max(.02,vColor.g); diffuseColor.rgb=vColor.rgb*mix(.68,1.14,smoothstep(.1,.8,l_));',
+          // loops stand up and catch light at the edge
+          post: `outgoingLight+=diffuseColor.rgb*(lampL(vW,1.)+${lantern}); outgoingLight*=1.+.45*pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);`
+        },
+        'saunatowel'
+      )
+    ),
+    thing = patch(
+      new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, side: T.DoubleSide }),
+      {
+        vd: 'attribute float aE;',
+        vb: '',
+        fm: 'gR=vColor.r>.7&&vColor.b>.75?.9:gR;',
+        post: `outgoingLight+=diffuseColor.rgb*(lampL(vW,1.)+${lantern});`
+      },
+      'saunathing'
+    ),
+    hold = new T.Group(),
+    things = [mug(), sausage()].map((g) => {
+      const m = new T.Mesh(g, thing)
+      m.castShadow = m.receiveShadow = true
+      hold.add(m)
+      return m
+    })
+  cloth.castShadow = cloth.receiveShadow = true
+  cloth.visible = hold.visible = false
+  return { rings, towel: cloth, hold, things, u }
 }

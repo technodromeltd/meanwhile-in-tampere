@@ -5,21 +5,34 @@ const toward = (v, goal, step) => (v < goal ? Math.min(goal, v + step) : Math.ma
 
 export const LAG = 1.1, // seconds from the hiss until the first of the steam is felt
   ROLL = 2, // the rest of it comes during this time
-  FILL = 1.35, // seconds for a full ladle
-  LENGTH = 94
+  FILL = 1.35 // seconds for a full ladle
 const BENCH = [0.76, 1, 1.24], // the steam hangs under the ceiling: the higher, the hotter
   AIR = 15 // seconds in which the steam thins to a third
 
-// Who asks for what, and when. to: the middle of the good zone. met: seconds in the zone that grant the wish
+// Who asks for what, and when. to: the middle of the good zone. met: seconds in the zone that grant the wish. The first three come in
+// another order every round (`plan`), the last one is for everybody: one ladle on stones that were left to glow, and it has to be right.
 export const WISHES = [
-  { id: 'gentle', at: 23, to: 0.4, met: 5, last: 15 },
-  { id: 'boast', at: 42, to: 0.71, met: 5, last: 16 },
-  { id: 'door', at: 61, to: 0.56, met: 5, last: 15, open: 4.2 },
-  { id: 'last', at: 79, to: 0.66, met: 4.5, last: 15 }
+  { id: 'gentle', at: 18, to: 0.4, met: 4.5, last: 14 },
+  { id: 'boast', at: 36, to: 0.7, met: 4.5, last: 15 },
+  { id: 'door', at: 54, to: 0.56, met: 4.5, last: 14, open: 4.2 }
 ]
+export const LAST = { id: 'last', at: 72, to: 0.78, wide: 0.085, gain: 0.72, wait: 15 }
+export const plan = (rnd = Math.random) => {
+  const list = [...WISHES]
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1))
+    ;[list[i], list[j]] = [list[j], list[i]]
+  }
+  return [...list.map((w, i) => ({ ...w, at: WISHES[i].at + rnd() * 2 })), LAST]
+}
+const GAIN = 0.36 // how much of the room one full ladle fills
 
 export class Steam {
-  constructor() {
+  constructor(wishes = [...WISHES, LAST]) {
+    this.wishes = wishes
+    this.final = null // how the last ladle went: 'met', 'weak', 'strong' or 'none'
+    this.peak = 0
+    this.close = 0 // seconds from its verdict to the door
     this.t = 0
     this.air = 0.12 // steam in the room
     this.stones = 1 // 1: dry and glowing, 0: wet
@@ -27,6 +40,7 @@ export class Steam {
     this.bench = 1
     this.level = 1 // the bench, while one moves
     this.water = 0 // in the ladle
+    this.begun = 0 // when one began to fill it
     this.coming = [] // steam on its way: [time of the hiss, strength]
     this.middle = 0.52
     this.goal = 0.52
@@ -51,7 +65,11 @@ export class Steam {
     return this.heat >= this.from && this.heat <= this.to
   }
   get done() {
-    return this.t >= LENGTH
+    return !!this.final && this.close <= 0
+  }
+  /** the last ladle is on the stones: nobody touches it any more */
+  get shut() {
+    return !!this.final || this.wish?.poured !== undefined
   }
   /** steam that has hissed but is not felt yet */
   get pending() {
@@ -65,24 +83,29 @@ export class Steam {
   }
   /** the ladle is emptied on the stones. Returns how much of the water became steam, 0..1, or nothing for an empty ladle */
   throw() {
-    const w = this.water
+    const w = this.water,
+      // a ladle that was filling when everybody was asked is still an ordinary one
+      last = this.wish?.id === 'last' && this.begun >= this.t - this.wish.t
     this.water = 0
-    if (w < 0.06) return null
+    if (w < 0.06 || this.shut) return null
     const power = w * (0.3 + 0.7 * this.stones)
-    this.coming.push([this.t, power * 0.36])
+    this.coming.push([this.t, power * (last ? LAST.gain : GAIN)])
+    if (last) this.wish.poured = this.t
     this.stones = Math.max(0, this.stones - 0.62 * w)
     this.throws++
-    if (power < w * 0.55) this.out.push('wet')
+    if (last) this.out.push('hush')
+    else if (power < w * 0.55) this.out.push('wet')
     else if (w > 0.9) this.out.push('big')
     return power
   }
   /** fill: the ladle is in the bucket. Returns what was said or happened in this step */
   update(dt, fill) {
     this.t += dt
-    if (fill) this.water = Math.min(1, this.water + dt / FILL)
+    if (fill && this.water === 0) this.begun = this.t
+    if (fill && !this.shut) this.water = Math.min(1, this.water + dt / FILL)
     for (const [t, v] of this.coming) this.air += v * ramp(this.t - t, dt)
     this.coming = this.coming.filter(([t]) => this.t < t + LAG + ROLL)
-    this.stones = Math.min(1, this.stones + dt * 0.115)
+    this.stones = Math.min(1, this.stones + dt * (this.wish?.id === 'last' ? 0.4 : 0.115))
     const open = this.door > 0
     if (open) this.door -= dt
     this.air *= Math.exp(-dt / (open ? 4.2 : AIR))
@@ -98,8 +121,10 @@ export class Steam {
   }
   zone(dt) {
     const w = this.wish
-    if (this.next < WISHES.length && this.t >= WISHES[this.next].at) {
-      const n = WISHES[this.next++]
+    if (this.final) this.close -= dt
+    else if (w?.id === 'last') this.ending(w, dt)
+    else if (this.next < this.wishes.length && this.t >= this.wishes[this.next].at) {
+      const n = this.wishes[this.next++]
       this.wish = { ...n, t: 0, in: 0 }
       this.goal = n.to
       if (n.open) this.door = n.open
@@ -115,8 +140,14 @@ export class Steam {
         this.quiet = 7
       } else if (w.t > w.last) this.wish = null
     }
-    this.middle = toward(this.middle, this.goal + 0.02 * Math.sin(this.t * 0.35), dt * 0.05)
-    this.wide = 0.15 - 0.05 * clamp(this.t / LENGTH)
+    const last = w?.id === 'last'
+    this.middle = toward(
+      this.middle,
+      this.goal + (last ? 0 : 0.02 * Math.sin(this.t * 0.35)),
+      dt * (last ? 0.12 : 0.05)
+    )
+    this.wide = last ? toward(this.wide, LAST.wide, dt * 0.05) : 0.15 - 0.04 * clamp(this.t / LAST.at)
+    if (last || this.final) return
     if (this.t > 9) {
       this.time += dt
       if (this.fits) this.good += dt
@@ -127,6 +158,23 @@ export class Steam {
       this.out.push(this.heat > this.to ? 'hot' : this.fits ? 'good' : soon < this.from ? 'low' : 'wait')
       this.quiet = this.fits ? 13 : 7
     }
+  }
+  /** the last ladle: its hottest moment is what counts */
+  ending(w, dt) {
+    w.t += dt
+    if (w.poured === undefined) {
+      if (w.t > w.wait) this.judge('none')
+      return
+    }
+    this.peak = Math.max(this.peak, this.heat)
+    if (this.t > w.poured + LAG + ROLL + 0.7)
+      this.judge(this.peak < w.to - w.wide ? 'weak' : this.peak > w.to + w.wide ? 'strong' : 'met')
+  }
+  judge(how) {
+    this.final = how
+    this.close = how === 'none' ? 2.5 : 5.5
+    if (how === 'met') this.met.push('last')
+    this.out.push(how === 'met' ? 'met:last' : 'last:' + how)
   }
 }
 // how much of a throw that is `age` seconds old is felt in this step
@@ -202,13 +250,23 @@ export class Dip {
   }
 }
 
-export const LIMITS = [30, 62, 85]
-/** steam: Steam, dip: Dip or null when one stayed dry. 0..100 */
-export function points(steam, dip) {
+// the third star needs the last ladle as well
+export const LIMITS = [30, 62, 88]
+/** what the two parts are worth, 0..100 together. steam: Steam, dip: Dip or null when one stayed dry */
+export function parts(steam, dip) {
   const share = steam.good / Math.max(1, steam.time),
-    warm = 44 * clamp(share / 0.68),
-    asked = 16 * (steam.met.length / WISHES.length),
-    calm = dip ? 28 * clamp(dip.kept / dip.need) : 0,
-    up = dip ? 12 * dip.timing : 0
-  return Math.round(warm + asked + calm + up)
+    off = steam.final === 'weak' || steam.final === 'strong' ? Math.abs(steam.peak - LAST.to) - LAST.wide : 1
+  return {
+    warm: [33 * clamp(share / 0.74), 33],
+    asked: [5 * steam.met.filter((id) => id !== 'last').length, 15],
+    last: [steam.final === 'met' ? 16 : 3 * clamp(1 - off / 0.12), 16],
+    calm: [dip ? 26 * clamp(dip.kept / dip.need) : 0, 26],
+    up: [dip ? 10 * dip.timing : 0, 10]
+  }
+}
+export const points = (steam, dip) => Math.round(Object.values(parts(steam, dip)).reduce((s, [v]) => s + v, 0))
+/** where the most was left behind: what to tell somebody who wants the next star. Nothing when all went well */
+export function missed(steam, dip) {
+  const [id, [v, max]] = Object.entries(parts(steam, dip)).sort(([, a], [, b]) => b[1] - b[0] - (a[1] - a[0]))[0]
+  return max - v < 2 ? null : id
 }

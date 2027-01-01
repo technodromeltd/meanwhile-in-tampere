@@ -1,6 +1,6 @@
 import './sauna.css'
-import { WHO, SIDE } from './lines.js'
-// The bathers are heard, not seen: their words stand at the side they come from, one after another, and go by themselves.
+import { WHO } from './lines.js'
+// The bathers are heard, not seen. One line at a time stands low on the left, long enough to be read, and then the next.
 export class Voices {
   constructor(stage) {
     this.box = document.createElement('div')
@@ -11,44 +11,48 @@ export class Voices {
     this.box.append(this.list)
     stage.append(this.box)
     this.queue = []
-    this.shown = []
-    this.pause = 0
+    this.now = null
+    this.left = 0
+    this.idle = 9 // seconds since anybody spoke
+    this.still = 0 // seconds in which nobody does
   }
   get busy() {
-    return this.queue.length > 0 || this.pause > 0
+    return this.queue.length > 0 || this.left > 0 || this.still > 0
   }
-  /** entry: [[who, words], …]. first: it replaces what was still to be said */
-  say(entry, first) {
+  /** entry: [[who, words], …]. first: it replaces what was still to be said. after: seconds of nothing before it */
+  say(entry, first, after = 0) {
     if (first) this.queue.length = 0
+    if (first && this.left > 0.9) this.left = 0.9
+    this.still = Math.max(this.still, after)
     this.queue.push(...entry)
   }
-  hush() {
+  hush(after = 0) {
     this.queue.length = 0
-    for (const o of this.shown) o.left = Math.min(o.left, 0.2)
+    this.left = Math.min(this.left, 0.25)
+    this.still = after
   }
   update(dt) {
-    this.pause -= dt
-    if (this.queue.length && this.pause <= 0) {
-      const [who, text] = this.queue.shift(),
-        e = document.createElement('p'),
-        last = this.shown.at(-1)
-      if (who) {
-        const s = document.createElement('small')
-        s.textContent = WHO[who]
-        e.append(s)
+    this.left -= dt
+    if (this.still > 0) this.still -= dt
+    this.idle = this.left > 0 ? 0 : this.idle + dt
+    if (this.now) {
+      this.now.classList.toggle('off', this.left < 0.3)
+      if (this.left <= 0) {
+        this.now.remove()
+        this.now = null
       }
-      e.append(text)
-      e.className = who ? SIDE[who] : 'told'
-      this.list.append(e)
-      // two lines at most, so that nobody has to read while he throws
-      if (last) last.left = Math.min(last.left, 1.6)
-      this.shown.push({ e, left: 2.4 + text.length * 0.055 })
-      this.pause = 1.5 + text.length * 0.03
     }
-    for (const o of this.shown) {
-      o.left -= dt
-      o.e.classList.toggle('off', o.left < 0.4)
-    }
-    while (this.shown[0]?.left < 0) this.shown.shift().e.remove()
+    if (this.now || this.still > 0 || !this.queue.length) return
+    const [who, text] = this.queue.shift(),
+      e = document.createElement('p')
+    if (who) {
+      const s = document.createElement('small')
+      s.textContent = WHO[who]
+      e.append(s)
+    } else e.className = 'told'
+    e.append(text)
+    this.list.append(e)
+    this.now = e
+    this.left = 1.5 + text.length * 0.05
   }
 }
