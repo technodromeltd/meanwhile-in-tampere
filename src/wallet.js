@@ -3,7 +3,18 @@ import { tr } from './words.js'
 
 const key = 'tre-wallet-cents'
 export const prices = {
-  kota: 250
+  kota: 250,
+  sausage: 350,
+  meat: 545,
+  fish: 450,
+  choc: 690,
+  bun: 320,
+  coffee: 280,
+  veg: 380,
+  berry: 600,
+  flower: 800,
+  soup: 1290,
+  spice: 350
 }
 export const reward = (metres) => 500 + 100 * Math.floor(metres / 250)
 export function euros(cents) {
@@ -37,6 +48,7 @@ export function wallet(render, toast) {
       return euros(amount)
     },
     buy(id) {
+      if (id === 'cheese' || id === 'tea') return true
       const price = prices[id]
       if (!Number.isSafeInteger(price) || price <= 0) return false
       if (price > balance) {

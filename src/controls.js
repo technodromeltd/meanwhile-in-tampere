@@ -8,7 +8,10 @@ export const GROUPS = [
       ['W A S D', 'move'],
       ['Mouse', 'look around'],
       ['Shift', 'run'],
+      ['E', 'talk to someone'],
       ['E', 'sit down or stand up at Laikunlava'],
+      ['E', 'order at Keskustori or take a bite'],
+      ['1 / 2 / 3', 'choose a reply'],
       ['Space', 'jump'],
       ['Shift + Space', 'vault or grab a ledge'],
       ['Ctrl', 'lower from a ledge']
@@ -77,6 +80,7 @@ export const GROUPS = [
       ['X', 'sound off or on'],
       ['U', 'hide or show texts'],
       ['Esc / F1', 'graphics settings'],
+      ['I', 'FIN / ENG'],
       ['H', 'these controls']
     ]
   ]

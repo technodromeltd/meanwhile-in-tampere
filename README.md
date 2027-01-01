@@ -19,6 +19,17 @@ Turn your phone sideways and tap **Fly over Keskustori**. The game requests full
 Drag on the left to fly and on the right to look around. Tap the minimap to travel, or open **Menu** to pick a place,
 choose a vehicle, land on foot or change graphics settings.
 
+## Language and conversations
+
+Choose **FIN** or **ENG** on the start screen. The first visit uses your browser language. The game remembers your selection.
+During play use **I** (outside the detail editor) or **Menu → FIN / ENG** on touchscreens.
+Approach a pedestrian on foot, face them and press **E** when prompted. Use **1–3** or tap a reply.
+The voices stay in Finnish. Optional subtitles follow the selected language. Turn them on from the start screen, graphics settings or a minigame pause menu.
+
+Speech is pre-rendered. To rebuild with an existing Supertonic 3 model in the local cache, run
+`uv run --python 3.12 --with supertonic==1.3.1 tools/voices.py` with FFmpeg on the path.
+The script also accepts clip names, for example `F2_hi n_keskustori`. See [the voice credits](LICENSES.md#finnish-speech).
+
 ## Play it on your computer
 
 Node 20.19 or newer, and Chrome or Edge on a laptop or PC with a real graphics chip.
@@ -143,3 +154,10 @@ npm run detail -- pr my-bench                         # prints the text of the p
 - The world files are included, but not the programs and the 57 GB of survey data they were made from.
 
 This is a hobby project. It is not connected to the City of Tampere or to any company, team or brand that can be seen in it.
+
+### Mustamakkara at Keskustori
+
+Look for the burgundy **MUSTAMAKKARA** stall by the striped market tents on the square.
+On foot, approach the counter and press **E** or tap **Use** to order a €3.50 serving
+with lingonberry jam. Your wallet starts with €5 and is saved in this browser. Press **J** to start a delivery. Each successful drop pays €5 plus €1 per full 250 metres of route distance. Delivery pickups are free. The market hall charges the prices shown at each counter.
+Walk away with it and use the same control for each bite. **V** switches camera views.

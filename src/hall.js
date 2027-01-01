@@ -1,4 +1,5 @@
 // Inside the market hall (Kauppahalli, Hämeenkatu 19): one room with baked light, far below the ground under its real place. Loaded by hallgate.js when somebody comes near.
+import { prices, euros } from './wallet.js'
 import * as THREE from 'three'
 import { photo, prime } from './texgpu.js'
 import { pause } from './gpuq.js'
@@ -688,7 +689,10 @@ export class Hall {
     return {
       t: 'hall',
       o: b,
-      s: b.id === 'sausage' && this.fed && !this.job.st ? 'take a hot one along for delivery' : w[0]
+      s:
+        b.id === 'sausage' && (this.job.st === 1 || (this.fed && !this.job.st))
+          ? 'take a hot one along for delivery'
+          : w[0] + (prices[b.id] ? ' · ' + euros(prices[b.id]) : '')
     }
   }
   use(n) {
@@ -697,6 +701,7 @@ export class Hall {
       s = this.sound
     if (n.o.id === 'sausage') {
       if (this.job.st === 1 || (this.fed && !this.job.st)) {
+        this.fed = false
         this.job.n = 0
         this.job.next()
         this.toast(
@@ -707,9 +712,11 @@ export class Hall {
         s.x && s.bell(0.06, [880, 1320])
         return
       }
-      this.fed = true
-      this.toast(w[1], w[2] + ` Press ${key('E')} again to take one along for a delivery.`, 7000)
-    } else this.toast(w[1], w[2], 5200)
+      if (!this.money.buy(n.o.id)) return
+      this.fed = !this.job.st
+      this.toast(w[1], w[2] + (this.fed ? ` Press ${key('E')} again to take one along for a delivery.` : ''), 7000)
+    } else if (this.money.buy(n.o.id)) this.toast(w[1], w[2], 5200)
+    else return
     if (s.x) {
       s.thump(0.12, 420, 0.09)
       s.bell(0.03, [1318, 1760])

@@ -1,3 +1,4 @@
+import { translated } from '../language.js'
 // The big map (M): the whole area, 21 x 14 km. Wheel, pinch, + and - or the triggers zoom; dragging, arrow keys or the stick move it; a click, tap, Enter or A travels there.
 import { AREA } from './chartink.js'
 import { rental } from '../skate/landing.js'
@@ -51,6 +52,9 @@ export class BigMap {
     this.mx = this.my = 0.5
     this.group = new Map()
     for (const [n, , , , L] of PARTS) for (const s of L) this.group.set(s, n)
+    window.addEventListener('game-language', () => {
+      this.dirty = true
+    })
     this.chart.on.add(() => (this.dirty = true))
     this.panel()
     this.buttons()
@@ -404,8 +408,10 @@ export class BigMap {
     const put = (t, x, y, f, c, o = {}) => this.word(t, x, y, f, c, o)
     if (this.v.m < 6)
       for (const c of this.S.moments?.cards || [])
-        put('★ ' + c.name, this.X(c.x), this.Y(c.z), 'bold 14px ' + FONT, '#ffd23c')
+        put('★ ' + translated(c.name), this.X(c.x), this.Y(c.z), 'bold 14px ' + FONT, '#ffd23c')
     if (this.v.m < 3) put('♫ Laikunlava', this.X(-44.6), this.Y(-103), 'bold 14px ' + FONT, '#ffcb87')
+    if (this.v.m < 1.6)
+      put(translated('Black sausage kiosk'), this.X(-107), this.Y(38) + 18, 'bold 13px ' + FONT, '#ffcb87')
     const to = this.goal?.()
     if (to) {
       const x = this.X(to[0]),
@@ -610,7 +616,7 @@ export class BigMap {
     const max = Math.min(330, w - 20),
       L = []
     let l = ''
-    for (const q of s[3].split(' ')) {
+    for (const q of translated(s[3]).split(' ')) {
       if (l && g.measureText(l + ' ' + q).width > max) {
         L.push(l)
         l = q

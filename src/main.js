@@ -110,7 +110,11 @@ import { wallet, euros, reward } from './wallet.js'
 import { concert } from './laikku.js'
 import { moments } from './moments/index.js'
 import { momentLink } from './moments/list.js'
-import { greetingOffer, greet } from './greetings.js'
+import { switchLanguage } from './language.js'
+import { kiosk } from './kiosk.js'
+import { streetSpeech } from './speech.js'
+import './speech.css'
+import { greetingOffer } from './greetings.js'
 import { cityHour } from './clock.js'
 import { Drone, pilotSpot, sticks } from './drone.js'
 import { shareView, startView, viewLink } from './viewlink.js'
@@ -799,6 +803,8 @@ async function boot() {
   const K = {},
     press = (c) => {
       if (settings?.open) return
+      if (c === 'KeyI' && !Q.has('edit')) return switchLanguage()
+      if (speech.select(c)) return
       if ((c === 'KeyL' || c === 'F1' || c === 'Escape') && canConfigure(c)) return settings.toggle()
       if (helpOn() && c !== 'KeyH') {
         // the page of keys can be moved; every other key closes it and does what the page says
@@ -1030,7 +1036,7 @@ async function boot() {
   const nearest = () => {
     const o = hall.offer()
     if (o || hall.in) return o
-    if (S.moments.active) return null
+    if (S.moments.active || speech.active) return null
     if (transport.open || S.down || S.climb || S.parkour) return null
     if (S.mount || trains.driver || S.mode === 'drive') return transport.offer()
     if (S.mode === 'tram') return ride.offer()
@@ -1042,6 +1048,8 @@ async function boot() {
     if (moment) return moment
     const ice = S.skate.offer()
     if (ice) return ice
+    const snack = stall.offer()
+    if (snack?.t === 'buy') return snack
     const bench = show.seating.offer()
     if (bench) return bench
     const vehicle = transport.offer()
@@ -1050,7 +1058,7 @@ async function boot() {
     if (tr) return tr
     for (const l of LIFT)
       if (Math.hypot(l.x - S.p.x, l.z - S.p.z) < l.r + 16) return { t: 'lift', l, s: `go up ${l.n}` }
-    return greetingOffer(crowd.folk, S)
+    return snack || greetingOffer(crowd.folk, S)
   }
   const exitTo = (x, y, z, a, hw, side) => {
     let q = null
@@ -1084,7 +1092,8 @@ async function boot() {
       return show.seating.sit(n.place)
     }
     if (n.t === 'hall') return hall.use(n)
-    if (n.t === 'greet') return greet(n, S)
+    if (n.t === 'buy' || n.t === 'bite') return stall.use()
+    if (n.t === 'greet') return speech.open(n)
     if (n.t === 'transport') return transport.use(n)
     if (n.t === 'ride') ride.use(n)
     if (n.t === 'boat') boat.use(n)
@@ -1103,7 +1112,10 @@ async function boot() {
       tp(S.lift.x, S.lift.z + S.lift.r + 6)
     }
   }
-  const money = wallet(null, toast)
+  const money = wallet((value) => {
+    $('#wallet').textContent = value
+  }, toast)
+  window.addEventListener('game-language', money.refresh)
   S.skate = iceSkating({ S, scene, W, camera, input, K, sound, toast, lock, letGo, money, night: U.uNight })
   // the small games at their places (src/moments)
   S.moments = moments({
@@ -1672,6 +1684,8 @@ async function boot() {
     cp.set(ox + dx * S.td, oy + dy * S.td + 0.1, oz + dz * S.td)
   }
   const crowd = new Crowd({ renderer, scene, camera, W, traffic, people, land, S, K, av, mine }) // real people and vehicles
+  const speech = streetSpeech(S, sound, trains, crowd.folk)
+  const stall = kiosk(scene, camera, W, solids, S, crowd.folk, speech, money, sound)
   const show = concert(scene, W, solids, S, crowd.folk, sound, toast)
   const crash = (traffic.crash = new Crash({ W, S, solids, traffic, people, crowd, sound, solid, toast })) // what happens when things meet
   const ride = new Ride({
@@ -1750,6 +1764,7 @@ async function boot() {
   })
   transport.riding.seat = trains.seat = dv.seat = seat // seatview.js: the driver's place of ships, trains, bus and truck
   const hall = new HallGate({
+    money,
     W,
     S,
     K,
@@ -1868,6 +1883,16 @@ async function boot() {
     radio.update()
     show.update(dt, hall.in)
     S.moments.update(dt)
+    speech.update(
+      S.moments.active ||
+        S.mode === 'skate' ||
+        show.near ||
+        foto.on ||
+        mapOn() ||
+        transport.open ||
+        helpOn() ||
+        !!hall.in
+    )
     if (hall.frame(dt)) return
     if (foto.on) dt = foto.tick(dt) // the world stands still
     beam.visible = !!job.st && !foto.on
@@ -1958,6 +1983,7 @@ async function boot() {
     props3d.update(camera, traffic.phase, S.snow, S.hour)
     if (S.mount) transport.riding.model?.draw(camera, S.mount, S.time)
     if (props3d.state === 'ready') (birds ||= new Birds(scene, W)).update(dt, camera, S, null, traffic.cars)
+    stall.update()
     river3d.update(detail)
     far3d.update()
     trains.update(dt)
@@ -2421,6 +2447,7 @@ async function boot() {
     })
     .catch((e) => console.warn('no added details:', e.message))
   window.G = {
+    speech,
     distance: DISTANCE,
     get uploads() {
       return GQ.length

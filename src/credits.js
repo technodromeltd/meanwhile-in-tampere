@@ -35,6 +35,11 @@ function fold(title, count, open) {
   d.open = !!open
   return d
 }
+function change(text, tag = 'small', prefix = 'Changed: ') {
+  const row = el(tag, '', tag === 'p' ? 'n' : '')
+  row.append(prefix, el('span', text))
+  return row
+}
 function group(g) {
   const b = el('div', '', 'g'),
     own = g.licence.name === OWN,
@@ -44,12 +49,12 @@ function group(g) {
     l.append('Licence: ', link(g.licence.name, g.licence.url))
     b.append(l)
   }
-  if (g.changed) b.append(el('small', 'Changed: ' + g.changed))
+  if (g.changed) b.append(change(g.changed))
   const u = el('ul', '', g.works.length < 4 ? 'one' : '')
   for (const w of g.works) {
     const i = el('li')
     i.append(link(w.title, w.url))
-    if (w.changed) i.append(el('small', 'Changed: ' + w.changed))
+    if (w.changed) i.append(change(w.changed))
     if (w.note) i.append(el('small', w.note))
     u.append(i)
   }
@@ -69,7 +74,7 @@ function fill(into, d) {
       s.groups.reduce((a, g) => a + g.works.length, 0),
       k === 0
     )
-    if (s.changed) f.append(el('p', (s.all ? 'Changed: ' : 'Changed, unless noted otherwise: ') + s.changed, 'n'))
+    if (s.changed) f.append(change(s.changed, 'p', s.all ? 'Changed: ' : 'Changed, unless noted otherwise: '))
     f.append(...s.groups.map(group))
     n.push(f)
   })
@@ -99,6 +104,16 @@ function fill(into, d) {
       '. The stations and frequencies are fictional.'
   )
   radio.append(note, list)
+  const speech = fold('Finnish voices', 10)
+  speech.append(
+    el(
+      'p',
+      import.meta.env.DEV
+        ? 'Local previews can use Kaiku (ZONOS3-Mini) for street dialogue. Announcements and fallback voices use Supertonic 3.'
+        : 'Announcements use F5. Street dialogue uses F1–F4 and M1–M5. Speech generated locally with Supertonic 3.'
+    ),
+    link('Supertonic 3', 'https://huggingface.co/Supertone/supertonic-3')
+  )
   const ice = fold('Lake skating')
   ice.append(
     el('p', 'Pyykkipojan polkka · Tampere Simulator'),
@@ -107,7 +122,7 @@ function fill(into, d) {
   )
   const concert = fold('Laikunlava')
   concert.append(el('p', 'Nainen joka hukkui Tammerkoskeen'))
-  into.replaceChildren(...n, radio, ice, concert)
+  into.replaceChildren(...n, speech, radio, ice, concert)
 }
 
 const dlg = el('dialog'),

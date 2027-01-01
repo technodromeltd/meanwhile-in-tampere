@@ -20,3 +20,12 @@ the same CC BY-SA licence.
 
 Names, logos and designs of companies, teams, vehicles and buildings belong to their owners. They are shown because they are
 part of the city, and no licence here covers them.
+
+## Finnish speech
+
+The project wrote the dialogue and announcement scripts and rendered them locally with
+[Supertonic 3](https://huggingface.co/Supertone/supertonic-3). F5 reads the rail, arena and bus announcements.
+F1–F4 and M1–M5 voice pedestrians and minigame characters. The files in
+`public/photo/tramride/sound` and `public/photo/dialogue/sound` include the rendered
+audio only. The [model licence](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)
+includes use restrictions covering output. No model weights or cloned voices are distributed.

@@ -140,6 +140,7 @@ export class Sound {
       .then((j) => {
         if (!j.audio) throw new Error('no audio list')
         this.idx = j.audio
+        this.idx.bite = { ogg: '../../bite.ogg', mp3: '../../bite.mp3', channels: 1 }
         this.buf('footsteps')
         this.buf('citylife')
       })
@@ -484,7 +485,7 @@ export class Sound {
     } else n.setPosition(p[0], p[1], p[2])
   }
   // One recording played once. follow() gives its position while it sounds.
-  shot(name, v, { pos, follow, level, ref = 10, roll = 0.6, rate = 1, at = 0, off, dur, cut = 0 } = {}) {
+  shot(name, v, { pos, speaker, follow, level, ref = 10, roll = 0.6, rate = 1, at = 0, off, dur, cut = 0 } = {}) {
     if (level && follow) pos = follow()
     const gain = level ? level(pos) : 1
     if (!gain) return null
@@ -513,6 +514,17 @@ export class Sound {
     }
     if (pos) {
       o.p = this.pan(pos, ref, roll)
+      if (speaker) {
+        o.speaker = speaker
+        o.volume = v
+        o.p.panningModel = 'HRTF'
+        o.p.coneInnerAngle = 110
+        o.p.coneOuterAngle = 290
+        o.p.coneOuterGain = 0.56
+        o.filter = x.createBiquadFilter()
+        o.filter.frequency.value = 15000
+        n = n.connect(o.filter)
+      }
       n = n.connect(o.p)
     }
     n.connect(this.rec)
@@ -595,6 +607,29 @@ export class Sound {
       P = s.pos,
       dt = s.dt || 0.016
     this.clock += dt
+    if (P)
+      for (const o of this.shots) {
+        if (!o.speaker) continue
+        const [X, Y, Z] = o.follow(),
+          a = o.speaker.hello ? Math.atan2(X - P.x, Z - P.z) : o.speaker.a || 0
+        this.move(o.p, [X, Y, Z])
+        o.p.setOrientation(-Math.sin(a), 0, -Math.cos(a))
+        if (this.clock < o.nextWall) continue
+        o.nextWall = this.clock + 0.12
+        const dx = X - P.x,
+          dy = Y - P.y,
+          dz = Z - P.z,
+          d = Math.hypot(dx, dy, dz)
+        let blocked = false
+        for (let i = 1, n = Math.min(24, Math.ceil(d)); i < n; i++) {
+          if (s.W?.inside(P.x + (dx * i) / n, P.z + (dz * i) / n, P.y + (dy * i) / n)) {
+            blocked = true
+            break
+          }
+        }
+        this.set(o.filter.frequency, blocked ? 1150 : Math.max(4200, 16000 - 650 * d), 0.06)
+        this.set(o.g.gain, o.volume * (blocked ? 0.32 : 1), 0.06)
+      }
     // Who plays a loop says so in every picture. One that nobody speaks for any more (the map holds its ship, a door has closed behind the player) falls silent and ends.
     for (const id in this.lp) {
       const quiet = this.clock - this.lp[id].told
@@ -855,7 +890,7 @@ export class Sound {
     // A recording can last through a flight or a jump to another district. Retire
     // it on leaving the source, so returning later cannot bring the tail back.
     for (const o of this.shots) {
-      if (o.stopping) continue
+      if (o.stopping || o.speaker) continue
       const pos = o.follow ? o.follow() : o.pos
       if (o.level) {
         const gain = o.level(pos)

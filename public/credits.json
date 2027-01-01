@@ -1,12 +1,13 @@
 {
  "version": 1,
- "built": "2026-12-31",
+ "built": "2027-01-01",
  "folders": [
   "aerial",
   "arena",
   "church",
   "citymodel",
   "crash",
+  "dialogue",
   "facades",
   "far",
   "g4",
@@ -25,6 +26,7 @@
   "tramride",
   "trams",
   "trees",
+  "woods",
   "yards"
  ],
  "sections": [
@@ -38,7 +40,7 @@
       "name": "ODbL 1.0",
       "url": "https://opendatacommons.org/licenses/odbl/1-0/"
      },
-     "changed": "Streets, buildings, water, rail and names selected, simplified and turned into 3D shapes, masks and lists. Also used for the aerial images, the landmark models and the building fronts.",
+     "changed": "Streets, buildings, water, rail and names selected, simplified and turned into 3D shapes, masks and lists. Also used for the aerial images, the landmark models, the building fronts and the woodland density tiles.",
      "works": [
       {
        "title": "OpenStreetMap map data, downloaded 12/2026",
@@ -52,7 +54,7 @@
       "name": "CC BY 4.0",
       "url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40"
      },
-     "changed": "Laser points filtered and turned into ground, roof shapes, bridge decks, water levels and single trees. Also used for the aerial images, the landmark models and the building fronts.",
+     "changed": "Laser points filtered and turned into ground, roof shapes, bridge decks, water levels and single trees. Also used for the aerial images, the landmark models, the building fronts and the woodland density tiles.",
      "works": [
       {
        "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
@@ -94,7 +96,7 @@
       "name": "CC BY 4.0",
       "url": "https://creativecommons.org/licenses/by/4.0/"
      },
-     "changed": "Reduced to a mask that tells conifers from broadleaved trees.",
+     "changed": "Reduced to a mask that tells conifers from broadleaved trees. Also used for the woodland density tiles.",
      "works": [
       {
        "title": "Tampereen infrapunailmakuva 2011",
@@ -964,7 +966,7 @@
        "url": "https://github.com/microsoft/Microsoft-Rocketbox"
       }
      ],
-     "changed": "Scaled to metres, simplified to three levels of detail, textures packed into one atlas and converted to WebP, roughness map derived from the specular map. Made to loop in place, resampled, stored as bone matrices and as glTF clips."
+     "changed": "Scaled to metres, simplified to three levels of detail, textures packed into one atlas and converted to WebP, roughness map derived from the specular map. Head and body of two avatars joined, simplified, swimwear painted, textures converted to WebP. Made to loop in place, resampled, stored as bone matrices and as glTF clips."
     },
     {
      "author": "Niilo Poutanen",
@@ -3055,7 +3057,7 @@
  "texts": [
   {
    "title": "Data made from OpenStreetMap (ODbL 1.0)",
-   "text": "This game contains information from OpenStreetMap, which is made available here under the Open Database License (ODbL) 1.0. Map data © OpenStreetMap contributors.\n\nThe data files that were made from it are offered to you under the same licence. They are the files the game loads from this site:\n• data/ (the centre)\n• outer/ (the tiles round it)\n• map/ (the map)\n• photo/citymodel/ (outlines of the landmarks)\n• photo/landmarks2/ (landmarks of the districts)\n• photo/facades/ (which front belongs to which house; the images have their own licences)\n• photo/aerial/ (canopy.webp, the tree mask)\n• photo/lakes/ (marinas and sea marks)\n• photo/nature/ (fields, woods and pitches)\n• photo/signs/ (names)\n• photo/yards/ (gardens)\n• photo/trams/ (tracks and stops)\n• photo/g4/ (bus lines)\n• photo/g5/ (street lamps)",
+   "text": "This game contains information from OpenStreetMap, which is made available here under the Open Database License (ODbL) 1.0. Map data © OpenStreetMap contributors.\n\nThe data files that were made from it are offered to you under the same licence. They are the files the game loads from this site:\n• data/ (the centre)\n• outer/ (the tiles round it)\n• map/ (the map)\n• photo/woods/ (woodland density and tree exclusions)\n• photo/citymodel/ (outlines of the landmarks)\n• photo/landmarks2/ (landmarks of the districts)\n• photo/facades/ (which front belongs to which house; the images have their own licences)\n• photo/aerial/ (canopy.webp, the tree mask)\n• photo/lakes/ (marinas and sea marks)\n• photo/nature/ (fields, woods and pitches)\n• photo/signs/ (names)\n• photo/yards/ (gardens)\n• photo/trams/ (tracks and stops)\n• photo/g4/ (bus lines)\n• photo/g5/ (street lamps)",
    "links": [
     {
      "title": "ODbL 1.0",

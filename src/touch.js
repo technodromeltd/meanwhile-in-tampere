@@ -20,7 +20,7 @@ export function initTouch({ K, S, press, look }) {
     <select aria-label="Change place"><option value="" disabled selected>Places</option></select>
     <button data-k="KeyB">Vehicles</button><button data-k="KeyF">Drone</button>
     <button data-page="camera">Camera</button><button data-page="world">World</button><button data-k="F1">Graphics</button>
-    <button data-full="long">Full screen</button><button data-k="KeyH">Controls</button><button data-credits>Credits</button>
+    <button data-full="long">Full screen</button><button data-k="KeyH">Controls</button><button data-k="KeyI">FIN / ENG</button><button data-credits>Credits</button>
     <div class="camera" hidden>
       <button data-page="">‹ Back</button><button data-k="KeyV">View</button><button data-k="KeyY">Copy view link</button>
       <button data-k="NumpadAdd" hidden>Zoom +</button><button data-k="NumpadSubtract" hidden>Zoom −</button>

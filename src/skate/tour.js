@@ -134,8 +134,14 @@ export async function makeTour({ S, W, camera, input, K, sound, toast, lock, let
         ? tr('Your ticket is still valid', 'Lippusi on voimassa')
         : tr('Quartet, coffee & munkki', 'Kuoro, kahvi ja munkki')
     )
-    $('balance').hidden = !poor
-    if (poor) text($('balance'), tr('Earn more with a delivery in town', 'Tienaa lisää kuljetuksella kaupungissa'))
+    text(
+      $('balance'),
+      tr('Wallet  ', 'Lompakko  ') +
+        euros(money.balance) +
+        (poor
+          ? tr('   ·   Earn more with a delivery in town (J)', '   ·   Tienaa lisää kuljetuksella kaupungissa (J)')
+          : '')
+    )
     $('order').hidden = stage || outside || full
     text(
       $('order'),
@@ -178,6 +184,7 @@ export async function makeTour({ S, W, camera, input, K, sound, toast, lock, let
     )
     if (r.arrived) text($('meters'), r.preview ? 'Näsijärvi' : tr('1.5 km', '1,5 km') + '   ·   ' + split(r.time))
   }
+  window.addEventListener('game-language', labels)
   player.onplay = player.onpause = labels
   $('toggleSong').onclick = () => audio.toggle()
   $('restartSong').onclick = () => audio.replay()

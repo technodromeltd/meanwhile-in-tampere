@@ -968,7 +968,7 @@ export function parkourPoses(bones, nodes, texture, row) {
       runner && (kind === 'vault' || kind === 'mantle')
         ? ease(kind === 'vault' || k.grip?.stance ? 0.79 : 0.87, 1, k.phase)
         : 0
-    if (!active || ((!k || exit) && (!running || runner.sprint < 1))) readGait(gait, secondary)
+    if (kind === 'snack' || !active || ((!k || exit) && (!running || runner.sprint < 1))) readGait(gait, secondary)
     const start = kind !== current
     if (start) {
       const connected =
@@ -1000,7 +1000,10 @@ export function parkourPoses(bones, nodes, texture, row) {
     }
     previousBase.copy(active ? p[root] : gaitOrigin)
     for (let i = 0; i < bones.length; i++) previous[i].copy(active ? q[i] : gaitQ[i])
-    if (k) {
+    if (kind === 'snack') {
+      blend(gaitQ, gaitOrigin, 1)
+      hand(sides[1], -0.28 + 0.19 * k.bite, 1.1 + 0.33 * k.bite, 0.33 - 0.13 * k.bite, 0.8, 0, 0.3, 0, 0.8)
+    } else if (k) {
       // Start the recovery stride before touching down, so the player never stops
       // in a standing pose between clearing an obstacle and running again.
       if (exit && running) {

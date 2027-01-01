@@ -151,6 +151,7 @@ function shape({ l, s, h, c, neck }) {
   }
   const y = h + l * 0.2
   blob(0, y, 0, l * 0.17, l * 0.19, l * 0.4, c.back, c.body, 8, 6, 0.12)
+  const headStart = A.length
   if (neck)
     for (let i = 0; i < 20; i++) {
       const t = i / 19
@@ -179,6 +180,29 @@ function shape({ l, s, h, c, neck }) {
   tri([-bw, by, bz], [bw, by, bz], [0, by - bw * 0.5, bz + bl], c.beak)
   tri([bw, by, bz], [0, by - bw * 1.6, bz], [0, by - bw * 0.5, bz + bl], c.beak)
   tri([0, by - bw * 1.6, bz], [-bw, by, bz], [0, by - bw * 0.5, bz + bl], c.beak)
+  const eye = neck ? 0.008 : l * 0.021
+  for (const side of [-1, 1]) {
+    const ex = side * (neck ? 0.039 : l * 0.097),
+      ey = by + eye,
+      ez = bz - (neck ? 0.05 : l * 0.076)
+    blob(ex, ey, ez, eye * 0.62, eye, eye, c.leg, c.leg, 6, 4)
+    blob(ex + side * eye * 0.35, ey, ez, eye * 0.55, eye * 0.72, eye * 0.72, BLACK, BLACK, 6, 4)
+    blob(
+      ex + side * eye * 0.82,
+      ey + eye * 0.22,
+      ez + eye * 0.14,
+      eye * 0.18,
+      eye * 0.18,
+      eye * 0.18,
+      WHITE,
+      WHITE,
+      4,
+      3
+    )
+  }
+  if (!neck) A.fill(2, headStart)
+  if (c === KIND.dove.c)
+    blob(0, y + l * 0.155, l * 0.3, l * 0.113, l * 0.071, l * 0.126, C(0.043, 0.16, 0.13), C(0.12, 0.06, 0.135), 9, 5)
   const tz = -l * 0.34
   for (const f of [1, -1]) {
     const a = [-l * 0.05, y + 0.01, tz],
@@ -187,18 +211,43 @@ function shape({ l, s, h, c, neck }) {
       e = [-l * 0.1, y - 0.005, tz - l * 0.3]
     f > 0 ? (tri(a, b, d, c.tail), tri(a, d, e, c.tail)) : (tri(a, d, b, c.tail), tri(a, e, d, c.tail))
   }
+  for (let i = -3; i <= 3; i++) {
+    const x = i * 0.035 * l,
+      z = -l * (0.69 - 0.005 * i * i)
+    tri([0, y, tz], [x - 0.027 * l, y, z], [x + 0.027 * l, y, z], i % 2 ? c.tail : c.tip)
+  }
+  // Round shanks remain visible in profile. The two feet have opposite stride phases.
   if (h > 0.03)
-    for (const x of [-1, 1])
-      for (const f of [1, -1]) {
-        const X = x * l * 0.075,
-          w = l * 0.014 * f
-        tri([X - w, h + l * 0.05, 0], [X + w, h + l * 0.05, 0], [X, 0, l * 0.03], c.leg)
-        tri([X - w * 3, 0.004, l * 0.12], [X + w * 3, 0.004, l * 0.12], [X, 0.004, -l * 0.02], c.leg)
+    for (const side of [-1, 1]) {
+      const leg = A.length,
+        x = side * l * 0.075
+      blob(x, h * 0.6, 0, l * 0.012, h * 0.62, l * 0.013, c.leg, c.leg, 5, 4)
+      for (const toe of [-1, 0, 1]) {
+        const z = toe === 0 ? 0.135 : 0.096
+        tri(
+          [x - l * 0.016, 0.004, -0.012 * l],
+          [x + toe * l * 0.068, 0.004, z * l],
+          [x + l * 0.016, 0.004, -0.012 * l],
+          c.leg
+        )
       }
+      A.fill(3 * side, leg)
+    }
   // wings: root, wrist, tip; aW = share of the span with the side as its sign
   const ro = l * 0.1,
     wy = y + l * 0.1
   for (const x of [-1, 1]) {
+    for (let i = 0; i < 8; i++) {
+      const t = 0.52 + i * 0.06,
+        base = x * (ro + (t - 0.12) * s),
+        tip = x * (ro + t * s)
+      const a = [base, wy, 0.03 * l],
+        b = [tip, wy - 0.012 * l, -(0.25 - i * 0.014) * l],
+        d = [tip + x * s * 0.058, wy - 0.015 * l, b[2] + 0.012 * l]
+      const color = i % 2 ? c.tip : c.tail
+      tri(a, b, d, color, [x * (t - 0.12), x * t, x * (t + 0.058)])
+      tri(a, d, b, color, [x * (t - 0.12), x * (t + 0.058), x * t])
+    }
     const V = [
       [0, 0.16, -0.24],
       [0.45, 0.27, -0.13],
@@ -257,11 +306,18 @@ export class Birds {
     mat.customProgramCacheKey = () => 'bird'
     mat.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float aW; attribute vec2 iB;')
+        .replace('#include <common>', '#include <common>\nattribute float aW; attribute vec4 iB;')
         .replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
- if(aW!=0.){ float t_=abs(aW), s_=sign(aW), r_=abs(position.x), k_=iB.x*(1.-.55*t_)-.25*t_*max(0.,-iB.x); vec3 f_=vec3(s_*r_*cos(k_),position.y+r_*sin(k_)-.12*t_*t_*r_,position.z); vec3 g_=vec3(s_*(.045+.035*(1.-t_)),position.y-.02-.03*t_,position.z*.55-t_*${'.21'}+.03); transformed=mix(f_,g_,iB.y); }`
+ if(abs(aW)==3.){
+   float stride=sign(aW)*(iB.w>1.?0.:iB.w)*max(0.,1.-position.y/(iB.z*.26));
+   transformed.y+=iB.z*(.21*(1.-iB.y)+.062*max(0.,stride));
+   transformed.z+=iB.z*(.14*stride-.21*(1.-iB.y));
+ }else if(aW==2.){
+   transformed.y-=iB.z*.40*max(0.,iB.w-1.);
+   transformed.z+=iB.z*(.14*max(0.,iB.w-1.)+.033*(iB.w>1.?0.:iB.w));
+ }else if(aW!=0.){ float t_=abs(aW), s_=sign(aW), r_=abs(position.x), k_=iB.x*(1.-.23*t_)-.21*t_*t_*max(0.,-iB.x); vec3 f_=vec3(s_*r_*cos(k_),position.y+r_*sin(k_)-.12*t_*t_*r_,position.z); vec3 g_=vec3(s_*iB.z*(.18-.10*t_*t_),position.y-iB.z*(.095+.04*t_),position.z*.76+iB.z*(.10-.51*t_)); transformed=mix(f_,g_,iB.y); }`
         )
     }
     const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })
@@ -277,7 +333,7 @@ export class Birds {
       m.receiveShadow = true
       m.castShadow = !LOW
       m.customDepthMaterial = depth
-      const a = new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 2), 2)
+      const a = new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 4), 4)
       a.setUsage(THREE.DynamicDrawUsage)
       m.geometry.setAttribute('iB', a)
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
@@ -551,7 +607,8 @@ export class Birds {
       if (b.st === 0) {
         // on the ground or on the water
         if (b.water) {
-          b.y = b.F.k === 'duck' || b.F.k === 'swan' || b.k === 'gull' ? (this.wet(b.x, b.z) ?? b.y) : b.y
+          b.surface = this.wet(b.x, b.z) ?? b.surface ?? b.y
+          b.y = b.surface
           b.y += sin(T * 1.3 + b.ph) * 0.008 - (b.k === 'duck' ? 0.05 : b.k === 'swan' ? 0.09 : 0.14)
           const dx = b.F.x - b.x,
             dz = b.F.z - b.z,
@@ -595,8 +652,9 @@ export class Birds {
               b.z = Z
               b.y = y
             } else b.go += 1.5
-            pitch = sin(T * 13 + b.ph) * 0.07
-          } else if (b.act === 1) pitch = 0.75 * max(0, sin(T * 7 + b.ph)) ** 0.6
+            b.step = (b.step ?? b.ph) + v * 39
+            pitch = sin(2 * b.step) * 0.035
+          } else if (b.act === 1) pitch = 0.21 * max(0, sin(T * 7 + b.ph)) ** 2
           const lowDrone = S.mode === 'fly' && hypot(d, p.y - b.y) < 7
           let fear = S.mode === 'fly' ? lowDrone : d < (S.speed > 0.05 ? 4.2 : 1.8),
             fx = p.x,
@@ -637,7 +695,7 @@ export class Birds {
           tz = b.to[2]
           const q = hypot(tx - b.x, tz - b.z)
           ty = b.to[1] + min(6, q * 0.42)
-          v = min(v, 1.4 + q * 0.7)
+          v = min(v, 0.46 + q * 1.05)
           if (q < 0.5 && b.y < b.to[1] + 0.5) {
             b.st = 0
             b.soar = false
@@ -648,6 +706,9 @@ export class Birds {
             b.bank = b.p = 0
             b.v = 0
             b.act = 0
+            const M = this.m[b.k]
+            if (M.l.length < this.cap) M.l.push([b, 0.1, 0, d])
+            continue
           }
         } else {
           const a = atan2(b.x - b.F.x, b.z - b.F.z) + b.w * 0.7,
@@ -664,7 +725,7 @@ export class Birds {
         const da = wrap(atan2(tx - b.x, tz - b.z) - b.a),
           tn = max(-1, min(1, da * 1.6)) * (b.st === 3 ? 3 : 1.5)
         b.a += tn * dt
-        b.v += (v - b.v) * min(1, dt * 1.6)
+        b.v += (v - b.v) * min(1, dt * (b.st === 3 ? 4 : 1.6))
         const vy = max(-3.2, min(3.4, (ty - b.y) * 0.9))
         b.y += vy * dt
         let X = b.x + sin(b.a) * b.v * dt,
@@ -678,8 +739,10 @@ export class Birds {
         b.bank += (-tn * 0.42 - b.bank) * min(1, dt * 3)
         pitch = -max(-0.35, min(0.55, vy * 0.13))
         const beat = b.k === 'gull' ? (vy > 0.4 || b.v < 5 ? 1 : max(0, sin(T * 0.6 + b.ph * 2)) ** 2) : 1
-        b.ph += dt * (b.k === 'gull' ? 17 : b.k === 'duck' ? 42 : 34)
-        flap = 0.13 + sin(b.ph) * (b.k === 'gull' ? 0.62 : 0.85) * beat
+        b.wing =
+          (b.wing ?? b.ph) +
+          dt * (b.k === 'gull' ? 17 : b.k === 'duck' ? 42 : b.k === 'swan' ? 13 : 34) * (1 + 0.12 * Math.cos(b.ph))
+        flap = 0.13 + sin(b.wing) * (b.k === 'gull' ? 0.62 : 0.85) * beat
       }
       const M = this.m[b.k]
       if (M.l.length < this.cap) M.l.push([b, flap, pitch, d])
@@ -692,8 +755,13 @@ export class Birds {
         this.q.setFromEuler(this.e)
         this.o.compose(this.v.set(b.x, b.y, b.z), this.q, this.one.setScalar(b.s))
         this.o.toArray(m.instanceMatrix.array, i * 16)
-        a.array[i * 2] = flap
-        a.array[i * 2 + 1] = b.f
+        a.setXYZW(
+          i,
+          flap,
+          b.f,
+          KIND[k].l,
+          b.st || b.water ? 0 : b.act === 1 ? 1 + pitch * 4 : b.act === 2 ? sin(b.step || 0) : 0
+        )
       }
       m.count = l.length
       m.visible = l.length > 0

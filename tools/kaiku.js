@@ -5,7 +5,9 @@ import path from 'node:path'
 
 export function localDialogue(cache) {
   return async (req, res, next) => {
-    const clip = /^\/photo\/dialogue\/sound\/((?:F[1-4]|M[1-5])_[a-z]+\d*)\.(mp3|ogg)$/.exec(req.url.split('?')[0])
+    const clip = /^\/photo\/(?:tramride|dialogue)\/sound\/((?:F[1-4]|M[1-5])_[a-z]+\d*)\.(mp3|ogg)$/.exec(
+      req.url.split('?')[0]
+    )
     if (
       !clip ||
       req.method !== 'GET' ||
