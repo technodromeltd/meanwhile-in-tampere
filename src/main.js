@@ -2012,6 +2012,8 @@ async function boot() {
     )
     foto.on ||
       sound.update({
+        birds,
+        damp,
         drone: flying ? drone : null,
         high: Math.min(1, high / 120),
         wind: cloud,

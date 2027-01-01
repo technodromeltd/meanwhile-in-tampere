@@ -806,6 +806,96 @@
    },
    "ogg": "audio/footsteps.ogg",
    "mp3": "audio/footsteps.mp3"
+  },
+  "citylife": {
+   "kind": "sprite",
+   "channels": 1,
+   "takes": {
+    "wings": [
+     [
+      0.1,
+      1.63
+     ],
+     [
+      1.83,
+      2.1
+     ]
+    ],
+    "brake": [
+     [
+      4.03,
+      0.75
+     ],
+     [
+      4.88,
+      1.98
+     ]
+    ],
+    "duck": [
+     [
+      6.96,
+      0.64
+     ],
+     [
+      7.7,
+      0.71
+     ]
+    ],
+    "gull": [
+     [
+      8.51,
+      0.44
+     ],
+     [
+      9.05,
+      0.48
+     ]
+    ]
+   },
+   "ogg": "audio/citylife.ogg",
+   "mp3": "audio/citylife.mp3"
+  },
+  "freehub": {
+   "kind": "loop",
+   "loopStart": 0.25,
+   "loopEnd": 1.75,
+   "ogg": "audio/freehub.ogg",
+   "mp3": "audio/freehub.mp3",
+   "channels": 1
+  },
+  "murmur": {
+   "kind": "loop",
+   "loopStart": 0.25,
+   "loopEnd": 11.35,
+   "ogg": "audio/murmur.ogg",
+   "mp3": "audio/murmur.mp3",
+   "channels": 1
+  },
+  "cups": {
+   "kind": "sprite",
+   "slices": [
+    [
+     0.1,
+     0.74
+    ],
+    [
+     0.94,
+     0.93
+    ],
+    [
+     1.97,
+     1.05
+    ]
+   ],
+   "ogg": "audio/cups.ogg",
+   "mp3": "audio/cups.mp3",
+   "channels": 1
+  },
+  "toll": {
+   "kind": "shot",
+   "ogg": "audio/toll.ogg",
+   "mp3": "audio/toll.mp3",
+   "channels": 1
   }
  },
  "water": {

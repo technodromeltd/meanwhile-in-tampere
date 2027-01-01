@@ -1,3 +1,5 @@
+import { StreetSound, freewheel, reflections } from './streetsound.js'
+import { CitySound, stepSurface } from './citysound.js'
 import { QUAL } from './quality.js'
 import { outsideTram, tramGain } from './tramaudio.js'
 // Field recordings and generated driving loops, fetched when they are first needed after the Start tap. Until a recording has arrived, or if the
@@ -88,6 +90,8 @@ export class Sound {
     this.rec = x.createGain()
     this.rec.gain.value = 1.7
     this.rec.connect(this.out)
+    this.reflections = reflections(x, this.rec)
+    this.streetSound = new StreetSound()
     // fallback and the car: filtered noise and oscillators
     const n = (f, q, t) => {
       const s = x.createBufferSource()
@@ -137,6 +141,7 @@ export class Sound {
         if (!j.audio) throw new Error('no audio list')
         this.idx = j.audio
         this.buf('footsteps')
+        this.buf('citylife')
       })
       .catch((e) => this.errors.push(e.message))
   }
@@ -511,6 +516,8 @@ export class Sound {
       n = n.connect(o.p)
     }
     n.connect(this.rec)
+    if (name === 'footsteps' || name === 'citylife' || name === 'cups' || name === 'car_pass')
+      n.connect(this.reflections)
     if (at > 0) {
       g.gain.setValueAtTime(0.0001, x.currentTime)
       g.gain.linearRampToValueAtTime(v, x.currentTime + 0.6)
@@ -629,6 +636,7 @@ export class Sound {
       const roll = cycle ? Math.min(0.24, speed * (cycle.soft ? 0.024 : cycle.paved ? 0.017 : 0.009)) : 0
       this.set(this.road.g, s.drive && !S.rest ? Math.min(0.4, v * 0.0085 + v * v * 0.00022 + r * 0.16) : roll, 0.08)
       this.set(this.road.f, 260 + speed * 34 + (cycle ? (cycle.soft ? 340 : 0) : r * 500), 0.1)
+      freewheel(this, s)
       this.drive(s, S)
     }
   }
@@ -663,6 +671,8 @@ export class Sound {
       for (let a = 0; a < 8; a++)
         if (W.inside(P.x + Math.cos(a * 0.785) * 4, P.z + Math.sin(a * 0.785) * 4, P.y)) q.wall += 0.25
       q.wall = Math.min(1, q.wall)
+      this.set(this.reflections.gain, P.y > 0 ? q.wall * in_ * near : 0, 0.18)
+      this.streetSound.update(this, s, in_)
       q.dens = 0
       for (const c of T.cars)
         if (c.v > 1)
@@ -731,6 +741,8 @@ export class Sound {
       roll: 1
     })
     this.loop('river', 'river_calm', 0.32 * (1 - ss(3, 42, q.river)) * in_, { fade: 0.8 })
+    this.citySound ??= new CitySound()
+    this.citySound.update(this, s, in_)
     this.vehicles(s, in_)
     return out
   }
@@ -923,7 +935,7 @@ export class Sound {
     if (where && this.idx) {
       const k = (this.under = this.ground(where.x, where.z, where.W, where.y))
       const hard = k === 'road' || k === 'hard' || k === 'stone'
-      const surface = snow ? 'snow' : hard && where.damp > 0.35 ? 'wet' : k === 'stone' ? k : hard ? 'asphalt' : k
+      const surface = stepSurface(k, snow, where.damp)
       const gait = where.speed > 4 ? 'run' : 'walk'
       const bank = this.idx.footsteps?.takes?.[surface]?.[gait]
       const ready = bank?.length && this.buf('footsteps')
