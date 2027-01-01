@@ -909,6 +909,7 @@ export class Arena {
       C.updateMatrixWorld(true)
       return
     }
+    if (S.moments?.view(dt)) return // the penalty shots have a camera of their own
     const K = this.K,
       I = this.input,
       p = this.lp,
@@ -1261,7 +1262,7 @@ export class Arena {
     for (let i = 0; i < L.length; i++) {
       const m = L[i]
       if (m === hid) continue
-      if (!m.sit || !((this.fr + i) % 4)) pose(R, i, m, M.puck, m.sit ? dt * 4 : dt, m.sit ? 0.32 : 0)
+      if (!m.sit || !((this.fr + i) % 4)) (m.pose || pose)(R, i, m, M.puck, m.sit ? dt * 4 : dt, m.sit ? 0.32 : 0)
       const d = Math.hypot(m.x - e.x, m.z - e.z, e.y),
         G = m.r === 'G',
         k =

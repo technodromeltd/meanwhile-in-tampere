@@ -305,7 +305,7 @@ export function moments(game) {
       const { card } = s
       s.d = Math.hypot(S.p.x - card.x, S.p.z - card.z)
       if (S.play && s.d < NEAR && !card.late && open(card)) load(s)
-      if (!card.at && open(card) && s.d < 75 && (!near || s.d < near.d)) near = s
+      if ((!card.at || card.ring) && open(card) && s.d < 75 && (!near || s.d < near.d)) near = s
     }
     ring.visible = !!near && free() && S.mode === 'walk' && !S.photo?.on
     if (near && ring.visible) ring.position.set(near.card.x, W.ground(near.card.x, near.card.z) + 0.05, near.card.z)
