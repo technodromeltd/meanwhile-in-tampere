@@ -18,21 +18,21 @@ export default {
   r: 1.9,
   yaw: 0.9,
   ring: true,
-  time: tr('1 to 2 minutes', '1–2 minuuttia'),
+  time: tr('2 minutes', '2 minuuttia'),
   offer: tr('take the penalty shots', 'lähde laukomaan rankkareita'),
   hint: tr(
     'The arena is looking for a shooter in the crowd. Go to the edge of the ice.',
     'Areenalla haetaan laukojaa yleisöstä. Mene kaukalon reunalle.'
   ),
   goal: tr(
-    'Five shots, one goalkeeper. Watch what he does and shoot where he is not.',
-    'Viisi laukausta, yksi maalivahti. Katso, mitä hän tekee, ja laukaise sinne, missä hän ei ole.'
+    'Five shots, one goalkeeper. Shoot where he is not. From three goals on you go on until you miss.',
+    'Viisi laukausta, yksi maalivahti. Laukaise sinne, missä hän ei ole. Kolmella maalilla jatkat, kunnes menee ohi.'
   ),
   controls: [
     ['W A S D', tr('skate', 'luistele')],
-    [tr('Mouse', 'Hiiri'), tr('move the puck and aim', 'kuljeta kiekkoa ja tähtää')],
+    [tr('Mouse', 'Hiiri'), tr('move the puck and aim, or the arrow keys', 'kuljeta kiekkoa ja tähtää, tai nuolilla')],
     ['Space', tr('shoot, hold for a harder shot', 'laukaise, pohjassa pitäen kovempaa')],
-    ['V', tr('change the camera', 'vaihda kuvakulmaa')]
+    ['V', tr('your eyes or over the shoulder', 'omin silmin tai olan yli')]
   ],
   load: () => import('./game.js'),
   at({ hall }) {

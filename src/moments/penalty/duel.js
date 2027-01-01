@@ -4,12 +4,14 @@
 const cl = (v, a, b) => (v < a ? a : v > b ? b : v),
   mix = (a, b, t) => a + (b - a) * t,
   hy = Math.hypot,
+  ease = (t) => t * t * (3 - 2 * t),
   to = (v, goal, step) => v + cl(goal - v, -step, step) // no more than a step nearer
 export const GOAL = 26,
   TIME = 7, // seconds from the first stride
   AIM = { z: 0.84, y0: 0.06, y1: 1.15 }, // as far as the sights go: the corners, a hair from the pipes
   PUCK = 0.035,
   FULL = 0.65, // seconds of holding for a shot at full power
+  REACH = 1.24, // from the skater to the puck on his blade
   POST = 0.915,
   BAR = 1.22
 
@@ -22,6 +24,16 @@ export const HABITS = {
   left: { out: 1.6, side: 0.27 },
   calm: { out: 1.45, calm: 1 }
 }
+/** the two goalkeepers of the match: the one of Tappara is quick on his feet, the one of Ilves is big and has sure hands */
+export const WHO = [
+  { push: 1.1, leg: 1.1, hand: 1, palm: -0.006, wide: -0.02 },
+  { push: 0.94, leg: 0.95, hand: 1.04, palm: 0.006, wide: 0.02 }
+]
+/** after the five the contest goes on for as long as one scores: any habit but the kind one, never the same twice running */
+export const more = (last, rnd = Math.random) => {
+  const l = ['far', 'low', 'left', 'right', 'calm'].filter((h) => h !== last)
+  return l[Math.floor(rnd() * l.length)]
+}
 /** five shots: a kind first one, three different ones, and one who waits */
 export const plan = (rnd = Math.random) => {
   const l = ['far', 'low', rnd() < 0.5 ? 'left' : 'right']
@@ -32,8 +44,21 @@ export const plan = (rnd = Math.random) => {
   return ['deep', ...l, 'calm']
 }
 // from shot to shot he sees sooner, moves quicker and is harder to fool
-const LEVEL = (n) => {
-  const t = cl(n / 4, 0, 1)
+const LEVEL = (n, who) => {
+  const t = cl(n / 4, 0, 1),
+    on = 0.97 ** cl(n - 4, 0, 9), // after the five he gets better and better
+    q = base(t)
+  return {
+    ...q,
+    react: q.react * on,
+    hand: (q.hand * who.hand) / on,
+    leg: (q.leg * who.leg) / on,
+    push: q.push * who.push,
+    palm: q.palm + who.palm,
+    wide: q.wide + who.wide
+  }
+}
+const base = (t) => {
   return {
     t,
     react: mix(0.31, 0.185, t ** 0.8), // from the shot to the first movement
@@ -50,10 +75,16 @@ const LEVEL = (n) => {
 }
 
 export class Duel {
-  /** n: which shot, 0..4. habit: a name of HABITS. last: what he remembers, { z, y, deke } of the shot before. */
-  constructor({ n = 0, habit = 'deep', last = null, rnd = Math.random } = {}) {
+  /** n: which shot, 0..4 and on. habit: a name of HABITS. last: what he remembers, { z, y, deke } of the shot before. who: one of WHO */
+  constructor({
+    n = 0,
+    habit = 'deep',
+    last = null,
+    who = { push: 1, leg: 1, hand: 1, palm: 0, wide: 0 },
+    rnd = Math.random
+  } = {}) {
     this.rnd = rnd
-    this.q = LEVEL(n)
+    this.q = LEVEL(n, who)
     this.h = HABITS[habit]
     this.last = last
     this.t = 0
@@ -64,7 +95,9 @@ export class Duel {
     this.result = null
     this.events = []
     this.s = { x: -1, z: 0, v: 0, a: 0, acc: 0, off: 0, w: 0, hold: 0, act: '', at: 0, ph: 0, push: 0, joy: 0 }
-    this.p = { x: 0, y: 0.013, z: 0, vx: 0, vy: 0, vz: 0, blade: true }
+    // the stick: which side of the puck the blade is on, how far it is drawn back, seconds since the release, the small touches
+    Object.assign(this.s, { side: 1, blade: 1, load: 0, rel: -1, dr: 0, tick: 0, high: 0.4 })
+    this.p = { x: -1 + REACH, y: 0.013, z: 0, vx: 0, vy: 0, vz: 0, blade: true }
     this.k = {
       x: GOAL - 0.9,
       z: 0,
@@ -82,7 +115,8 @@ export class Duel {
       cool: 0,
       react: 0,
       knows: false,
-      poke: 0
+      poke: 0,
+      lean: 0 // his weight, before he goes
     }
     this.aim = [0, 0.45]
     this.fake = 0
@@ -124,13 +158,12 @@ export class Duel {
       if (s.fire <= 0) return this.shoot()
     } else if (i.hold && !s.fire) {
       s.hold += dt
-      const slap = s.hold > 0.22
-      s.act = slap ? 'slap' : 'wrist'
-      s.at = slap ? Math.min(0.3, (s.hold - 0.22) * 0.9) : Math.min(0.17, s.hold)
+      s.act = 'wrist'
+      s.at = Math.min(0.17, s.hold)
     } else if (s.hold > 0 || i.up) {
       s.fire = 0.06
       if (!s.act) s.act = 'wrist'
-      s.at = s.act === 'slap' ? 0.45 : 0.19
+      s.at = 0.19
     }
     // the puck may go over the line on the blade, past a goalkeeper who lies elsewhere
     const k = this.k,
@@ -179,11 +212,25 @@ export class Duel {
     // how far one single movement has gone
     if (Math.abs(v) < 0.25 || v * this.swing < 0) this.swing = 0
     this.swing += v * dt
+    // small touches from side to side while nothing else happens, and the puck drawn back for the shot
+    s.tick += dt * (s.hold || s.fire ? 0 : 2 + s.v * 0.08)
+    s.dr +=
+      ((s.hold || s.fire ? 0 : Math.sin(s.tick * 6.2832) * 0.075 * cl(1 - Math.abs(v) * 0.6, 0, 1)) - s.dr) *
+      Math.min(1, dt * 20)
+    s.load = to(s.load, s.fire > 0 ? 0 : cl(s.hold / FULL, 0, 1), dt * (s.fire > 0 ? 14 : 5))
     const c = Math.cos(s.a),
       n = Math.sin(s.a),
-      f = 1.02 - 0.22 * Math.abs(s.off),
-      x = s.x + c * f - n * s.off,
-      z = s.z + n * f + c * s.off
+      o = s.off + s.dr,
+      f = REACH - 0.24 * Math.abs(s.off) - 0.28 * ease(s.load),
+      x = s.x + c * f - n * o,
+      z = s.z + n * f + c * o
+    // the blade goes over the puck to push it back
+    const w = v + Math.cos(s.tick * 6.2832) * 0.6 * (s.hold || s.fire ? 0 : 1)
+    if (Math.abs(w) > 0.3 && w * s.side > 0 && !s.hold) {
+      s.side = -Math.sign(w)
+      this.say('touch', Math.min(1, 0.15 + Math.abs(v) * 0.16))
+    }
+    s.blade = to(s.blade, s.hold || s.fire ? -1 : s.side, dt * 22)
     if (dt) {
       p.vx = (x - p.x) / dt
       p.vz = (z - p.z) / dt
@@ -202,6 +249,8 @@ export class Duel {
       T = L / v
     Object.assign(p, { vx: (GOAL - p.x) / T, vz: (z - p.z) / T, vy: (y - p.y) / T + 4.905 * T, blade: false })
     this.shot = { z, y, L, v, deke: this.k.slide * z < 0 || (this.k.slid > 0 && this.was * z < 0) }
+    this.s.rel = 0
+    this.s.high = this.shot.y
     this.phase = 'shot'
     this.k.react = this.reaction()
     this.say('shot', v / 34)
@@ -243,10 +292,11 @@ export class Duel {
         // one who waits lets the first one go by
         if (!this.h.calm || (k.seen = (k.seen || 0) + 1) > 1) {
           k.bite = dir
-          k.soon = q.react * 0.45
+          k.soon = q.react * 0.55
         }
       }
     }
+    k.lean = to(k.lean, k.bite || k.slide * 0.7 || cl(k.vz * 0.12, -0.3, 0.3), dt * 9)
     if (live && k.bite && (k.soon -= dt) <= 0) {
       k.slide = k.bite
       k.bite = k.saw = 0
@@ -330,6 +380,7 @@ export class Duel {
     const k = this.k
     this.over = (this.over || 0) + dt
     k.vz = to(k.vz, 0, dt * 5)
+    k.lean = to(k.lean, 0, dt * 2)
     k.z += k.vz * dt
     if (this.over > 0.9) {
       k.drop = to(k.drop, 0, dt * 1.3)
@@ -347,7 +398,7 @@ export class Duel {
         return a > 0 && b > 0 ? hy(a, b) : Math.max(a, b)
       },
       pad = mix(0.84, 0.29, d),
-      five = k.five * (1 - (0.8 * y) / pad), // the legs meet higher up
+      five = Math.max(0, k.five * (1 - (1.35 * y) / pad)), // the legs meet higher up
       foot = (e) => mix(e, e + 0.1, d),
       list = [
         ['body', box(-0.25, 0.25, mix(0.62, 0.24, d), mix(1.28, 1.02, d)) - 0.02],
@@ -440,6 +491,10 @@ export class Duel {
     if (this.in) {
       const deep = 0.95 - 0.38 * cl(p.y, 0, 1.2)
       if (p.x > GOAL + deep) {
+        if (!this.mesh) {
+          this.mesh = { z: p.z, y: p.y, v: Math.min(1, Math.abs(p.vx) / 32) }
+          this.say('net', this.mesh.v)
+        }
         p.x = GOAL + deep
         p.vx *= -0.08
         p.vz *= 0.2
@@ -470,6 +525,9 @@ export class Duel {
       k = this.k
     this.result = result
     this.part = part
+    if (result === 'save' && !p.blade) this.miss = PUCK - this.close
+    else if (result === 'post' || (result === 'wide' && !p.blade))
+      this.miss = Math.max(Math.abs(p.z) - POST, p.y - BAR, 0) + PUCK
     this.phase = 'over'
     this.s.fire = 0
     if (result === 'save') {
@@ -495,9 +553,11 @@ export class Duel {
     s.push += ((push ? 1 : 0) - s.push) * Math.min(1, dt * 4)
     s.ph += dt * (0.62 + 0.55 * cl(s.acc / 3.5, 0, 1) + s.v * 0.018) * (s.v > 0.25 ? 1 : 0)
     s.ph -= Math.floor(s.ph)
+    if (s.rel >= 0) s.rel += dt
+    if (this.phase !== 'skate') s.load = to(s.load, 0, dt * 16)
     if (s.act && (this.phase !== 'skate' || s.fire > 0)) {
       s.at += dt
-      if (s.at > (s.act === 'slap' ? 1.05 : 0.7)) s.act = ''
+      if (s.at > 0.7) s.act = ''
     }
     if (this.result === 'goal' && this.over > 0.35) s.joy = 1
   }
@@ -519,25 +579,33 @@ export class Duel {
     }
     return d
   }
+  /** metres that were missing for a goal, 9 when that says nothing */
+  get short() {
+    const p = this.miss
+    if (!this.result || this.result === 'goal' || !p) return 9
+    return Math.max(0.005, p)
+  }
   /** what he will remember of this shot */
   get memory() {
     return { z: this.shot?.z ?? this.p.z, y: this.shot?.y ?? 0, deke: this.hole === 'deke' }
   }
 }
 
-/** the end of the contest: r is the list of { result, hole, iron }. lines are words for index.js to say: [name, number] */
+/** the longest row of goals without a miss */
+export const streak = (r) =>
+  r.reduce(([b, c], q) => ((c = q.result === 'goal' ? c + 1 : 0), [Math.max(b, c), c]), [0, 0])[0]
+/** is there a shot after these? Five for everybody. From three goals on it goes on for as long as one scores. */
+export const goesOn = (r) =>
+  r.length < 5 || (r.filter((q) => q.result === 'goal').length >= 3 && (r.length === 5 || r.at(-1).result === 'goal'))
+/** the end of the contest: r is the list of { result, hole, iron, habit, short }. lines are words for game.js to say: [name, numbers].
+ *  The last one tells what would have given more: the shot that missed by the least, or how one of them could have gone in. */
 export function judge(r) {
   const goals = r.filter((q) => q.result === 'goal').length,
-    of = (f) => r.filter(f).length,
     stars = goals >= 4 ? 3 : goals === 3 ? 2 : goals ? 1 : 0,
-    why = [
-      ['deke', of((q) => q.hole === 'deke')],
-      ['five', of((q) => q.hole === 'five')],
-      ['top', of((q) => q.hole === 'glove' || q.hole === 'blocker')],
-      ['iron', of((q) => q.iron)],
-      ['low', of((q) => q.hole === 'left' || q.hole === 'right')],
-      ['time', of((q) => q.result === 'time')],
-      ['saves', of((q) => q.result === 'save')]
-    ].filter((q) => q[1])
-  return { goals, stars, lines: [['goals', goals, r.length], ...why.slice(0, 2)] }
+    lost = r.map((q, i) => ({ ...q, i: i + 1 })).filter((q) => q.result !== 'goal'),
+    near = lost.filter((q) => q.short < 0.12).sort((a, b) => a.short - b.short)[0],
+    lines = [['goals', goals, r.length]]
+  if (near) lines.push(['near', near.i, Math.max(1, Math.round(near.short * 100))])
+  else if (lost[0]?.habit) lines.push(['tip', lost[0].i, lost[0].habit])
+  return { goals, stars, run: streak(r), lines }
 }

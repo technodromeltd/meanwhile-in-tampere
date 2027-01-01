@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Duel, GOAL, HABITS, judge, plan } from '../src/moments/penalty/duel.js'
+import { Duel, GOAL, HABITS, WHO, goesOn, judge, more, plan, streak } from '../src/moments/penalty/duel.js'
 
 const seeded = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647
 /** one shot by a player who is a function of (duel, metres to the goal) */
@@ -133,9 +133,55 @@ test('stars by goals, with reasons', () => {
   assert.equal(judge([g('five'), g('five'), g('left'), no, no]).stars, 2)
   const r = judge([g('five'), g('five'), g('deke'), g('glove'), { result: 'post', iron: true }])
   assert.equal(r.stars, 3)
-  assert.deepEqual(r.lines, [
-    ['goals', 4, 5],
-    ['deke', 1],
-    ['five', 2]
-  ])
+  assert.equal(r.run, 4)
+  assert.deepEqual(r.lines, [['goals', 4, 5]])
+})
+test('the last line tells what was missing: the nearest miss, or how the first lost shot could have gone in', () => {
+  const g = { result: 'goal', hole: 'five', short: 9 },
+    near = { result: 'post', short: 0.021, habit: 'left' },
+    far = { result: 'save', short: 0.3, habit: 'low' }
+  assert.deepEqual(judge([g, far, near, g, g]).lines.at(-1), ['near', 3, 2])
+  assert.deepEqual(judge([g, far, g, g, g]).lines.at(-1), ['tip', 2, 'low'])
+  assert.equal(judge([g, g, g, g, g]).lines.length, 1)
+})
+test('five shots for everybody, and from three goals on for as long as one scores', () => {
+  const l = (s) => [...s].map((c) => ({ result: c === 'g' ? 'goal' : 'save' }))
+  assert.ok(goesOn(l('ssss')))
+  assert.ok(!goesOn(l('ggsss')))
+  assert.ok(goesOn(l('gggss')) && goesOn(l('ggggg')))
+  assert.ok(goesOn(l('gggssg')) && !goesOn(l('gggsss')) && !goesOn(l('ggggggs')))
+  assert.equal(streak(l('ggsgggs')), 3)
+  const rnd = seeded(5)
+  for (let i = 0, h = 'calm'; i < 60; i++) {
+    const k = more(h, rnd)
+    assert.ok(k !== h && k !== 'deep' && HABITS[k])
+    h = k
+  }
+})
+test('both goalkeepers can be beaten in the way the announcer tells', () => {
+  for (const who of WHO) {
+    assert.ok(rate({ n: 3, habit: 'low', who }, slap(0.66, 0.95)) > 0.6)
+    assert.ok(rate({ n: 3, habit: 'right', who }, tap(0.72, 0.12, 7)) > 0.6)
+    assert.equal(play({ n: 3, habit: 'far', who }, deke()).result, 'goal')
+  }
+})
+test('he shows where he goes before he goes', () => {
+  let lean = 0
+  const d = new Duel({ n: 2, habit: 'far', rnd: seeded(7) }),
+    p = deke()
+  for (let i = 0; i < 900 && !d.k.slide && !d.result; i++) {
+    d.step(1 / 60, { x: 0, y: 1, hold: false, up: false, ...p(d, GOAL - d.p.x) })
+    if (d.k.bite) lean = d.k.lean * d.k.bite
+  }
+  assert.ok(d.k.slide && lean > 0.3, `${lean}`)
+})
+test('a held shot draws the puck back, and a miss says by how much', () => {
+  const d = play({ n: 3, habit: 'calm' }, slap(0, 0.6))
+  assert.equal(d.result, 'save')
+  assert.ok(d.short > 0 && d.short < 0.5)
+  const e = new Duel({ rnd: seeded(2) })
+  for (let i = 0; i < 60; i++) e.step(1 / 60, { x: 0, y: 1, aim: [0, 0.4] })
+  const f = e.p.x - e.s.x
+  for (let i = 0; i < 30; i++) e.step(1 / 60, { x: 0, y: 1, aim: [0, 0.4], hold: true })
+  assert.ok(e.p.x - e.s.x < f - 0.1 && e.s.load > 0.5)
 })
