@@ -57,6 +57,10 @@
 #moment:has(.trout-catch.on) .hold {
   display: none !important;
 }
+/* the clock stands still while a catch is in the hands, and the boot is tall */
+#moment:has(.trout-catch.on) .strip {
+  display: none;
+}
 /* a phone on its side: the fin decides, so nothing may cover the fish */
 @media (max-height: 480px) {
   .trout-catch {
@@ -76,8 +80,5 @@
   }
   #moment .trout-catch button {
     min-height: 38px;
-  }
-  #moment:has(.trout-catch.on) .strip {
-    display: none;
   }
 }
