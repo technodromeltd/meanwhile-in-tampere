@@ -19,7 +19,7 @@ export class Noises {
     k.Q.value = q
     if (rise) {
       g.gain.setValueAtTime(0.0005, n)
-      g.gain.exponentialRampToValueAtTime(v, n + rise)
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0005, v), n + rise)
     } else g.gain.setValueAtTime(v, n)
     g.gain.exponentialRampToValueAtTime(0.0005, n + t)
     s.connect(k).connect(g).connect(this.out)

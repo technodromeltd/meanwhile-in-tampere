@@ -42,5 +42,5 @@ export default {
     const d = off(h.lp)
     return d < 2.6 || (d > 20.6 && d < 23.4 && h.lp.x > 40 && Math.abs(h.lp.z) < 5)
   },
-  tell: ({ hall }) => !!inside(hall)?.canSee()
+  tell: ({ hall }) => !!inside(hall)?.canSee?.() // the stands may still be loading
 }

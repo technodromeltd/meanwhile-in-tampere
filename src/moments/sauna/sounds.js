@@ -70,7 +70,7 @@ export class Sounds {
     k.Q.value = q
     k.frequency.value = cut || 8000
     g.gain.setValueAtTime(0.0001, t)
-    g.gain.exponentialRampToValueAtTime(v, t + up)
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + up)
     g.gain.setValueAtTime(v, t + up + hold)
     g.gain.exponentialRampToValueAtTime(0.0001, t + up + hold + down)
     o.connect(k).connect(g).connect(this.bus)

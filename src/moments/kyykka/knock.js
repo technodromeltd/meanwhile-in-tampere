@@ -289,6 +289,7 @@ export class Knocks {
   }
   /** the turning bat in the air: one rush for every half turn */
   whoosh(v = 0.3, turns = 3) {
+    if (v < 0.002) return // too far away to be heard
     if (!this.ok()) return
     const s = this.s,
       x = s.x,

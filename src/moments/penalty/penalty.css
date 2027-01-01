@@ -1,3 +1,7 @@
+/* above the goalkeeper's head, not over it */
+#moment:has(.pen) .word {
+  top: 14%;
+}
 #moment .pen svg {
   position: absolute;
   left: 0;
