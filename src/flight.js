@@ -1,110 +1,125 @@
-// The way to a far place while its houses are loaded: a flight over the city as it looks from above, in place of a dark screen.
-// The picture lies on a tilted sheet that the browser itself moves (Web Animations), so it stays smooth while the game is busy.
-// The picture is made by tools/build_flight.py.
-import { opened } from './later.js'
-export const SHEET = { x: -12096, z: -5216, m: 5, w: 4250, h: 2765 } // its north-west corner, metres a pixel, size
-const TILT = 50,
-  smooth = (t) => t * t * (3 - 2 * t)
-/** The way of the camera: [share of the time, x, z, pixels of the screen for one of the picture]. */
-export function route(a, b, low = 1.7, n = 24) {
-  const way = Math.hypot(b.x - a.x, b.z - a.z),
-    high = Math.max(0.55, low / (1 + way / 2600)),
-    out = []
-  for (let i = 0; i <= n; i++) {
-    const t = i / n,
-      k = smooth(t),
-      up = Math.sin(Math.PI * t) ** 0.8
-    out.push([t, a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k, low * (high / low) ** up])
-  }
-  return out
-}
-/** How long the flight takes when nothing hurries it, in ms. */
-export const length = (a, b) => Math.min(4600, 1900 + 0.36 * Math.hypot(b.x - a.x, b.z - a.z))
-const CSS = `#flight{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .5s;background:#a9bcc6;perspective:900px;perspective-origin:50% 40%}
-#flight.on{opacity:1;visibility:visible;transition:opacity .22s}
-#flight.off{transition:opacity .5s,visibility 0s .5s}
-#flight .dive{position:absolute;left:50%;top:62%;transition:transform .55s cubic-bezier(.5,0,.9,.6)}
-#flight.off .dive{transform:translateZ(420px)}
-#flight .dive,#flight .sink{transform-style:preserve-3d}
-#flight .sheet{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;max-width:none}
-#flight .air{position:absolute;inset:0;background:linear-gradient(#a9bcc6 0,#a9bcc6e6 9%,#a9bcc600 42%)}
-#flight .tint{position:absolute;inset:0}
-#flight .where{position:absolute;left:0;right:0;bottom:9vh;text-align:center;color:#fff;text-shadow:0 1px 14px #0b1013b0,0 0 3px #0b101380}
-#flight b{display:block;font-size:clamp(26px,3.4vw,46px);font-weight:700;line-height:1.15}
-#flight small{display:block;margin-top:4px;font-size:16px;font-variant-numeric:tabular-nums}
-#flight .bar{width:180px;height:3px;margin:14px auto 0;border-radius:2px;background:#ffffff55;overflow:hidden}
-#flight .bar i{display:block;height:100%;background:#fff;transform-origin:0 50%;transform:scaleX(0);transition:transform .3s}`
+import { FlightClouds } from './flightclouds.js'
+
+// Durations in seconds, on the same clock as the camera. Only the time in
+// clear air above the clouds can stretch when the destination is late.
+export const CLIMB = 1.8,
+  DESCENT = 3.2
+export const crossing = (a, b) => Math.min(3, 1.4 + Math.hypot(a.x - b.x, a.z - b.z) / 5000)
+
+const CSS = `#flight{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s;background:linear-gradient(transparent 62%,#091d352e 78%,#091d3570)}
+#flight.on{opacity:1;visibility:visible;transition:opacity .45s}
+#flight.calm{background:#1c3143;transition:none}
+body:has(#flight.on) :is(#hud,#touch){opacity:0!important;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#flight .where{position:absolute;left:0;right:0;bottom:max(7vh,env(safe-area-inset-bottom));text-align:center;color:#fff;text-shadow:0 1px 9px #0b10139c}
+#flight b{display:block;font-size:clamp(22px,3vw,40px);font-weight:600;line-height:1.15}
+#flight small{display:block;margin-top:4px;font-size:14px;font-variant-numeric:tabular-nums}
+#flight .bar{width:148px;height:2px;margin:12px auto 0;background:#ffffff55;overflow:hidden}
+#flight .bar i{display:block;height:100%;background:#fff;transform-origin:0 50%;transition:transform .25s linear}`
+
 export class Flight {
-  constructor(url) {
-    this.url = url
-    opened.then(() => this.load())
-    this.calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  constructor(low) {
+    this.low = low
+    this.motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   }
-  // the picture comes when the game has opened, before anybody travels
+  // Include these materials in the normal parallel shader warm-up. Compiling
+  // the volume on the first frame of a trip can otherwise stall takeoff.
+  materials() {
+    if (this.motion?.matches) return []
+    this.clouds ||= new FlightClouds(this.low)
+    return [this.clouds.cloud.material, this.clouds.copy.material]
+  }
   load() {
     if (this.el) return
     document.head.append(Object.assign(document.createElement('style'), { textContent: CSS }))
-    const e = (this.el = Object.assign(document.createElement('div'), { id: 'flight' }))
-    e.innerHTML =
-      '<div class="dive"><div class="sink"><img class="sheet" alt=""></div></div><div class="air"></div><div class="tint"></div><div class="where" role="status"><b></b><small></small><div class="bar"><i></i></div></div>'
-    this.img = e.querySelector('img')
-    this.img.width = SHEET.w
-    this.img.height = SHEET.h
-    this.img.decoding = 'async'
-    this.img.src = this.url
+    const e = (this.el = document.createElement('div'))
+    e.id = 'flight'
+    e.innerHTML = '<div class="where" role="status"><b></b><small></small><div class="bar"><i></i></div></div>'
+    this.bar = e.querySelector('i')
     document.body.append(e)
   }
-  /** a, b: {x, z}; o: name of the place, night 0..1, snow 0..1 */
-  start(a, b, { name = '', night = 0, snow = 0 } = {}) {
+  start(a, b, name) {
     this.load()
-    const e = this.el,
-      km = Math.hypot(b.x - a.x, b.z - a.z) / 1000,
-      low = Math.max(1.7, innerWidth / 1100)
-    e.querySelector('b').textContent = name
-    e.querySelector('small').textContent = km < 0.95 ? Math.round(km * 20) * 50 + ' m' : km.toFixed(1) + ' km'
-    e.querySelector('.tint').style.background = night > 0.5 ? '#0a1430b8' : snow > 0.5 ? '#e9f0f680' : 'none'
-    this.part(0)
-    const turn = -Math.atan2(b.x - a.x, a.z - b.z), // the way lies ahead
-      pose = ([offset, x, z, s]) => ({
-        offset,
-        transform: `rotateX(${TILT}deg) rotateZ(${turn}rad) scale(${s}) translate(${(SHEET.x - x) / SHEET.m}px,${(SHEET.z - z) / SHEET.m}px)`
-      }),
-      way = route(a, b, low),
-      ms = length(a, b),
-      last = way.at(-1)
-    this.move?.cancel()
-    this.sink?.cancel()
-    this.move = this.sink = null
-    if (this.calm?.matches) this.img.style.transform = pose(last).transform
-    else {
-      this.move = this.img.animate(way.map(pose), { duration: ms, fill: 'both' })
-      // a slow line: the camera goes on sinking towards the place
-      this.sink = e.querySelector('.sink').animate([{ transform: 'none' }, { transform: 'translateZ(260px)' }], {
-        delay: ms * 0.8,
-        duration: 14000,
-        easing: 'cubic-bezier(.3,.1,.5,1)',
-        fill: 'both'
-      })
-    }
-    e.classList.remove('off')
-    e.classList.add('on')
+    this.calm = !!this.motion?.matches
+    const km = Math.hypot(b.x - a.x, b.z - a.z) / 1000
+    this.el.querySelector('b').textContent = name || ''
+    this.el.querySelector('small').textContent = km < 0.95 ? Math.round(km * 20) * 50 + ' m' : km.toFixed(1) + ' km'
+    this.el.classList.toggle('calm', this.calm)
+    this.el.classList.add('on')
+    this.duration = crossing(a, b)
+    this.yaw = Math.atan2(a.x - b.x, a.z - b.z)
+    this.phase = this.calm ? 'cruise' : 'climb'
+    this.time = this.elapsed = this.loaded = this.frame = 0
+    this.bar.style.transform = 'scaleX(0)'
+    this.lift = this.calm ? Promise.resolve() : new Promise((resolve) => (this.cover = resolve))
   }
-  // how much of the place is there, 0..1
   part(k) {
-    if (this.el) this.el.querySelector('.bar i').style.transform = `scaleX(${k})`
+    this.loaded = Math.max(this.loaded, k)
+    if (this.calm) this.bar.style.transform = 'scaleX(' + this.loaded + ')'
   }
-  /** The place is there: the rest of the way goes fast. Fulfilled when the camera is over it. */
-  async near(ms = 550) {
-    this.part(1)
-    const m = this.move,
-      left = m && !this.calm?.matches ? m.effect.getTiming().duration - (m.currentTime || 0) : 0
-    if (left > ms) m.updatePlaybackRate(left / ms)
-    if (left > 0) await Promise.race([m.finished.catch(() => {}), new Promise((r) => setTimeout(r, ms + 150))])
+  // Wait for the surrounding meshes to survive several drawn frames. Missing
+  // optional detail must never hold a player over an otherwise usable place.
+  near(ready) {
+    if (this.calm) return Promise.resolve()
+    this.ready = ready
+    this.frames = 0
+    this.limit = Math.max(this.time, this.duration) + 2
+    return new Promise((resolve) => (this.arrive = resolve))
   }
-  // down into the place, which stands there already
+  get landing() {
+    return !!this.ready || this.phase === 'descent'
+  }
+  // Keep simulation, tile work and GPU uploads running. Draw the hidden city
+  // periodically, then every frame during the final approach to warm it up.
+  get drawCity() {
+    return (
+      this.phase !== 'cruise' || this.calm || this.frame % 6 === 0 || (this.landing && this.time >= this.duration - 0.4)
+    )
+  }
+  update(dt) {
+    if (!this.phase || this.calm) return
+    this.frame++
+    this.elapsed += dt
+    this.time += dt
+    if (this.phase === 'climb' && this.time >= CLIMB) {
+      this.phase = 'cruise'
+      this.time = 0
+      this.cover()
+      this.cover = null
+    }
+    if (this.phase === 'cruise' && this.arrive && this.time >= this.duration - 0.4) {
+      this.frames = this.ready() ? this.frames + 1 : 0
+      if (this.time >= this.duration && (this.frames >= 3 || this.time >= this.limit)) {
+        this.arrive()
+        this.arrive = null
+      }
+    }
+    if (this.phase === 'descent') {
+      if (this.time >= DESCENT * 0.58) this.el.classList.remove('on')
+      if (this.time >= DESCENT) this.end(false)
+      return
+    }
+    const progress = 0.54 * Math.min(1, this.elapsed / (CLIMB + this.duration)) + 0.36 * this.loaded
+    this.bar.style.transform = 'scaleX(' + progress + ')'
+  }
+  render(renderer, sky, weather) {
+    if (!this.phase || this.calm) return
+    const up = this.phase === 'climb' ? this.time / CLIMB : 1,
+      down = this.phase === 'descent' ? this.time / DESCENT : 0
+    if (up < 0.09 || down >= 0.72) return
+    this.clouds ||= new FlightClouds(this.low)
+    this.clouds.render(renderer, this.elapsed, up, down, this.yaw, sky, weather)
+  }
   end(dive = true) {
-    if (!this.el) return
-    this.el.classList.toggle('off', dive && !this.calm?.matches)
-    this.el.classList.remove('on')
+    if (dive && !this.calm) {
+      this.ready = null
+      this.phase = 'descent'
+      this.time = 0
+      this.bar.style.transform = 'scaleX(1)'
+      return
+    }
+    this.cover?.()
+    this.arrive?.()
+    this.cover = this.arrive = this.ready = this.phase = null
+    this.el?.classList.remove('on')
   }
 }

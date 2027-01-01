@@ -28,3 +28,14 @@ test('it comes down to the eye of the player and lets go', () => {
   assert.equal(s.on, null)
   assert.ok(cam.position.distanceTo(eye) < 1e-6)
 })
+
+test('horizontal speed eases in and out at both ends of a trip', () => {
+  for (const up of [true, false]) {
+    assert.ok(pace(0.01, up)[0] < 0.003)
+    assert.ok(1 - pace(0.99, up)[0] < 0.003)
+    for (let i = 1; i <= 100; i++) {
+      const last = pace((i - 1) / 100, up)
+      assert.ok(pace(i / 100, up).every((v, k) => v >= last[k] && v <= 1))
+    }
+  }
+})

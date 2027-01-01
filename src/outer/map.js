@@ -700,7 +700,8 @@ export class BigMap {
       else if (q.look) S.yaw = Math.atan2(-(q.look[1] - S.p.x), -(q.look[2] - S.p.z))
       if (S.mode === 'walk' && (!S.car.kt || (far && !core))) this.park()
     } // one's own car comes along
-    if (core && inCore(S.p.x, S.p.z)) {
+    // A short hop over ground already in memory need not cross the clouds.
+    if (!far && (core || O?.at(q.x, q.z))) {
       land()
       return true
     }

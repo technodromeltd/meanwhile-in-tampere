@@ -711,8 +711,9 @@ async function boot() {
   }
   // what the player steers stands still while the map or the page of keys is open; whoever is carried rides on
   const resting = () =>
-    (mapOn() || helpOn() || (input.menu && (S.mode !== 'fly' || drone.acro))) &&
-    !['tram', 'boat', 'park'].includes(S.mode)
+    !!outer.flight.phase ||
+    ((mapOn() || helpOn() || (input.menu && (S.mode !== 'fly' || drone.acro))) &&
+      !['tram', 'boat', 'park'].includes(S.mode))
   const letGo = () => {
     Object.keys(K).forEach((k) => (K[k] = false))
     S.skate?.release()
@@ -1855,6 +1856,7 @@ async function boot() {
     crash.view(camera, dt)
     seat.update(dt)
     foto.on ? swoop.stop() : swoop.update(dt)
+    outer.flight.update(dt)
     const cpos = camera.position,
       high = Math.max(0, cpos.y - W.height(cpos.x, cpos.z))
     sky.goal = we[1]
@@ -1865,7 +1867,8 @@ async function boot() {
     // In a locked shot the shadow map and detail levels cover a fixed part
     // of the city. Projection, frustum culling and reflections follow the eye.
     const forward = tmp.set(0, 0, -1).applyEuler(camera.rotation),
-      detail = DISTANCE.track(cpos, S.mode === 'fly', forward),
+      // Warm street detail around the landing site while the camera is overhead.
+      detail = outer.flight.landing ? S.p : DISTANCE.track(cpos, S.mode === 'fly', forward),
       altitude = detail === cpos ? high : Math.max(0, detail.y - W.height(detail.x, detail.z)),
       fw = DISTANCE.direction ?? forward,
       ff = Math.min(300, 45 + altitude * 1.6)
@@ -2034,11 +2037,15 @@ async function boot() {
     }
     telemetry?.(S, dv, dt)
     renderer.info.reset()
-    renderer.shadowMap.needsUpdate = true
-    refl?.begin()
-    comp.render(dt)
-    refl?.end(renderer, ao.beautyRenderTarget.texture, ao.beautyRenderTarget.depthTexture)
-    if (sky.ph) EYE.look(renderer, refl ? refl.rt.texture : bloom.rt?.texture, refl ? null : bloom.rt?.depthTexture, dt) // eye.js
+    if (outer.flight.drawCity) {
+      renderer.shadowMap.needsUpdate = true
+      refl?.begin()
+      comp.render(dt)
+      refl?.end(renderer, ao.beautyRenderTarget.texture, ao.beautyRenderTarget.depthTexture)
+      if (sky.ph)
+        EYE.look(renderer, refl ? refl.rt.texture : bloom.rt?.texture, refl ? null : bloom.rt?.depthTexture, dt) // eye.js
+    }
+    outer.flight.render(renderer, sky, cloud)
   }
   U.uSnow.value = rime(S, sky.alt ?? 10)
   if (await skyOk) grade.uniforms.k.value = 0.38
@@ -2125,6 +2132,7 @@ async function boot() {
   $('#bar').style.display = 'none'
   $('#go').style.display = 'flex'
   open()
+  warmPost(renderer, camera, outer.flight.materials())
   if (driveStart) {
     const ice = testDrive === 'ice',
       { x, z, a } = driveStart

@@ -1,15 +1,13 @@
 import { Euler, Quaternion, Vector3 } from 'three'
 // The camera leaves a place upwards and comes down into the next one. It works on the picture only: whoever plays stands where they stand.
 const TOP = 320, // metres over the place
-  DOWN = -0.7, // how steeply it looks down from there, radians
+  DOWN = -1.05, // how steeply it looks down from there, radians
   clamp = (v) => Math.max(0, Math.min(1, v)),
   soft = (t) => t * t * (3 - 2 * t)
 /** Shares of the way done at time t (0..1): [along the ground, height, turn]. Going up, height comes first; coming down, last. */
 export const pace = (t, up) => {
   t = clamp(t)
-  return up
-    ? [t ** 3, soft(t) ** 1.2, soft(clamp(t * 1.3))]
-    : [1 - (1 - t) ** 4, soft(t ** 0.85), soft(clamp(t * 1.25 - 0.25))]
+  return up ? [soft(t ** 1.6), soft(t) ** 1.18, soft(t)] : [soft(t ** 0.82), soft(t), soft(clamp(t * 1.18 - 0.18))]
 }
 export class Swoop {
   constructor(camera, ground) {
@@ -23,7 +21,7 @@ export class Swoop {
   }
   // above a place, looking along the way (yaw)
   over(o, x, z, yaw) {
-    o.p.set(x + Math.sin(yaw) * TOP * 1.1, this.ground(x, z) + TOP, z + Math.cos(yaw) * TOP * 1.1)
+    o.p.set(x + Math.sin(yaw) * TOP * 0.53, this.ground(x, z) + TOP, z + Math.cos(yaw) * TOP * 0.53)
     o.q.setFromEuler(new Euler(DOWN, yaw, 0, 'YXZ'))
   }
   here(o) {

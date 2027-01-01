@@ -19,8 +19,7 @@ import { LampFill } from './lampfill.js'
 import { Nature } from './nature.js'
 import { YardFile, Yards } from './yards.js'
 import { Lakes, beds } from '../lakes.js'
-import { U } from '../shared.js'
-import { Flight } from '../flight.js'
+import { Flight, CLIMB, DESCENT } from '../flight.js'
 import { moor } from '../berth.js'
 export const AREA = { x0: -12096, z0: -5216, x1: 9152, z1: 8608, w: 21248, h: 13824, ti: [-40, 42], tj: [-14, 39] }
 const X0 = -1856,
@@ -60,7 +59,7 @@ export class Outer {
       low: QUAL.low,
       AREA,
       R,
-      flight: new Flight(import.meta.env.BASE_URL + 'photo/aerial/flight.webp'),
+      flight: new Flight(QUAL.low),
       tiles: new Map(),
       fade: new Map(),
       fail: new Map() /* how often the file of a tile did not come */,
@@ -234,6 +233,17 @@ export class Outer {
   file(ti, tj) {
     return `${URL_}t/${ti}_${tj}.tile?v=${this.index.v}`
   }
+  async download(t) {
+    const url = this.file(t.ti, t.tj)
+    t.request = new AbortController()
+    try {
+      const r = await fetch(url, { signal: t.request.signal })
+      if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error(url + ' ' + r.status)
+      return await r.arrayBuffer()
+    } finally {
+      t.request = null
+    }
+  }
   async load(ti, tj, kind) {
     const k = ti + ',' + tj,
       x0 = X0 + ti * 256,
@@ -262,20 +272,21 @@ export class Outer {
     this.tiles.set(k, t)
     const t0 = performance.now()
     try {
-      const bed = kind === 't' ? await beds() : null,
-        d = bed
-          ? await work(
-              'tile.open',
-              this.file(ti, tj),
-              bed[ti + ',' + tj] || null,
-              (await mends())[ti + ',' + tj] || null
-            )
-          : await work('tile.lake', this.index.level[k] ?? 77.15)
+      // Don't tie up a modelling worker waiting for the network. The browser
+      // can fetch several small tiles even when there is just one worker.
+      let d
+      if (kind === 't') {
+        const [bytes, bed, fix] = await Promise.all([this.download(t), beds(), mends()])
+        if (t.dead) return
+        d = await work('tile.open', bytes, ti, tj, bed[k] || null, fix[k] || null, { move: [bytes] })
+        if (bed.boats?.[k] && d.life.props?.boat) d.life.props.boat = moor(d.life.props.boat, bed.boats[k])
+      } else d = await work('tile.lake', this.index.level[k] ?? 77.15)
+      // Fetch and decode during takeoff, but leave the current district its
+      // GPU slots until clouds cover it.
+      if (this.flight.phase === 'climb') await this.flight.lift
       if (t.dead) return
       Object.assign(t, d)
       this.fail.delete(k)
-      if (bed?.boats?.[ti + ',' + tj] && t.life.props?.boat)
-        t.life.props.boat = moor(t.life.props.boat, bed.boats[ti + ',' + tj])
       await pause()
       if (t.dead) return
     } catch (e) {
@@ -386,6 +397,7 @@ export class Outer {
     if (t.dead) return
     if (t.state === 'load') {
       t.dead = true
+      t.request?.abort()
       this.tiles.delete(t.k)
       return
     }
@@ -413,14 +425,23 @@ export class Outer {
       fz = g.z + v.y * 4 * l,
       r = this.R,
       want = []
+    // Keep the departure visible through takeoff and until the landing
+    // tile has decoded, so a failed request can return to intact ground.
+    const [a, b] = this.tileOf(g.x, g.z)
+    let budget = Infinity
+    if (this.flight.phase === 'climb') budget = 0
+    else if (this.flight.phase === 'cruise') {
+      const waiting = this.goal && !this.W.core(g.x, g.z) && !this.tiles.get(a + ',' + b)?.g
+      budget = waiting ? 0 : 3
+    }
     for (const t of [...this.tiles.values()]) {
       const d = rect(t.ti, t.tj, g.x, g.z)
-      if (d > r + KEEP || (t.state === 'none' && t.again < performance.now())) this.drop(t, this.goal || d > 1200)
-      else if (t.going) t.going = false
+      if (d > r + KEEP || (t.state === 'none' && t.again < performance.now())) {
+        if (t.state === 'load' || budget-- > 0) this.drop(t, this.goal || d > 1200)
+      } else if (t.going) t.going = false
     }
     if (g.x > X0 + r + 330 && g.x < X1 - r - 330 && g.z > Z0 + r + 330 && g.z < Z1 - r - 330) return // deep in the centre
-    const [a, b] = this.tileOf(g.x, g.z),
-      n = Math.ceil((r + 300) / 256) + 1
+    const n = Math.ceil((r + 300) / 256) + 1
     let busy = 0
     for (const t of this.tiles.values()) if (t.state === 'load') busy++
     for (let j = b - n; j <= b + n; j++)
@@ -429,11 +450,15 @@ export class Outer {
         if (q === '.' || this.tiles.has(i + ',' + j)) continue
         const d = rect(i, j, g.x, g.z),
           e = rect(i, j, fx, fz)
-        if (Math.min(d, e) < r && d < r + KEEP - 30) want.push([Math.min(d, e + 40), i, j, q])
+        if (Math.min(d, e) < r && d < r + KEEP - 30) {
+          // Fetch the same 3 by 3 neighbourhood that settled() waits for first.
+          const arrival = this.goal && Math.abs(i - a) <= 1 && Math.abs(j - b) <= 1
+          want.push([arrival ? d - r : Math.min(d, e + 40), i, j, q])
+        }
       }
     want.sort((p, q) => p[0] - q[0])
     this.left = want.length + busy
-    const max = this.goal ? 5 : this.low ? 2 : 3
+    const max = this.goal ? (this.away ? 9 : 5) : this.low ? 2 : 3
     for (const [, i, j, q] of want) {
       if (busy >= max) break
       busy++
@@ -566,16 +591,31 @@ export class Outer {
         }
   }
   // ---- a jump: the nine tiles round the goal, at most `ms` long. true: one can stand there
-  settled(x, z, all) {
+  settled(x, z, { all = false, visible = false } = {}) {
     const [a, b] = this.tileOf(x, z)
     for (let j = b - 1; j <= b + 1; j++)
       for (let i = a - 1; i <= a + 1; i++)
         if (this.kind(i, j) !== '.') {
           const t = this.tiles.get(i + ',' + j)
           if (!t || (t.state !== 'shown' && t.state !== 'none')) return false
-          if (all && t.state === 'shown' && this.parts.some((p) => !t.has.has(p.name))) return false
+          if (t.state === 'none') continue
+          if (all && this.parts.some((p) => !t.has.has(p.name))) return false
+          if (visible && (this.fade.get(t.k) < 1 || (t.houses?.mesh && !t.houses.on))) return false
         }
     return true
+  }
+  // A decoded tile can still be fading in. The distant land and buildings
+  // are separate worker results, centred on the camera rather than the player.
+  visibleAt(x, z) {
+    if (!this.settled(x, z, { visible: true }) || this.G.facades?.idle === false || this.G.trees3d?.idle === false)
+      return false
+    const far = this.G.far
+    if (!far?.o || far.state !== 'ready') return true
+    const c = this.cam.position
+    return ['land', 'houses'].every((name) => {
+      const mesh = far.kind[name]
+      return mesh && Math.hypot(mesh.x - c.x, mesh.z - c.z) <= 240
+    })
   }
   // how much of the nine squares round a place stands, 0..1
   share(x, z) {
@@ -598,7 +638,7 @@ export class Outer {
     // two journeys at a time: the first must not remember the haste of the second as the usual pace, or every picture stays slow
     if (!this.pace) {
       this.pace = [GQ.ms, GQ.bytes, GQ.slice]
-      ;[GQ.ms, GQ.bytes, GQ.slice] = [14, 12e6, 14]
+      ;[GQ.ms, GQ.bytes, GQ.slice] = this.away ? [5, this.low ? 1.8e6 : 4e6, 4] : [14, 12e6, 14]
     }
     this.goal = g
     const t0 = performance.now()
@@ -607,7 +647,7 @@ export class Outer {
       // on a slow line longer, until at least the square of the place is there
       while (
         performance.now() - t0 < (this.W.core(x, z) || this.at(x, z) ? ms : ms * 3) &&
-        !this.settled(x, z, all) &&
+        !this.settled(x, z, { all }) &&
         id === this.gid
       ) {
         if (!GQ.on) {
@@ -633,7 +673,7 @@ export class Outer {
   }
   // somebody goes somewhere else before the place is there
   stay() {
-    if (!this.away) return
+    if (!this.away && this.flight.phase !== 'descent') return
     this.away = 0
     this.trip++
     this.gid = (this.gid || 0) + 1
@@ -648,39 +688,42 @@ export class Outer {
   }
   // to a far place: a flight over the city while it loads, then stand there. then: what is to happen there
   async go(x, z, then, name) {
+    this.stay()
     const f = this.flight,
-      S = this.G.S
-    const id = (this.away = this.trip = (this.trip || 0) + 1) // only the last of several journeys arrives
-    const w = this.swoop,
-      a = { x: S.p.x, z: S.p.z },
-      yaw = Math.atan2(a.x - x, a.z - z)
-    await nap(w.up(a.x, a.z, yaw) * 0.7)
-    if (id !== this.trip) return false
-    f.start({ x: S.p.x, z: S.p.z }, { x, z }, { name, night: U.uNight.value, snow: S.snow })
-    await nap(240)
+      w = this.swoop,
+      S = this.G.S,
+      id = (this.away = this.trip = (this.trip || 0) + 1)
     let ok = false
     try {
-      if (id === this.trip) ok = await this.reach(x, z)
+      f.start(S.p, { x, z }, name)
+      w.up(S.p.x, S.p.z, S.yaw, CLIMB)
+      // Point the streaming camera at the new skyline under full cover.
+      const [loaded] = await Promise.all([
+        this.reach(x, z),
+        f.lift.then(() => {
+          if (id === this.trip) w.down(x, z, f.yaw, DESCENT, true)
+        })
+      ])
       if (id !== this.trip) return false
-      if (ok) {
-        const g = (this.goal = { x, z }) // the squares there stay while the flight ends
-        await f.near()
-        if (this.goal === g) this.goal = null
+      if (!loaded) {
+        this.G.toast?.('Not there yet', 'This part of the city could not be loaded.', 3000)
+        return false
       }
+      this.away = 0 // tp() is our own arrival, not a cancellation.
+      then?.()
       if (id !== this.trip) return false
-      this.away = 0
-      if (ok) {
-        then?.()
-        w.down(x, z, yaw, 2.2, true)
-      } else this.G.toast?.('Not there yet', 'This part of the city could not be loaded.', 3000)
+      this.away = id
+      w.down(x, z, S.yaw, DESCENT, true)
+      f.part(1)
+      await f.near(() => this.visibleAt(x, z))
+      ok = id === this.trip
+      return ok
     } finally {
-      await nap(ok ? 260 : 0)
       if (id === this.trip) {
         this.away = 0
         f.end(ok)
         ok ? w.go() : w.stop()
       }
     }
-    return ok
   }
 }
