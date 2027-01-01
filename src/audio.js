@@ -1,4 +1,5 @@
 import { QUAL } from './quality.js'
+import { outsideTram, tramGain } from './tramaudio.js'
 // Field recordings and generated driving loops, fetched when they are first needed after the Start tap. Until a recording has arrived, or if the
 // files are missing, the sound made from noise is used instead, so the game is never silent because of a failed download.
 //
@@ -391,6 +392,12 @@ export class Sound {
   // A looping sound with a smooth volume. It is only a running source while it can be heard.
   loop(id, name, v, { pos, ref = 10, roll = 1, rate = 1, cut = 0, fade = 0.5 } = {}) {
     if (this.winter && name === 'river_calm') return false
+    // The roller coasters and drop tower also use this recording for their rails.
+    // Apply the same range to every exterior source. Cabin loops have no position.
+    if (name === 'tram_roll' && pos) {
+      v *= tramGain(this.listener, pos, 55)
+      if (v < 0.002) fade = 0.035
+    }
     let o = this.lp[id]
     const x = this.x
     if (o) o.told = this.clock
@@ -472,7 +479,10 @@ export class Sound {
     } else n.setPosition(p[0], p[1], p[2])
   }
   // One recording played once. follow() gives its position while it sounds.
-  shot(name, v, { pos, follow, ref = 10, roll = 0.6, rate = 1, at = 0, off, dur, cut = 0 } = {}) {
+  shot(name, v, { pos, follow, level, ref = 10, roll = 0.6, rate = 1, at = 0, off, dur, cut = 0 } = {}) {
+    if (level && follow) pos = follow()
+    const gain = level ? level(pos) : 1
+    if (!gain) return null
     const b = this.buf(name)
     if (!b || !this.awake || this.shots.length > (LOW ? 6 : 12)) return null
     const x = this.x,
@@ -489,7 +499,13 @@ export class Sound {
       n = n.connect(f)
     }
     n = n.connect(g)
-    const o = { name, s, g, follow }
+    const o = { name, s, g, follow, pos, level }
+    // A separate gain leaves the recording's own fade-in intact.
+    if (level) {
+      o.local = x.createGain()
+      o.local.gain.value = gain
+      n = n.connect(o.local)
+    }
     if (pos) {
       o.p = this.pan(pos, ref, roll)
       n = n.connect(o.p)
@@ -502,6 +518,7 @@ export class Sound {
     dur ? s.start(0, off ?? at, dur) : s.start(0, at)
     s.onended = () => {
       this.shots = this.shots.filter((q) => q !== o)
+      o.local?.disconnect()
       g.disconnect()
       o.p?.disconnect()
     }
@@ -566,6 +583,7 @@ export class Sound {
   update(s) {
     if (!this.x) return
     this.winter = !!s.snow
+    this.listener = s.pos
     const x = this.x,
       P = s.pos,
       dt = s.dt || 0.016
@@ -755,31 +773,33 @@ export class Sound {
       T = s.traffic
     T.trams.forEach((t, i) => {
       const m = t.m[2]?.position
-      if (!m) return
-      const d = Math.hypot(m.x - P.x, m.y - P.y, m.z - P.z),
-        e = this.trams.get(t) || { v: 0, arr: -99, dep: -99 }
+      if (!m || !t.trail) {
+        this.drop('tram' + i)
+        this.trams.delete(t)
+        return
+      }
+      const e = this.trams.get(t) || { v: 0, arr: -99, dep: -99 }
       this.trams.set(t, e)
-      const on = t.trail && d < 170,
-        pos = [m.x, m.y + 1, m.z],
-        fol = () => [m.x, m.y + 1, m.z],
+      const pos = [m.x, m.y + 1, m.z],
         rd = t.riding && in_ < 0.9,
         k = rd ? 0.6 : in_
-      this.loop('tram' + i, 'tram_roll', on ? 0.75 * cl(t.v / 9) * (1 - ss(120, 170, d)) * k : 0, {
+      this.loop('tram' + i, 'tram_roll', 0.75 * cl(t.v / 9) * k, {
         pos,
         ref: 11,
         roll: 1.1,
         rate: 0.7 + 0.5 * cl(t.v / 11),
-        fade: 0.25,
+        fade: 0.14,
         cut: rd ? 420 + 75 * t.v : 14000
       })
-      if (on && d < 110) {
-        if (t.v < e.v - 0.004 && t.v < 9 && t.v > 1.5 && this.clock - e.arr > 25) {
-          if (this.shot('tram_arrive', 0.5 * k, { pos, follow: fol, ref: 12, at: 5, cut: rd ? 900 : 0 }))
-            e.arr = this.clock
-        }
-        if (t.v > e.v && t.v > 0.05 && e.still > 2 && this.clock - e.dep > 20) {
-          if (this.shot('tram_depart', 0.5 * k, { pos, follow: fol, ref: 12, cut: rd ? 900 : 0 })) e.dep = this.clock
-        }
+      const arriving = t.v < e.v - 0.004 && t.v < 9 && t.v > 1.5 && this.clock - e.arr > 25,
+        departing = t.v > e.v && t.v > 0.05 && e.still > 2 && this.clock - e.dep > 20
+      if (k && (arriving || departing)) {
+        const started = this.shot(arriving ? 'tram_arrive' : 'tram_depart', 0.5 * k, {
+          ...outsideTram(P, () => (t.trail ? [m.x, m.y + 1, m.z] : null), 45, 12),
+          at: arriving ? 5 : 0,
+          cut: rd ? 900 : 0
+        })
+        if (started) e[arriving ? 'arr' : 'dep'] = this.clock
       }
       e.still = t.v < 0.05 ? (e.still || 0) + (s.dt || 0.016) : t.v > 0.6 ? 0 : e.still
       e.v = t.v
@@ -820,7 +840,22 @@ export class Sound {
       if (d > 90 && d < 420 && this.shot('train_pass', 0.5 * in_, { pos: [600, 95, z], ref: 45, roll: 1 }))
         this.nextTrain = this.clock + 170 + Math.random() * 200
     }
-    for (const o of this.shots) if (o.follow && o.p) this.move(o.p, o.follow())
+    // A recording can last through a flight or a jump to another district. Retire
+    // it on leaving the source, so returning later cannot bring the tail back.
+    for (const o of this.shots) {
+      if (o.stopping) continue
+      const pos = o.follow ? o.follow() : o.pos
+      if (o.level) {
+        const gain = o.level(pos)
+        this.set(o.local.gain, gain, 0.025)
+        if (!gain) {
+          o.stopping = true
+          o.s.stop(this.x.currentTime + 0.12)
+          continue
+        }
+      }
+      if (o.follow && o.p) this.move(o.p, pos)
+    }
   }
 
   // ---------------------------------------------------------------- footsteps

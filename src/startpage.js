@@ -28,12 +28,23 @@ const clock = (h) => {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 }
 
+// A shared position, a chosen activity or a scripted capture wins over the default launch.
+export function mobileStart(touch, q, sights) {
+  if (!touch || ['x', 'ride', 'physics', 'skate', 'third', 'parkour', 'auto'].some((k) => q.has(k))) return null
+  return sights.find(([name]) => name === 'Keskustori') ?? null
+}
+
 export class StartPage {
   // o: S, W, map, transport, toast, press, here (the address already says where to start), free (no choices: test drives)
   constructor(o) {
     Object.assign(this, o)
     this.form = $('#trip')
     this.play = $('#play')
+    if (this.mobileFlight) {
+      this.play.textContent = 'Fly over Keskustori'
+      this.form.classList.add('bare', 'flight')
+      return
+    }
     if (this.drive) return this.form.classList.add('bare')
     const { S } = this,
       fill = (id, rows, on) => {
@@ -68,7 +79,7 @@ export class StartPage {
     const now = TIMES.some((t) => Math.abs(t[0] - S.hour) < 0.01) ? [] : [[S.hour, 'Now']]
     this.time = fill(
       '#t-time',
-      [...now, ...TIMES].map(([h, t]) => [h, `${t}, ${clock(h)}`]),
+      [...now, ...TIMES].map(([h, t]) => [h, this.touch ? clock(h) : `${t}, ${clock(h)}`]),
       S.hour
     )
     this.season.onchange = () => {
@@ -100,7 +111,7 @@ export class StartPage {
     await this.map.offer()
     const O = this.W.outer,
       n = this.map.M.sights.length
-    if (this.drive) return
+    if (this.drive || this.mobileFlight) return
     $('#msg').textContent = this.aerial
       ? 'A shared view in Tampere 2027. Start in the camera drone or choose how to explore.'
       : `The whole city, open to explore on foot, by bike, car, boat, tram or train. It has ${n} sights to find.`
@@ -121,6 +132,7 @@ export class StartPage {
   }
   async begin() {
     document.activeElement?.blur?.()
+    if (this.mobileFlight) return
     if (this.drive) return this.map.welcome()
     const s = +this.place.value ? STARTS[+this.place.value] : null,
       way = this.way.value

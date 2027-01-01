@@ -44,6 +44,10 @@ test('deliveries and café tickets share one saved balance without overdrafts', 
   cash.earn(700)
   assert.equal(open().balance, 700)
   assert.match(shown, /7[,.]00/)
+  const hidden = wallet(null, () => refused++)
+  assert.ok(hidden.buy('kota'))
+  hidden.earn(250)
+  assert.equal(open().balance, 700 - prices.kota + 600)
   stored = 'NaN'
   assert.equal(open().balance, 500)
 })

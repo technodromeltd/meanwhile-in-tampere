@@ -14,7 +14,7 @@ export function wallet(render, toast) {
   const saved = read(key)
   let balance = saved !== null && /^\d+$/.test(saved) && Number.isSafeInteger(+saved) ? +saved : 500
   function refresh() {
-    render(euros(balance))
+    render?.(euros(balance))
   }
   function change(delta) {
     balance += delta

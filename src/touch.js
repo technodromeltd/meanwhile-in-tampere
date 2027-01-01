@@ -9,22 +9,73 @@ export const input = { x: 0, y: 0, th: 0, pad: '', touch: TOUCH }
 export function initTouch({ K, S, press, look }) {
   const el = document.createElement('div')
   el.id = 'touch'
-  el.innerHTML = `<div id="stick" class="stick"><i></i></div><div id="stickR" class="stick"><i></i></div><div class="tb main"><button data-k="KeyB" class="rides">Rides</button><button data-k="KeyE" class="use">Use</button><button data-h="Space">Jump</button></div>
-  <div class="tb side"><button data-full="short">Full</button><button data-k="KeyM">Map</button><button data-k="KeyV">View</button><button data-x="more">More</button></div>
-  <div class="tb more"><button data-k="KeyZ" hidden>Look down</button><button data-k="KeyX" hidden>Lock course</button><button data-k="NumpadAdd" hidden>Zoom +</button><button data-k="NumpadSubtract" hidden>Zoom −</button><button data-k="KeyT">+1 hour</button><button data-k="KeyN">Season</button><button data-k="KeyR">Weather</button><button data-k="KeyF">Drone</button><button data-k="KeyY">Copy view link</button><button data-k="KeyK">City walk</button><button data-k="KeyJ">Delivery job</button><button data-k="F1">Graphics</button></div>
-  <div id="hint"><span>Drag here<br>to move</span><span>Drag here<br>to look</span></div>`
+  el.innerHTML = `<div id="stick" class="stick"><i></i></div><div id="stickR" class="stick"><i></i></div>
+  <div class="tb main">
+    <button data-k="KeyB" class="rides">Drive</button><button data-k="KeyE" class="use">Use</button>
+    <button data-h="Space">Jump</button><button data-h="KeyC" hidden aria-label="Descend"></button>
+  </div>
+  <button id="open-map" data-k="KeyM" aria-label="Open map"></button>
+  <div class="tb side"><button data-x="menu" aria-controls="mobile-menu">Menu</button></div>
+  <div class="tb more" id="mobile-menu">
+    <select aria-label="Change place"><option value="" disabled selected>Places</option></select>
+    <button data-k="KeyB">Vehicles</button><button data-k="KeyF">Drone</button>
+    <button data-page="camera">Camera</button><button data-page="world">World</button><button data-k="F1">Graphics</button>
+    <button data-full="long">Full screen</button><button data-k="KeyH">Controls</button><button data-credits>Credits</button>
+    <div class="camera" hidden>
+      <button data-page="">‹ Back</button><button data-k="KeyV">View</button><button data-k="KeyY">Copy view link</button>
+      <button data-k="NumpadAdd" hidden>Zoom +</button><button data-k="NumpadSubtract" hidden>Zoom −</button>
+      <button data-k="KeyZ" hidden>Look down</button><button data-k="KeyX" hidden>Lock course</button>
+    </div>
+    <div class="world" hidden>
+      <button data-page="">‹ Back</button><button data-k="KeyT">+1 hour</button><button data-k="KeyN">Season</button>
+      <button data-k="KeyR">Weather</button><button data-k="KeyK">City walk</button><button data-k="KeyJ">Delivery job</button>
+    </div>
+  </div>
+  <div id="hint"><span>Drag to move</span><span>Drag to look</span></div>`
   document.body.append(el)
   const $ = (s) => el.querySelector(s),
     st = $('#stick'),
     nub = st.firstChild,
     more = $('.more'),
-    jump = $('[data-h]'),
+    jump = $('[data-h="Space"]'),
+    down = $('[data-h="KeyC"]'),
+    places = $('select'),
     useB = $('.use'),
     rides = $('.rides'),
     hint = $('#hint'),
     map = document.querySelector('#map'),
-    start = document.querySelector('#start'),
-    R = 54
+    expand = $('[data-x]')
+  // Use the full map's named places and arrival points, including districts as they finish loading.
+  let sections
+  const panel = (name) => {
+    more.classList.toggle('sub', !!name)
+    for (const page of more.querySelectorAll('div')) page.hidden = page.className !== name
+    more.scrollTop = 0
+  }
+  for (const b of more.querySelectorAll('[data-page]')) b.onclick = () => panel(b.dataset.page)
+  const menu = (open) => {
+    if (open && sections !== S.map.secs) {
+      sections = S.map.secs
+      places.length = 1
+      for (const { n, L } of sections) {
+        const group = document.createElement('optgroup')
+        group.label = n
+        for (const sight of L) group.append(new Option(sight[0], sight[0]))
+        places.append(group)
+      }
+    }
+    input.menu = open
+    more.classList.toggle('on', open)
+    expand.setAttribute('aria-expanded', String(open))
+    if (!open) panel('')
+  }
+  places.onchange = () => {
+    const sight = S.map.M.sights.find(([name]) => name === places.value)
+    places.selectedIndex = 0
+    menu(false)
+    if (sight) S.map.go(sight)
+  }
+  menu(false)
   const right = $('#stickR'),
     tilt = $('[data-k="KeyZ"]'),
     course = $('[data-k="KeyX"]')
@@ -33,17 +84,19 @@ export function initTouch({ K, S, press, look }) {
   const manual = () => S.mode === 'fly' && S.drone.acro && !S.photo?.on
   let mv = null,
     lk = null,
+    radius = 54,
     ox = 0,
     oy = 0,
     lx = 0,
     ly = 0,
     used = 0
-  // the touch layout waits until play begins, so the Start button never moves under a finger
+  // On hybrid computers, defer switching away from the mouse layout until play begins.
   const on = () => {
     input.touch = true
     if (TOUCH || S.play) document.body.classList.add('touch')
   }
   if (TOUCH) on()
+  hint.addEventListener('animationend', () => hint.classList.add('off'), { once: true })
   const axes = (x, y) => {
     input.x = x
     input.y = y
@@ -78,13 +131,19 @@ export function initTouch({ K, S, press, look }) {
     (e) => {
       if (e.pointerType === 'mouse') return
       on()
-      if (!S.play || S.mode === 'skate' || ui(e.target)) return
+      if (!S.play || S.mode === 'skate' || ui(e.target) || document.querySelector('#help.on')) return
+      if (more.classList.contains('on')) {
+        menu(false)
+        return
+      }
       e.preventDefault()
+      // Read the responsive stick size once per gesture, never on a move.
+      radius = st.clientWidth / 2 || 54
       const left = e.clientX < innerWidth * 0.5
       if (left) {
         mv = e.pointerId
-        ox = manual() ? e.clientX : Math.max(R + 8, e.clientX)
-        oy = manual() ? e.clientY : Math.min(innerHeight - R - 8, e.clientY)
+        ox = manual() ? e.clientX : Math.max(radius + 8, e.clientX)
+        oy = manual() ? e.clientY : Math.min(innerHeight - radius - 8, e.clientY)
         used |= 1
       } else {
         lk = e.pointerId
@@ -111,11 +170,11 @@ export function initTouch({ K, S, press, look }) {
       ly = e.clientY
       return
     }
-    const x = (e.clientX - (left ? ox : lx)) / R,
-      y = (e.clientY - (left ? oy : ly)) / R
+    const x = (e.clientX - (left ? ox : lx)) / radius,
+      y = (e.clientY - (left ? oy : ly)) / radius
     const l = Math.max(1, Math.hypot(x, y)),
       knob = left ? nub : right.firstChild
-    knob.style.transform = `translate(${(x / l) * R * 0.7}px,${(y / l) * R * 0.7}px)`
+    knob.style.transform = `translate(${(x / l) * radius * 0.7}px,${(y / l) * radius * 0.7}px)`
     if (input.twin) input.twin[left ? 'l' : 'r'] = flightStick(x, y)
     else axes(x / l, y / l)
   }
@@ -143,19 +202,24 @@ export function initTouch({ K, S, press, look }) {
       { passive: false }
     )
   addEventListener('blur', free)
+  addEventListener('resize', () => {
+    if (input.touch) free()
+  })
   document.addEventListener('visibilitychange', free)
   el.querySelectorAll('[data-k]').forEach((b) =>
     b.addEventListener('click', () => {
-      if (b.dataset.k === 'KeyF' || (b.dataset.k === 'KeyV' && S.mode === 'fly')) free()
+      if (['KeyF', 'KeyV', 'KeyM', 'KeyB'].includes(b.dataset.k)) free()
       press(b.dataset.k)
-      if (b !== zoomIn && b !== zoomOut && b.dataset.k !== 'KeyT') more.classList.remove('on')
+      if (b !== zoomIn && b !== zoomOut && b.dataset.k !== 'KeyT') menu(false)
     })
   )
-  $('[data-x]').onclick = () => more.classList.toggle('on')
-  const down = document.createElement('button')
-  down.textContent = 'Down'
-  down.hidden = true
-  jump.after(down)
+  expand.onclick = () => {
+    free()
+    menu(!more.classList.contains('on'))
+  }
+  el.addEventListener('click', (e) => {
+    if (e.target.closest('[data-credits], [data-full]')) menu(false)
+  })
   down.addEventListener('pointerdown', () => {
     K.KeyC = true
   })
@@ -176,16 +240,31 @@ export function initTouch({ K, S, press, look }) {
     press('KeyM')
   }
   map.append(x)
+  let state
   setInterval(() => {
-    if (input.touch && S.play) on()
-    el.classList.toggle(
-      'on',
-      input.touch && !input.pad && !!S.play && !S.transport?.open && !map.classList.contains('on')
-    )
+    if (!input.touch || !S.play) return
+    on()
+    const active =
+      !input.pad &&
+      S.mode !== 'skate' &&
+      !S.transport?.open &&
+      !map.classList.contains('on') &&
+      !document.querySelector('#help.on,dialog[open]')
+    el.classList.toggle('on', active)
+    if (!active) {
+      if (mv !== null || lk !== null) free()
+      if (more.classList.contains('on')) menu(false)
+      return
+    }
     useB.classList.toggle('hot', document.querySelector('#prompt').classList.contains('on'))
     const flying = S.mode === 'fly'
     const fpv = !!manual()
-    if (input.twin && (!fpv || input.pad || !el.classList.contains('on'))) free()
+    if (input.twin && !fpv) free()
+    const radio = hasRadio(S)
+    // Keep press targets and menu scroll position stable while the camera moves.
+    const next = [S.mode, fpv, S.pitch < -1.56, S.drone?.course != null, radio, !!S.cab, !!S.roof, driving(S)].join()
+    if (state === next) return
+    state = next
     el.classList.toggle('manual', fpv)
     el.classList.toggle('flying', flying)
     down.hidden = !flying || fpv
@@ -196,22 +275,16 @@ export function initTouch({ K, S, press, look }) {
     zoomIn.hidden = zoomOut.hidden = !flying
     zoomIn.textContent = fpv ? 'Tilt +' : 'Zoom +'
     zoomOut.textContent = fpv ? 'Tilt −' : 'Zoom −'
-    useB.dataset.k = flying ? 'KeyF' : 'KeyE'
-    useB.textContent = flying ? 'Return' : 'Use'
-    $('.more [data-k="KeyF"]').hidden = flying
+    useB.hidden = flying
+    const flight = $('.more [data-k="KeyF"]')
+    flight.textContent = flying ? 'Walk' : 'Drone'
+    flight.hidden = ['tram', 'boat', 'park', 'lift'].includes(S.mode)
+    jump.setAttribute('aria-label', driving(S) ? 'Brake' : flying ? 'Ascend' : 'Jump')
+    hint.firstChild.textContent = flying ? 'Drag to fly' : 'Drag to move'
     $('[data-k="KeyV"]').textContent = flying ? (fpv ? 'Camera' : 'FPV') : 'View'
-    const radio = hasRadio(S)
-    rides.hidden = !radio && (!['walk', 'tram', 'boat', 'train'].includes(S.mode) || S.cab)
+    rides.hidden = !radio && (!['tram', 'boat', 'train'].includes(S.mode) || S.cab)
     rides.dataset.k = radio ? 'KeyQ' : 'KeyB'
-    rides.textContent = radio
-      ? 'Radio'
-      : S.mode === 'walk'
-        ? 'Rides'
-        : S.mode === 'train'
-          ? S.roof
-            ? 'Cab'
-            : 'Roof'
-          : 'Drive'
-    jump.textContent = driving(S) ? 'Brake' : flying ? 'Up' : 'Jump'
+    rides.textContent = radio ? 'Radio' : S.mode === 'train' ? (S.roof ? 'Cab' : 'Roof') : 'Drive'
+    jump.textContent = driving(S) ? 'Brake' : flying ? '' : 'Jump'
   }, 150)
 }

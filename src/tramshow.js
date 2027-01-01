@@ -8,6 +8,7 @@ import { Ride } from './tramride.js'
 import { CARS, FLOOR, toWorld } from './cabinlayout.js'
 import { LINE } from './tramway.js'
 import { STOPS } from './tramnet.js'
+import { insideTram, outsideTram } from './tramaudio.js'
 // What tells about the trams: the line at the edge of the screen, the displays at the stops, stops and trams on the maps, announcements
 // and door sounds, and the people who get in and out while the player is near.
 const LOW = QUAL.low,
@@ -22,8 +23,7 @@ const key = (s) => s.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').repla
 // The stops are announced as text only. The calls below (n_<stop>, l_<line>, last) stay silent until somebody adds
 // recordings with a free licence: put them into photo/tramride/sound and their names into this list.
 const SOUNDS = ['gong', 'ding', 'warn', 'door_open', 'door_shut', 'bell']
-const CSS = `#tram{position:absolute;left:50%;top:20px;transform:translate(-50%,-8px);background:var(--plate);border-radius:8px;padding:9px 14px 10px;min-width:236px;max-width:min(430px,46vw);opacity:0;transition:opacity .3s,transform .3s;font-variant-numeric:tabular-nums}#tram.on{opacity:1;transform:translate(-50%,0)}#tram .h{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--dim)}#tram .h i{margin-left:auto;font-style:normal;color:#fff;background:var(--red);border-radius:4px;padding:1px 8px;font-size:13px}#tram b.l{display:inline-block;min-width:22px;text-align:center;background:var(--red);color:#fff;border-radius:4px;font-weight:700;font-size:15px;line-height:22px}#tram .n{font-size:22px;font-weight:600;line-height:1.2;margin-top:5px;display:flex;gap:14px;align-items:baseline}#tram .n span,#tram .r span:last-child{margin-left:auto;font-size:15px;color:var(--dim);font-weight:500}#tram .s{font-size:13px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tram .r{display:flex;gap:10px;align-items:center;margin-top:5px;font-size:16px}#tram .r span:last-child{color:#fff;font-size:16px}#job:not(:empty)~#tram{top:58px}#tram .n,#tram .r{white-space:nowrap}@media (max-width:1000px){#tram,#job:not(:empty)~#tram{top:auto;bottom:27%;min-width:200px;max-width:300px}#tram .s{display:none}}
-.touch #tram{top:auto;bottom:74px;min-width:200px;padding:6px 11px 7px;max-width:min(330px,44vw)}.touch #tram .n{font-size:17px;margin-top:2px}.touch #tram .r{font-size:14px;margin-top:3px}.touch #tram .h{font-size:12px}.touch #tram.in{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 12px 6px 7px}.touch #tram.in .h span,.touch #tram.in .s{display:none}.touch #tram.in .n{margin-top:0;white-space:nowrap}.touch #tram .r:nth-child(3){display:none}.touch #job:not(:empty)~#tram{top:auto;bottom:122px}@media (orientation:portrait){.touch #tram{bottom:210px;max-width:min(330px,84vw)}.touch #prompt{left:calc(50vw - 55px)}}`
+const CSS = `#tram{position:absolute;left:50%;top:20px;transform:translate(-50%,-8px);background:var(--plate);border-radius:8px;padding:9px 14px 10px;min-width:236px;max-width:min(430px,46vw);opacity:0;transition:opacity .3s,transform .3s;font-variant-numeric:tabular-nums}#tram.on{opacity:1;transform:translate(-50%,0)}#tram .h{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--dim)}#tram .h i{margin-left:auto;font-style:normal;color:#fff;background:var(--red);border-radius:4px;padding:1px 8px;font-size:13px}#tram b.l{display:inline-block;min-width:22px;text-align:center;background:var(--red);color:#fff;border-radius:4px;font-weight:700;font-size:15px;line-height:22px}#tram .n{font-size:22px;font-weight:600;line-height:1.2;margin-top:5px;display:flex;gap:14px;align-items:baseline}#tram .n span,#tram .r span:last-child{margin-left:auto;font-size:15px;color:var(--dim);font-weight:500}#tram .s{font-size:13px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tram .r{display:flex;gap:10px;align-items:center;margin-top:5px;font-size:16px}#tram .r span:last-child{color:#fff;font-size:16px}#job:not(:empty)~#tram{top:58px}#tram .n,#tram .r{white-space:nowrap}@media (max-width:1000px){#tram,#job:not(:empty)~#tram{top:auto;bottom:27%;min-width:200px;max-width:300px}#tram .s{display:none}}`
 
 export class Show {
   constructor(ride, o) {
@@ -534,7 +534,7 @@ export class Show {
     const m = t.m[2].position,
       D = Math.hypot(m.x - C.x, m.z - C.z)
     if (e === 'open' && D < (LOW ? 45 : 70)) this.exchange(t, x)
-    if (D > 95 && !on) return
+    if (!on && Math.hypot(D, m.y - C.y) > 70) return
     const inn = on && !S.cam,
       side = x?.side > 0 ? 1 : -1,
       near = () => {
@@ -554,22 +554,30 @@ export class Show {
         )
         return b
       }
-    if (e === 'open' || e === 'shut')
-      this.say(e === 'open' ? 'door_open' : 'door_shut', inn ? 0.5 : 0.6, 0, { pos: near(), ref: 4 })
-    if (e === 'warn') this.say('warn', inn ? 0.3 : 0.4, 0, { pos: near(), ref: 4 })
-    if (e === 'press') this.say('ding', 0.4, 0)
-    if (e === 'bell') this.say('bell', on ? 0.4 : 0.75, 0, on ? {} : { pos: [t.hx, m.y + 1.4, t.hz], ref: 12 })
+    const cabin = insideTram(S, r, t),
+      door = () => outsideTram(C, near(), 22, 4)
+    if (e === 'open' || e === 'shut') this.say(e === 'open' ? 'door_open' : 'door_shut', inn ? 0.5 : 0.6, 0, door())
+    if (e === 'warn') this.say('warn', inn ? 0.3 : 0.4, 0, door())
+    if (e === 'press' && on) this.say('ding', 0.4, 0, cabin)
+    if (e === 'bell')
+      this.say(
+        'bell',
+        on ? 0.4 : 0.75,
+        0,
+        on ? cabin : outsideTram(C, () => (t.trail ? [t.hx, m.y + 1.4, t.hz] : null), 45, 10)
+      )
     if (e === 'open' && !on && this.pl === x.p && !t.turn && !t.last)
-      this.say('l_' + t.w.no + (t.w.p === 'A' ? 'w' : 'e'), 0.42, 1.6, { pos: near(), ref: 5 })
+      this.say('l_' + t.w.no + (t.w.p === 'A' ? 'w' : 'e'), 0.42, 1.6, door())
     if (on && e === 'next') {
-      this.say('gong', 0.3, 0)
-      this.say('n_' + key(x.name), 0.62, 1.15)
+      this.say('gong', 0.3, 0, cabin)
+      this.say('n_' + key(x.name), 0.62, 1.15, cabin)
     }
-    if (on && e === 'arrive' && t.last) this.say('last', 0.62, 0.4)
-    if (on && e === 'turn') this.say('l_' + t.w.no + (t.w.p === 'A' ? 'w' : 'e'), 0.6, 1.5)
+    if (on && e === 'arrive' && t.last) this.say('last', 0.62, 0.4, cabin)
+    if (on && e === 'turn') this.say('l_' + t.w.no + (t.w.p === 'A' ? 'w' : 'e'), 0.6, 1.5, cabin)
   }
-  say(n, v, wait = 0, o = {}) {
-    if (this.sound.x) this.q.push({ n: 'tr_' + n, v, at: this.r.clock + wait, o })
+  say(n, v, wait, o) {
+    if (this.sound.x && o.level(o.follow ? o.follow() : o.pos))
+      this.q.push({ n: 'tr_' + n, v, at: this.r.clock + wait, o })
   }
   sounds() {
     // a recording that is still on its way gets a second and a half
@@ -596,8 +604,8 @@ export class Show {
     }
     for (let i = 0; i < q.length; i++) {
       const e = q[i]
-      if (c < e.at) continue
-      if (s.shot(e.n, e.v, e.o) || c > e.at + 1.5) q.splice(i--, 1)
+      if (!e.o.level(e.o.follow ? e.o.follow() : e.o.pos) || c > e.at + 1.5 || (c >= e.at && s.shot(e.n, e.v, e.o)))
+        q.splice(i--, 1)
     }
   }
   // ---------------------------------------------------------------- people who get in and out

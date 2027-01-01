@@ -98,7 +98,7 @@ import { ParkourFX } from './parkourfx.js'
 import { ChaseCam } from './chasecam.js'
 import { curtain } from './curtain.js'
 import { coming } from './packed.js'
-import { StartPage } from './startpage.js'
+import { StartPage, mobileStart } from './startpage.js'
 import { intro, introProgress, introEnd } from './intro/index.js'
 import { initControls, helpOn, toggleHelp, watch } from './controls.js'
 import { notch, dayText, button } from './screen.js'
@@ -112,8 +112,10 @@ import { cityHour } from './clock.js'
 import { Drone, pilotSpot, sticks } from './drone.js'
 import { shareView, startView, viewLink } from './viewlink.js'
 import './drone.css'
+import './touch.css'
 import { Swoop } from './swoop.js'
 const $ = (s) => document.querySelector(s)
+if (TOUCH) document.body.classList.add('touch')
 initControls()
 const Q = new URLSearchParams(location.search),
   prog = (v, k = 0.62) => {
@@ -495,11 +497,15 @@ async function boot() {
   fresh.start(scene, camera, comp)
   // the picture is drawn at pr and grown to the screen's own size (at most twice the page's) in the last step
   let pr = Math.min(devicePixelRatio, QUAL.pr)
+  let renderWidth, renderHeight, renderScale
   const buf = new THREE.Vector2(),
     size = () => {
       if (!innerWidth || !innerHeight) return // a window that is folded away has no size
       const out = Math.max(pr, Math.min(devicePixelRatio, 2)),
         g = grade.uniforms
+      // A fullscreen transition can deliver several identical resize events.
+      const changed = innerWidth !== renderWidth || innerHeight !== renderHeight
+      if (!changed && renderScale === pr && renderer.getPixelRatio() === out) return
       camera.aspect = innerWidth / innerHeight
       camera.updateProjectionMatrix()
       if (
@@ -510,8 +516,12 @@ async function boot() {
         renderer.setPixelRatio(out)
         renderer.setSize(innerWidth, innerHeight, false)
       }
-      comp.setPixelRatio(pr)
-      comp.setSize(innerWidth, innerHeight)
+      // EffectComposer.setPixelRatio already resizes every pass.
+      if (renderScale !== pr) comp.setPixelRatio(pr)
+      if (changed) comp.setSize(innerWidth, innerHeight)
+      renderWidth = innerWidth
+      renderHeight = innerHeight
+      renderScale = pr
       buf.set(Math.floor(innerWidth * pr), Math.floor(innerHeight * pr))
       renderer.hpx = buf.y
       g.sc.value.set(comp.renderTarget1.width, comp.renderTarget1.height)
@@ -623,6 +633,17 @@ async function boot() {
   }
   tp(-104, 27, 2.5)
   parkMine()
+  const launchSite = mobileStart(TOUCH, Q, M.sights)
+  const framed = !!launchSite || Q.has('x')
+  if (launchSite) {
+    // Look across the square towards Vanha kirkko and Tammerkoski. Use the same lens before and after Start.
+    const [, x, z] = launchSite
+    S.p.set(x, W.ground(x, z) + 64, z)
+    S.mode = 'fly'
+    S.yaw = -0.62
+    S.pitch = -0.56
+    drone.reset(S.yaw, null, S.pitch)
+  }
   /* the market and the city hall in front, clear of the stalls */ if (Q.has('x')) {
     await outer.reach(+Q.get('x'), +Q.get('z'))
     tp(+Q.get('x'), +Q.get('z'), +(Q.get('yaw') || 0))
@@ -689,7 +710,9 @@ async function boot() {
         ?.catch?.(() => {})
   }
   // what the player steers stands still while the map or the page of keys is open; whoever is carried rides on
-  const resting = () => (mapOn() || helpOn()) && !['tram', 'boat', 'park'].includes(S.mode)
+  const resting = () =>
+    (mapOn() || helpOn() || (input.menu && (S.mode !== 'fly' || drone.acro))) &&
+    !['tram', 'boat', 'park'].includes(S.mode)
   const letGo = () => {
     Object.keys(K).forEach((k) => (K[k] = false))
     S.skate?.release()
@@ -748,7 +771,7 @@ async function boot() {
       input.pad
         ? `Left stick to fly, right to aim. ${button(input.pad, 'R2')} / ${button(input.pad, 'L2')} for height, D-pad up / down to zoom. ${key('F')} to get out here.`
         : input.touch
-          ? 'Fly with the stick. Drag to aim, tap More for camera controls. Return puts you on the ground there.'
+          ? 'Drag left to fly and right to aim. Choose Walk in the menu to land.'
           : 'WASD to fly, Space / C for height. Mouse to aim, wheel to zoom. Z looks down, X locks course. V for FPV, F to get out here, B for a vehicle.',
       5700
     )
@@ -807,7 +830,7 @@ async function boot() {
             'FPV · Manual',
             input.pad || input.touch
               ? 'Left stick for throttle and yaw, right for pitch and roll. ' +
-                  (input.pad ? 'Use X or □ to recover.' : 'Tap Camera to recover.')
+                  (input.pad ? 'Use X or □ to recover.' : 'Open Camera in the menu to recover.')
               : 'W / S pitch, A / D roll, Q / E yaw. Space thrust, C cut. Wheel tilts the lens. V to recover.',
             5200
           )
@@ -983,7 +1006,7 @@ async function boot() {
     { passive: false }
   )
   initTouch({ K, S, press, look })
-  initFullscreen()
+  const startFullscreen = initFullscreen()
   const pad = initPad({ K, S, M, press, toast, sound, look })
   // ---------------------------------------------------------------- interaction
   const LIFT = [
@@ -1014,9 +1037,7 @@ async function boot() {
     if (tr) return tr
     for (const l of LIFT)
       if (Math.hypot(l.x - S.p.x, l.z - S.p.z) < l.r + 16) return { t: 'lift', l, s: `go up ${l.n}` }
-    const hello = greetingOffer(crowd.folk, S)
-    if (hello && (hello.dog || S.pitch > -0.35)) return hello
-    return birds?.offer(S) || hello
+    return greetingOffer(crowd.folk, S)
   }
   const exitTo = (x, y, z, a, hw, side) => {
     let q = null
@@ -1050,7 +1071,6 @@ async function boot() {
     }
     if (n.t === 'hall') return hall.use(n)
     if (n.t === 'greet') return greet(n, S)
-    if (n.t === 'seed') return birds.scatter(n, S)
     if (n.t === 'transport') return transport.use(n)
     if (n.t === 'ride') ride.use(n)
     if (n.t === 'boat') boat.use(n)
@@ -1069,9 +1089,7 @@ async function boot() {
       tp(S.lift.x, S.lift.z + S.lift.r + 6)
     }
   }
-  const money = wallet((value) => {
-    $('#wallet').textContent = value
-  }, toast)
+  const money = wallet(null, toast)
   S.skate = iceSkating({ S, scene, W, camera, input, K, sound, toast, lock, letGo, money, night: U.uNight })
   // delivery job
   const beam = new THREE.Mesh(
@@ -1717,6 +1735,7 @@ async function boot() {
     W,
     M,
     chart,
+    input,
     sights,
     trams,
     tour,
@@ -1739,8 +1758,10 @@ async function boot() {
     freeT = 0,
     orbit = 0
   // off the streets of the centre: the sight one stands at
-  const atSight = () => {
-    let n = 'City centre',
+  const atSight = (fallback = 'City centre') => {
+    const target = map.arrival
+    if (target && S.mode === 'fly' && S.p.distanceToSquared(target.p) < 100) return target.name
+    let n = fallback,
       d = 90
     for (const q of M.sights) {
       const e = Math.hypot(q[1] - S.p.x, q[2] - S.p.z)
@@ -1820,14 +1841,9 @@ async function boot() {
       )
     foto.on || people.update(dt, S.p)
     sigUpd(traffic.phase)
-    for (const t of traffic.trams)
-      if (t.bell) {
-        t.bell = false
-        if (Math.hypot(t.hx - S.p.x, t.hz - S.p.z) < 90) sound.bell(0.05)
-      }
     S.skate.update(dt)
     if (foto.on) foto.cam()
-    else if (S.play || veil || Q.has('x')) cam(dt)
+    else if (S.play || veil || framed) cam(dt)
     else {
       orbit += dt * 0.025 * Math.min(1, Math.max(0, performance.now() - intro.ended - 1500) / 3000) // still while the model of the loading screen fades (intro)
       const a = -0.75 + Math.sin(orbit) * 0.5
@@ -1855,7 +1871,7 @@ async function boot() {
       ff = Math.min(300, 45 + altitude * 1.6)
     sky.follow({ x: detail.x + fw.x * ff, y: W.height(detail.x, detail.z), z: detail.z + fw.z * ff }, altitude)
     GQ.step()
-    outer.update(S.play || veil || Q.has('x') ? S.p : cpos, dt)
+    outer.update(S.play || veil || framed ? S.p : cpos, dt)
     COVER.update(W, cpos)
     drainage.update(W, cpos, S.time, U.uWet.value)
     community?.update(S.p, dt)
@@ -1864,7 +1880,7 @@ async function boot() {
     kerbs.update(detail, altitude)
     marks.update(detail, altitude, traffic.parked)
     land.update(detail)
-    facades.update(S.play || veil || Q.has('x') || DISTANCE.focus ? detail : S.p, dt, land)
+    facades.update(S.play || veil || framed || DISTANCE.focus ? detail : S.p, dt, land)
     /* the flight over the start page keeps the large fronts of the start point */ trees3d.update(camera, S.snow)
     flora.update(detail, camera, trees3d.idle)
     props3d.update(camera, traffic.phase, S.snow, S.hour)
@@ -1939,7 +1955,8 @@ async function boot() {
     if (contactShadows) sky.sun.shadow.radius = lite < 2 && sky.sun.intensity > 0.4 ? sunRadius(sky.sun.shadow) : 1
     ao?.air.prepare(high, lite, wet, U.uSnow.value, crowd.cars.me?.kt?.W || 1.8)
     const flying = S.mode === 'fly'
-    if (fpv.hidden === flying) fpv.hidden = !flying
+    const instruments = flying && (!input.touch || !!input.pad || !!drone.acro)
+    if (fpv.hidden === instruments) fpv.hidden = !instruments
     if (!fpv.hidden && hudT <= dt) {
       const [kmh, agl, heading] = drone.readout()
       $('#fpv-kind').textContent = drone.acro ? 'FPV' : drone.course !== null ? 'CAM · LOCK' : 'CAM'
@@ -1955,6 +1972,7 @@ async function boot() {
       hudT = 0.2
       const at = hereIs()
       const name =
+          (input.touch && flying && atSight('')) ||
           street() ||
           (wl(S.p.x, S.p.z) > S.p.y - 1 ? at?.lake || (S.p.z < 0 ? 'Näsijärvi' : 'Pyhäjärvi') : at?.area || atSight()),
         up = S.mode === 'fly' ? `${Math.round(S.p.y)} m above sea level, ` : '',
@@ -2124,6 +2142,8 @@ async function boot() {
   }
   const page = (S.startPage = new StartPage({
     S,
+    touch: TOUCH,
+    mobileFlight: !!launchSite,
     W,
     map,
     transport,
@@ -2136,7 +2156,7 @@ async function boot() {
   page.offer()
   const play = () => {
     S.play = true
-    if (!Q.has('x')) swoop.down(undefined, 0, 0, 2.8) // from the view of the start page down to the street
+    if (!framed) swoop.down(undefined, 0, 0, 2.8) // from the view of the start page down to the street
     toggleHelp(false)
     page.begin()
     $('#tips').classList.add('on')
@@ -2153,7 +2173,11 @@ async function boot() {
   }
   $('#trip').onsubmit = (e) => {
     e.preventDefault()
-    if (!S.play) play()
+    if (!S.play) {
+      // Fullscreen needs the original Start gesture. Loading a ride or station can take several seconds.
+      if (input.touch && !input.pad) startFullscreen()
+      play()
+    }
   }
   if (Q.has('auto')) {
     S.play = true
@@ -2216,7 +2240,7 @@ async function boot() {
                   toast(
                     'The game is running slowly',
                     TOUCH
-                      ? 'Choose a lower graphics preset in More → Graphics.'
+                      ? 'Choose a lower graphics preset in Menu → Graphics.'
                       : 'Press F1 or Esc to choose a lower graphics preset.',
                     12000
                   )

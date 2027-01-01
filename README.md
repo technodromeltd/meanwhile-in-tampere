@@ -13,6 +13,12 @@ https://github.com/user-attachments/assets/68becefc-52a5-4e15-aeee-2720bf41e11b
 **You can add to the map.** Pick a place you know, describe a detail in one small file, and send a pull request with a
 picture from before and after. No game code is needed, and an AI agent can do the work: point it at [AGENTS.md](AGENTS.md).
 
+## Play on your phone
+
+Turn your phone sideways and tap **Fly over Keskustori**. The game requests full screen and starts in a drone above the square.
+Drag on the left to fly and on the right to look around. Tap the minimap to travel, or open **Menu** to pick a place,
+choose a vehicle, land on foot or change graphics settings.
+
 ## Play it on your computer
 
 Node 20.19 or newer, and Chrome or Edge on a laptop or PC with a real graphics chip.
@@ -49,20 +55,20 @@ direction. Trips with a skip never set records.
 
 [Fly over the rapids](https://tampere-2027.pages.dev/?view=1&x=30&z=198&y=144&yaw=.04&pitch=-.42&fov=60&h=19.7) or
 choose **Camera drone** on the start page. Press **F** on foot to take off and **F** again to get out where the drone is, on the street or on a roof. **B** changes to another vehicle at any time, also while moving. On a controller use
-**LB** or **L1**. On a phone use **More → Drone** and **Return**.
+**LB** or **L1**. On a phone use **Menu → Drone** and **Menu → Walk**.
 
 | Camera drone | Keyboard and mouse | Controller | Touch |
 | --- | --- | --- | --- |
 | Fly and aim | WASD and mouse | Left and right sticks | Left stick and right drag |
-| Height | Space / C | Right and left triggers | Up / Down |
-| Zoom | Wheel or + / − | D-pad up / down | More → Zoom + / − |
-| Look down or level | Z | A or ✕ | More → Look down / Level |
-| Lock the flight direction | X | Y or △ | More → Lock course |
-| Switch to FPV or recover | V | X or □ | FPV / Camera |
+| Height | Space / C | Right and left triggers | ⌃ / ⌄ |
+| Zoom | Wheel or + / − | D-pad up / down | Menu → Camera → Zoom + / − |
+| Look down or level | Z | A or ✕ | Menu → Camera → Look down / Level |
+| Lock the flight direction | X | Y or △ | Menu → Camera → Lock course |
+| Switch to FPV or recover | V | X or □ | Menu → Camera → FPV / Camera |
 
 For a tracking shot, line up with a street, lock the course and fly forward while panning sideways. Release the controls
 to hover. Press **Y** to copy a link with the view, time, weather and season. People and traffic move independently for
-each visitor. **P** opens photo mode, where **Enter** saves a picture. On touch use **More → Copy view link**.
+each visitor. **P** opens photo mode, where **Enter** saves a picture. On touch use **Menu → Camera → Copy view link**.
 
 **Manual FPV** has a fixed wide lens on a simulated quad. Pitch forward a little to bring the horizon into view.
 W / S pitch, A / D roll, Q / E yaw, Space adds thrust, C cuts it, and Shift raises the rates and power. Adjust the camera
@@ -73,7 +79,7 @@ and roll. Centring the sticks holds the tilt. Add thrust to stay up in a bank an
 
 ![Keskustori and the centre](docs/pictures/centre.jpg)
 
-Press **E** or tap **Use** near a walker to wave, greet a dog or look down near birds to feed them. Try Keskustori or
+Press **E** or tap **Use** near a walker to wave or greet a dog. Try Keskustori or
 Laukontori. Look for supporters heading to Nokia Arena from 16:30 to 19:00 and leaving from 21:00 to 22:30. These
 are simulated crowds. Ten minutes of play advance the city clock by one hour. **T** and **G** skip an hour.
 

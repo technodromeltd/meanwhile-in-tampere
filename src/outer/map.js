@@ -665,7 +665,7 @@ export class BigMap {
     const a = ARRIVE[s[0]]
     return this.travel(
       a
-        ? { x: a[0], z: a[1], yaw: a[2], pitch: a[3], dry: true, name: s[0] }
+        ? { x: a[0], z: a[1], yaw: a[2], pitch: a[3], dry: true, look: s, name: s[0] }
         : { x: s[1], z: s[2] + 6, dry: true, look: s, name: s[0] }
     )
   }
@@ -686,7 +686,17 @@ export class BigMap {
     const far = Math.hypot(q.x - S.p.x, q.z - S.p.z) > 500
     const land = () => {
       this.tp(q.x, q.z, q.yaw, !!q.dry)
-      if (q.pitch !== undefined && q.yaw !== undefined) S.pitch = q.pitch
+      this.arrival = null
+      if (this.input.touch && S.mode === 'fly' && q.look) {
+        // Street-level arrival angles point above the skyline from the drone.
+        const dx = q.look[1] - S.p.x,
+          dz = q.look[2] - S.p.z
+        if (dx || dz) S.yaw = Math.atan2(-dx, -dz)
+        S.pitch = -Math.atan2(50, Math.max(12, Math.hypot(dx, dz)))
+        S.drone.reset(S.yaw, null, S.pitch)
+        // The camera is often above the pavement beside a landmark, not its footprint.
+        this.arrival = { name: q.name, p: S.p.clone() }
+      } else if (q.pitch !== undefined && q.yaw !== undefined) S.pitch = q.pitch
       else if (q.look) S.yaw = Math.atan2(-(q.look[1] - S.p.x), -(q.look[2] - S.p.z))
       if (S.mode === 'walk' && (!S.car.kt || (far && !core))) this.park()
     } // one's own car comes along

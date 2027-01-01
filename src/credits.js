@@ -1,6 +1,6 @@
 import catalogue from './radio.json' with { type: 'json' }
 // Asset credits are built by tools/build_credits.py. The radio has its own catalogue.
-// Opens from any [data-credits] button on the page and from a button it adds to the touch "More" menu.
+// Opens from the start page or the touch menu.
 const BASE = import.meta.env.BASE_URL,
   OWN = 'Own work'
 const css = `
@@ -181,25 +181,6 @@ for (const n of [
   )
 document.addEventListener('click', (e) => {
   if (e.target instanceof Element && e.target.closest('[data-credits]')) {
-    e.target.closest('.tb.more')?.classList.remove('on')
     openCredits()
   }
 })
-// the touch menu is made when the game has loaded
-const menu = () => {
-  const m = document.querySelector('#touch .tb.more')
-  if (!m) return false
-  if (!m.querySelector('[data-credits]')) {
-    const b = el('button', 'Credits')
-    b.type = 'button'
-    b.dataset.credits = ''
-    m.append(b)
-  }
-  return true
-}
-if (!menu()) {
-  const o = new MutationObserver(() => {
-    if (menu()) o.disconnect()
-  })
-  o.observe(document.body, { childList: true })
-}

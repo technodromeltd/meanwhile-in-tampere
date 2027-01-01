@@ -87,9 +87,6 @@
     gap: 5px;
     bottom: calc(6px + env(safe-area-inset-bottom));
   }
-  #touch.flying .main {
-    bottom: calc(48px + env(safe-area-inset-bottom));
-  }
   body:not(.touch) #fpv .instruments {
     bottom: 8px;
     left: 50%;
@@ -98,7 +95,7 @@
   body:not(.touch) #hud:has(#fpv:not([hidden])) #mini {
     bottom: 48px;
   }
-  #hud:has(#fpv:not([hidden])) #mini {
+  body:not(.touch) #hud:has(#fpv:not([hidden])) #mini {
     width: 85px;
     height: 85px;
   }
@@ -114,63 +111,6 @@
   white-space: pre;
   font-weight: 500;
   color: #d3dddf;
-}
-#touch.flying .more {
-  max-width: min(660px, calc(100vw - 32px));
-  flex-wrap: wrap;
-  max-height: 48dvh;
-  overflow-y: auto;
-  padding-bottom: 4px;
-  z-index: 1;
-}
-#touch.flying .more,
-#touch.flying .more button {
-  touch-action: pan-y;
-}
-body:has(#touch.flying.on .more.on) #toast,
-#touch.flying:has(.more.on) #hint {
-  display: none;
-}
-@media (orientation: portrait) {
-  .touch #hud:has(#fpv:not([hidden])) #toast {
-    width: max-content;
-    max-width: calc(100vw - 32px);
-  }
-}
-@media (max-height: 530px) {
-  #touch.flying .main {
-    bottom: calc(42px + env(safe-area-inset-bottom));
-    gap: 6px;
-  }
-  #touch.flying .main button {
-    height: 48px;
-    font-size: 15px;
-  }
-  #touch.flying:has(.more.on) .main {
-    visibility: hidden;
-  }
-  #touch.flying .more {
-    max-height: calc(100dvh - 180px);
-    gap: 6px;
-  }
-  #touch.flying .more button {
-    padding: 0 10px;
-  }
-}
-#touch.manual .main {
-  right: 50%;
-  transform: translateX(50%);
-  bottom: calc(60px + env(safe-area-inset-bottom));
-}
-#stickR {
-  display: none;
-  left: calc(100% - min(104px, 20vw));
-}
-#touch.manual #stick {
-  left: min(104px, 20vw);
-}
-#touch.manual #stickR {
-  display: block;
 }
 #touch.manual .stick::after {
   position: absolute;
@@ -193,7 +133,7 @@ body:has(#touch.flying.on .more.on) #toast,
   display: none;
 }
 @media (max-width: 515px) {
-  #hud:has(#fpv:not([hidden])) #mini {
+  body:not(.touch) #hud:has(#fpv:not([hidden])) #mini {
     max-width: 80px;
     max-height: 80px;
   }
