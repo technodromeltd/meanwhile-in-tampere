@@ -592,5 +592,95 @@
   "licence_url": "",
   "source_url": "",
   "changes": "cut, filtered, levelled and packed"
+ },
+ {
+  "file": "photo/reference/audio/citylife.ogg",
+  "title": "Flock takeoffs, gulls, ducks and bus air brakes",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and packed"
+ },
+ {
+  "file": "photo/reference/audio/citylife.mp3",
+  "title": "Flock takeoffs, gulls, ducks and bus air brakes",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and packed"
+ },
+ {
+  "file": "photo/reference/audio/freehub.ogg",
+  "title": "Coasting bicycle freewheel",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and faded"
+ },
+ {
+  "file": "photo/reference/audio/freehub.mp3",
+  "title": "Coasting bicycle freewheel",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and faded"
+ },
+ {
+  "file": "photo/reference/audio/murmur.ogg",
+  "title": "Distant outdoor crowd",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and faded"
+ },
+ {
+  "file": "photo/reference/audio/murmur.mp3",
+  "title": "Distant outdoor crowd",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and faded"
+ },
+ {
+  "file": "photo/reference/audio/cups.ogg",
+  "title": "Coffee cups and spoons",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and faded"
+ },
+ {
+  "file": "photo/reference/audio/cups.mp3",
+  "title": "Coffee cups and spoons",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and faded"
+ },
+ {
+  "file": "photo/reference/audio/toll.ogg",
+  "title": "Bronze tower bell",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and faded"
+ },
+ {
+  "file": "photo/reference/audio/toll.mp3",
+  "title": "Bronze tower bell",
+  "author": "Generated with OpenAI Sound",
+  "licence": "Own work",
+  "licence_url": "",
+  "source_url": "",
+  "changes": "cut, filtered, levelled and faded"
  }
 ]
