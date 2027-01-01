@@ -30,7 +30,8 @@ something is there, and **E** opens a card that **Esc** puts away. The map (**M*
 `hint` (the line that tells of it), `goal` (one or two sentences), `controls` (`[[key, text]]`, at most four), `load: () => import('./game.js')`.
 Optional: `stand: [x, z]` and `yaw` (where the map and `?moment` put the player), `open(S)` (false: closed now), `moving: true` (the player
 really drives or walks; the usual camera, minimap and speed stay), `keys: ['KeyV']` (usual keys that keep working),
-`late: true` (fetch only when it is opened), `at(ctx)` (true where it is offered, in place of the ring) and `tell(ctx)`.
+`late: true` (fetch only when it is opened), `at(ctx)` (true where it is offered, in place of the ring; with
+`ring: true` the ring stays too, for where `at` returns nothing) and `tell(ctx)`.
 
 **`<id>/game.js`** has `export async function make(ctx)`. It may load models and returns:
 
