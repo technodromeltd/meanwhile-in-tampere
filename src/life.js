@@ -243,7 +243,6 @@ const FLOCK = [
 export class Birds {
   constructor(scene, W) {
     this.W = W
-    this.scene = scene
     this.b = []
     this.cells = new Map()
     this.t = 0
@@ -483,86 +482,7 @@ export class Birds {
         }
     }
   }
-  offer(S) {
-    if (!S.on || S.speed > 2 || S.time < this.nextFeed || S.pitch > 0.3) return null
-    const W = this.W,
-      p = S.p,
-      sx = sin(S.yaw),
-      sz = cos(S.yaw)
-    const x = p.x - sx * 3.4,
-      z = p.z - sz * 3.4
-    const group = this.near?.filter(
-      (b) =>
-        (b.k === 'dove' || b.k === 'gull' || b.k === 'daw') &&
-        !b.water &&
-        !b.tail &&
-        hypot(b.x - x, b.z - z) < 14 &&
-        abs(b.y - p.y) < 16
-    )
-    if (!group?.length || this.street(x, z, 0.8)) return null
-    const y = W.ground(x, z, p.y)
-    if (abs(y - p.y) > 0.55 || this.wet(x, z) !== null) return null
-    for (let d = 0.5; d <= 3.5; d += 0.5) if (W.inside(p.x - sx * d, p.z - sz * d, y + 0.4)) return null
-    return { t: 'seed', s: 'scatter seeds for the birds', group, x, y, z }
-  }
-
-  scatter({ group, x, y, z }, S) {
-    const from = S.p,
-      W = this.W
-    this.nextFeed = S.time + 18
-    this.thrown = S.time
-    this.from = [from.x + cos(S.yaw) * 0.25, from.y + 1.15, from.z - sin(S.yaw) * 0.25]
-    if (!this.seeds) {
-      this.seeds = new THREE.InstancedMesh(
-        new THREE.IcosahedronGeometry(0.026, 0),
-        new THREE.MeshLambertMaterial({ color: 0xebbf73 }),
-        24
-      )
-      this.seeds.frustumCulled = false
-      this.scene.add(this.seeds)
-    }
-    this.grains = []
-    for (let i = 0; i < 24; i++) {
-      const a = i * 2.4,
-        d = 0.12 + rnd() * 0.8,
-        X = x + sin(a) * d,
-        Z = z + cos(a) * d
-      this.grains.push([X, W.ground(X, Z, y) + 0.035, Z, 0.5 + rnd() * 0.24])
-    }
-    group.sort((a, b) => hypot(a.x - x, a.z - z) - hypot(b.x - x, b.z - z))
-    for (const [i, b] of group.slice(0, 7).entries()) {
-      const a = i * 2.4,
-        X = x + sin(a) * 0.76,
-        Z = z + cos(a) * 0.76
-      const Y = W.ground(X, Z, y)
-      if (abs(Y - y) > 0.3 || W.inside(X, Z, Y + 0.2) || this.wet(X, Z) !== null) continue
-      b.feed = { x: X, z: Z, end: S.time + 12 + rnd() * 5, start: S.time + rnd() * 0.65 }
-      if (b.st || hypot(X - b.x, Z - b.z) > 6) {
-        b.st = 3
-        b.to = [X, Y, Z]
-        b.y0 = Y
-      }
-    }
-  }
-
-  crumbs(time) {
-    const t = time - this.thrown
-    const m = this.seeds
-    m.count = max(0, min(24, Math.ceil((15 - t) * 2)))
-    m.visible = m.count > 0
-    if (!m.visible || t > 1) return
-    const [x, y, z] = this.from
-    for (let i = 0; i < m.count; i++) {
-      const [X, Y, Z, duration] = this.grains[i],
-        u = min(1, t / duration)
-      this.o.makeTranslation(x + (X - x) * u, y + (Y - y) * u + 1.9 * u * (1 - u), z + (Z - z) * u)
-      m.setMatrixAt(i, this.o)
-    }
-    m.instanceMatrix.needsUpdate = true
-  }
-
   update(dt, cam, S, folk, cars) {
-    if (this.seeds) this.crumbs(S.time)
     if (!LOW) {
       this.trail(S, cam.position)
       this.cr?.update(min(0.05, dt), S.p && S.mode !== 'fly' ? S.p : cam.position, S)
@@ -628,7 +548,6 @@ export class Birds {
       const d = hypot(b.x - p.x, b.z - p.z)
       let flap = 0,
         pitch = 0
-      if (b.feed && (S.time > b.feed.end || (d < 4 && S.speed > 2.6 && p.y - b.y < 4))) b.feed = null
       if (b.st === 0) {
         // on the ground or on the water
         if (b.water) {
@@ -665,16 +584,9 @@ export class Birds {
               b.go = hypot(dx, dz) > b.F.r ? atan2(dx, dz) : b.a + (rnd() - 0.5) * 2.6
             }
           }
-          if (b.feed && S.time >= b.feed.start) {
-            const dx = b.feed.x - b.x,
-              dz = b.feed.z - b.z
-            b.act = hypot(dx, dz) > 0.22 ? 2 : 1
-            if (b.act === 2) b.go = atan2(dx, dz)
-            b.t = 0.25
-          }
           if (b.act === 2) {
             b.a += wrap(b.go - b.a) * min(1, dt * 6)
-            const v = (b.feed ? 0.93 : b.k === 'daw' ? 0.7 : 0.38) * dt,
+            const v = (b.k === 'daw' ? 0.7 : 0.38) * dt,
               X = b.x + sin(b.a) * v,
               Z = b.z + cos(b.a) * v,
               y = this.W.ground(X, Z, b.y + 0.3)
@@ -686,7 +598,7 @@ export class Birds {
             pitch = sin(T * 13 + b.ph) * 0.07
           } else if (b.act === 1) pitch = 0.75 * max(0, sin(T * 7 + b.ph)) ** 0.6
           const lowDrone = S.mode === 'fly' && hypot(d, p.y - b.y) < 7
-          let fear = S.mode === 'fly' ? lowDrone : d < (b.feed ? 1.25 : S.speed > 0.05 ? 4.2 : 1.8),
+          let fear = S.mode === 'fly' ? lowDrone : d < (S.speed > 0.05 ? 4.2 : 1.8),
             fx = p.x,
             fz = p.z
           if (!fear)
@@ -697,8 +609,7 @@ export class Birds {
                 fz = c.z
                 break
               }
-          if (fear || (!b.feed && b.F.up > T)) {
-            b.feed = null
+          if (fear || b.F.up > T) {
             if (fear) b.F.up = T + 0.6
             if (!b.wait) b.wait = rnd() * 0.45
             if ((b.wait -= dt) <= 0) {

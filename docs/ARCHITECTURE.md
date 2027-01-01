@@ -28,6 +28,11 @@ of its own. It is seen from the camera of the start page, so it can fade into th
 `main.js`, change `END` and `AIM` in `src/intro/model.work.js` too. `tools/build_intro.py` makes both files from the data of
 the game; run it after a change of the houses, streets or trees of the centre.
 
+For a longer map trip, `src/outer/index.js` starts fetching the nine destination tiles at takeoff. Workers decode the
+transferred buffers and the usual upload queue builds the models. `src/swoop.js` moves the camera over each district.
+While `src/flightclouds.js` covers the view, the camera switches districts and street detail loads around the landing
+site. `src/flight.js` can extend the crossing until the new meshes are visible. Reduced motion skips the camera flight.
+
 ## One picture
 
 `src/main.js` holds the state `S` (place, direction, mode) and the function `frame`. In every frame it moves the player, then

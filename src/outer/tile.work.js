@@ -563,16 +563,13 @@ export function bars(b, ox, oz) {
   }
   return new Float32Array(out)
 }
-export async function open(url, bed = null, fix = null) {
-  const r = await fetch(url)
-  if (!r.ok || /html/.test(r.headers.get('content-type') || '')) throw new Error(url + ' ' + r.status)
-  const sec = await sections(await r.arrayBuffer()),
-    m = /(-?\d+)_(-?\d+)\.tile/.exec(url) || [],
-    g = ground(sec.GRND, +(m[1] ?? 99), +(m[2] ?? 99), bed, fix),
+export async function open(bytes, ti, tj, bed = null, fix = null) {
+  const sec = await sections(bytes),
+    g = ground(sec.GRND, ti, tj, bed, fix),
     meta = sec.META ? JSON.parse(new TextDecoder().decode(sec.META)) : {},
     life = sec.LIFE ? lifeTile(sec.LIFE) : {},
-    ox = -1728 + +(m[1] ?? 99) * 256,
-    oz = -1504 + +(m[2] ?? 99) * 256,
+    ox = -1728 + ti * 256,
+    oz = -1504 + tj * 256,
     B = mend(fix, meta, sec.BULD, ox, oz),
     b = B
       ? build(
@@ -587,7 +584,7 @@ export async function open(url, bed = null, fix = null) {
           gone(fix, ox, oz)
         )
       : null
-  unfloat(b, meta, +(m[1] ?? 99), +(m[2] ?? 99))
+  unfloat(b, meta, ti, tj)
   for (const k of ['GRND', 'META', 'LIFE', 'BULD']) delete sec[k]
   return { sec, meta, life, g, b, bars: b && bars(b, ox, oz) }
 }

@@ -134,14 +134,8 @@ export async function makeTour({ S, W, camera, input, K, sound, toast, lock, let
         ? tr('Your ticket is still valid', 'Lippusi on voimassa')
         : tr('Quartet, coffee & munkki', 'Kuoro, kahvi ja munkki')
     )
-    text(
-      $('balance'),
-      tr('Wallet  ', 'Lompakko  ') +
-        euros(money.balance) +
-        (poor
-          ? tr('   ·   Earn more with a delivery in town (J)', '   ·   Tienaa lisää kuljetuksella kaupungissa (J)')
-          : '')
-    )
+    $('balance').hidden = !poor
+    if (poor) text($('balance'), tr('Earn more with a delivery in town', 'Tienaa lisää kuljetuksella kaupungissa'))
     $('order').hidden = stage || outside || full
     text(
       $('order'),

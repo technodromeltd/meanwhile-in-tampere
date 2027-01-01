@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { StartPage } from '../src/startpage.js'
+import { StartPage, mobileStart } from '../src/startpage.js'
 import { Drone, flightStick, sticks, pilotSpot } from '../src/drone.js'
 import { startView, viewLink } from '../src/viewlink.js'
 import { cityHour } from '../src/clock.js'
@@ -399,6 +399,25 @@ test('recovery arrests an inverted dive, restores framing and a new flight start
   d.launch(S)
   assert.equal(d.acro, null)
   assert.equal(d.zoom, 1)
+})
+
+test('the mobile launch follows the square in the map and preserves explicit destinations and activities', () => {
+  const centre = ['Keskustori', -96, 45]
+  const sights = [['Vanha kirkko', -75, -8], centre]
+  assert.equal(mobileStart(true, new URLSearchParams('q=high&h=15'), sights), centre)
+  assert.equal(mobileStart(false, new URLSearchParams(), sights), null)
+  assert.equal(mobileStart(true, new URLSearchParams(), []), null)
+  for (const query of [
+    'view=1&x=30&z=198&y=144',
+    'x=4&z=6',
+    'ride=bike',
+    'physics=ice',
+    'skate',
+    'parkour',
+    'third',
+    'auto'
+  ])
+    assert.equal(mobileStart(true, new URLSearchParams(query), sights), null)
 })
 
 test('start page keeps a shared shot and only raises a new drone at takeoff', async (t) => {

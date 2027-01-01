@@ -98,24 +98,41 @@ const page = (groups) =>
     )
     .join('')
 const TOUCHES = [
-  'Left thumb moves or drives. Push fully and hold Jump to freerun.',
-  'Right thumb looks around.',
-  'Tap Rides to choose a vehicle. Tap Radio when driving or at the helm.'
+  [
+    'Move and explore',
+    [
+      ['Left thumb', 'Drag to move or steer. Push fully to run.'],
+      ['Right thumb', 'Drag to look around.'],
+      ['Use', 'Interact or get in and out.'],
+      ['Jump', 'Hold while running to vault or climb.'],
+      ['Minimap', 'Tap to open the map. Pinch to zoom or tap a place to travel.'],
+      ['Menu', 'Change the time, weather or graphics, or start a city walk.']
+    ]
+  ],
+  [
+    'Vehicles and drone',
+    [
+      ['Vehicles', 'Choose a vehicle from the menu.'],
+      ['Brake', 'Hold to slow down.'],
+      ['View', 'Switch camera.'],
+      ['Radio', 'Choose a station.'],
+      ['Menu → Drone', 'Fly with the left stick and aim with the right.'],
+      ['⌃ / ⌄', 'Change altitude. Choose Walk from the menu to land.']
+    ]
+  ]
 ]
 // list: the buttons of a controller ([name, what it does]), or nothing for the keyboard; tips: those of them for the first minute
 export function showControls(list, tips = []) {
-  $('#keys').innerHTML = list
-    ? list.slice(0, 6).map(row).join('')
-    : TOUCH
-      ? TOUCHES.map((t) => `<span>${t}</span>`).join('')
-      : FIRST.map(row).join('')
+  $('#keys').innerHTML = (list || FIRST).slice(0, 6).map(row).join('')
   $('#keys2').innerHTML = page(
     list
       ? [
           ['Move and drive', list.slice(0, 10)],
           ['Map, world and screen', list.slice(10)]
         ]
-      : GROUPS
+      : TOUCH
+        ? TOUCHES
+        : GROUPS
   )
   $('#help').classList.toggle('one', !!list)
   $('#tips').innerHTML = (list ? tips : TOUCH ? [] : FIRST.slice(2)).map(row).join('')
@@ -130,6 +147,7 @@ export const toggleHelp = (on = !helpOn()) => {
 }
 export function initControls() {
   showControls()
+  if (TOUCH) $('[data-help]').textContent = 'Controls'
   $('#help .close').onclick = () => toggleHelp(false)
   document.querySelectorAll('[data-help]').forEach((b) => (b.onclick = () => toggleHelp()))
 }

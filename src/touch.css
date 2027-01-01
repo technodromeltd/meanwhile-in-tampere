@@ -1,0 +1,675 @@
+/* The viewport includes the notch in fullscreen. Use the same edges for the menu, HUD and sticks. */
+#c,
+#touch {
+  touch-action: none;
+}
+body.touch {
+  --edge: clamp(9px, 2.6vmin, 18px);
+  --top: max(var(--edge), env(safe-area-inset-top));
+  --right: max(var(--edge), env(safe-area-inset-right));
+  --bottom: max(var(--edge), env(safe-area-inset-bottom));
+  --left: max(var(--edge), env(safe-area-inset-left));
+  --safe-width: calc(100vw - var(--left) - var(--right));
+  --safe-height: calc(100dvh - var(--top) - var(--bottom));
+  --radar: clamp(54px, 18vmin, 84px);
+  --stick: clamp(76px, 26vmin, 112px);
+  --action: clamp(60px, 9vw, 76px);
+  --rail: calc(var(--left) + var(--radar) + 10px);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.touch #start {
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.touch #start h1 {
+  font-size: clamp(32px, 10vmin, 72px);
+  text-shadow: 0 2px 12px #0e233f55;
+}
+.touch #start p {
+  margin: 10px 0 auto;
+  padding-bottom: 12px;
+  font-size: 16px;
+}
+.touch #start:not(.load) #msg,
+.touch #keys {
+  display: none;
+}
+.touch #go {
+  container-type: inline-size;
+  flex: none;
+  margin-top: auto;
+  padding-top: 12px;
+  gap: 4px;
+}
+.touch #trip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 11px;
+}
+.touch #trip label span {
+  left: 12px;
+  top: 7px;
+  line-height: 1.2;
+  font-size: 12px;
+}
+.touch #trip label + label::before {
+  top: 11px;
+  bottom: 11px;
+}
+.touch #trip select {
+  appearance: none;
+  height: 58px;
+  font-size: 16px;
+  padding: 21px 26px 5px 12px;
+  background-position: right 10px top 31px;
+  background-size: 10px 7px;
+  white-space: nowrap;
+}
+.touch #play {
+  grid-column: 1/-1;
+  min-width: 0;
+  min-height: 46px;
+  margin: 6px;
+  padding: 6px 16px;
+  font-size: 16px;
+}
+.touch #trip.flight + #under {
+  display: none;
+}
+.touch #trip.flight #play {
+  margin: 0 0 12px;
+  min-height: 48px;
+  padding-inline: 22px;
+  box-shadow: 0 3px 14px #0004;
+}
+.touch #under nav {
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 6px;
+}
+.touch #under nav button {
+  min-height: 44px;
+  font-size: clamp(13px, 3.8vw, 16px);
+  text-shadow: 0 1px 5px #000b;
+}
+.touch #start .credit {
+  margin-top: 4px;
+  color: #e7edf1;
+  font-size: clamp(11px, 2.7vmin, 13px);
+  line-height: 1.25;
+  text-shadow: 0 1px 4px #000;
+}
+@container (min-width:500px) {
+  .touch #trip {
+    grid-template-columns: 1.25fr 1.15fr 1fr 0.85fr;
+  }
+  .touch #trip label:nth-of-type(3)::before {
+    display: block;
+  }
+  .touch #under nav {
+    justify-content: flex-start;
+    gap: 24px;
+  }
+}
+@container (min-width:610px) {
+  .touch #trip {
+    grid-template-columns: 1.25fr 1.15fr 1fr 0.85fr auto;
+  }
+  .touch #play {
+    grid-column: auto;
+  }
+}
+@media (orientation: portrait) {
+  .touch #start {
+    padding: max(24px, var(--top)) max(16px, var(--right)) max(14px, var(--bottom)) max(16px, var(--left));
+  }
+  .touch #turn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    font-weight: 600;
+    max-width: 32ch;
+    line-height: 1.32;
+    text-shadow: 0 1px 6px #0009;
+  }
+  #turn svg {
+    flex: none;
+    overflow: visible;
+  }
+  #turn g {
+    transform-origin: 13px 17px;
+  }
+}
+@media (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  #turn g {
+    animation: turn-phone 1.35s ease-in-out both;
+  }
+}
+@keyframes turn-phone {
+  0%,
+  22% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .touch #start {
+    padding-inline: max(16px, var(--left)) max(16px, var(--right));
+  }
+  .touch #start .credit {
+    margin: 0;
+  }
+  .touch #start #msg {
+    margin-top: 5px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 355px) {
+  .touch #under nav button {
+    font-size: 12px;
+  }
+  .touch #trip select {
+    padding-left: 9px;
+  }
+  .touch #trip label span {
+    left: 9px;
+  }
+}
+
+/* Two independent thumb zones with the camera view left open in the middle. */
+#touch {
+  display: none;
+}
+#touch.on {
+  display: block;
+}
+.stick {
+  position: fixed;
+  left: calc(var(--left) + var(--stick) * 0.75);
+  top: calc(100% - var(--bottom) - var(--stick) * 0.88);
+  width: var(--stick);
+  height: var(--stick);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid #fff6;
+  background: #0d12163d;
+  opacity: 0;
+  pointer-events: none;
+}
+.stick i {
+  position: absolute;
+  inset: 28%;
+  border-radius: 50%;
+  background: #fffc;
+}
+#stickR {
+  display: none;
+  left: calc(100% - var(--right) - var(--stick) * 0.75);
+}
+#touch.manual #stickR {
+  display: block;
+}
+#touch.manual .stick {
+  opacity: 0.65;
+}
+.tb {
+  position: fixed;
+  display: flex;
+  gap: 6px;
+}
+.tb button,
+.tb select {
+  min-height: 44px;
+  padding: 0 5px;
+  font-size: 14px;
+  background: var(--plate);
+  border: 1px solid #fff3;
+  border-radius: 10px;
+  touch-action: none;
+}
+.tb.main {
+  right: var(--right);
+  bottom: var(--bottom);
+  flex-direction: column;
+}
+.tb.main button {
+  width: var(--action);
+  height: clamp(44px, 13vmin, 54px);
+  font-size: 15px;
+}
+.tb .use.hot,
+.tb [aria-expanded='true'] {
+  background: var(--red);
+}
+.tb.side {
+  right: var(--right);
+  top: var(--top);
+}
+.tb.side button {
+  min-width: 62px;
+  padding: 0 12px;
+}
+#touch.flying .main button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #10202ba8;
+}
+#touch.flying .main button::after {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: auto;
+  border: solid currentColor;
+  border-width: 2.5px 2.5px 0 0;
+  transform: translateY(3px) rotate(-45deg);
+}
+#touch.flying .main [data-h='KeyC']::after {
+  transform: translateY(-3px) rotate(135deg);
+}
+.tb button:active {
+  background: var(--red);
+}
+.tb.more {
+  display: none;
+  z-index: 1;
+  right: var(--right);
+  top: calc(var(--top) + 52px);
+  max-height: calc(var(--safe-height) - 52px);
+  width: min(345px, var(--safe-width));
+  padding: 7px;
+  border-radius: 13px;
+  background: #0d1d2af0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tb.more.on {
+  display: grid;
+}
+.tb.more.sub > :is(button, select) {
+  display: none;
+}
+.tb.more > div:not([hidden]) {
+  display: contents;
+}
+.tb.more .camera [data-k='KeyX'] {
+  grid-column: span 3;
+}
+body:has(#touch .more.on .world:not([hidden])) #clock {
+  display: block;
+  right: calc(var(--right) + 77px);
+  top: var(--top);
+  font-size: 12px;
+}
+body:has(#touch .more.on .world:not([hidden])) #clock b {
+  font-size: 17px;
+}
+body:has(#touch .more.on .world:not([hidden])) #place {
+  display: none;
+}
+
+.tb.more,
+.tb.more button,
+.tb.more select {
+  touch-action: pan-y;
+}
+.tb.more button,
+.tb.more select {
+  background: #ffffff0d;
+  line-height: 1.2;
+}
+.tb.more select {
+  width: 100%;
+  font-family: inherit;
+  color: white;
+  text-align: center;
+  font-weight: 600;
+}
+.tb.more option,
+.tb.more optgroup {
+  color: var(--lake);
+  background: white;
+}
+.tb.more :is(select, [data-k='KeyB'], [data-k='KeyF']) {
+  background: #ffffff24;
+}
+
+#touch:has(.more.on) .main {
+  visibility: hidden;
+}
+body:has(#touch.on .more.on) :is(#toast, #hint, #prompt, #job, #speed, #tram) {
+  visibility: hidden;
+}
+#hint {
+  position: fixed;
+  bottom: calc(var(--bottom) + 10px);
+  inset-inline: 0;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow:
+    0 1px 5px #000,
+    0 0 2px #000;
+  animation: hide-gestures 4s both;
+}
+@keyframes hide-gestures {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+#hint.off,
+body:has(#hud :is(#toast.on, #tram.on, #job:not(:empty), #prompt.on, #speed.on)) #hint {
+  display: none;
+}
+.touch #mini,
+#open-map {
+  position: absolute;
+  width: var(--radar);
+  height: var(--radar);
+  inset: var(--top) auto auto var(--left);
+}
+#open-map {
+  border-radius: 50%;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+.touch #place {
+  inset: calc(var(--top) + 4px) auto auto var(--rail);
+  max-width: calc(var(--safe-width) - var(--radar) - 96px);
+}
+.touch #street,
+.touch #vehicle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.touch #street {
+  font-size: 15px;
+  line-height: 1.18;
+}
+.touch #sub,
+.touch #clock {
+  display: none;
+}
+.touch #toast {
+  left: var(--rail);
+  top: calc(var(--top) + 30px);
+  max-width: min(310px, 50vw);
+  padding: 7px 10px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.touch #toast h3 {
+  font-size: 16px;
+}
+.touch #speed {
+  right: calc(var(--right) + var(--action) + 12px);
+  bottom: var(--bottom);
+  max-width: calc(var(--safe-width) - var(--stick) * 1.35 - var(--action) - 20px);
+  font-size: 12px;
+  line-height: 1.1;
+}
+.touch #speed b {
+  font-size: 28px;
+}
+.touch #vehicle {
+  font-size: 12px;
+}
+.touch #prompt,
+.touch #job {
+  top: auto;
+  bottom: var(--bottom);
+  width: max-content;
+  max-width: calc(var(--safe-width) - 2 * max(var(--action) + 10px, var(--stick) * 1.3));
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 6px 9px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.touch #job {
+  bottom: calc(var(--bottom) + 52px);
+}
+.touch #speed.on ~ #prompt {
+  bottom: calc(var(--bottom) + 50px);
+}
+.touch #hud:has(#speed.on):has(#prompt.on) #job {
+  bottom: calc(var(--bottom) + 98px);
+}
+@media (orientation: portrait), (max-width: 499px) {
+  .tb.more {
+    top: calc(var(--top) + var(--radar) + 8px);
+    max-height: calc(var(--safe-height) - var(--radar) - 8px);
+  }
+  .touch #toast {
+    left: var(--left);
+    top: calc(var(--top) + var(--radar) + 8px);
+    max-width: var(--safe-width);
+  }
+  .touch #prompt,
+  .touch #job {
+    max-width: calc(var(--safe-width) - var(--action) - 12px);
+    left: var(--left);
+    transform: none;
+  }
+  .touch #speed {
+    bottom: calc(var(--bottom) + var(--stick) * 1.5);
+  }
+  .touch #speed.on ~ #prompt {
+    bottom: var(--bottom);
+  }
+  .touch #hud:has(#speed.on):has(#prompt.on) #job {
+    bottom: calc(var(--bottom) + 48px);
+  }
+  .touch #job {
+    bottom: calc(var(--bottom) + 52px);
+  }
+  .touch #stick {
+    top: calc(100% - var(--bottom) - var(--stick) - 18px);
+  }
+}
+@media (max-height: 340px) and (orientation: landscape) {
+  .touch #toast {
+    font-size: 12px;
+    max-width: min(300px, 47vw);
+  }
+  .touch #toast h3 {
+    font-size: 14px;
+  }
+  .tb.more button,
+  .tb.more select {
+    font-size: 13px;
+  }
+}
+
+/* Put the next departure above the street, out of the way of the two thumb zones. */
+.touch #hud #tram {
+  top: var(--top);
+  bottom: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: min(360px, calc(var(--safe-width) - 164px));
+  padding: 6px 9px;
+  overflow: hidden;
+}
+.touch #tram .h {
+  font-size: 13px;
+}
+.touch #tram .h span,
+.touch #tram .s,
+.touch #tram .r ~ .r {
+  display: none;
+}
+.touch #tram:not(.in) .h span:last-child {
+  display: inline;
+}
+.touch #tram .c,
+.touch #tram .n,
+.touch #tram .r {
+  min-width: 0;
+}
+.touch #tram .n,
+.touch #tram .r,
+.touch #tram .n span,
+.touch #tram .r span:last-child {
+  font-size: 13px;
+  gap: 8px;
+  margin-top: 0;
+}
+.touch #tram .r span:first-of-type,
+.touch #tram .n span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.touch #tram b.l {
+  font-size: 13px;
+}
+.touch #hud:has(#tram.on) #place {
+  max-width: max(0px, calc(50vw - var(--rail) - 190px));
+}
+.touch #hud:has(#tram.on) #toast {
+  top: calc(var(--top) + 40px);
+}
+@media (max-width: 540px) {
+  .touch #hud #tram {
+    top: calc(var(--top) + var(--radar) + 8px);
+    max-width: var(--safe-width);
+    width: max-content;
+  }
+  .touch #hud:has(#tram.on) #place {
+    max-width: calc(var(--safe-width) - var(--radar) - 96px);
+  }
+  .touch #hud:has(#tram.on) #toast {
+    top: calc(var(--top) + var(--radar) + 52px);
+  }
+}
+
+/* Dialogs use their own scroll surfaces so a swipe never drives the game underneath. */
+.touch #rides {
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+}
+.touch #rides section {
+  max-height: var(--safe-height);
+}
+.touch #choices button {
+  min-height: 44px;
+}
+.touch #help,
+.touch #graphics {
+  inset: var(--top) var(--right) var(--bottom) var(--left);
+  width: min(820px, var(--safe-width));
+  max-height: var(--safe-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.touch #help {
+  padding: 16px;
+}
+.touch #help .close,
+.touch #rides .close {
+  min-height: 42px;
+}
+.touch #keys2 {
+  columns: 2 252px;
+  column-gap: 18px;
+}
+.touch #keys2 dl {
+  grid-template-columns: 104px 1fr;
+  gap: 12px 8px;
+  font-size: 14px;
+}
+.touch #keys2 kbd {
+  font-size: 12px;
+  white-space: nowrap;
+  margin: 0;
+}
+.touch #graphics {
+  width: min(540px, var(--safe-width));
+}
+.touch #fstip {
+  max-height: var(--safe-height);
+  left: var(--left);
+  right: var(--right);
+  bottom: var(--bottom);
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.touch #credits {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.closemap {
+  position: absolute;
+  right: var(--right, 16px);
+  bottom: var(--bottom, 16px);
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px #fff5;
+}
+.touch #map .closemap {
+  font-size: 14px;
+  padding: 8px 14px;
+  min-height: 44px;
+}
+.touch #map .zoom {
+  bottom: var(--bottom);
+  margin-left: calc(var(--left) - 20px);
+}
+.touch #map .zoom button {
+  min-height: 44px;
+  min-width: 44px;
+}
+@media (max-width: 640px) {
+  .touch #map .zoom .bar {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .touch #map .closemap {
+    bottom: auto;
+    top: var(--top);
+  }
+  .touch #map .zoom {
+    gap: 4px;
+  }
+  .touch #map .zoom button {
+    font-size: 13px;
+    padding: 6px;
+  }
+}
+@media (max-height: 500px) and (min-width: 530px) {
+  .touch #rides section {
+    width: min(840px, 100%);
+  }
+  .touch #choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .touch #choices button {
+    min-width: 0;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hint {
+    animation-timing-function: step-end;
+  }
+}

@@ -92,18 +92,6 @@
         top: 22px;
         text-align: right;
       }
-      #wallet {
-        display: block;
-        width: fit-content;
-        margin: 6px 0 0 auto;
-        padding: 3px 9px;
-        border-radius: 6px;
-        background: #102b24dc;
-        color: #c1ffd9;
-        font-weight: 650;
-        font-size: 15px;
-        font-variant-numeric: tabular-nums;
-      }
       #clock b {
         font-size: 30px;
         font-weight: 600;
@@ -344,6 +332,9 @@
         font-variant-numeric: tabular-nums;
       }
       #start:not(.load) #built {
+        display: none;
+      }
+      #turn {
         display: none;
       }
       h1 {
@@ -662,216 +653,6 @@
       #keys2 dd {
         margin: 0;
       }
-      #touch {
-        display: none;
-      }
-      #touch.on {
-        display: block;
-      }
-      #c {
-        touch-action: none;
-      }
-      .touch {
-        -webkit-user-select: none;
-        user-select: none;
-        -webkit-touch-callout: none;
-      }
-      .stick {
-        position: fixed;
-        left: 104px;
-        top: calc(100% - 116px);
-        width: 112px;
-        height: 112px;
-        margin: -56px 0 0 -56px;
-        border-radius: 50%;
-        border: 2px solid #fff5;
-        background: #0d121633;
-        opacity: 0.45;
-        pointer-events: none;
-      }
-      .stick i {
-        position: absolute;
-        inset: 31px;
-        border-radius: 50%;
-        background: #fffc;
-      }
-      .tb {
-        position: fixed;
-        display: flex;
-        gap: 10px;
-      }
-      .tb button,
-      #touch,
-      .touch body,
-      body.touch {
-        touch-action: none;
-      }
-      .tb button {
-        min-width: 52px;
-        min-height: 48px;
-        padding: 0 14px;
-        font-size: 14px;
-        background: var(--plate);
-        border: 1px solid #fff3;
-        border-radius: 10px;
-      }
-      .tb.main {
-        right: calc(16px + env(safe-area-inset-right));
-        bottom: calc(18px + env(safe-area-inset-bottom));
-        flex-direction: column;
-      }
-      .tb.main button {
-        width: 84px;
-        height: 62px;
-        font-size: 16px;
-      }
-      .tb .use.hot {
-        background: var(--red);
-      }
-      .tb.side {
-        right: calc(16px + env(safe-area-inset-right));
-        top: calc(74px + env(safe-area-inset-top));
-      }
-      .tb.more {
-        display: none;
-        z-index: 1;
-        max-height: calc(100dvh - 200px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-        overflow-y: auto;
-        touch-action: pan-y;
-        right: calc(16px + env(safe-area-inset-right));
-        top: calc(132px + env(safe-area-inset-top));
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        max-width: min(330px, 70vw);
-      }
-      .tb.more button {
-        touch-action: pan-y;
-      }
-      body:has(#touch.on .more.on) :is(#toast, #hint) {
-        display: none;
-      }
-      @media (max-height: 560px) {
-        #touch:has(.more.on) .main {
-          visibility: hidden;
-        }
-      }
-      .tb.more.on {
-        display: flex;
-      }
-      .touch #mini {
-        width: 104px;
-        height: 104px;
-        right: auto;
-        left: calc(12px + env(safe-area-inset-left));
-        top: calc(12px + env(safe-area-inset-top));
-        bottom: auto;
-      }
-      .touch #place {
-        left: calc(126px + env(safe-area-inset-left));
-        top: calc(14px + env(safe-area-inset-top));
-        bottom: auto;
-        max-width: 44vw;
-      }
-      .touch #street {
-        font-size: 18px;
-        line-height: 1.15;
-      }
-      .touch #sub {
-        font-size: 11px;
-      }
-      .touch #clock {
-        right: calc(16px + env(safe-area-inset-right));
-        top: calc(12px + env(safe-area-inset-top));
-      }
-      .touch #clock b {
-        font-size: 20px;
-      }
-      .touch #clock span {
-        font-size: 12px;
-      }
-      .touch #toast {
-        left: 16px;
-        top: 128px;
-        max-width: min(300px, 56vw);
-      }
-      .touch #toast h3 {
-        font-size: 18px;
-      }
-      .touch #speed {
-        right: 118px;
-        bottom: 30px;
-      }
-      .touch #prompt {
-        bottom: 22px;
-      }
-      .touch #job {
-        top: auto;
-        bottom: 74px;
-        font-size: 15px;
-        width: 60vw;
-      }
-      .touch #start {
-        overflow: auto;
-      }
-      .closemap {
-        position: absolute;
-        right: 16px;
-        bottom: calc(16px + env(safe-area-inset-bottom));
-        background: var(--plate);
-        box-shadow: inset 0 0 0 1px #fff5;
-      }
-      #hint {
-        position: fixed;
-        inset: auto 0 34% 0;
-        display: flex;
-        justify-content: space-around;
-        pointer-events: none;
-        text-align: center;
-        font-weight: 600;
-        text-shadow: 0 1px 4px #000c;
-        transition: opacity 0.4s;
-      }
-      #hint.off {
-        opacity: 0;
-      }
-      .touch #keys {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        font-size: 15px;
-      }
-      @media (orientation: landscape) {
-        .tb.more {
-          max-width: calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
-          flex-wrap: wrap;
-        }
-      }
-      @media (max-height: 350px) {
-        .tb.main {
-          flex-direction: row;
-        }
-        .touch #speed {
-          right: 210px;
-        }
-      }
-      @media (orientation: portrait) {
-        .touch #place {
-          max-width: calc(100vw - 250px);
-        }
-        .touch #sub {
-          display: none;
-        }
-        .tb.side {
-          top: calc(126px + env(safe-area-inset-top));
-        }
-        .tb.more {
-          top: calc(184px + env(safe-area-inset-top));
-        }
-        .touch #toast {
-          top: calc(186px + env(safe-area-inset-top));
-          max-width: 44vw;
-        }
-      }
       button.ghost {
         background: var(--plate);
         box-shadow: inset 0 0 0 1px #fff5;
@@ -1037,25 +818,6 @@
         font-size: 13px;
         color: var(--dim);
       }
-      .touch #speed {
-        bottom: 94px;
-        max-width: calc(100vw - 245px);
-        line-height: 1.1;
-      }
-      .touch #speed b {
-        font-size: 31px;
-      }
-      .touch #vehicle {
-        font-size: 12px;
-      }
-      .touch #prompt {
-        bottom: 14px;
-        max-width: calc(100vw - 220px);
-        text-align: center;
-        white-space: normal;
-        padding: 6px 9px;
-        font-size: 13px;
-      }
       @media (min-width: 660px) {
         #rides section {
           width: min(820px, 100%);
@@ -1084,10 +846,6 @@
         body.handlebars:not(.touch) #toast {
           max-width: calc(100vw - 32px);
         }
-        .touch #hud:has(#speed.on) #toast {
-          max-width: calc(100vw - 32px);
-          width: 340px;
-        }
       }
       @media (max-width: 360px) {
         #rides section {
@@ -1114,7 +872,7 @@
         <p></p>
       </div>
       <div id="job" class="sh"></div>
-      <div id="clock" class="sh"><b>14:00</b><span></span><output id="wallet" aria-label="Wallet"></output></div>
+      <div id="clock" class="sh"><b>14:00</b><span></span></div>
       <div id="place" class="sh">
         <div id="street"></div>
         <div id="sub"></div>
@@ -1149,6 +907,26 @@
     </div>
     <div id="start" class="load">
       <h1>Tampere 2027</h1>
+      <div id="turn">
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 26 26"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 11a10 10 0 0 1 13-8m-2.5 2L17 3 15 0.9" />
+          <g>
+            <rect x="3" y="12" width="20" height="11" rx="2.4" />
+            <path d="M20 16v3" />
+          </g>
+        </svg>
+        Turn your phone sideways for a wider view
+      </div>
       <p id="msg">Laying out streets, rapids and rooftops…</p>
       <div id="built"></div>
       <div id="bar"><i></i></div>
