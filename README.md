@@ -1,7 +1,9 @@
-# Meanwhile in Tampere
+# Tampere 2027
 
-The city of Tampere, Finland, in the browser: walk, drive, sail, ride the tram, climb the roofs. Built with three.js from
-open map data, laser scans and photographs, mostly by AI agents.
+[**Play Tampere 2027 in your browser**](https://meanwhile-in-tampere.pages.dev/)
+
+Explore Tampere, Finland, on foot, by car, by boat or by tram. You can even climb the rooftops.
+The city was built with three.js from open map data, laser scans and photographs, mostly by AI agents.
 
 ![Keskustori and the centre](docs/pictures/centre.jpg)
 

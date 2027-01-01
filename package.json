@@ -1,8 +1,9 @@
 {
-  "name": "meanwhile-in-tampere",
+  "name": "tampere-2027",
   "version": "1.0.0",
   "private": true,
   "description": "A walkable, drivable 3D model of Tampere, Finland, in the browser. Anyone can add details to the map.",
+  "repository": "github:technodromeltd/tampere-2027",
   "license": "MIT",
   "type": "module",
   "engines": {
