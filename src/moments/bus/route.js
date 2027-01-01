@@ -13,7 +13,7 @@ export const LINE = [
   [144.2, 75.4, 60],
   [164.6, 97.3],
   [189.2, 124],
-  [217.5, 155.3, 12],
+  [218.1, 154.1, 20],
   [240.8, 164.1, 12],
   [254.7, 150.8, 12],
   [251.2, 118, 40],
@@ -26,8 +26,8 @@ export const LINE = [
   [8, 68.4, 40],
   [-4, 69.6, 40],
   [-24, 72.7, 40],
-  [-49, 76.7, 11],
-  [-46, 100, 30],
+  [-44.5, 76, 18],
+  [-45.7, 100, 30],
   [-44.9, 121]
 ]
 // Where trams come from the side: the bus waits before it drives over their rails.
@@ -36,11 +36,11 @@ export const GIVE = [
   { from: [196, 131.5], to: [214.5, 152], at: [219, 156] },
   { from: [246, 82], to: [241.5, 46], at: [237, 37] }
 ]
-// at: the middle of the bus where it halts. on, off: how many get in and out.
+// at: the middle of the bus where it halts. Who gets in and out where is in cast.js
 export const HALTS = [
-  { id: 'keskustori', at: [-45.3, 112.6], on: 3, off: 0 },
-  { id: 'silta', at: [-13.5, 78.4], on: 2, off: 1 },
-  { id: 'koski', at: [193.5, 128.9], on: 4, off: 1, old: true },
-  { id: 'teatteri', at: [-14, 71.15], on: 2, off: 3, runner: true },
-  { id: 'loppu', at: [-45.6, 109], on: 0, off: 99, last: true }
+  { id: 'keskustori', at: [-45.3, 112.6] },
+  { id: 'silta', at: [-13.5, 78.4] },
+  { id: 'koski', at: [193.5, 128.9] },
+  { id: 'teatteri', at: [-14, 71.15] },
+  { id: 'loppu', at: [-45.6, 109], last: true }
 ]

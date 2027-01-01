@@ -90,7 +90,7 @@ export function along(line, halts) {
 // ---- the timetable: a calm driver arrives a few seconds before the time. In seconds from the start of the shift.
 const PACE = 6.8, // metres a second over a whole leg, corners and setting off included
   STAY = 15,
-  FIRST = 11
+  FIRST = 16
 export function timetable(halts) {
   const t = []
   halts.forEach((h, i) => t.push(i ? t[i - 1] + 5 + (h.s - halts[i - 1].s) / PACE + (h.last ? 0 : STAY) : FIRST))
@@ -111,6 +111,8 @@ export const punctual = (late) =>
 /** ['early' | 'late' | 'on', seconds] */
 export const word = (late) => (abs(late) <= ON_TIME ? ['on', 0] : [late < 0 ? 'early' : 'late', round(abs(late))])
 
+/** 0..1: how exactly the bus stands at the mark */
+export const exact = (ahead, side) => clamp(1 - hypot(ahead, side * 0.6) / 1.6, 0, 1)
 /** the bus beside the mark of a stop. ahead: metres still to drive, side: metres from the line, turn: how crooked */
 export function halt(ahead, side, turn) {
   const a = abs(ahead)
@@ -119,43 +121,71 @@ export function halt(ahead, side, turn) {
 }
 
 // ---- what the passengers feel
-export const LIMIT = { brake: 2.7, side: 2.5, start: 3 }
+export const LIMIT = { brake: 2.3, side: 2.2, start: 2.6 }
 export class Comfort {
   constructor() {
     this.level = this.top = 1
     this.v = this.a = this.g = 0
     this.calm = 0
-    this.rest = 0
+    this.on = '' // the jolt that goes on now
+    this.hard = 0 // how hard it is, 0..1
+    this.jolts = 0
+    this.care = 1 // more than 1: everybody stands already
   }
-  /** v: speed, yawRate: radians a second. Returns what somebody on board complains about, or nothing */
+  /** v: speed, yawRate: radians a second. Returns what a new jolt is: 'brake', 'side', 'start' or nothing.
+   * Nothing is taken away outside of a jolt, so that every loss can be seen and heard */
   feel(dt, v, yawRate) {
     if (!(dt > 0)) return ''
     const acc = clamp((v - this.v) / dt, -12, 12)
     this.v = v
-    // a body gives way for a moment, so one jolt between two pictures is nothing
+    // a body gives way for a moment, so one knock between two pictures is nothing
     this.a += (acc - this.a) * (1 - Math.exp(-dt / 0.22))
     this.g += (abs(v * yawRate) - this.g) * (1 - Math.exp(-dt / 0.3))
-    this.rest -= dt
     const brake = -this.a - LIMIT.brake,
       side = this.g - LIMIT.side,
       start = this.a - LIMIT.start,
       worst = max(brake, side, start)
-    if (worst <= 0) {
+    if (worst <= (this.on ? 0 : 0.3)) {
+      this.on = ''
+      this.hard = 0
       this.calm += dt
-      if (this.calm > 3 && v > 2) this.level = min(this.top, this.level + 0.004 * dt)
+      // who is driven softly for a while forgives
+      if (this.calm > 2 && v > 2) this.level = min(this.top, this.level + 0.0035 * dt)
       return ''
     }
     this.calm = 0
-    this.level = max(0, this.level - (0.05 + 0.07 * worst) * dt)
-    if (worst < 0.35 || this.rest > 0) return ''
-    this.rest = 7
-    return worst === brake ? 'brake' : worst === side ? 'side' : 'start'
+    this.hard = min(1, worst / 3)
+    this.level = max(0, this.level - (0.035 + 0.1 * this.hard) * this.care * dt)
+    if (this.on) return ''
+    this.on = worst === brake ? 'brake' : worst === side ? 'side' : 'start'
+    this.jolts++
+    this.level = max(0, this.level - 0.015 * this.care)
+    return this.on
   }
   /** a bump or a collision: part of the whole at once, and a good part of it is not forgotten */
   hit(amount) {
     this.top = max(0.3, this.top - amount * 0.7)
     this.level = max(0, this.level - amount)
     this.calm = 0
+    this.jolts++
+  }
+}
+
+/** A body on its feet or on a seat: a soft spring that the bus pulls at. ahead: the speed grows, right: the bus turns to the right */
+export class Sway {
+  constructor(stands, seed = 0.5) {
+    this.p = this.r = this.vp = this.vr = 0
+    this.w = 4.6 + seed * 1.8 // how fast it swings
+    this.k = stands ? 0.062 + seed * 0.016 : 0.03 + seed * 0.01
+    this.most = stands ? 0.34 : 0.2
+  }
+  step(dt, ahead, right) {
+    dt = min(dt, 0.05)
+    const go = (x, v, to) => v + ((to - x) * this.w * this.w - v * 2 * 0.34 * this.w) * dt
+    this.vp = go(this.p, this.vp, clamp(-ahead * this.k, -this.most, this.most))
+    this.vr = go(this.r, this.vr, clamp(-right * this.k, -this.most, this.most))
+    this.p += this.vp * dt
+    this.r += this.vr * dt
   }
 }
 
@@ -170,7 +200,7 @@ export class Pedals {
     if (th < 0 && v > 0.25) {
       this.down += dt
       this.go = 0
-      th *= this.down < 1.7 ? 0.37 : min(1, 0.37 + (this.down - 1.7) * 0.6)
+      th *= this.down < 2.6 ? 0.37 : min(1, 0.37 + (this.down - 2.6) * 0.45)
     } else {
       this.down = 0
       this.go = th > 0 ? min(1, this.go + dt * 1.6) : 0
@@ -181,7 +211,7 @@ export class Pedals {
     let steer = raw.steer * clamp(1.12 - max(0, v - 3) * 0.085, 0.42, 1)
     // the corners are narrow for a bus and a key is only on or off: the wheel leans towards the arrows, the driver still turns it
     if (wheel !== null && v > 0.5)
-      steer = !raw.steer ? wheel * 0.25 : steer * wheel > 0 ? steer + (wheel - steer) * 0.7 : steer
+      steer = !raw.steer ? wheel * 0.45 : steer * wheel > 0 ? steer + (wheel - steer) * 0.7 : steer
     return { ...raw, throttle: th, steer }
   }
 }
@@ -215,6 +245,29 @@ export function result(r) {
     score = round(100 * (0.4 * time + 0.35 * smooth + 0.25 * care)),
     least = min(time, smooth, care)
   // three stars want all of it good, not one thing very good
-  const stars = score >= 84 && least >= 0.7 && r.runner ? 3 : score >= 62 ? 2 : score >= 30 ? 1 : 0
+  const stars = score >= 88 && least >= 0.7 && r.runner ? 3 : score >= 62 ? 2 : score >= 30 ? 1 : 0
   return { stars, score, time, smooth, care, onTime: r.late.filter((l) => abs(l) <= ON_TIME).length }
+}
+
+/** What was the shortest way to the next star? 'runner', 'time', 'comfort', 'neat', 'missed' or 'few'; nothing with three stars */
+export function missing(r) {
+  const have = result(r).stars
+  if (have > 2) return ''
+  const tries = [
+    ['runner', { runner: true }],
+    ['neat', { neat: r.stops }],
+    ['missed', { missed: 0, neat: r.neat + r.missed }],
+    ['comfort', { comfort: max(r.comfort, 0.85) }],
+    ['time', { late: r.late.map(() => 0) }]
+  ]
+  for (const [k, o] of tries) if (result({ ...r, ...o }).stars > have) return k
+  // no single thing was enough: the one that costs most
+  const q = result(r)
+  return r.late.length < r.stops
+    ? 'few'
+    : q.smooth <= min(q.time, q.care)
+      ? 'comfort'
+      : q.time <= q.care
+        ? 'time'
+        : 'runner'
 }

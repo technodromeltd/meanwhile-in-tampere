@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as R from '../src/moments/bus/rules.js'
 import { LINE, HALTS } from '../src/moments/bus/route.js'
+import { GIFTS, cast } from '../src/moments/bus/cast.js'
 
 const line = R.lay(LINE),
   halts = R.along(line, HALTS)
@@ -97,4 +98,50 @@ test('three stars want all of it good', () => {
   const none = R.result({ late: [], stops: 4, comfort: 1, neat: 0, missed: 0, runner: false, seated: false })
   assert.equal(none.stars, 0)
   assert.equal(none.score, 0)
+})
+
+test('whoever gets in also gets out, and there is a seat for everybody', () => {
+  const rnd = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let n = 0; n < 40; n++) {
+    const c = cast(n, rnd(n + 7))
+    const ids = [...c.who, c.runner]
+    assert.ok(ids.length >= 8 && ids.length <= 13, `${ids.length} passengers`)
+    for (const w of ids) {
+      assert.ok(w.on < w.off && w.off < HALTS.length, w.kind)
+      for (const [leg] of w.beats) assert.ok(w.kind === 'runner' || (leg > w.on && leg <= w.off), w.kind + ' ' + leg)
+      if (w.kind) assert.ok(w.good && w.bad, w.kind)
+    }
+    for (let k = 0; k < HALTS.length; k++)
+      assert.ok(ids.filter((w) => w.on <= k && w.off > k).length <= 11, 'more people than seats')
+    assert.ok(GIFTS[c.gift])
+    assert.ok(c.who.some((w) => w.old && w.on === 2))
+  }
+  // the next round is another one
+  const kinds = (n) => cast(n, rnd(3)).who.map((w) => w.kind) + ''
+  assert.notEqual(kinds(0), kinds(1))
+})
+
+test('a standing body leans into the wind of braking and comes to rest again', () => {
+  const s = new R.Sway(true, 0.5)
+  let most = 0
+  for (let i = 0; i < 30; i++) {
+    s.step(1 / 30, -3, 0)
+    most = Math.max(most, s.p)
+  }
+  assert.ok(most > 0.15 && most < 0.5, `forward ${most}`)
+  for (let i = 0; i < 180; i++) s.step(1 / 30, 0, 0)
+  assert.ok(Math.abs(s.p) < 0.01)
+  s.step(1 / 30, 0, 3)
+  s.step(1 / 30, 0, 3)
+  assert.ok(s.r < 0, 'a bend to the right throws to the left')
+})
+
+test('the result says what was missing for the next star', () => {
+  const good = { late: [0, 0, 0, 0], stops: 4, comfort: 0.95, neat: 4, missed: 0, runner: true, seated: true }
+  assert.equal(R.missing(good), '')
+  assert.equal(R.missing({ ...good, runner: false }), 'runner')
+  assert.equal(R.missing({ ...good, comfort: 0.45 }), 'comfort')
+  assert.equal(R.missing({ ...good, late: [0, 40, 60, 50] }), 'time')
+  assert.equal(R.missing({ late: [], stops: 4, comfort: 1, neat: 0, missed: 0, runner: false, seated: false }), 'few')
+  assert.ok(R.exact(0, 0) === 1 && R.exact(0.5, 0) > R.exact(1, 0) && R.exact(4, 0) === 0)
 })
