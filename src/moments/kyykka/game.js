@@ -4,7 +4,7 @@ import { readJSON, write } from '../../store.js'
 import { figure } from './figure.js'
 import { Knocks } from './knock.js'
 import { dark, lawnLight, shine } from './light.js'
-import { NAMES, line } from './lines.js'
+import { CAST, NAMES, line } from './lines.js'
 import * as M from './match.js'
 import { PATCHES, award, paint, won } from './patches.js'
 import { BAT, PIN } from './physics.js'
@@ -34,10 +34,10 @@ const MIDDLE = [148.66, 9.23],
   OVER = { sweep: 0.05, lob: 0.25, back: 1.0 },
   BEST = 'tre-kyykka-hit' // most pins with one bat, ever
 
-export async function make(ctx) {
+export async function make(ctx, fx, speech) {
   const { S, W, scene, sound, act, ui, tr, finish } = ctx,
     root = new T.Group(),
-    knocks = new Knocks(sound),
+    knocks = new Knocks(sound, fx),
     cos = Math.cos(TURN),
     sin = Math.sin(TURN),
     ground = (x, z) => W.height(MIDDLE[0] + x * cos + z * sin, MIDDLE[1] - x * sin + z * cos)
@@ -280,7 +280,17 @@ export async function make(ctx) {
   }
   const world = (x, y, z, o = V()) =>
     o.set(MIDDLE[0] + x * cos + z * sin, ground(x, z) + y, MIDDLE[1] - x * sin + z * cos)
-  const say = (who, kind, time) => screen?.say(NAMES[who], line(kind), time)
+  const say = (who, kind, time) => {
+    if (!screen) return
+    const text = line(kind)
+    speech.say(CAST[who], text, {
+      label: NAMES[who],
+      position: () => {
+        const { x, y, z } = cast[who].group.position
+        return [MIDDLE[0] + x * cos + z * sin, y + 1.6, MIDDLE[1] - x * sin + z * cos]
+      }
+    })
+  }
   const fresh = (name) => {
     set = name
     near = M.field(name, S.snow)
@@ -911,7 +921,6 @@ export async function make(ctx) {
     season()
     ponder()
     setting(dt)
-    screen.update(dt)
     sway = (0.005 * Math.sin(clock * 1.25) + 0.0035 * Math.sin(clock * 2.3 + 1)) * (round ? 1 : 0.5)
     if (act.tap) pressed = phase
     if (act.hold || act.x || act.y || phase !== 'aim') lazy = act.hold || act.x || act.y ? 0 : lazy
@@ -1052,7 +1061,6 @@ export async function make(ctx) {
   }
   function leave() {
     me.bat.visible = false
-    screen.left = Math.min(screen.left, 0.01)
     ui.keys()
     if (slip) {
       away(M.slip(M.dice(seed + throws * 7)), near, 0)
@@ -1160,7 +1168,6 @@ export async function make(ctx) {
       end_ = null
       if (r.won) me.capped(true)
       hat.visible = false
-      screen.hush()
       screen.patches(fresh_)
       if (fresh_ !== undefined) {
         setTimeout(() => knocks.play('crate', 0.3, 1.5), 640)

@@ -1,3 +1,4 @@
+import { kaiku } from './tools/kaiku.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -26,4 +27,9 @@ const packWorld = {
   }
 }
 
-export default { base: './', plugins: [packWorld], worker: { format: 'es' }, build: { chunkSizeWarningLimit: 2000 } }
+export default {
+  base: './',
+  plugins: [kaiku, packWorld],
+  worker: { format: 'es' },
+  build: { chunkSizeWarningLimit: 2000 }
+}

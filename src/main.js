@@ -1,3 +1,4 @@
+import './preferences.js'
 import './steady.js'
 import { card, fault, guard, keepPlace, notice, watchCard } from './guard.js'
 import { read, readJSON, write } from './store.js'

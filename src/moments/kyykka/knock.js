@@ -1,4 +1,4 @@
-// The sounds of the game, all made here: dry wood on wood in layers (a bright crack, the hollow body, a low thud for the weight of the
+// The sounds of the game, sampled impacts and synthesized details: dry wood on wood in layers (a bright crack, the hollow body, a low thud for the weight of the
 // bat), the swing in the air, and four students who shout. Every sound has a few takes and none comes twice in a row.
 const TAU = 2 * Math.PI,
   // the four voices: pitch in Hz and the size of the head
@@ -54,7 +54,8 @@ const TAU = 2 * Math.PI,
   }
 
 export class Knocks {
-  constructor(sound) {
+  constructor(sound, fx) {
+    this.fx = fx
     this.s = sound
     this.bank = null
     this.last = {}
@@ -261,7 +262,7 @@ export class Knocks {
         if (h.bat && hard > 0.15) this.play('boom', v * 0.4, 1.2, o)
       } else if (h.bat) {
         // crack, then the hollow body a breath later, and the weight under both
-        this.play('crack', v * 0.5, rate, o)
+        if (!this.fx?.play(this.s.out, 'wood', v * 1.1, { ...o, rate })) this.play('crack', v * 0.5, rate, o)
         this.play('bat', v * 0.62, rate, { ...o, at: o.at + 0.002 })
         this.play('pin', v * 0.42, rate * 1.05, { ...o, at: o.at + 0.006 })
         if (hard > 0.35) this.play('boom', v * 0.6, 0.9 + 0.2 * low, o)

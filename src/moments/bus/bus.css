@@ -116,33 +116,6 @@
     transform: scale(1.1);
   }
 }
-/* what is said stands low like the text of a film: faces and the road stay free */
-.bus-talk {
-  position: absolute;
-  bottom: 84px;
-  left: 50%;
-  width: max-content;
-  max-width: min(440px, calc(100vw - 40px));
-  padding: 7px 16px 8px;
-  border-radius: 9px;
-  background: #0b1318e0;
-  font-size: 19px;
-  line-height: 1.32;
-  text-align: center;
-  text-wrap: balance;
-  transform: translate(-50%, 6px);
-  opacity: 0;
-  transition:
-    opacity 0.18s,
-    transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-.bus-talk.on {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-.bus-talk.radio {
-  color: #ffe2a3;
-}
 /* the look back along the bus is a picture, not an instrument */
 #clock,
 #mini,
@@ -192,9 +165,6 @@ body.bus-shift #radio-hud:not([hidden]) {
   .bus-top {
     top: 168px;
     width: min(330px, calc(100vw - 32px));
-  }
-  .bus-talk {
-    font-size: 16px;
   }
   body.bus-shift #moment .strip {
     left: 16px;
