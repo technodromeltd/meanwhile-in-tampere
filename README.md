@@ -1,11 +1,14 @@
 # Tampere 2027
 
-[**Play Tampere 2027 in your browser**](https://meanwhile-in-tampere.pages.dev/)
+[**Play Tampere 2027 in your browser**](https://tampere-2027.pages.dev/)
 
 Explore Tampere, Finland, on foot, by car, by boat or by tram. You can even climb the rooftops.
 The city was built with three.js from open map data, laser scans and photographs, mostly by AI agents.
 
-![Keskustori and the centre](docs/pictures/centre.jpg)
+**Watch the 48-second trailer.** See laser scans turn into city streets, step inside Tampere Cathedral
+and catch the sunset from Näsinneula.
+
+https://github.com/user-attachments/assets/d52bd6d4-025c-4e40-a43c-9c9be487dd9e
 
 **You can add to the map.** Pick a place you know, describe a detail in one small file, and send a pull request with a
 picture from before and after. No game code is needed, and an AI agent can do the work: point it at [AGENTS.md](AGENTS.md).
@@ -23,7 +26,7 @@ Then open <http://localhost:5199>. The repository is large (about 0.8 GB), becau
 
 ## Skate across Näsijärvi
 
-Choose [**Lake skating**](https://meanwhile-in-tampere.pages.dev/?skate) (Retkiluistelu) as the starting place or open the map in winter and pick
+Choose [**Lake skating**](https://tampere-2027.pages.dev/?skate) (Retkiluistelu) as the starting place or open the map in winter and pick
 **Särkänniemi · Lake skating**. Walking to the red hut on the ice below Näsinneula also works. Press **E**
 at the counter. Hold **A** to push off the right leg and glide left. Switch to **D** as the light reaches it.
 Alternate long strokes, about 1.3 seconds apart. Six good switches bring company. **Space** brakes,
@@ -44,7 +47,7 @@ direction. Trips with a skip never set records.
 
 ## Explore by drone
 
-[Fly over the rapids](https://meanwhile-in-tampere.pages.dev/?view=1&x=30&z=198&y=144&yaw=.04&pitch=-.42&fov=60&h=19.7) or
+[Fly over the rapids](https://tampere-2027.pages.dev/?view=1&x=30&z=198&y=144&yaw=.04&pitch=-.42&fov=60&h=19.7) or
 choose **Camera drone** on the start page. Press **F** on foot to take off and **F** again to get out where the drone is, on the street or on a roof. **B** changes to another vehicle at any time, also while moving. On a controller use
 **LB** or **L1**. On a phone use **More → Drone** and **Return**.
 
@@ -67,6 +70,8 @@ mount with the wheel. The touch and controller sticks use Mode 2. Left controls 
 and roll. Centring the sticks holds the tilt. Add thrust to stay up in a bank and leave room to brake after a dive.
 
 ## Street life
+
+![Keskustori and the centre](docs/pictures/centre.jpg)
 
 Press **E** or tap **Use** near a walker to wave, greet a dog or look down near birds to feed them. Try Keskustori or
 Laukontori. Look for supporters heading to Nokia Arena from 16:30 to 19:00 and leaving from 21:00 to 22:30. These

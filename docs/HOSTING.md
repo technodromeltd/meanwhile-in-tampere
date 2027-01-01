@@ -11,20 +11,27 @@ One visit downloads about 100 MB before the game starts, 35 MB more in the first
 | Cloudflare R2 with a domain | Yes: 10 GB of storage free, and no price for traffic |
 | GitHub Pages | Only for trying out: 1 GB for the site and about 100 GB of traffic a month, which is some 700 visits |
 
-## The public address
+## Public addresses
 
-https://meanwhile-in-tampere.pages.dev shows the main branch. After every commit to main the workflow `check` tests and builds
-the game, and its job `publish` uploads it. If a check fails, the public version stays as it is. Pull requests are never
-published. For some minutes after an upload a few files can fail with error 522.
+Share [tampere-2027.pages.dev](https://tampere-2027.pages.dev/). The original address,
+[meanwhile-in-tampere.pages.dev](https://meanwhile-in-tampere.pages.dev/), serves the same game so existing links
+and browser saves keep working. Each address has its own browser storage.
 
-The job needs two settings of the repository (Settings, Secrets and variables, Actions) and is skipped while the variable is
-missing, so copies of the repository publish nothing:
+After each commit to `main`, the `check` workflow tests and builds the game once. The two `publish` jobs upload that
+build to their respective Cloudflare Pages projects and check each public address independently. Both serve the
+same workflow run ID in `version.txt`. The game checks this number to offer a reload when a new build is available.
+A failed check prevents both uploads. Pull requests are never published. For a few minutes after an upload a file can
+return error 522.
+
+Publishing requires two repository settings under Settings → Secrets and variables → Actions.
+The workflow skips both uploads when the account variable is absent.
 
 - Secret `CLOUDFLARE_API_TOKEN`: a Cloudflare token with the single permission Account, Cloudflare Pages, Edit.
 - Variable `CLOUDFLARE_ACCOUNT_ID`: the id of the Cloudflare account.
 
-To go back to an older version, choose it under Deployments of the project in the Cloudflare dashboard and roll back, then
-revert the commit on main. To publish a copy of your own by hand:
+For a fork, set `matrix.project` in `.github/workflows/check.yml` to your own Pages project names before enabling publishing.
+To roll back, select the previous deployment in both projects in the Cloudflare dashboard and revert the commit on main.
+To publish a copy of your own by hand:
 
 ```bash
 npx wrangler@4.86.0 pages deploy dist --project-name <your project>

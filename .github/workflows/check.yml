@@ -27,7 +27,9 @@ jobs:
       - run: npm run build
       - name: Keep the build for publishing
         if: github.event_name == 'push' && vars.CLOUDFLARE_ACCOUNT_ID != ''
-        run: tar -cf site.tar dist
+        run: |
+          printf '%s\n' "$GITHUB_RUN_ID" > dist/version.txt
+          tar -cf site.tar dist
       - if: github.event_name == 'push' && vars.CLOUDFLARE_ACCOUNT_ID != ''
         uses: actions/upload-artifact@v4
         with:
@@ -35,11 +37,17 @@ jobs:
           path: site.tar
           compression-level: 0
           retention-days: 1
-  # Every commit to main that passes the checks goes to the public address. This job only uploads the finished build: it
-  # installs and runs nothing of the repository, because it is the only one that knows the key of Cloudflare.
+  # Publish the same checked build at both addresses. Keep the Cloudflare token in the upload step
+  # and never run code from the repository in these jobs.
   publish:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [tampere-2027, meanwhile-in-tampere]
+    env:
+      PAGES_PROJECT: ${{ matrix.project }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions: {}
@@ -57,13 +65,18 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
         run: >
-          npx --yes wrangler@4.86.0 pages deploy dist --project-name meanwhile-in-tampere
+          npx --yes wrangler@4.86.0 pages deploy dist --project-name "$PAGES_PROJECT"
           --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
       - name: Is the new version at the public address?
         run: |
+          url="https://$PAGES_PROJECT.pages.dev/"
           file=$(grep -o 'assets/index-[^"]*\.js' dist/index.html | head -1)
+          test -n "$file"
           for i in $(seq 20); do
-            curl -sf https://meanwhile-in-tampere.pages.dev/ | grep -qF "$file" && exit 0
+            if curl -sf --max-time 15 "${url}version.txt" | cmp -s - dist/version.txt &&
+              curl -sf --max-time 15 "$url" | grep -F "$file" > /dev/null; then
+              curl -sfI --max-time 15 "$url$file" > /dev/null && exit 0
+            fi
             sleep 6
           done
-          echo "The public address still shows an older version." && exit 1
+          echo "The new build is unavailable at $url" && exit 1
