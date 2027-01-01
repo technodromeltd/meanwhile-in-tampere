@@ -272,13 +272,16 @@ body.moment-still :is(#mini, #place, #speed, #pilot, #tram),
 body.moment-still #touch .tb {
   display: none !important;
 }
-#hud:has(~ #moment .box:not([hidden])) :is(#prompt, #tips, #free) {
+#hud:has(~ #moment .box:not([hidden])) :is(#prompt, #tips, #free, #toast) {
   opacity: 0;
 }
 @media (max-width: 820px) {
   #moment .strip {
     top: 92px;
     max-width: calc(100vw - 32px);
+  }
+  #moment .word {
+    top: max(27%, 216px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

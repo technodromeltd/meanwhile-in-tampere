@@ -27,6 +27,7 @@ export function moments(game) {
     busy = false,
     mouse = false,
     touch = false,
+    acted = false, // whoever does nothing at all is not paid
     tapped = false, // a press shorter than one picture counts too
     since = 0,
     freeze = false,
@@ -137,6 +138,7 @@ export function moments(game) {
       document.body.classList.toggle('moment-still', !slot.card.moving)
       await g.begin(!!again)
       state = 'play'
+      acted = false
       tidy()
     } catch (e) {
       error(slot, e)
@@ -151,13 +153,13 @@ export function moments(game) {
     since = performance.now()
     game.letGo()
     const id = on.card.id,
-      cents = pay(stars)
+      cents = acted ? pay(stars) : 0
     best = better(saved[id], { stars, score })
     const record = !!saved[id] && score > saved[id].score
     saved[id] = best
     write(KEY, JSON.stringify(saved))
-    money.add(cents)
-    panel.result(on.card, { stars, lines, record, pay: '+' + euros(cents) })
+    if (cents) money.add(cents)
+    panel.result(on.card, { stars, lines, record, pay: cents ? '+' + euros(cents) : '' })
     for (let i = 0; i < Math.max(1, stars); i++)
       setTimeout(() => sound.bell(0.07, [660 + i * 220, 990 + i * 330]), 250 + i * 330)
   }
@@ -242,6 +244,7 @@ export function moments(game) {
     }
     if (c === 'Space') tapped = true
     if (PASS.has(c)) return false
+    acted = true
     try {
       if (on.game.key?.(c)) return true
     } catch (e) {
@@ -275,7 +278,7 @@ export function moments(game) {
       look4()
     }
     for (const s of slots)
-      if (s.game?.idle && s.d < NEAR * 1.3 && s !== on)
+      if (s.game?.idle && s.d < NEAR * 1.3 && (s !== on || state === 'card'))
         try {
           s.game.idle(dt, s.d)
         } catch (e) {
@@ -292,6 +295,7 @@ export function moments(game) {
     act.hold = hold
     act.x = axis('KeyD', 'ArrowRight', 'KeyA', 'ArrowLeft', input.x || 0)
     act.y = axis('KeyW', 'ArrowUp', 'KeyS', 'ArrowDown', -(input.y || 0))
+    acted ||= hold || act.up || !!act.x || !!act.y
     try {
       on.game.update(dt)
     } catch (e) {

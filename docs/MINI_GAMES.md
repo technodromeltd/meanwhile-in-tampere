@@ -42,7 +42,7 @@ really drives or walks; the usual camera, minimap and speed stay), `keys: ['KeyV
 | `camera(camera, dt)` | optional: set position, rotation and fov. Return `false` for the usual camera |
 | `look(x, y)` | optional: mouse movement in pixels |
 | `key(code)` | optional: `true` when the key was used. Space comes through `act` |
-| `idle(dt, d)` | optional: called in every picture within 220 m while it is not played, `d` is the distance: props at the place, people |
+| `idle(dt, d)` | optional: called in every picture within 220 m while it is not played, also behind its start card, `d` is the distance: props at the place, people |
 
 `ctx` has the systems of `main.js` (`S`, `W`, `K`, `M`, `scene`, `camera`, `renderer`, `sound`, `toast`, `solids`, `traffic`, `people`, `crowd`,
 `transport`, `hall`, `dv`, `solid`, `exitTo`, `props3d`, `tp`, `input`) and:
@@ -51,7 +51,7 @@ really drives or walks; the usual camera, minimap and speed stay), `keys: ['KeyV
 - `ui.say(title, line)`, `ui.bar(id, label, value 0..1, { from, to, tone })`, `ui.flash(word, 'good' | 'bad')`, `ui.keys([[key, text]])`, `ui.stage` (an
   empty layer for what only this game draws)
 - `goal(x, z, word)`: the yellow point on both maps. `freeze = true`: the vehicle stands still
-- `finish({ stars, lines, score })`: the end. `tr(english, finnish)`: every text in both languages
+- `finish({ stars, lines, score })`: the end. Whoever touched no key gets no pay. `tr(english, finnish)`: every text in both languages
 
 If a game has to move the player with `tp`, set `S.moments.own = true` before and `false` after.
 Rules, points and physics go into a file of their own without three.js or the browser, with tests in `tests/`.
