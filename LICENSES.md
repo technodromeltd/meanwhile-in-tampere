@@ -23,9 +23,9 @@ part of the city, and no licence here covers them.
 
 ## Finnish speech
 
-The project wrote the dialogue and announcement scripts and rendered them locally with
-[Supertonic 3](https://huggingface.co/Supertone/supertonic-3). F5 reads the rail, arena and bus announcements.
-F1–F4 and M1–M5 voice pedestrians and minigame characters. The files in
-`public/photo/tramride/sound` and `public/photo/dialogue/sound` include the rendered
-audio only. The [model licence](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)
-includes use restrictions covering output. No model weights or cloned voices are distributed.
+The game uses Kaiku (Zonos 3 Mini) and [Supertonic 3](https://huggingface.co/Supertone/supertonic-3)
+to voice original Finnish dialogue. Supertonic F5 reads the rail, arena and bus announcements.
+The inventories in `public/photo/tramride/credits.json` and `public/photo/dialogue/credits.json`
+identify the engine for each clip. The [Supertonic model licence](https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE)
+includes use restrictions covering its output. Only rendered game audio is distributed.
+The voice references, model weights and generation settings stay outside the game.

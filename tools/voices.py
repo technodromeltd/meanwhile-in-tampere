@@ -5,8 +5,12 @@ import numpy as np
 from supertonic import TTS
 
 root = Path('public/photo')
+credits = root / 'tramride' / 'credits.json'
+entries = json.loads(credits.read_text())
+published = {Path(e['file']).stem for e in entries if 'Kaiku' in e.get('changes', '')}
 tts = TTS(model='supertonic-3', auto_download=False, intra_op_num_threads=4, inter_op_num_threads=1)
 def render(folder, name, text, voice='F5'):
+    if name in published: return
     path = root / folder / 'sound'
     path.mkdir(exist_ok=True, parents=True)
     if len(sys.argv)>1 and name not in sys.argv[1:]: return
@@ -32,9 +36,8 @@ for key,(fi,en) in json.loads(Path('src/dialogue.json').read_text()).items():
         render('tramride',voice+'_'+key,fi,voice)
 
 # Keep the asset inventory in sync even for selective re-renders.
-credits = root / 'tramride' / 'credits.json'
-entries = json.loads(credits.read_text())
-example = next(e for e in entries if e['file'] == 'sound/F1_hi.mp3')
+example = dict(next(e for e in entries if e['file'] == 'sound/F1_hi.mp3'),
+               changes='Original text synthesised locally with Supertonic 3 presets F1–F4 and M1–M5')
 known = {e['file'] for e in entries}
 for clip in sorted((credits.parent / 'sound').glob('[FM][1-5]_*.*')):
     key = 'sound/' + clip.name

@@ -26,9 +26,9 @@ During play use **I** (outside the detail editor) or **Menu → FIN / ENG** on t
 Approach a pedestrian on foot, face them and press **E** when prompted. Use **1–3** or tap a reply.
 The voices stay in Finnish. Optional subtitles follow the selected language. Turn them on from the start screen, graphics settings or a minigame pause menu.
 
-Speech is pre-rendered. To rebuild with an existing Supertonic 3 model in the local cache, run
+The game ships with recorded Kaiku and Supertonic 3 lines. To regenerate Supertonic street speech and announcements, run
 `uv run --python 3.12 --with supertonic==1.3.1 tools/voices.py` with FFmpeg on the path.
-The script also accepts clip names, for example `F2_hi n_keskustori`. See [the voice credits](LICENSES.md#finnish-speech).
+The script preserves published Kaiku takes and also accepts clip names, for example `F2_hi n_keskustori`. See [the voice credits](LICENSES.md#finnish-speech).
 
 ## Play it on your computer
 

@@ -74,7 +74,10 @@ edits leave the clip ID unchanged. Run `node --test tests/moment-dialogue.test.j
 
 The development server can play private Kaiku takes on localhost. The selection in
 `~/.cache/meanwhile-in-tampere/kaiku/active.json` maps clip names to take IDs. Keep this cache outside the project.
-The built game uses the bundled Supertonic files.
+The built game plays the published Kaiku and Supertonic files in `public/photo/dialogue/sound`.
+The corresponding `credits.json` records which engine made each file. A local selection only affects
+preview playback. To publish a take, replace both the MP3 and Ogg for the same line and update
+their credit entries. Keep the references, job details and source WAVs private.
 
 ## What breaks in the bus
 

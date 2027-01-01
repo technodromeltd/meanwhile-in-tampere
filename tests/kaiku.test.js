@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { kaiku, localDialogue } from '../tools/kaiku.js'
@@ -50,4 +50,21 @@ test('private Kaiku auditions only serve selected local dialogue, never F5 or th
   assert.equal(await get('F1_hi.ogg', '::1', { host: 'other.invalid' }), 'original')
   await writeFile(manifest, '{')
   assert.equal(await get('F1_hi.ogg'), 'original')
+})
+
+test('published Kaiku lines have matching codec pairs and leave F5 announcements intact', async () => {
+  const variants = JSON.parse(await readFile(new URL('../src/dialogue-variants.json', import.meta.url)))
+  for (const folder of ['tramride', 'dialogue']) {
+    const base = new URL('../public/photo/' + folder + '/', import.meta.url)
+    const entries = JSON.parse(await readFile(new URL('credits.json', base)))
+    const files = new Set(entries.filter((e) => e.changes?.includes('Kaiku')).map((e) => e.file))
+    assert.ok(files.size)
+    for (const file of files) {
+      assert.match(file, /^sound\/(F[1-4]|M[1-5])_[a-z]+\d*\.(ogg|mp3)$/)
+      const other = file.endsWith('.ogg') ? '.mp3' : '.ogg'
+      assert.ok(files.has(file.slice(0, -4) + other), file)
+    }
+    if (folder === 'tramride')
+      for (const name of Object.keys(variants)) assert.ok(files.has('sound/' + name + '.ogg'), name)
+  }
 })

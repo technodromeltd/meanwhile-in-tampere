@@ -104,14 +104,9 @@ function fill(into, d) {
       '. The stations and frequencies are fictional.'
   )
   radio.append(note, list)
-  const speech = fold('Finnish voices', 10)
+  const speech = fold('Finnish voices')
   speech.append(
-    el(
-      'p',
-      import.meta.env.DEV
-        ? 'Local previews can use Kaiku (ZONOS3-Mini) for street dialogue. Announcements and fallback voices use Supertonic 3.'
-        : 'Announcements use F5. Street dialogue uses F1–F4 and M1–M5. Speech generated locally with Supertonic 3.'
-    ),
+    el('p', 'Street and minigame dialogue uses Kaiku (Zonos 3 Mini) and Supertonic 3. F5 reads the announcements.'),
     link('Supertonic 3', 'https://huggingface.co/Supertone/supertonic-3')
   )
   const ice = fold('Lake skating')

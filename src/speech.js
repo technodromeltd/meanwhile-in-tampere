@@ -1,6 +1,7 @@
 import { subtitle } from './subtitles.js'
 import { english } from './language.js'
 import lines from './dialogue.json' with { type: 'json' }
+import spoken from './dialogue-variants.json' with { type: 'json' }
 import { greet } from './greetings.js'
 
 const pairs = [
@@ -57,7 +58,8 @@ export function streetSpeech(S, sound, trains, folk) {
     button.onclick = () => select('Digit' + (i + 1))
     menu.append(button)
   })
-  function caption(key) {
+  function caption(key, name) {
+    if (!english && spoken[name]) return spoken[name]
     return key === 'station'
       ? english
         ? 'Train arriving. Stay behind the safety line.'
@@ -183,8 +185,8 @@ export function streetSpeech(S, sound, trains, folk) {
         }
       }
       queue.splice(i, 1)
-      item.until = now + Math.max(1.8, 1.2 + caption(key).length * 0.05)
-      item.hide = subtitle(() => caption(key))
+      item.until = now + Math.max(1.8, 1.2 + caption(key, name).length * 0.05)
+      item.hide = subtitle(() => caption(key, name))
       active.add(item)
     }
     if (now < next || talking) return
