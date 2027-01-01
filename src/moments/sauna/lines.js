@@ -1,12 +1,14 @@
 import { tr } from '../../words.js'
 
-// What the bathers say. Short, dry and kind. Two regulars go on with an argument about hockey that is older than the sauna, one episode
-// a visit; the third says nothing until the very end, and then one word. One entry is a few lines: [who, words].
+// What the bathers say. Short and dry, and loud only when somebody lets the heat out. Two regulars go on with an argument about hockey
+// that is older than the sauna, one episode a visit; the third says nothing until the very end, and then one word - unless somebody
+// cannot throw. One entry is a few lines: [who, words, 1 when it is shouted].
 export const WHO = {
   top: tr('From the top bench', 'Ylälauteelta'),
   corner: tr('From the corner', 'Nurkasta'),
   near: tr('Next to you', 'Vierestä'),
   door: tr('By the door', 'Ovelta'),
+  left: tr('By the window', 'Ikkunan vierestä'),
   shore: tr('From the quay', 'Laiturilta'),
   quiet: tr('The silent one', 'Se hiljainen')
 }
@@ -108,6 +110,80 @@ export const SAY = {
     [['near', tr('The lower bench looks nice.', 'Alalaude näyttää mukavalta.')]],
     [['top', tr('My ears went first.', 'Korvat menivät ensin.')]]
   ],
+  cold: [
+    [['top', tr('Is this a sauna or a waiting room?', 'Onko tämä sauna vai odotushuone?')]],
+    [['corner', tr('Are we heating this for the magpies?', 'Harakoilleko täällä lämmitetään?')]],
+    [
+      ['corner', tr('I will fetch my cardigan.', 'Minä haen villatakin.')],
+      ['top', tr('Bring mine, too.', 'Tuo minunkin.')]
+    ],
+    [['top', tr('My freezer has better steam.', 'Pakastimessakin on paremmat löylyt.')]]
+  ],
+  burn: [
+    [['top', tr('Damn it, are you boiling us?', 'Perkele, meinaatko keittää meidät?')]],
+    [['corner', tr('My ears! Bloody hell, my ears!', 'Korvat! Voi helvetti, korvat!')]],
+    [['near', tr('Somebody smells of eyebrows.', 'Täällä haisee kulmakarvat.')]],
+    [['left', tr('I can hear my skin.', 'Mä kuulen mun ihon.')]]
+  ],
+  // the first one that misses, and the second. By the third somebody else gets up
+  short1: [
+    [['corner', tr('The floor says thank you.', 'Lattia kiittää.')]],
+    [['top', tr('The stove is the big hot one.', 'Kiuas on se iso ja kuuma.')]],
+    [['near', tr('That one was for my toes.', 'Tuo tuli mun varpaille.')]]
+  ],
+  short2: [
+    [
+      ['top', tr('Two. I am counting.', 'Kaksi. Minä lasken.')],
+      ['corner', tr('So is the silent one.', 'Niin laskee tuo hiljainenkin.')]
+    ],
+    [['corner', tr('Again? The floor is clean by now.', 'Taasko? Lattia on jo puhdas.')]]
+  ],
+  wall1: [
+    [['corner', tr('You get no steam out of a wall.', 'Ei seinästä löylyä lähde.')]],
+    [['top', tr('Good arm. Wrong sport.', 'Hyvä käsi. Väärä laji.')]],
+    [['left', tr('Did you just wash the wall?', 'Pesitkö sä just seinän?')]]
+  ],
+  wall2: [
+    [['top', tr('The wall again. What did it ever do to you?', 'Taas seinään. Mitä se on sulle tehnyt?')]],
+    [
+      ['corner', tr('There is a stove in between, you know.', 'Siinä välissä on muuten kiuas.')],
+      ['top', tr('A big one.', 'Iso.')]
+    ]
+  ],
+  guest: [
+    [['quiet', tr('Oh, bloody hell. Let your old man show you.', 'Ei helevata. Anna ku isäs näyttää.')]],
+    [['quiet', tr('I do not believe it. Give me that ladle.', 'Ei voi olla totta. Anna se kauha.')]]
+  ],
+  taught: [
+    [
+      ['quiet', tr('There. With the wrist, not with rage.', 'Noin. Ranteella, ei raivolla.')],
+      ['near', tr('He can talk!', 'Sehän puhuu!')]
+    ],
+    [
+      ['quiet', tr('Wrist.', 'Ranteella.')],
+      ['top', tr('That makes eleven words this year.', 'Tuo oli tältä vuodelta yhdestoista sana.')]
+    ]
+  ],
+  // the door
+  peek: [
+    [
+      ['door', tr('Sorry, is this the restaurant?', 'Anteeks, onks tää se ravintola?')],
+      ['top', tr('NO! SHUT THE DOOR, DAMN IT!', 'EI! OVI KIINNI, PERKELE!'), 1],
+      ['corner', tr('There went the steam. Bloody hell.', 'Siinä meni löylyt. Voi helvetti.')]
+    ],
+    [
+      ['door', tr('Is this the toilet?', 'Onks tää vessa?')],
+      ['corner', tr('NOT YET! THE DOOR!', 'EI VIELÄ! OVI KIINNI, SAATANA!'), 1],
+      ['top', tr('Were you born on a tram?', 'Ratikassako sä oot syntynyt?')]
+    ]
+  ],
+  flee: [[['left', tr('That is it. I am off to the lake.', 'Nyt riitti. Mä meen järveen.')]]],
+  left: [
+    [
+      ['top', tr('THE DOOR, DAMN IT, THE DOOR!', 'OVI, PERKELE, OVI!'), 1],
+      ['corner', tr('She took all of the steam with her.', 'Vei kaikki löylyt mennessään.')]
+    ]
+  ],
   wet: [[['near', tr('The stones are wet. Let them glow again.', 'Kivet ovat märät. Anna niiden hehkua.')]]],
   'ask:gentle': [
     [['near', tr('My first time here. Gently, please.', 'Olen ensimmäistä kertaa. Jos ihan miedosti.')]],
@@ -123,12 +199,13 @@ export const SAY = {
   ],
   'met:boast': [
     [['top', tr('Well. It is a hot cottage.', 'No niin. Kuuma mökki se on.')]],
-    [[null, tr('He has moved one bench down.', 'Hän on siirtynyt laudetta alemmas.')]]
+    [['corner', tr('He has gone quiet. That is praise.', 'Nyt se hiljeni. Se on kehu.')]]
   ],
   'ask:door': [
     [
-      ['door', tr('Room for one more?', 'Mahtuuko vielä yksi?')],
-      ['corner', tr('Yes, if the door shuts.', 'Mahtuu, jos ovi menee kiinni.')]
+      ['door', tr('Here it is. Room for one more?', 'Täällähän tää. Mahtuuko vielä yksi?')],
+      ['top', tr('IN OR OUT! THE HEAT IS GOING, DAMN IT!', 'SISÄÄN TAI ULOS! LÄMPÖ KARKAA, PERKELE!'), 1],
+      ['corner', tr('And shut that bloody door.', 'Ja ovi kiinni, saatana.')]
     ]
   ],
   'met:door': [[['door', tr('Now it is a sauna again.', 'No nyt on taas sauna.')]]],
@@ -152,6 +229,7 @@ export const SAY = {
     [['top', tr('I think I left my eyebrows here.', 'Kulmakarvat taisivat jäädä tänne.')]],
     [['corner', tr('Who sits nearest the door? Go.', 'Kuka istuu lähinnä ovea? Mene.')]]
   ],
+  'last:guest': [[['corner', tr('That was a last one. Thank the old man.', 'Siinä oli viimeinen. Kiittäkää isää.')]]],
   'last:none': [[['corner', tr('Nobody? Then the lake.', 'Eikö kukaan? No, sitten järveen.')]]]
 }
 // the same wishes under the small bar, as short as can be
@@ -161,6 +239,8 @@ export const ASKED = {
   door: tr('The warmth went out', 'Lämpö karkasi'),
   last: tr('One ladle. The right one.', 'Yksi kauhallinen. Sopiva.')
 }
+// while the door stands open
+export const LEAK = tr('The heat is escaping!', 'Lämpö karkaa!')
 export const DIP = {
   hello: [['shore', tr('Nobody has to. It is only water.', 'Ei ole pakko. Vettähän se vain on.')]],
   ice: [['shore', tr('One degree. It was colder yesterday.', 'Yksi aste. Eilen oli kylmempää.')]],
@@ -174,12 +254,15 @@ export const DIP = {
 }
 export const DEPTH = [tr('Ankles', 'Nilkat'), tr('Knees', 'Polvet'), tr('Stomach', 'Maha')]
 export const DRY = tr('Lovely view.', 'Kaunis näkymä.')
+// where a swing would take the water, under its bar
+export const AIM = [tr('floor', 'lattia'), tr('stones', 'kiuas'), tr('wall', 'seinä')]
 // the end: how the last ladle went, and what would have given the next star
 export const LADLE = {
   met: tr('The last ladle was exactly right', 'Viimeinen kauhallinen osui kohdalleen'),
   weak: tr('The last ladle was a little small', 'Viimeinen kauhallinen jäi vajaaksi'),
   strong: tr('The last ladle was too much for the eyebrows', 'Viimeinen kauhallinen oli kulmakarvoille liikaa'),
-  none: tr('The last ladle was never thrown', 'Viimeinen kauhallinen jäi heittämättä')
+  none: tr('The last ladle was never thrown', 'Viimeinen kauhallinen jäi heittämättä'),
+  guest: tr('The silent one threw the last ladle for you', 'Viimeisen kauhallisen heitti puolestasi se hiljainen')
 }
 export const NEXT = {
   warm: tr(
@@ -193,6 +276,10 @@ export const NEXT = {
   last: tr(
     'Next time: the hotter it is already, the less goes in the last ladle',
     'Ensi kerralla: mitä kuumempi on jo, sitä vähemmän viimeiseen kauhaan'
+  ),
+  aim: tr(
+    'Next time: let go while the needle is on the stones',
+    'Ensi kerralla: päästä irti, kun neula on kiukaan kohdalla'
   ),
   calm: tr('Next time: breathe out until the ring is small', 'Ensi kerralla: hengitä ulos, kunnes rengas on pieni'),
   up: tr('Next time: come up when the lake has gone quiet', 'Ensi kerralla: nouse, kun järvi on hiljentynyt'),

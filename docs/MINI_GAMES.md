@@ -41,6 +41,7 @@ really drives or walks; the usual camera, minimap and speed stay), `keys: ['KeyV
 | `update(dt)` | one picture of play. Not called while paused |
 | `end(why)` | put all in order. `why`: `done`, `left`, `travel`, `again`, `error` |
 | `camera(camera, dt)` | optional: set position, rotation and fov. Return `false` for the usual camera |
+| `draw()` | optional: called just before every picture. A game can draw another view first (the window of the sauna) and then move the camera |
 | `look(x, y)` | optional: mouse movement in pixels |
 | `key(code)` | optional: `true` when the key was used. Space comes through `act` |
 | `idle(dt, d)` | optional: called in every picture within 220 m while it is not played, also behind its start card, `d` is the distance: props at the place, people |

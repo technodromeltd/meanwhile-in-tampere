@@ -207,6 +207,96 @@
   "changes": "made to loop in place, resampled, stored as bone matrices and as glTF clips"
  },
  {
+  "file": "sauna/top.glb",
+  "title": "Microsoft Rocketbox avatar Sports_Male_01",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "head and body of two avatars joined, simplified, swimwear painted, textures converted to webp"
+ },
+ {
+  "file": "sauna/top.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_03",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "head and body of two avatars joined, simplified, swimwear painted, textures converted to webp"
+ },
+ {
+  "file": "sauna/corner.glb",
+  "title": "Microsoft Rocketbox avatar Sports_Male_01",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "head and body of two avatars joined, simplified, swimwear painted, textures converted to webp"
+ },
+ {
+  "file": "sauna/corner.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_14",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "head and body of two avatars joined, simplified, swimwear painted, textures converted to webp"
+ },
+ {
+  "file": "sauna/quiet.glb",
+  "title": "Microsoft Rocketbox avatar Sports_Male_01",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "head and body of two avatars joined, simplified, swimwear painted, textures converted to webp"
+ },
+ {
+  "file": "sauna/quiet.glb",
+  "title": "Microsoft Rocketbox avatar Male_Adult_05",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "head and body of two avatars joined, simplified, swimwear painted, textures converted to webp"
+ },
+ {
+  "file": "sauna/door.glb",
+  "title": "Microsoft Rocketbox avatar Sports_Male_01",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "head and body of two avatars joined, simplified, swimwear painted, textures converted to webp"
+ },
+ {
+  "file": "sauna/near.glb",
+  "title": "Microsoft Rocketbox avatar Sports_Female_01",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "head and body of two avatars joined, simplified, swimwear painted, textures converted to webp"
+ },
+ {
+  "file": "sauna/left.glb",
+  "title": "Microsoft Rocketbox avatar Sports_Female_01",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "head and body of two avatars joined, simplified, swimwear painted, textures converted to webp"
+ },
+ {
+  "file": "sauna/left.glb",
+  "title": "Microsoft Rocketbox avatar Female_Adult_07",
+  "author": "Microsoft Corporation",
+  "licence": "MIT",
+  "licence_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+  "source_url": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "changes": "head and body of two avatars joined, simplified, swimwear painted, textures converted to webp"
+ },
+ {
   "file": "vehicles/hatch.glb",
   "title": "Ace '11 - Low Poly model",
   "author": "Daniel Zhabotinsky",

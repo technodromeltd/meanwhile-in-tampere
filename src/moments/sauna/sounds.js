@@ -101,6 +101,19 @@ export class Sounds {
       )
     }
   }
+  /** water where there is nothing hot: on the floor, or flat against the bricks, where it runs down */
+  splat(p, wall) {
+    this.noise('bandpass', wall ? 1500 : 900, 0.6, 0.7 + 0.7 * p, 0, 0.003, wall ? 0.16 : 0.24, wall ? 600 : 320)
+    this.noise('lowpass', wall ? 420 : 260, 0.6, 0.6 + 0.6 * p, 0, 0.004, 0.13, 90)
+    for (let i = 0; i < 9 + 8 * p; i++)
+      this.tone('sine', rnd(500, 1700), 0.03, rnd(0.08, wall ? 1.3 : 0.6), 0.004, 0, rnd(0.03, 0.07), rnd(900, 2400))
+  }
+  /** somebody is not content: a short growl from deep down */
+  growl(who, at = 0, v = 1) {
+    const f = [104, 84, 96][who % 3] * rnd(0.95, 1.05)
+    this.tone('sawtooth', f * 1.25, 0.1 * v, at, 0.04, 0.1, 0.28, f * 0.8, 520, 2)
+    this.noise('bandpass', 430, 1.6, 0.3 * v, at, 0.05, 0.34, 250)
+  }
   /** one stone that cools down: the sound of nobody saying anything */
   tick() {
     const f = rnd(1900, 2700)

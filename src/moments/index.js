@@ -338,6 +338,15 @@ export function moments(game) {
         return false
       }
     },
+    /** just before a picture is drawn: a game may draw another one first, or move the camera for this one */
+    draw() {
+      if (!on?.game?.draw || (state !== 'play' && state !== 'pause' && state !== 'result')) return
+      try {
+        on.game.draw()
+      } catch (e) {
+        error(on, e)
+      }
+    },
     /** buttons of a controller while a card is open */
     pad(hit) {
       if (hit('a') || hit('y')) key('KeyE')

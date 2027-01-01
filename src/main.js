@@ -2107,6 +2107,7 @@ async function boot() {
     renderer.info.reset()
     if (outer.flight.drawCity) {
       renderer.shadowMap.needsUpdate = true
+      S.moments.draw()
       refl?.begin()
       comp.render(dt)
       refl?.end(renderer, ao.beautyRenderTarget.texture, ao.beautyRenderTarget.depthTexture)

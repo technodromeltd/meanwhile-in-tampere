@@ -1,9 +1,29 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Steam, Dip, WISHES, LAST, LIMITS, LAG, plan, points, missed } from '../src/moments/sauna/rules.js'
+import {
+  Steam,
+  Dip,
+  WISHES,
+  LAST,
+  LIMITS,
+  LAG,
+  PATIENCE,
+  NEEDLE,
+  plan,
+  points,
+  missed,
+  land,
+  reach,
+  swing
+} from '../src/moments/sauna/rules.js'
 import { starsOf } from '../src/moments/score.js'
 
 const DT = 1 / 60
+/** a throw to the middle of the stones */
+const hit = (s) => {
+  const [a, b] = reach(s.water)
+  return s.throw((a + b) / 2)
+}
 /** plays the steam with a way to decide: how much water for this moment, 0: wait */
 function bathe(plan, steam = new Steam()) {
   let want = 0
@@ -12,7 +32,7 @@ function bathe(plan, steam = new Steam()) {
     const fill = want > 0 && steam.water < want
     steam.update(DT, fill)
     if (want && steam.water >= want) {
-      steam.throw()
+      hit(steam)
       want = 0
     }
   }
@@ -34,7 +54,7 @@ const stars = (s, d) => starsOf(points(s, d), LIMITS)
 test('steam is felt only after a while', () => {
   const s = new Steam()
   while (s.water < 0.8) s.update(DT, true)
-  s.throw()
+  hit(s)
   const h = s.heat
   for (let t = 0; t < LAG - 0.1; t += DT) s.update(DT)
   assert.ok(s.heat < h + 0.01)
@@ -45,7 +65,7 @@ test('all the steam of a throw arrives, whatever the length of a picture', () =>
   const got = [1 / 120, 1 / 20].map((dt) => {
     const s = new Steam()
     s.water = 1
-    s.throw()
+    hit(s)
     for (let t = 0; t < 4; t += dt) s.update(dt)
     return s.air
   })
@@ -53,7 +73,7 @@ test('all the steam of a throw arrives, whatever the length of a picture', () =>
 })
 test('wet stones give less and recover', () => {
   const s = new Steam(),
-    give = () => ((s.water = 1), s.throw())
+    give = () => ((s.water = 1), hit(s).steam)
   const first = give(),
     second = give()
   assert.ok(second < first * 0.7)
@@ -62,7 +82,7 @@ test('wet stones give less and recover', () => {
 })
 test('an empty ladle is nothing, and the benches end', () => {
   const s = new Steam()
-  assert.equal(s.throw(), null)
+  assert.equal(s.throw(0.6), null)
   assert.equal(s.move(1), true)
   assert.equal(s.move(1), false)
   assert.equal(s.move(-5), true)
@@ -139,19 +159,19 @@ test('the last ladle can be too small, right or too big, and nothing can be thro
   const s = new Steam([{ ...LAST, at: 0 }])
   s.update(DT)
   while (s.water < 0.5) s.update(DT, true)
-  assert.ok(s.throw() > 0)
+  assert.ok(hit(s).steam > 0)
   s.water = 0.5
-  assert.equal(s.throw(), null)
+  assert.equal(hit(s), null)
 })
 test('a ladle that was filling when the last wish came does not count as the last one', () => {
   const s = new Steam(plan(() => 0))
   while (s.t < LAST.at - 0.3) s.update(DT)
   while (s.wish?.id !== 'last' || s.water < 0.6) s.update(DT, true)
-  assert.ok(s.throw() > 0)
+  assert.ok(hit(s).steam > 0)
   assert.equal(s.shut, false)
   for (let t = 0; t < 3; t += DT) s.update(DT)
   while (s.water < 0.3) s.update(DT, true)
-  s.throw()
+  hit(s)
   assert.equal(s.shut, true)
 })
 test('whoever misses a star hears the biggest reason', () => {
@@ -167,4 +187,106 @@ test('whoever misses a star hears the biggest reason', () => {
     'warm'
   )
   assert.ok([null, 'warm', 'asked', 'last'].includes(missed(s, swim(false, way, up))))
+})
+test('a weak throw falls short, a hard one hits the wall, and a full ladle needs more of a swing', () => {
+  for (const w of [0.1, 0.5, 1]) {
+    const [a, b] = reach(w)
+    assert.ok(a > 0.25 && b < 0.9 && b - a > 0.25, `${w}: ${a} ${b}`)
+    assert.equal(land(a - 0.12, w).where, 'short')
+    assert.equal(land((a + b) / 2, w).where, 'stones')
+    assert.equal(land(b + 0.12, w).where, 'wall')
+  }
+  assert.ok(reach(1)[0] > reach(0.1)[0])
+  let last = 0
+  for (let p = 0; p <= 1; p += 0.05) {
+    const { d } = land(p, 0.5)
+    assert.ok(d > last)
+    last = d
+  }
+})
+test('the needle goes there and back', () => {
+  assert.equal(swing(0), 0)
+  assert.ok(Math.abs(swing(NEEDLE) - 1) < 1e-9)
+  assert.ok(swing(NEEDLE * 2) < 1e-9)
+  assert.ok(Math.abs(swing(NEEDLE * 1.5) - 0.5) < 1e-9)
+})
+test('after three misses somebody else throws, and right', () => {
+  const s = new Steam(),
+    said = []
+  const miss = (p) => {
+    s.water = 0.6
+    const got = s.throw(p)
+    for (let t = 0; t < 1; t += DT) said.push(...s.update(DT))
+    return got
+  }
+  assert.equal(miss(0.1).where, 'short')
+  assert.equal(miss(1).where, 'wall')
+  assert.equal(s.guest, null)
+  miss(1)
+  assert.equal(PATIENCE, 3)
+  assert.deepEqual(
+    said.filter((e) => /short|wall|guest/.test(e)),
+    ['short1', 'wall2', 'guest']
+  )
+  assert.ok(s.guest)
+  // nobody else touches the ladle, and nobody asks for anything meanwhile
+  s.water = 0.5
+  assert.equal(hit(s), null)
+  const at = s.t - s.late
+  for (let t = 0; t < 5; t += DT) s.update(DT, true)
+  assert.ok(Math.abs(s.t - s.late - at) < 1e-6)
+  s.show()
+  for (let t = 0; t < 4; t += DT) s.update(DT)
+  assert.ok(s.fits, `${s.heat} ${s.from} ${s.to}`)
+  s.back()
+  assert.equal(s.misses, 0)
+  s.water = 0.5
+  assert.ok(hit(s))
+})
+test('the one who shows it can throw the last ladle, too, but it is worth less', () => {
+  const s = new Steam([{ ...LAST, at: 0 }])
+  s.update(DT)
+  for (let i = 0; i < 3; i++) {
+    for (let t = 0; t < 1.6; t += DT) s.update(DT)
+    s.water = 0.5
+    s.throw(1)
+  }
+  assert.ok(s.guest && !s.final)
+  for (let t = 0; t < 3; t += DT) s.update(DT)
+  s.show()
+  for (let t = 0; t < 2; t += DT) s.update(DT)
+  s.back()
+  while (!s.done) s.update(DT)
+  assert.equal(s.final, 'guest')
+})
+test('the door takes the heat, and who sits in too much of it leaves', () => {
+  const s = new Steam(),
+    said = []
+  s.air = 0.5
+  for (let t = 0; t < 1; t += DT) s.update(DT)
+  const h = s.heat
+  s.peek = 0
+  for (let t = 0; t < 3.7; t += DT) said.push(...s.update(DT))
+  assert.ok(said.includes('peek'))
+  assert.ok(s.heat < h * 0.75, `${h} ${s.heat}`)
+  const q = new Steam(),
+    out = []
+  for (let t = 0; t < 20; t += DT) {
+    q.air = 1
+    out.push(...q.update(DT))
+  }
+  assert.equal(out.filter((e) => e === 'flee').length, 1)
+  assert.equal(out.filter((e) => e === 'left').length, 1)
+})
+test('misses cost points', () => {
+  const d = swim(
+      false,
+      (q) => q.out,
+      (q) => q.cold > 0.7
+    ),
+    s = bathe(careful),
+    clean = points(s, d)
+  s.wasted = 3
+  assert.ok(points(s, d) < clean)
+  assert.equal(points(s, d), clean - 7)
 })

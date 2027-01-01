@@ -20,7 +20,14 @@ export default {
     'Heitä löylyä niin, että koko laude viihtyy, ja hengitä sitten rauhassa järvessä.'
   ),
   controls: [
-    ['Space', tr('hold to fill the ladle, let go to throw', 'pidä pohjassa: kauha täyttyy, päästä: löyly lähtee')],
+    ['Space', tr('first: hold to fill the ladle', 'ensin: pidä pohjassa, kauha täyttyy')],
+    [
+      'Space',
+      tr(
+        'then: hold to swing, let go to throw. Mind the floor and the wall',
+        'sitten: pidä pohjassa ja päästä, löyly lentää. Varo lattiaa ja seinää'
+      )
+    ],
     ['W S', tr('a bench up or down, later the steps to the lake', 'laudetta ylös tai alas, myöhemmin portaat järveen')],
     ['Space', tr('in the water: hold while you breathe out', 'vedessä: pidä pohjassa, kun hengität ulos')]
   ],

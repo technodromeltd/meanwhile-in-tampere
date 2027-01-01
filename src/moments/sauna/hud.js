@@ -1,3 +1,4 @@
+import { AIM } from './lines.js'
 // What lies over the picture in the sauna and in the lake: drops on the lens, the small bar, the ring to breathe with, and a veil of
 // light or cold water. Two small canvases and a few elements, no library.
 const el = (c, n = 'div') => {
@@ -49,13 +50,26 @@ export class Hud {
     this.wish = el('', 'span')
     this.track.append(this.zone, this.soon, this.fill)
     this.heat.append(this.track, this.wish)
+    // the ladle under the picture: first how full it is, then where a swing would take the water
+    this.cup = el('cup')
+    this.line = el('line')
+    this.hit = el('hit', 'u')
+    this.level = el('level', 'i')
+    this.needle = el('needle', 'b')
+    this.line.append(this.level, this.hit, this.needle)
+    this.names = AIM.map((w) => {
+      const e = el('', 'span')
+      e.textContent = w
+      return e
+    })
+    this.cup.append(this.line, ...this.names)
     this.ring = el('breath', 'canvas')
     this.ring.width = this.ring.height = 300
     this.lens.width = 640
     this.lens.height = 360
     this.say = el('way')
     box.prepend(this.mist, this.edge, this.veil, this.lens)
-    box.append(this.heat, this.ring, this.say)
+    box.append(this.heat, this.cup, this.ring, this.say)
     this.x = this.lens.getContext('2d')
     this.r = this.ring.getContext('2d')
     this.bead = bead()
@@ -155,6 +169,19 @@ export class Hud {
     this.zone.style.width = (to - from) * 100 + '%'
     this.heat.dataset.tone = tone
     if (this.wish.textContent !== word) this.wish.textContent = word
+  }
+  /** mode: 'fill', 'full', 'aim' or nothing. v: how full, or how hard the swing is. a, b: the swings that reach the stones */
+  ladle(mode, v = 0, a = 0, b = 1) {
+    if (this.mode !== mode) this.cup.className = 'cup ' + ((this.mode = mode) ? 'on ' + mode : '')
+    if (!mode) return
+    if (mode === 'aim') {
+      this.needle.style.left = (v * 100).toFixed(1) + '%'
+      this.hit.style.left = a * 100 + '%'
+      this.hit.style.width = (b - a) * 100 + '%'
+      for (const [i, x] of [a / 2, (a + b) / 2, (1 + b) / 2].entries()) this.names[i].style.left = x * 100 + '%'
+      const at = v < a ? 0 : v > b ? 2 : 1
+      this.names.forEach((e, i) => e.classList.toggle('now', i === at))
+    } else this.level.style.transform = `scaleX(${clamp(v).toFixed(3)})`
   }
   /** one line over the keys, or nothing */
   way(text = '') {
