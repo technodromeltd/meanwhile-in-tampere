@@ -1,4 +1,5 @@
-import { Euler, Quaternion, Vector3 } from 'three'
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three'
+import { mat4 } from '../../vehicles3d.js'
 import { clamp, wrap } from './rules.js'
 
 // The eye of the bus shift: the driver's seat, where the head follows the bus and turns to the door at a stop, the place behind the bus,
@@ -27,12 +28,52 @@ export class View {
     this.vp = this.pitch = this.vr = this.roll = 0
     this.out = 0
     this.was = this.fix = null
+    this.room = false // the eye is under the roof at the back of the saloon
+    this.tour = null // seconds of the walk through the saloon at the end
+    if (this.cut) this.ctx.S.cam = this.cut.cam
+    this.cut = null // { who, t }: a look from the street at somebody who leaves through a window
   }
   spot(x, z, y, a = this.ctx.S.car.a) {
     const c = this.ctx.S.car,
       s = Math.sin(a),
       q = Math.cos(a)
     return [c.x + x * q + z * s, y, c.z - x * s + z * q]
+  }
+  /** the street sees him come: from the side he leaves by, a little ahead. False if there is no room for that */
+  street_(who, t = 1.5) {
+    const { S, dv, W } = this.ctx,
+      c = S.car,
+      x = who.m[12],
+      z = who.m[14],
+      s = Math.sin(c.a),
+      q = Math.cos(c.a),
+      u = (x - c.x) * q - (z - c.z) * s,
+      w = (x - c.x) * s + (z - c.z) * q,
+      side = Math.abs(u) > 0.9 ? Math.sign(u) : 1
+    // what stands in the way is known to the camera behind the car only once it has run
+    dv.behind(c.x, c.z, c.y)
+    dv.hall = !!W.house(c.x, c.z, c.y + 1)
+    for (const [a, b] of [
+      [4.6, -5.5],
+      [3.6, -7],
+      [4.2, 5],
+      [3, -3]
+    ]) {
+      const [X, , Z] = this.spot(side * (1.2 + a), w + b, 0),
+        Y = W.ground(X, Z, c.y + 1) + 1.25
+      if (Math.abs(Y - c.y) > 3 || [0.25, 0.5, 0.75, 1].some((k) => dv.wall(x + (X - x) * k, Y, z + (Z - z) * k, 2)))
+        continue
+      this.cut = { who, t, at: [X, Y, Z], cam: S.cam }
+      S.cam = 1
+      return true
+    }
+    return false
+  }
+  /** seconds of the clock on the wall, not of slow motion */
+  tick(dt) {
+    if (!this.cut || (this.cut.t -= dt) > 0) return
+    this.ctx.S.cam = this.cut.cam
+    this.cut = null
   }
   // the first of these places with no post between it and what is to be seen
   clear(spots, [tu, tw], h, a) {
@@ -65,15 +106,41 @@ export class View {
     this.vr += ((clamp(-o.right * 0.011, -0.05, 0.05) - this.roll) * 40 - this.vr * 9) * dt
     this.roll += this.vr * dt
     this.punch *= Math.exp(-dt * 8)
-    const mode = this.held ? 'held' : S.cam ? 'out' : 'seat'
+    const mode = this.cut
+      ? 'cut'
+      : this.held
+        ? 'held'
+        : this.tour !== null
+          ? 'tour'
+          : S.cam
+            ? 'out'
+            : this.room
+              ? 'room'
+              : 'seat'
     if (this.was !== mode) {
       this.was = mode
       this.side = o.open ? 1 : 0
       this.at = mode === 'held' ? this.at : null
-      cam.fov = { seat: 62, out: 58, held: 34 }[mode]
+      cam.fov = { seat: 62, out: 58, held: 34, room: 78, tour: 66, cut: 46 }[mode]
       cam.updateProjectionMatrix()
     }
-    if (mode === 'seat') {
+    if (mode === 'cut') {
+      const { who, at } = this.cut
+      this.p.fromArray(at)
+      this.p2.set(who.m[12], who.m[13] + 0.95, who.m[14])
+      if (this.was_ !== this.cut) this.aim = this.p2.clone()
+      this.was_ = this.cut
+      this.aim.lerp(this.p2, ease(9, dt))
+      this.q.setFromEuler(
+        this.e.set(
+          Math.atan2(this.aim.y - this.p.y, Math.hypot(this.aim.x - this.p.x, this.aim.z - this.p.z)),
+          Math.atan2(this.p.x - this.aim.x, this.p.z - this.aim.z),
+          0.03,
+          'YXZ'
+        )
+      )
+      fov = 46
+    } else if (mode === 'seat') {
       dv.seat.eye(this.p)
       // at a stop the driver looks at those who come in
       if (o.open && S.idle > 0.9) {
@@ -86,6 +153,24 @@ export class View {
       this.p.y -= Math.abs(this.pitch) * 0.25
       this.q.setFromEuler(this.e.set(S.pitch - this.pitch + this.shiver(), S.yaw, (c.r || 0) * 0.8 + this.roll, 'YXZ'))
       fov = 62 + Math.min(9, Math.abs(S.v) * 0.7)
+    } else if (mode === 'room' || mode === 'tour') {
+      dv.seat.eye(this.p)
+      const M = (this.bus ||= new Matrix4())
+      mat4(M.elements, c.x, c.y, c.z, c.a, c.p || 0, c.r || 0)
+      if (mode === 'room') {
+        // a camera on a bendy arm: it lags behind every jolt
+        this.p.set(-0.08 - this.roll * 1.6, 2.12 - Math.abs(this.pitch) * 0.8, 1.75 - this.pitch * 2.2).applyMatrix4(M)
+        this.q.setFromEuler(
+          this.e.set(S.pitch - this.pitch + this.shiver() * 1.6, S.yaw, (c.r || 0) + this.roll * 1.5, 'YXZ')
+        )
+        fov = 78
+      } else {
+        const t = smooth(clamp((this.tour += dt) / 5, 0, 1))
+        // backwards through the aisle: first what lies on the floor, in the end the whole saloon
+        this.p.set(0.1 * Math.sin(t * 5), 1.6 + 0.5 * t, 2.2 - 6.5 * t).applyMatrix4(M)
+        this.q.setFromEuler(this.e.set(-0.62 + 0.24 * t, c.a + Math.PI + 0.3 * Math.sin(t * 6.28), 0, 'YXZ'))
+        fov = 66
+      }
     } else if (mode === 'held') {
       dv.seat.eye(this.p)
       const k = (this.out += dt)

@@ -1894,7 +1894,9 @@ async function boot() {
         !!hall.in
     )
     if (hall.frame(dt)) return
-    if (foto.on) dt = foto.tick(dt) // the world stands still
+    if (foto.on)
+      dt = foto.tick(dt) // the world stands still
+    else if (S.slow) dt *= S.slow // a moment that wants to be seen: moments/bus
     beam.visible = !!job.st && !foto.on
     S.time += dt
     U.uTime.value = S.time

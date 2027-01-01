@@ -34,10 +34,12 @@ export function localDialogue(cache) {
   }
 }
 
+const serve = (server) => {
+  server.middlewares.use(localDialogue(path.join(os.homedir(), '.cache', 'meanwhile-in-tampere', 'kaiku')))
+}
 export const kaiku = {
   name: 'local-kaiku-dialogue',
   apply: 'serve',
-  configureServer(server) {
-    server.middlewares.use(localDialogue(path.join(os.homedir(), '.cache', 'meanwhile-in-tampere', 'kaiku')))
-  }
+  configureServer: serve,
+  configurePreviewServer: serve
 }

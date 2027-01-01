@@ -17,8 +17,8 @@ export default {
     'Tyhjän bussin radiosta kuuluu liikennetoimisto: ehtisikö joku ajaa yhden lyhyen kierroksen?'
   ),
   goal: tr(
-    'The driver is stuck in traffic. Three stops and back to the square, on time and gently: people are standing.',
-    'Kuski on jumissa ruuhkassa. Kolme pysäkkiä ja takaisin torille, ajallaan ja nätisti: kyydissä seistään.'
+    'Three stops and back to the square, with people standing and a wedding cake on the floor. Drive gently for the stars, or wildly for the biggest bill.',
+    'Kolme pysäkkiä ja takaisin torille. Kyydissä seistään, ja lattialla on hääkakku. Aja nätisti, niin saat tähdet, tai hurjasti, niin saat suurimman laskun.'
   ),
   controls: [
     [
@@ -27,7 +27,8 @@ export default {
     ],
     ['A D', tr('steer', 'ohjaus')],
     ['E', tr('open and close the doors', 'ovet auki ja kiinni')],
-    ['V', tr("from the driver's seat or from behind", 'kuskin paikalta tai takaa')]
+    ['Space', tr('emergency brake', 'hätäjarru')],
+    ['V', tr('from the seat, from behind, or inside the bus', 'kuskin paikalta, takaa tai bussin sisältä')]
   ],
   moving: true,
   keys: ['KeyV', 'KeyQ', 'Comma', 'Period'],

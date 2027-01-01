@@ -25,7 +25,19 @@ export const RADIO = {
     'Liikennetoimisto: seuraava kuski pääsi paikalle. Kiitos, me jatketaan tästä.'
   ),
   wait: phrase('Somebody is still at the door.', 'Ovella on vielä väkeä.'),
-  shut: phrase('The doors stay shut until the bus stands.', 'Ovet aukeaa vasta, kun bussi seisoo.')
+  shut: phrase('The doors stay shut until the bus stands.', 'Ovet aukeaa vasta, kun bussi seisoo.'),
+  glass: phrase(
+    'Traffic office: we can hear glass. Is everything all right there?',
+    'Liikennetoimisto: täällä kuuluu lasin helinää. Onks siellä kaikki kunnossa?'
+  ),
+  flown: phrase(
+    'Traffic office: somebody is standing in the street with your ticket. Any idea?',
+    'Liikennetoimisto: kadulla seisoo joku sun bussin lippu kädessä. Tiedätkö jotain?'
+  ),
+  bill: phrase(
+    'Traffic office: bring it back in one piece. Well, in as few pieces as you can.',
+    'Liikennetoimisto: tuo se takaisin yhtenä kappaleena. Tai no, mahdollisimman harvana.'
+  )
 }
 // kind: what one carries and how one sits. Each list has one way to say it per round
 export const STORY = {
@@ -94,7 +106,8 @@ export const STORY = {
   cake: {
     on: 1,
     off: 4,
-    prop: 'cake',
+    load: 'cake',
+    place: 'lap',
     board: [
       L('A cream cake. Let us keep it level, shall we?', 'Täytekakku. Pidetään se vaakasuorassa, jooko.'),
       L('Three hours of icing. No pressure.', 'Kolme tuntia kuorrutusta. Ei mitään paineita.')
@@ -132,6 +145,95 @@ export const STORY = {
     ],
     good: L('Nicely driven. Say hello to your mother.', 'Nätisti ajettu. Sano äidilles terveisiä.'),
     bad: L('Well. We are all alive. Thank you.', 'No. Hengissä ollaan. Kiitos.')
+  }
+}
+// Who brings something along. broke: when it goes to pieces; good, bad: at the end, with the thing whole or not
+export const OWNERS = {
+  wedding: {
+    place: 'arms', // both hands are full: nobody has less hold in a bus
+    stand: true,
+    board: L(
+      'A wedding cake. Three storeys. The wedding is in an hour.',
+      'Hääkakku. Kolme kerrosta. Häät on tunnin päästä.'
+    ),
+    broke: L('The cake! It is a bungalow now!', 'Kakku! Nyt se on rivitalo!'),
+    good: L('Still three storeys! Come and dance with us.', 'Edelleen kolme kerrosta! Tuu häihin tanssiin.'),
+    bad: L('We will say it is modern art. Thanks.', 'Sanotaan, että se on taidetta. Kiitti.')
+  },
+  china: {
+    place: 'left',
+    board: L(
+      'Grandma’s coffee set. It has survived two wars.',
+      'Mummon kahviastiasto. Se on selvinny kahdesta sodasta.'
+    ),
+    broke: L('Two wars! And then this bus!', 'Kaks sotaa! Ja sitten tää bussi!'),
+    good: L('Not a single chip. Grandma would wave at you.', 'Ei säröäkään. Mummo vilkuttais sulle.'),
+    bad: L('It is a jigsaw now. Thanks.', 'Ny se on palapeli. Kiitti.')
+  },
+  soup: {
+    place: 'right',
+    board: L('Pea soup. It is Thursday somewhere.', 'Hernekeittoo. Jossain on aina torstai.'),
+    broke: L('Soup is served! On the floor. And on the window.', 'Keitto on katettu! Lattialle. Ja ikkunaan.'),
+    good: L('Not a drop. Come round for a bowl.', 'Ei tippaakaan. Tuu lautaselliselle.'),
+    bad: L('At least nobody is hungry any more. Thanks.', 'Ainakaan kellään ei oo enää nälkä. Kiitti.')
+  },
+  bag: {
+    place: 'right',
+    board: L('I only went for milk. You know how it goes.', 'Lähin vaan hakeen maitoo. Tiiäthän sää.'),
+    broke: L('My shopping has ideas of its own!', 'Mun ostokset lähti omille teilleen!'),
+    good: L('Even the bread is whole. Thanks!', 'Leipäkin ehjänä. Kiitti!'),
+    bad: L('I will collect the rest tomorrow. Thanks.', 'Mää haen loput huomenna. Kiitti.')
+  },
+  gnome: {
+    place: 'seat',
+    board: L(
+      'He has a ticket of his own. He is the quiet type.',
+      'Tontulla on oma lippu. Se on semmonen hiljanen tyyppi.'
+    ),
+    broke: L('There goes the gnome!', 'Nyt lähti tonttu!'),
+    good: L('He enjoyed the ride. You can see it on his face.', 'Sillä oli mukavaa. Sen näkee naamasta.'),
+    bad: L('He is a bit beside himself now. Thanks.', 'Se on ny vähän hajalla. Kiitti.')
+  },
+  eggs: {
+    place: 'lap',
+    board: L('Twenty eggs. Grandma’s hens say hello.', 'Kakskyt munaa. Mummon kanat lähetti terveisiä.'),
+    broke: L('Well then. Omelette it is.', 'No niin. Munakasta siis.'),
+    good: L('Every egg whole! The hens will hear about this.', 'Kaikki munat ehjinä! Tästä mää kerron kanoille.'),
+    bad: L('Has anybody got a frying pan? Thanks.', 'Onko kellään paistinpannua? Kiitti.')
+  },
+  fish: {
+    place: 'lap',
+    board: L(
+      'This is Reijo. Reijo is a goldfish. Reijo gets seasick.',
+      'Tää on Reijo. Reijo on kultakala. Reijo tulee helposti merisairaaks.'
+    ),
+    broke: L('Reijo! Somebody catch Reijo!', 'Reijo! Ottakaa joku Reijo kiinni!'),
+    saved: L('Reijo is in my water bottle. Reijo is fine.', 'Reijo on mun juomapullossa. Reijolla ei oo hätää.'),
+    good: L('Reijo says thank you. He blew a bubble.', 'Reijo kiittää. Se teki kuplan.'),
+    bad: L('Reijo takes the tram next time. So do I.', 'Reijo menee ens kerralla ratikalla. Niin meen määkin.')
+  },
+  sausage: {
+    place: 'lap',
+    board: L(
+      'Black sausage, still warm. And jam, of course.',
+      'Mustaamakkaraa, vielä lämmintä. Ja puolukkahilloo tietenkin.'
+    ),
+    broke: L('Not the jam! Anything but the jam!', 'Ei hilloo! Mitä vaan muuta mutta ei hilloo!'),
+    good: L(
+      'Warm and whole. That is Tampere at its best.',
+      'Perillä lämpimänä ja ehjänä. Tää on Tamperetta parhaimmillaan.'
+    ),
+    bad: L('Five-second rule. Thanks.', 'Viiden sekunnin sääntö. Kiitti.')
+  },
+  balloons: {
+    place: 'hand',
+    board: L(
+      'Somebody turns five today. No sharp corners, please.',
+      'Viisvuotissynttärit. Ei sitten mitään teräviä mutkia.'
+    ),
+    broke: L('There went the red one!', 'Sinne meni punanen!'),
+    good: L('All five! You saved the party.', 'Kaikki viis! Pelastit synttärit.'),
+    bad: L('Then we just sing louder. Thanks.', 'No, lauletaan sitten kovempaa. Kiitti.')
   }
 }
 const RUNNERS = [
@@ -212,6 +314,42 @@ export const SAYS = {
     L('Easy, I’ve only got one hand free.', 'Varovasti, mulla on vaan yks käsi vapaana.'),
     L('Everybody gets up already. One more corner, nice and slow.', 'Kaikki nousee jo. Viimeinen mutka nätisti.')
   ],
+  // ---- and when it gets wild
+  fall: [
+    L('I am fine! I meant to do that.', 'Ei sattunu! Se oli ihan tarkotus.'),
+    L('The floor is clean, I can report.', 'Lattia on puhdas, voin kertoa.'),
+    L('I will just stay down here.', 'Mää jään tähän. Täällä on hyvä.'),
+    L('Sorry. Is this your lap?', 'Anteeks. Onks tää sun syli?'),
+    L('Whoa, whoa, whoa!', 'Ohhoh, ohhoh, ohhoh!')
+  ],
+  flown: [
+    L('I am all right! I will walk from here!', 'Ei hätää! Mää kävelen loppumatkan!'),
+    L('This was not my stop!', 'Tää ei ollu mun pysäkki!'),
+    L('Again! Again!', 'Uudestaan! Uudestaan!')
+  ],
+  fly: [
+    L('Somebody got off.', 'Joku jäi pois kyydistä.'),
+    L('Did they press the button?', 'Painoko se nappia?'),
+    L('There is a free seat here now.', 'Tässä ois ny vapaa paikka.')
+  ],
+  window: [
+    L('Fresh air at last.', 'Vihdoinkin raitista ilmaa.'),
+    L('That window was shut a moment ago.', 'Toi ikkuna oli äsken kiinni.'),
+    L('There is a bit of a draught.', 'Täällä vähän vetää.')
+  ],
+  cream: [
+    L('Mm. Vanilla.', 'Mm. Vaniljaa.'),
+    L('I cannot see a thing. It tastes good, though.', 'En nää mitään. Hyvää se kyllä on.'),
+    L('I was on a diet.', 'Mää olin dieetillä.')
+  ],
+  calm: [
+    L('My husband drove rallies. This is worse.', 'Mun mies ajo rallia. Tää on pahempi.'),
+    L(
+      'I have been on the rides at Särkänniemi. Those were calmer.',
+      'Oon ollu Särkänniemen laitteissa. Ne oli rauhallisempia.'
+    ),
+    L('Would somebody hold my bun? Thank you.', 'Pitäskö joku hetken mun pullaa? Kiitos.')
+  ],
   hello: [
     L('There’s room for one more, right?', 'Vieläkö yks mahtuu?'),
     L('Hang on, my pass is in here somewhere.', 'Hetki, kyllä se kortti täällä on.'),
@@ -266,11 +404,31 @@ export function cast(n, rnd = Math.random) {
       board: STORY[kind].board[n < 2 ? 0 : Math.floor(rnd() * STORY[kind].board.length)] || ''
     })),
     plain = (on, off, stand) => who.push({ kind: '', on, off, stand, beats: [], board: '', good: '', bad: '' })
+  // four of them carry something. One of each pair: both would stand on the same place
+  const pairs = [
+      ['wedding', 'china'],
+      ['bag', 'soup'],
+      ['fish', 'eggs'],
+      ['gnome', 'balloons', 'sausage']
+    ],
+    loads = pairs.map((l) => l[n < 2 ? n : Math.floor(rnd() * l.length)]),
+    bring = (load, on, off, stand) =>
+      who.push({
+        kind: load,
+        load,
+        on,
+        off,
+        stand,
+        beats: [],
+        ...OWNERS[load],
+        board: n < 3 || rnd() < 0.7 ? OWNERS[load].board : ''
+      })
   plain(-1, 1)
-  plain(0, 4, true)
+  bring(loads[0], 0, 4, true)
   if (!kinds.includes('guitar')) plain(0, 2)
-  if (!kinds.includes('cake')) plain(1, 3, true)
-  plain(1, 4)
+  if (!kinds.includes('cake')) bring(loads[1], 1, 4, true)
+  bring(loads[2], 1, 4)
+  bring(loads[3], n % 2, 4, loads[3] === 'balloons')
   plain(2, 3, true)
   const guest = RUNNERS[n < 3 ? n : Math.floor(rnd() * RUNNERS.length)],
     runner = {

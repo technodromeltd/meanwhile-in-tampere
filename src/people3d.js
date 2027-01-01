@@ -19,6 +19,7 @@ import { parkourPoses } from './parkourposes.js'
 import { Riders } from './crowdride.js'
 import { onward, roomy } from './walkways.js'
 import { HEADT, LOOK, FACEV, HAIR_, outfit, other, gaze } from './peoplelook.js'
+const FALLS = 12 // lines of the animation picture for people who fall in a bus (moments/bus/rag.js)
 // Real people. Thirty-four scanned-looking avatars share one animation texture and one material; the graphics card moves the
 // bones. The step of every walker is taken from the distance it really moved, so feet stay where they are put.
 const ALL =
@@ -356,7 +357,9 @@ export class People3D {
       raw = await (await fetchPacked(B + 'anim.bin')).arrayBuffer()
     if (raw.byteLength !== an.width * an.height * 8) throw new Error('animation file')
     const playerRow = an.height + 23 + ROWS + MORE,
-      rows = playerRow + 1 + GRIPS
+      rows = playerRow + 1 + FALLS + GRIPS
+    this.fallRow = playerRow + 1
+    this.falls_ = FALLS
     this.an = an
     this.rows0 = ROWS
     this.half = new Uint16Array(an.width * rows * 4)

@@ -6,7 +6,7 @@ something is there, and **E** opens a card that **Esc** puts away. The map (**M*
 
 | Folder in `src/moments` | What one does |
 | --- | --- |
-| `bus` | A short round from Keskustori: timetable, stops, doors, a smooth ride |
+| `bus` | A short round from Keskustori: timetable, stops, doors, and cargo that only survives a smooth ride |
 | `trout` | Casting in Tammerkoski, a bite, the tension of the line |
 | `sauna` | Steam at Kuuma by the harbour, then the cold lake |
 | `kyykka` | The old throwing game, played with students |
@@ -75,3 +75,16 @@ edits leave the clip ID unchanged. Run `node --test tests/moment-dialogue.test.j
 The development server can play private Kaiku takes on localhost. The selection in
 `~/.cache/meanwhile-in-tampere/kaiku/active.json` maps clip names to take IDs. Keep this cache outside the project.
 The built game uses the bundled Supertonic files.
+
+## What breaks in the bus
+
+`src/moments/bus/` reckons the saloon with its own small physics, in the axes of the bus and 200 times a second:
+
+- `physics.js`: bodies made of a few balls each, friction, strings, sleep. It knows nothing about the game.
+- `saloon.js`: walls, seats, poles and windows, and the street outside.
+- `cargo.js`: every load with its weight, price, the knock that breaks it and what comes out of it. A new load starts here,
+  gets a look in `stuff.js` and an owner with four lines in `cast.js`.
+- `body.js`, `rag.js`: passengers who fall, and how they get up again. Nobody is ever hurt.
+- `mayhem.js`: puts it together. `game.js` adds words, sounds, slow motion and the bill.
+
+`tests/moment-bus-physics.test.js` checks that loads stand by themselves and survive soft braking.

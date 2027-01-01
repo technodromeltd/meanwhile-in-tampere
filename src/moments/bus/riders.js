@@ -132,7 +132,7 @@ export class Riders {
       // umbrellas are shut at the door
       w[0] &= ~(512 | (1 << 19) | (1 << 20) | (1 << 21))
       c.items = (w[0] & 0x79fe00) !== 0
-      if (c.prop !== 'bouquet' && c.prop !== 'cake' && !(w[0] & 32768)) c.e_[1][2] &= ~1024
+      if (c.prop !== 'bouquet' && !c.load && !(w[0] & 32768)) c.e_[1][2] &= ~1024
     }
   }
   leave(c, x, y, z, a) {
@@ -150,8 +150,14 @@ export class Riders {
     if (c.old_) list = SEATS.slice(0, 1)
     c.spot = list.find((s) => !taken.includes(s)) || SEATS.find((s) => !taken.includes(s)) || SEATS[10]
     c.stands = POLES.includes(c.spot)
+    return this.feet(c)
+  }
+  feet(c) {
+    if (!c.stands) return c.spot
+    // who carries a cake needs room, and is seen in the mirror from there
+    if (c.who?.place === 'arms' && c.spot === POLES[0]) return [-0.28, -1.15]
     // the hand of the pose is 17 cm to the side and 34 cm ahead of the feet
-    return c.stands ? [c.spot[0] - 0.17, c.spot[1] + 0.34] : c.spot
+    return [c.spot[0] - 0.17, c.spot[1] + 0.34]
   }
   /** walks to its place and stays there */
   settle(c, stands, then) {
@@ -170,8 +176,18 @@ export class Riders {
     c.path = []
     c.sit = !c.stands
     c.b.to = 0
-    c.clip = c.stands ? 'hold' : 'sit'
+    c.clip = c.stands ? (this.full(c) ? 'wait' : 'hold') : 'sit'
     c.sway = new Sway(c.stands, c.seed)
+  }
+  /** after a fall: back to where he was, or to any free place */
+  back(c) {
+    if (!c.spot) return this.settle(c, true)
+    const [x, z] = this.feet(c)
+    this.go(c, [...(c.stands ? [] : [[Math.sign(x) * 0.12, z - 0.16]]), [x, z]], () => this.sit(c))
+  }
+  /** does he hold something before his chest? */
+  full(c) {
+    return !!c.load?.t && c.load.t.held === c
   }
   seat(c, stands) {
     const [x, z] = this.place(c, stands)
@@ -186,6 +202,7 @@ export class Riders {
     this.t += dt
     this.glad = Math.max(0, this.glad - dt)
     for (const c of [...this.l]) {
+      if (c.rag) continue // he falls or gets up: mayhem.js
       if (c.on) {
         c.sway.step(dt, ahead, right)
         this.head(c, dt, Math.hypot(ahead, right))
@@ -279,12 +296,9 @@ export class Riders {
   }
   /** flags that the clothes of the season would take away, and the hand of somebody who holds a thing before the chest */
   dress(c) {
-    if (
-      c.e_ &&
-      (c.prop === 'bouquet' || (c.prop === 'cake' && !c.sit)) !== !!(c.e_[1][2] & 1024) &&
-      !(c.w4?.[1][0] & 32768)
-    )
-      c.e_[1][2] = c.prop === 'bouquet' || (c.prop === 'cake' && !c.sit) ? c.e_[1][2] | 1024 : c.e_[1][2] & ~1024
+    const up = c.prop === 'bouquet' || (this.full(c) && !c.sit)
+    if (c.e_ && up !== !!(c.e_[1][2] & 1024) && !(c.w4?.[1][0] & 32768))
+      c.e_[1][2] = up ? c.e_[1][2] | 1024 : c.e_[1][2] & ~1024
   }
   /** poses of everybody on board: c.L in the axes of the bus, c.m in the town. outside: one sees the model of the bus and its higher floors */
   pose(time, force, outside) {
@@ -293,10 +307,10 @@ export class Riders {
     for (const c of this.l) {
       if (!c.av) continue
       this.dress(c)
-      if (!c.on) continue
+      if (!c.on || c.rag) continue
       const K = F.clip[c.av.g],
         b = c.b,
-        grab = c.sit && (c.prop === 'cake' || (force > 2.4 ? (c.grab = time + 0.8) : c.grab) > time)
+        grab = c.sit && (this.full(c) || (force > 2.4 ? (c.grab = time + 0.8) : c.grab) > time)
       // hands go to the rail in front when it gets rough; the cake is held with both hands all the way
       const k = (grab && K.wheel) || K[c.clip] || K.idle
       F.frame(c, k, time / k.dur + c.ph0 * 7)
@@ -332,11 +346,12 @@ export class Riders {
     const F = this.folk()
     if (!F?.on) return
     for (const c of this.l) {
-      if (!c.on || !c.av) continue
+      if (!(c.on || c.rag) || !c.av) continue
       const d = Math.hypot(c.m[12] - eye.x, c.m[13] + 1 - eye.y, c.m[14] - eye.z)
       c.l = d < 6 ? 0 : d < 20 ? 1 : 2
       c.dd_ = d
       c.av.P[c.l].vis.push(c.D)
+      if (c.rag?.out) c.av.P[2].shd.push(c.D)
     }
   }
   /** the matrix of a part of the body in the space of its figure: 'left', 'right' (the grip of a hand), 'back', 'neck'.

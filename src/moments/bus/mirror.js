@@ -165,7 +165,7 @@ export class Mirror {
     this.eye.m.copy(bus)
     this.eye.inv.copy(bus).invert()
     this.eye.light()
-    for (const c of R.l) if (c.av && c.on) this.add(c, c.L)
+    for (const c of R.l) if (c.av && (c.on || c.rag)) this.add(c, c.L)
     for (const p of this.pools.values()) {
       if (p.cloth) {
         let k = 0

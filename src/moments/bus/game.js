@@ -3,8 +3,10 @@ import { Matrix4 } from 'three'
 import { mat4 } from '../../vehicles3d.js'
 import { readJSON, write } from '../../store.js'
 import { tr } from '../../words.js'
-import { WAIT, STORY, GIFTS, HANDS, RADIO, cast, pick, shuffle } from './cast.js'
+import { WAIT, STORY, GIFTS, HANDS, OWNERS, RADIO, cast, pick, shuffle } from './cast.js'
+import { euros, label, PLACES, THINGS } from './cargo.js'
 import { Doors, FRONT, MIDDLE } from './doors.js'
+import { Mayhem } from './mayhem.js'
 import { Mirror } from './mirror.js'
 import { Paint } from './paint.js'
 import { Props } from './props.js'
@@ -33,7 +35,7 @@ import { View } from './view.js'
 
 // Bus shift: one short round from Keskustori. The bus is an ordinary one of the game and drives as always (transport.js, driving.js);
 // this file adds the stops, the doors, the timetable and the order of things. Who rides and what they say is in cast.js, how they move
-// in riders.js, the mirror over the windscreen in mirror.js, the eye in view.js, rules in rules.js and the line in route.js.
+// in riders.js, what breaks and who falls in mayhem.js, the mirror over the windscreen in mirror.js, the eye in view.js, rules in rules.js and the line in route.js.
 const GIVE_UP = 95, // seconds after the time of a stop when another driver takes over
   KEY = 'tre-bus', // best result, number of rounds, what lies on the dashboard
   DOOR = FRONT + 0.26, // people go through the front half of the doorway
@@ -68,7 +70,7 @@ export async function make(ctx, fx, speech) {
     sfx = sounds(sound, fx),
     m16 = new Float32Array(16),
     M = new Matrix4(),
-    saved = { n: 0, best: 0, gifts: [], ...readJSON(KEY, {}) }
+    saved = { n: 0, best: 0, bill: 0, gifts: [], ...readJSON(KEY, {}) }
   let mirror = null // made with the first shift
 
   // ---- the bus that waits: one of the buses parked at the platforms, a few metres further
@@ -167,7 +169,12 @@ export async function make(ctx, fx, speech) {
     dropped = 1,
     placed = false, // the present stands on the dashboard
     top = null,
-    talkT = 0
+    talkT = 0,
+    chat = 0, // seconds until the ride itself is a subject again
+    slow = 0, // seconds of slow motion left
+    slowed = 0, // and until there may be more of it
+    called = null, // what the traffic office has said already
+    sheet = null // the bill on the screen
 
   // things that come in a moment, in the time of the game, so that a pause holds them too
   const after = (t, f) => later.push({ t, f })
@@ -200,6 +207,137 @@ export async function make(ctx, fx, speech) {
       return l[Math.floor(Math.random() * l.length)]
     }
 
+  // ---- what bad driving does (mayhem.js), in words, sounds and euros
+  /** a remark about the ride: only when nobody talks and not too often */
+  const remark = (k, who, { wait = 0.5, gap_ = 5, sure = false } = {}) => {
+    if (!sure && chat > 0) return
+    chat = gap_
+    after(wait, () => {
+      const c = typeof who === 'function' ? who() : who
+      if (c && (sure || talkT < 0.4)) say(pick(k), { who: c, ms: 2400 })
+    })
+  }
+  const office = (k, wait) => {
+      if (called.has(k)) return
+      called.add(k)
+      after(wait, () => say(RADIO[k], { radio: true, ms: 4200 }))
+    },
+    /** time runs slower for t seconds: only for what is worth it */
+    linger = (t, k = 0.32, sure = false) => {
+      if ((slowed > 0 && !sure) || open) return false
+      slow = t
+      slowed = 11
+      S.slow = k
+      sfx.play('whoosh')
+      return true
+    }
+  const mayhem = new Mayhem(ctx, riders, {
+    fall(c) {
+      comfort.hit(0.03)
+      view.kick(0.4)
+      sfx.play('yelp', c.av?.f ? 1 : 0, clamp(c.b.x * 0.5, -0.6, 0.6))
+      remark('fall', c, { wait: 1.5, gap_: 6 })
+      if (mayhem.falls === 1) {
+        linger(0.7, 0.4)
+        big(2.6)
+      }
+      if (mayhem.wild > 2.4)
+        remark('calm', () => kindOf('old'), { wait: 2.6, gap_: 9, sure: !called.has('old') && called.add('old') })
+    },
+    flown(c) {
+      comfort.hit(0.12)
+      if (linger(1.5, 0.32, mayhem.flown < 2)) view.street_(c)
+      big(3)
+      remark('fly', () => somebody(), { wait: 1.9, gap_: 6, sure: true })
+      office('flown', 7)
+    },
+    landed(c) {
+      // on the street again: a wave after the bus, and home on foot
+      const a = Math.atan2(c.x - S.car.x, c.z - S.car.z)
+      c.hello = { start: S.time, end: S.time + 2.2, facing: a }
+      c.a = a
+      if (Math.hypot(c.x - S.car.x, c.z - S.car.z) < 60) say(pick('flown'), { who: c, ms: 2400 })
+      const n = Math.sin(S.car.a),
+        m = Math.cos(S.car.a),
+        go = (u, v) => [c.x + u * m + v * n, undefined, c.z - u * n + v * m]
+      after(2.2, () => riders.l.includes(c) && riders.go(c, [go(4, 3), go(5, 26)], riders.remove.bind(riders)))
+    },
+    broke(c, kind) {
+      comfort.hit(0.05)
+      big(2.4)
+      if (kind === 'wedding') linger(1, 0.35)
+      const text = kind === 'cake' ? c.who.jolt : OWNERS[kind].broke
+      chat = Math.max(chat, 3.5)
+      after(0.55, () => say(text, { who: c.on ? c : somebody(), ms: 2600 }))
+    },
+    saved(c) {
+      say(OWNERS.fish.saved, { who: c?.on ? c : somebody(), ms: 3000 })
+      sfx.play('chime', 0.4)
+    },
+    window() {
+      view.kick(0.7)
+      // a real window, recorded; else the one of sounds.js
+      const real = ctx.dv.crash?.wreck?.noise?.play('crash_glass', 1.1, S.car, { ref: 14 })
+      if (!real) sfx.play('glass')
+      remark('window', () => somebody(), { wait: 1.8, gap_: 6 })
+      office('glass', 4.5)
+    },
+    face(c) {
+      remark('cream', c, { wait: 1.1, gap_: 7, sure: Math.random() < 0.6 })
+    },
+    cost(o, price) {
+      billed(o, price)
+      if (mayhem.bill.sum > 2400) office('bill', 6)
+    },
+    sound: (name, ...a) => sfx.play(name, ...a),
+    kick: (v) => view.kick(v)
+  })
+  /** the mirror comes close for a moment */
+  let bigFor = 0
+  function big(t) {
+    if (!top || open || view.held) return
+    bigFor = Math.max(bigFor, t)
+    mirror.big = true
+    top.classList.add('big')
+  }
+  // the bill grows line by line; the same thing again only counts up
+  function billed(o, price) {
+    if (!sheet) return
+    sheet.classList.add('on')
+    sheet.querySelector('b').textContent = euros(mayhem.bill.sum)
+    const ul = sheet.querySelector('ul')
+    let li = [...ul.children].find((q) => q.dataset.k === o.key)
+    if (!li) {
+      li = document.createElement('li')
+      li.dataset.k = o.key
+      ul.append(li)
+      if (ul.children.length > 5) ul.firstChild.remove()
+    }
+    li.replaceChildren(Object.assign(document.createElement('span'), { textContent: label(o) }), euros(o.sum))
+    if (price > 20) {
+      sheet.classList.remove('hit')
+      void sheet.offsetWidth
+      sheet.classList.add('hit')
+    }
+  }
+  /** the whole bill, for the walk through the saloon */
+  function billing() {
+    const ul = sheet.querySelector('ul')
+    sheet.classList.add('on', 'all')
+    ul.replaceChildren(
+      ...mayhem.bill.top.slice(0, 9).map((o, i) => {
+        const li = document.createElement('li')
+        li.style.animationDelay = 0.35 + i * 0.32 + 's'
+        li.append(Object.assign(document.createElement('span'), { textContent: label(o) }), euros(o.sum))
+        return li
+      })
+    )
+    const em = document.createElement('em')
+    em.textContent = mayhem.bill.rank
+    sheet.append(em)
+    sfx.play('sigh')
+  }
+
   // ---- in and out
   function gather(i) {
     // who waits at a stop: beside the place of the front door, looking at the street
@@ -214,6 +352,7 @@ export async function make(ctx, fx, speech) {
           q = solids.stand(X, Z, g, 0.3, 0, 2.5) || [X, g, Z]
         const p = riders.add(q[0], q[1], q[2], a + Math.PI / 2 + turn_, o)
         p.for = i
+        mayhem.bring(p)
         return p
       }
     today.who
@@ -245,11 +384,23 @@ export async function make(ctx, fx, speech) {
         coming--
         p.smile = false
         if (p.old_) seated = null
-        riders.settle(p, p.who.stand, () => {
-          if (!p.old_ || seated === false) return
-          seated = true
-          say(pick('seated'), { who: p, ms: 2400 })
-        })
+        const sit = () =>
+            riders.settle(p, p.who.stand, () => {
+              if (!p.old_ || seated === false) return
+              seated = true
+              say(pick('seated'), { who: p, ms: 2400 })
+            }),
+          place = PLACES[p.who.place]
+        // who carries something heavy puts it down first
+        if (place && p.load)
+          riders.go(p, [[0.3, -4.35], place.stand], () => {
+            p.b.to = Math.atan2(p.b.x - place.at[0], p.b.z - place.at[2])
+            after(0.35, () => {
+              mayhem.setDown(p)
+              after(0.3, () => !p.rag && p.on && !p.path.length && sit())
+            })
+          })
+        else sit()
       })
     })
   }
@@ -269,23 +420,36 @@ export async function make(ctx, fx, speech) {
   function thank(p, wait_, ahead) {
     going++
     p.behind = ahead
-    after(wait_, () =>
-      riders.go(p, [...(Math.abs(p.b.x) > 0.5 ? [[0.1, p.b.z - 0.1]] : []), [0.3, -4.35], DESK], () => {
-        const soft = comfort.level >= 0.6,
-          text = soft ? p.who.good : p.who.bad,
-          gives = p === best_ && today.gift && comfort.level > 0.35
-        p.b.to = FACE
-        p.smile = soft
-        p.spot = null
-        say(gives ? HANDS[today.gift] : text || pick('thanks'), { who: p, ms: text ? 2200 : 1100 })
-        if (gives) leaveGift()
-        after(gives ? 2.6 : text ? 1.35 : 0.42, () => {
-          const date = p.who.kind === 'flowers' && halts[k]?.date
-          stepOut(p, DOOR, date ? meet : null)
-          if (!date) after(0.45, () => going--)
+    const place = p.load && !p.load.broke && PLACES[p.who.place]
+    after(wait_, () => {
+      const front = [[0.3, -4.35], DESK],
+        out = [...(Math.abs(p.b.x) > 0.5 ? [[0.1, p.b.z - 0.1]] : [])]
+      if (place)
+        // and takes it along again
+        riders.go(p, [...out, place.stand], () => {
+          mayhem.collect(p)
+          riders.go(p, front, pays)
         })
+      else {
+        mayhem.collect(p)
+        riders.go(p, [...out, ...front], pays)
+      }
+    })
+    const pays = () => {
+      const soft = p.load ? !p.load.broke : comfort.level >= 0.6,
+        text = soft ? p.who.good : p.who.bad,
+        gives = p === best_ && today.gift && comfort.level > 0.35
+      p.b.to = FACE
+      p.smile = soft
+      p.spot = null
+      say(gives ? HANDS[today.gift] : text || pick('thanks'), { who: p, ms: text ? 2200 : 1100 })
+      if (gives) leaveGift()
+      after(gives ? 2.6 : text ? 1.35 : 0.42, () => {
+        const date = p.who.kind === 'flowers' && halts[k]?.date
+        stepOut(p, DOOR, date ? meet : null)
+        if (!date) after(0.45, () => going--)
       })
-    )
+    }
   }
   function meet(p) {
     // the one with the flowers and the one who waited
@@ -599,6 +763,7 @@ export async function make(ctx, fx, speech) {
     S.p.set(S.car.x, S.car.y, S.car.z)
     S.yaw = S.car.a
     ctx.dv.reset()
+    mayhem.v = mayhem.w = 0
     lastA = S.car.a
     lastV = ahead_ = right_ = 0
     s = at_
@@ -714,6 +879,8 @@ export async function make(ctx, fx, speech) {
         runner: runner === 'in',
         seated: seated === true
       },
+      bill = mayhem.bill,
+      cargo = mayhem.cargo,
       r = result(q),
       c = Math.round(comfort.level * 100),
       stars = relief ? Math.min(1, r.stars) : r.stars,
@@ -742,27 +909,32 @@ export async function make(ctx, fx, speech) {
               `${r.onTime} of ${last} departures on time, comfort ${c} %`,
               `${r.onTime}/${last} lähtöä ajallaan, mukavuus ${c} %`
             ),
-        gift
-          ? GIFTS[gift]
-          : runner === 'in'
-            ? tr('You waited for the one who ran', 'Odotit sitä, joka juoksi')
-            : served
-              ? tr(`${served} passengers`, `${served} matkustajaa`)
-              : tr('Nobody ever got in', 'Kukaan ei päässyt kyytiin'),
+        bill.sum > 0
+          ? tr(
+              `${bill.rank}: ${euros(bill.sum)}` + (bill.sum > saved.bill ? ', your biggest bill' : ''),
+              `${bill.rank}: ${euros(bill.sum)}` + (bill.sum > saved.bill ? ', suurin laskusi' : '')
+            )
+          : cargo.all
+            ? tr(
+                `Not a scratch: ${cargo.whole} of ${cargo.all} loads whole`,
+                `Ei naarmuakaan: ${cargo.whole}/${cargo.all} lastia ehjänä`
+              )
+            : gift
+              ? GIFTS[gift]
+              : runner === 'in'
+                ? tr('You waited for the one who ran', 'Odotit sitä, joka juoksi')
+                : served
+                  ? tr(`${served} passengers`, `${served} matkustajaa`)
+                  : tr('Nobody ever got in', 'Kukaan ei päässyt kyytiin'),
         why ||
           (better
             ? tr(`${r.score} points, your best`, `${r.score} pistettä, paras tähän asti`)
             : tr(`${r.score} points, your best is ${saved.best}`, `${r.score} pistettä, ennätyksesi on ${saved.best}`))
       ]
-    if (why && late.length)
-      lines[1] =
-        tr(
-          `${r.score} points, best ${Math.max(saved.best, r.score)}`,
-          `${r.score} pistettä, paras ${Math.max(saved.best, r.score)}`
-        ) + (gift ? '. ' + GIFTS[gift] : '')
     if (late.length) {
       saved.n++
       saved.best = Math.max(saved.best, r.score)
+      saved.bill = Math.max(saved.bill || 0, Math.round(bill.sum))
       write(KEY, JSON.stringify(saved))
     }
     S.v = 0
@@ -776,7 +948,13 @@ export async function make(ctx, fx, speech) {
     if (!playing || over || S.mode !== 'drive' || open || (e.a !== S.car && e.b !== S.car)) return
     if (e.what === 'ground') {
       if (e.v > 2.2) comfort.hit(0.02)
+      if (e.v > 1) mayhem.blow(0, Math.min(3, e.v * 0.55), 0)
       return
+    }
+    if (e.what !== 'person' && e.J) {
+      // the bus is pushed away from the blow, and everything in it towards it. The way ahead is in the speed already
+      const x = (e.x - S.car.x) * Math.cos(S.car.a) - (e.z - S.car.z) * Math.sin(S.car.a)
+      mayhem.blow(clamp(x, -1, 1) * Math.min(5, e.J / (S.car.bd?.m || 12000)), Math.min(1.6, e.v * 0.16), 0)
     }
     if (e.v < 0.8 || S.time < hitAt) return
     hitAt = S.time + 1.2
@@ -808,6 +986,7 @@ export async function make(ctx, fx, speech) {
 
   async function begin() {
     playing = true
+    mayhem.clear()
     riders.clear()
     props.clear()
     // the seat of the bus: the player's own car stays where it is
@@ -852,6 +1031,9 @@ export async function make(ctx, fx, speech) {
     dropped = 1
     placed = false
     view.reset()
+    chat = slow = slowed = 0
+    called = new Set()
+    S.slow = 0
     shuffle()
     today = cast(saved.n)
     runAt = saved.n > 1 && Math.random() < 0.5 ? 2 : 3
@@ -859,6 +1041,8 @@ export async function make(ctx, fx, speech) {
     halts[0].done = true
     halts[0].met = true
     mirror ||= new Mirror(ctx, riders)
+    mirror.scene.add(mayhem.stuff.twin)
+    mayhem.stuff.prepare(Object.keys(THINGS))
     top = document.createElement('div')
     top.className = 'bus-top'
     const box = document.createElement('div')
@@ -869,7 +1053,10 @@ export async function make(ctx, fx, speech) {
     bar.innerHTML = `<small>${tr('Comfort', 'Mukavuus')}</small><span><i></i></span>`
     top.bar = bar.querySelector('span i')
     top.append(box, bar)
-    ui.stage.append(top)
+    sheet = document.createElement('div')
+    sheet.className = 'bus-bill'
+    sheet.innerHTML = `<small>${tr('Damage', 'Vahingot')}</small><b></b><ul></ul>`
+    ui.stage.append(top, sheet)
     mirror.hide()
     mirror.show(box)
     document.body.classList.add('bus-shift')
@@ -912,6 +1099,10 @@ export async function make(ctx, fx, speech) {
       h = halts[k]
     dt = Math.min(dt, 0.1)
     if (S.mode !== 'drive') return
+    if (slow > 0 && (slow -= dt) <= 0) S.slow = 0
+    view.tick(dt)
+    slowed -= dt
+    if (S.slow) dt *= S.slow
     behind()
     const due = []
     for (const q of later) if ((q.t -= dt) <= 0) due.push(q)
@@ -935,6 +1126,10 @@ export async function make(ctx, fx, speech) {
     lastA = c.a
     lastV = S.v
     riders.update(dt, ahead_, right_)
+    chat -= dt
+    if (bigFor > 0 && (bigFor -= dt) <= 0 && !riders.look) small()
+    place()
+    mayhem.step(dt, S.v, rate, c, M)
     guitar(dt)
     // his feet are the only thing one hears
     if (runs && runner === 'runs' && (steps -= dt) < 0) {
@@ -1001,7 +1196,14 @@ export async function make(ctx, fx, speech) {
     if (h.last) {
       ui.say(name(k), tr('Last stop', 'Päätepysäkki'))
       ui.keys()
-      if (all && dropped >= 1 && talkT < 1) finish()
+      if (all && dropped >= 1 && talkT < 1) {
+        // a walk through what is left of the saloon, with the bill
+        if (mayhem.bill.sum > 0 && view.tour === null) {
+          view.tour = 0
+          S.cam = 0
+          billing()
+        } else if (view.tour === null || view.tour > 5.4) finish()
+      }
       return
     }
     ui.say(
@@ -1096,7 +1298,13 @@ export async function make(ctx, fx, speech) {
       if (w) after(0.5, () => (w.who = { ...w.who, asleep: false }))
     }
     for (const p of [...riders.l])
-      if (!p.on && (p.for === undefined || p.for < k) && p !== runs && Math.hypot(p.x - S.car.x, p.z - S.car.z) > 75)
+      if (
+        !p.on &&
+        !p.rag &&
+        (p.for === undefined || p.for < k) &&
+        p !== runs &&
+        Math.hypot(p.x - S.car.x, p.z - S.car.z) > 75
+      )
         riders.remove(p)
     if (k === 3 && !plays && comfort.level > 0.55 && !played && s > halts[2].s + 45 && talkT <= 0) {
       const g = kindOf('guitar')
@@ -1152,8 +1360,11 @@ export async function make(ctx, fx, speech) {
             ? ahead < 26
               ? [['S', tr('brake softly', 'jarruta pehmeästi')]]
               : [['A D', tr('steer along the arrows', 'ohjaa nuolia pitkin')]]
-            : k === 2 && learn && s < halts[1].s + 60
-              ? [['V', tr('from behind', 'katso takaa')]]
+            : k === 2 && s < halts[1].s + (learn ? 90 : 45)
+              ? [
+                  ['V', tr('change the view', 'vaihda kuvakulmaa')],
+                  ['Space', tr('emergency brake', 'hätäjarru')]
+                ]
               : []
     )
     const was = shown
@@ -1167,7 +1378,23 @@ export async function make(ctx, fx, speech) {
   }
 
   function key(code) {
-    if (code === 'KeyV' && view.held) return true
+    if (code === 'KeyV') {
+      // the seat, behind the bus, under the roof of the saloon
+      if (view.held || view.tour !== null || view.cut) return true
+      if (S.cam) {
+        S.cam = 0
+        view.room = true
+      } else if (view.room) view.room = false
+      else S.cam = 1
+      S.yaw = S.car.a
+      S.pitch = S.cam ? -0.17 : view.room ? -0.2 : -0.13
+      S.idle = 5
+      return true
+    }
+    if (view.tour !== null) {
+      if (code === 'KeyE') view.tour = 9
+      return true
+    }
     if (code !== 'KeyE' || over || held) return false
     if (open && halts[k].last) return true
     if (open) closeDoors()
@@ -1204,16 +1431,20 @@ export async function make(ctx, fx, speech) {
     })
     if (!mirror?.on) return true
     top.classList.toggle('door', !S.cam && !desk && (open || first) && atDoor())
-    top.classList.toggle('away', view.held)
+    top.classList.toggle('away', view.held || view.tour !== null || !!view.cut)
+    top.classList.toggle('room', view.room && !S.cam)
     document.body.classList.toggle('bus-held', view.held)
     const force = Math.hypot(ahead_, right_)
     riders.B.copy(M)
     riders.pose(S.time, force, !!S.cam)
+    mayhem.pose()
     const [r, g, b] = mirror.light(c.a)
     props.light(r, g, b)
+    mayhem.stuff.light(r, g, b)
     props.update(mirror.scene)
     props.place(M, !S.cam)
     riders.put(cam.position)
+    mayhem.draw(M, !!S.cam)
     mirror.shake = (mirror.shake || 0) * Math.exp(-dt * 6)
     mirror.warm += ((riders.glad > 0 ? 1 : 0) - mirror.warm) * Math.min(1, dt * 2.5)
     mirror.render(dt, M, c, S.v)
@@ -1234,9 +1465,12 @@ export async function make(ctx, fx, speech) {
     sfx.free()
     mirror?.hide()
     props.clear()
+    mayhem.clear()
+    S.slow = 0
     document.body.classList.remove('bus-shift', 'bus-held')
     top?.remove()
-    top = null
+    sheet?.remove()
+    top = sheet = null
     riders.clear()
     paint.hide()
     doors.want = doors.k = 0
@@ -1311,6 +1545,8 @@ export async function make(ctx, fx, speech) {
       }
     },
     riders,
+    mayhem,
+    view,
     kit,
     gain: GAIN,
     get mirror() {

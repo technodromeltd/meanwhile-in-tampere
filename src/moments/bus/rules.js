@@ -192,11 +192,17 @@ export class Sway {
 // ---- the pedals. A key is down or up, a bus driver's foot is not: the brake bites softly and gets hard only when it stays down.
 export class Pedals {
   constructor() {
-    this.go = this.down = 0
+    this.go = this.down = this.hold = 0
   }
   /** wheel: where the arrows would turn the wheel, -1..1, or null far from them */
   step(raw, dt, v, wheel = null) {
     let th = raw.throttle
+    if (raw.brake && v > 0.25) {
+      // the emergency brake does not ask
+      this.down = 9
+      th = -1
+    }
+    this.hold = raw.steer ? min(1, this.hold + dt * 0.9) : 0
     if (th < 0 && v > 0.25) {
       this.down += dt
       this.go = 0
@@ -208,11 +214,14 @@ export class Pedals {
       else if (th < 0) th *= 0.5
     }
     // at speed the whole turn of the wheel would throw everybody against the window
-    let steer = raw.steer * clamp(1.12 - max(0, v - 3) * 0.085, 0.42, 1)
+    // – unless the driver insists
+    const top = clamp(1.12 - max(0, v - 3) * 0.085, 0.42, 1)
+    let steer = raw.steer * (top + (max(top, 0.8) - top) * max(0, this.hold * 2 - 1))
     // the corners are narrow for a bus and a key is only on or off: the wheel leans towards the arrows, the driver still turns it
     if (wheel !== null && v > 0.5)
       steer = !raw.steer ? wheel * 0.45 : steer * wheel > 0 ? steer + (wheel - steer) * 0.7 : steer
-    return { ...raw, throttle: th, steer }
+    // the emergency brake alone stops straight; with the wheel turned the tail comes round
+    return { ...raw, throttle: th, steer, brake: !!raw.brake && (v < 2 || !!raw.steer) }
   }
 }
 

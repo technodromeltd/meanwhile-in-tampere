@@ -116,6 +116,106 @@
     transform: scale(1.1);
   }
 }
+/* under the roof of the saloon one sees more than any mirror shows */
+.bus-top.room .bus-mirror {
+  height: 0;
+  aspect-ratio: auto;
+  border-width: 0;
+  opacity: 0;
+}
+/* what it all costs: a till receipt that gets longer */
+.bus-bill {
+  position: absolute;
+  bottom: 122px;
+  left: 26px;
+  width: 232px;
+  padding: 9px 13px 10px;
+  color: #23211c;
+  background: #f7f4ea;
+  box-shadow: 0 8px 22px #0006;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(-10px) rotate(-1.1deg);
+  transform-origin: bottom left;
+  transition:
+    opacity 0.25s,
+    transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.bus-bill.on {
+  opacity: 1;
+  transform: rotate(-1.1deg);
+}
+.bus-bill small {
+  float: left;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.bus-bill b {
+  display: block;
+  font-size: 23px;
+  line-height: 1.15;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bus-bill ul {
+  clear: both;
+  margin: 5px 0 0;
+  padding: 5px 0 0;
+  border-top: 1px dashed #23211c66;
+  list-style: none;
+}
+.bus-bill li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.bus-bill.hit {
+  animation: bus-bill 0.4s ease-out;
+}
+.bus-bill.all {
+  top: 50%;
+  bottom: auto;
+  left: 7vw;
+  width: 320px;
+  padding: 18px 22px 20px;
+  font-size: 17px;
+  transform: translateY(-50%) rotate(-1.6deg);
+}
+.bus-bill.all b {
+  font-size: 34px;
+}
+.bus-bill.all small {
+  margin-top: 9px;
+  font-size: 17px;
+}
+.bus-bill.all li {
+  animation: bus-line 0.3s ease-out both;
+}
+.bus-bill em {
+  display: block;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed #23211c66;
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 700;
+}
+.bus-held .bus-bill {
+  opacity: 0;
+}
+@keyframes bus-bill {
+  30% {
+    transform: rotate(1.4deg) scale(1.07);
+  }
+}
+@keyframes bus-line {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
 /* the look back along the bus is a picture, not an instrument */
 #clock,
 #mini,

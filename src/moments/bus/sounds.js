@@ -219,6 +219,83 @@ export function kit(x, out, rnd = Math.random, fx) {
             pan: s
           })
     },
+    // ---- things that break, in the saloon
+    /** cream on a wall. v 0..1 */
+    splat(v = 0.6, pan = 0) {
+      air(0, 0.07, 0.34 * v, 620, 260, { type: 'lowpass', up: 0.003, pan })
+      air(0.012, 0.16, 0.26 * v, near(1500, 0.3), 420, { q: 2.2, up: 0.006, pan })
+      tone(0, near(150, 0.2), 0.09, 0.3 * v, { to: 62, up: 0.003, pan })
+      for (let i = 0; i < 4; i++)
+        air(0.05 + rnd() * 0.16, 0.03, 0.12 * v, near(2400, 0.4), 1100, {
+          q: 5,
+          up: 0.003,
+          pan: pan + rnd() * 0.4 - 0.2
+        })
+    },
+    /** china and thin glass */
+    smash(v = 0.7, pan = 0) {
+      air(0, 0.05, 0.5 * v, 5200, 3000, { q: 0.6, up: 0.001, pan })
+      for (let i = 0, n = 7 + Math.round(v * 9); i < n; i++) {
+        const t = rnd() * rnd() * 0.5,
+          hz = 2100 + rnd() * 4300
+        tone(t, hz, 0.05 + rnd() * 0.16, 0.085 * v, { type: 'triangle', up: 0.001, pan: pan + rnd() * 0.5 - 0.25 })
+        tone(t, hz * 1.51, 0.05, 0.04 * v, { up: 0.001, pan })
+      }
+    },
+    /** a whole window goes */
+    glass() {
+      air(0, 0.5, 0.6, 6200, 2200, { q: 0.5, up: 0.001 })
+      thud(0, 0.5, 74, 0.2)
+      for (let i = 0; i < 34; i++) {
+        const t = 0.02 + rnd() * rnd() * 1.1
+        tone(t, 1700 + rnd() * 5200, 0.04 + rnd() * 0.2, 0.07 * (1 - t * 0.6), {
+          type: 'triangle',
+          up: 0.001,
+          pan: rnd() * 1.6 - 0.8
+        })
+      }
+    },
+    crack(v = 0.5, pan = 0) {
+      air(0, 0.03, 0.4 * v, 3900, 1900, { q: 1.4, up: 0.001, pan })
+      air(0.025, 0.05, 0.2 * v, 2600, 1300, { q: 2.5, up: 0.001, pan })
+    },
+    clink(v = 0.4, pan = 0) {
+      for (const k of [1, 1.47, 2.31])
+        tone(rnd() * 0.02, near(2350, 0.14) * k, 0.1 + 0.1 * v, (0.12 * v) / k, { type: 'triangle', up: 0.001, pan })
+    },
+    clank(v = 0.5, pan = 0) {
+      for (const k of [1, 1.83, 2.57, 3.9])
+        tone(0, near(410, 0.06) * k, 0.5 / k + 0.1, (0.26 * v) / k, { type: 'triangle', up: 0.001, pan })
+      thud(0, 0.25 * v, 130, 0.09, pan)
+    },
+    clonk(v = 0.5, pan = 0) {
+      thud(0, 0.5 * v, 150, 0.1, pan)
+      tone(0, near(620, 0.05), 0.09, 0.14 * v, { type: 'triangle', up: 0.001, pan })
+    },
+    /** somebody or something soft and heavy */
+    bump(v = 0.5, pan = 0) {
+      thud(0, 0.46 * v, near(82, 0.2), 0.14, pan)
+      air(0.01, 0.09, 0.12 * v, 900, 400, { up: 0.004, pan })
+    },
+    thud: (v = 0.5, pan = 0) => thud(0, 0.4 * v, near(110, 0.2), 0.12, pan),
+    pop(v = 1, pan = 0) {
+      air(0, 0.045, 0.9 * v, 2400, 700, { type: 'lowpass', up: 0.001, pan })
+      tone(0, 320, 0.05, 0.4 * v, { to: 90, up: 0.001, pan })
+    },
+    flop(v = 0.5, pan = 0) {
+      for (const t of [0, 0.09]) air(t, 0.045, 0.3 * v, near(1500, 0.3), 600, { q: 2.5, up: 0.002, pan })
+    },
+    /** somebody loses the ground under the feet. high: 0 or 1 */
+    yelp(high = 0, pan = 0) {
+      const hz = near(high ? 420 : 235, 0.18)
+      tone(0.02, hz, 0.16, 0.06, { type: 'sawtooth', to: hz * 1.5, up: 0.03, pan })
+      voice(2, { hz: hz * 0.9, vol: 0.16, pan, breath: 0.3 })
+    },
+    /** time slows down */
+    whoosh() {
+      air(0, 0.55, 0.2, 2600, 190, { up: 0.05, q: 0.9 })
+      tone(0, 130, 0.7, 0.16, { to: 46, up: 0.04 })
+    },
     sigh() {
       air(0, 0.9, 0.17, 900, 420, { up: 0.25 })
       tone(0, 196, 1.4, 0.085, { to: 174.6, up: 0.2, type: 'triangle' })

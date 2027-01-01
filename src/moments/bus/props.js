@@ -24,7 +24,7 @@ import { DIM } from '../../wear.js'
 
 // What the passengers carry, and what they leave on the dashboard: one small mesh each with the colours in its corners.
 const col = new Color()
-function part(geo, hex, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) {
+export function part(geo, hex, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) {
   const g = geo.index ? geo.toNonIndexed() : geo
   g.deleteAttribute('uv')
   if (rx) g.rotateX(rx)
@@ -43,7 +43,7 @@ function part(geo, hex, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) {
   g.setAttribute('color', new BufferAttribute(c, 3))
   return g
 }
-const ball = (r, d = 1) => new IcosahedronGeometry(r, d)
+export const ball = (r, d = 1) => new IcosahedronGeometry(r, d)
 function flowerHead(l, x, y, z, hex, r) {
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2
@@ -60,7 +60,7 @@ function flowerHead(l, x, y, z, hex, r) {
 function plate(l) {
   l.push(part(new CylinderGeometry(0.085, 0.06, 0.012, 24), 0xf2f0ea, { y: 0.006 }))
 }
-const MAKE = {
+export const MAKE = {
   bouquet() {
     const l = [
         part(new ConeGeometry(0.1, 0.3, 14, 1, true).rotateX(Math.PI), 0xe9d9bd, { y: 0.09 }),
@@ -291,12 +291,6 @@ export class Props {
       if (c.sit) return M.makeRotationY(0.25).premultiply(T.makeTranslation(c.b.x > 0 ? 0.3 : -0.3, 0.02, 0.36))
       return R.bone(c, 'back', [0, c.av.f ? 0.74 : 0.78, c.av.f ? -0.235 : -0.2], M)
     }
-    if (kind === 'cake') {
-      if (c.sit) return M.makeTranslation(0, 0.875, 0.43)
-      R.bone(c, 'right', d.gripR, M)
-      p.setFromMatrixPosition(M)
-      return M.makeScale(0.88, 0.88, 0.88).setPosition(p.x * 0.25, p.y - 0.03, p.z + 0.09)
-    }
     const right = kind !== 'lunch'
     R.bone(c, right ? 'right' : 'left', right ? [-d.grip[0], d.grip[1], d.grip[2]] : d.grip, M)
     p.setFromMatrixPosition(M)
@@ -324,7 +318,7 @@ export class Props {
       a.matrixWorldNeedsUpdate = true
       a.visible = true
       a.castShadow = !c.on
-      b.visible = !!c.L && !!c.on
+      b.visible = !!c.L && !!(c.on || c.rag)
       if (b.visible) {
         b.matrix.fromArray(c.L).multiply(M)
         b.matrixWorldNeedsUpdate = true
