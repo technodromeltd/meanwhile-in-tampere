@@ -1,0 +1,136 @@
+.dialogue-settings {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+  font:
+    600 14px/1.2 system-ui,
+    sans-serif;
+}
+#go > .dialogue-settings {
+  margin: 0 0 14px;
+  align-self: flex-start;
+}
+#help .dialogue-settings,
+#graphics .dialogue-settings {
+  margin-bottom: 16px;
+}
+#moment .box .dialogue-settings {
+  margin-top: 16px;
+}
+.dialogue-settings [role='group'] {
+  display: flex;
+  padding: 3px;
+  background: #0b141cde;
+  border-radius: 10px;
+  border: 1px solid #ffffff36;
+}
+:is(#moment, #go, #help, #graphics) .dialogue-settings button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f8fafc;
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  font: inherit;
+  padding: 0 12px;
+  min-height: 32px;
+  min-width: 48px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  touch-action: manipulation;
+}
+:is(#moment, #go, #help, #graphics) .dialogue-settings button[data-language][aria-pressed='true'] {
+  color: #10202b;
+  background: #fff;
+}
+:is(#moment, #go, #help, #graphics) .dialogue-settings button[data-subtitles] {
+  border-radius: 10px;
+  background: #0b141cde;
+  min-height: 40px;
+  gap: 9px;
+  border: 1px solid #ffffff36;
+}
+.dialogue-settings [data-subtitles]::after {
+  content: '';
+  width: 30px;
+  height: 18px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 9px center, #fff 5.5px, transparent 6.5px) #677480;
+}
+.dialogue-settings [data-subtitles][aria-pressed='true']::after {
+  background: radial-gradient(circle at 21px center, #0a2b28 5.5px, transparent 6.5px) #80ead1;
+}
+:is(#moment, #go, #help, #graphics) .dialogue-settings button:hover {
+  background: #294052;
+}
+.dialogue-settings button:focus-visible {
+  outline: 2px solid #ffcf65;
+  outline-offset: 2px;
+}
+#subtitles {
+  position: fixed;
+  z-index: 4;
+  bottom: max(10vh, calc(78px + env(safe-area-inset-bottom)));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(72vw, 860px);
+  display: grid;
+  gap: 0.25em;
+  justify-items: center;
+  pointer-events: none;
+  text-align: center;
+  font:
+    650 clamp(17px, 1.52vw, 28px)/1.27 system-ui,
+    sans-serif;
+  color: white;
+  text-shadow:
+    0 2px 3px #000,
+    0 0 7px #000;
+  -webkit-text-stroke: 0.115em #070b10;
+  paint-order: stroke fill;
+}
+#subtitles > div {
+  text-wrap: balance;
+}
+#subtitles b {
+  color: #ffd27a;
+  font-weight: 750;
+  margin-right: 0.25em;
+}
+body:has(#conversation.on) #subtitles {
+  bottom: 29%;
+}
+/* Let the final call finish below the score without covering the replay buttons. */
+body:has(#moment .box:not([hidden]) .pay) #subtitles {
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+#moment .box:has(.pay):has([data-subtitles][aria-pressed='true']) {
+  top: calc(50% - 44px);
+  max-height: calc(100dvh - 112px);
+}
+body:has(#help.on, #graphics[open]) #subtitles {
+  visibility: hidden;
+}
+@media (max-width: 750px) {
+  #subtitles {
+    font-size: 16px;
+    width: 88vw;
+    bottom: max(19vh, 104px);
+  }
+  body:has(#conversation.on) #subtitles {
+    bottom: 42%;
+  }
+}
+@media (max-height: 500px) {
+  #subtitles {
+    font-size: 15px;
+    bottom: 17%;
+    width: 65vw;
+  }
+  #go > .dialogue-settings {
+    margin-bottom: 6px;
+  }
+}

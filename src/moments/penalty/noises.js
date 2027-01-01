@@ -1,8 +1,9 @@
-// The sounds close to the ice, all made from noise and a few tones, never twice the same. They go into the hall of arenasound.js, which has
+// The sounds close to the ice, sampled stick impacts mixed with noise and tones, never twice the same. They go into the hall of arenasound.js, which has
 // the crowd, the horn and the whistle. x: the sound of the browser, out: where it goes, b: a buffer of noise.
 const R = Math.random
 export class Noises {
-  constructor(x, out, b) {
+  constructor(x, out, b, fx) {
+    this.fx = fx
     Object.assign(this, { x, out, b })
   }
   hiss(v, f, q, t, { type = 'bandpass', at = 0, to = 0, rise = 0 } = {}) {
@@ -57,6 +58,10 @@ export class Noises {
   }
   /** the shot: a crack, the body of it, and air */
   crack(v) {
+    if (this.fx?.play(this.out, 'puck', 0.4 + 0.65 * v, { rate: 0.9 + 0.15 * v + R() * 0.06 })) {
+      this.tone(0.16 * v, 230, 0.07, { type: 'triangle', to: 120 })
+      return
+    }
     this.hiss(1.5 * v + 0.5, 2600 + R() * 500, 0.9, 0.045)
     this.hiss(1.5 * v + 0.4, 720 + 260 * v + R() * 90, 1.1, 0.085)
     this.tone(0.5 * v + 0.12, 260 + 80 * v, 0.09, { type: 'triangle', to: 120 })

@@ -14,32 +14,6 @@
 #moment .kyykka.hush::before {
   opacity: 1;
 }
-#moment .kyykka .talk {
-  position: absolute;
-  bottom: 84px;
-  left: 50%;
-  width: max-content;
-  max-width: min(680px, calc(100vw - 48px));
-  padding: 7px 14px;
-  border-radius: 8px;
-  background: var(--plate);
-  font-size: 17px;
-  text-align: center;
-  transform: translate(-50%, 8px);
-  opacity: 0;
-  transition:
-    opacity 0.2s,
-    transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
-}
-#moment .kyykka .talk.on {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-#moment .kyykka .talk b {
-  margin-right: 7px;
-  color: #ffc24a;
-  font-weight: 650;
-}
 #moment .kyykka .tag {
   position: absolute;
   left: 0;
@@ -106,16 +80,5 @@
   }
   100% {
     transform: none;
-  }
-}
-@media (max-width: 820px) {
-  #moment .kyykka .talk {
-    bottom: 190px;
-  }
-}
-@media (max-height: 420px) {
-  #moment .kyykka .talk {
-    bottom: 76px;
-    font-size: 15px;
   }
 }

@@ -190,7 +190,6 @@ export class Company {
         talker.swear = 2
         talker.point = OUT
         talker.pointing = 1.7
-        s.sounds.growl(talker.id.length)
       } else if (talker && s.missed > 0 && talker.id !== 'quiet') {
         talker.point = STONES
         talker.pointing = 1.5
@@ -204,7 +203,7 @@ export class Company {
       b.feel.heat = hot * high
       b.feel.cold = open ? 1 : cold
       b.feel.wave = s.wave * high
-      b.talk = b === talker ? (voices.loud ? 2 : 1) : 0
+      b.talk = voices.speaking(b.id)
       if ((g.t -= dt) < 0) {
         g.t = 2.5 + 5 * Math.random()
         g.at = Math.random() < 0.5 ? VIEW : Math.random() < 0.6 ? STONES : eye

@@ -1,6 +1,6 @@
-// The bus in sound, made in code: air of the doors, relay of the indicator, bells, steps of somebody who runs, a guitar, voices from the back.
+// The bus in sound, with sampled doors and a procedural fallback: air of the doors, relay of the indicator, bells, steps of somebody who runs, a guitar, voices from the back.
 // kit() draws into any context, so a test can measure it in an OfflineAudioContext.
-export function kit(x, out, rnd = Math.random) {
+export function kit(x, out, rnd = Math.random, fx) {
   const sr = x.sampleRate,
     near = (v, k = 0.06) => v * (1 + (rnd() - 0.5) * 2 * k), // never the same sound twice
     strings = new Map()
@@ -131,6 +131,7 @@ export function kit(x, out, rnd = Math.random) {
     /** doors: a valve, air, two leaves that knock at their stops */
     open() {
       tone(0, 1900, 0.03, 0.05, { type: 'square' })
+      if (fx?.play(out, 'open', 0.66, { rate: 1.42, pan: 0.35 })) return
       air(0.02, 0.62, 0.42, 3200, 850, { pan: 0.35 })
       air(0.02, 0.3, 0.1, 6500, 3000, { pan: 0.35 })
       thud(near(0.55, 0.05), 0.2, 120, 0.12, 0.35)
@@ -139,6 +140,7 @@ export function kit(x, out, rnd = Math.random) {
     close() {
       bell(0, 1180, 0.25, 0.05, 0.3)
       bell(0.19, 1180, 0.25, 0.05, 0.3)
+      if (fx?.play(out, 'close', 0.81, { at: 0.3, pan: 0.35 })) return
       air(0.3, 0.6, 0.24, 900, 2600, { pan: 0.35 })
       thud(near(0.88, 0.03), 0.34, 82, 0.2, 0.3)
       air(0.96, 0.16, 0.08, 5200, 2600, { pan: 0.3 })
@@ -171,7 +173,6 @@ export function kit(x, out, rnd = Math.random) {
     radio() {
       air(0, 0.14, 0.2, 1900, 1500, { q: 1.5 })
       tone(0.15, 1250, 0.07, 0.08)
-      voice(5, { hz: 128, vol: 0.22, pan: -0.25 })
     },
     /** bodies, poles and bags when the bus jerks. p 0..1 */
     jolt(p) {
@@ -223,8 +224,6 @@ export function kit(x, out, rnd = Math.random) {
       tone(0, 196, 1.4, 0.085, { to: 174.6, up: 0.2, type: 'triangle' })
       tone(0.02, 233.1, 1.4, 0.065, { to: 207.7, up: 0.2, type: 'triangle' })
     },
-    say: (who = {}, n = 6, vol = 0.2) =>
-      voice(n, { hz: who.hz || 150, vol, pan: who.pan || 0, breath: who.breath || 0 }),
     pluck,
     /** a hand that slips on the strings */
     twang() {
@@ -256,7 +255,7 @@ export const note = (i) => {
 
 export const GAIN = 1.05
 /** the kit on the loudspeaker of the game. Its own way past the usual sounds, so that these can be hushed for a moment */
-export function sounds(sound) {
+export function sounds(sound, fx) {
   let bus = null,
     k = null
   const ready = () => sound.x && sound.limiter && !sound.off && sound.awake
@@ -265,7 +264,7 @@ export function sounds(sound) {
       bus = sound.x.createGain()
       bus.gain.value = GAIN
       bus.connect(sound.limiter)
-      k = kit(sound.x, bus)
+      k = kit(sound.x, bus, Math.random, fx)
     }
     return k
   }

@@ -33,7 +33,7 @@ const cl = (v, a, b) => (v < a ? a : v > b ? b : v),
     return [f(0), f(1), g(0), g(1)]
   }
 
-export function make(ctx) {
+export function make(ctx, fx, speech) {
   const { S, K, ui, act, tr } = ctx
   let A = null, // the arena
     X = null, // what stage.js adds to it
@@ -54,6 +54,7 @@ export function make(ctx) {
     row = 7,
     team = 0,
     best = 0,
+    pendingHint = null,
     phase = 'ready', // walk, ready, live, after, replay, party, over
     t = 0,
     now = 0, // seconds of everything
@@ -237,7 +238,12 @@ export function make(ctx) {
   }
 
   // ---- one shot after the other
-  function next() {
+  function announce(label, caption, spoken = caption) {
+    ui.say(label, caption === spoken ? '' : caption.slice(0, -spoken.length).trim())
+    pendingHint = null
+    speech.say('F5', spoken, { label: tr('Announcer', 'Kuuluttaja') })
+  }
+  function next(intro = false) {
     if (n > 4 && !habits[n]) habits[n] = more(habits[n - 1])
     d = new Duel({ n, habit: habits[n], last: d?.memory, who: WHO[1 - team] })
     phase = 'ready'
@@ -263,7 +269,8 @@ export function make(ctx) {
     X.calm()
     board()
     const word = n > 4 ? talk.extra(n > 5 ? run() : 0) : n === 4 ? talk.last() : n ? talk.order(n) : ''
-    ui.say(row5(), word || talk.hint(habits[0]))
+    pendingHint = null
+    if (!intro) announce(row5(), word || talk.hint(habits[0]))
     if (n === 4 && ok()) nz.clunk()
     again.hidden = true
     place(snap())
@@ -324,12 +331,14 @@ export function make(ctx) {
     ui.say()
     ui.keys()
     clock.hidden = true
+    const call = goal
+      ? talk.hole(d.hole, d.iron)
+      : r === 'save'
+        ? talk.saved(d.part)
+        : talk.missed(r, r === 'post' && Math.abs(d.p.z) < 0.85)
+    speech.say('F5', call, { label: tr('Announcer', 'Kuuluttaja') })
     ui.flash(
-      goal
-        ? talk.hole(d.hole, d.iron)
-        : r === 'save'
-          ? talk.saved(d.part)
-          : talk.missed(r, r === 'post' && Math.abs(d.p.z) < 0.85),
+      goal ? tr('Goal', 'Maali') : r === 'save' ? tr('Save', 'Torjunta') : tr('Miss', 'Ohi'),
       goal ? 'good' : 'bad',
       1300
     )
@@ -481,7 +490,7 @@ export function make(ctx) {
         if (!fixed) team = 1 - team // the other goalkeeper
         dress()
       }
-      nz = A.sound2.bus ? new Noises(A.sound2.s.x, A.sound2.bus, A.sound2.s.b) : null
+      nz = A.sound2.bus ? new Noises(A.sound2.s.x, A.sound2.bus, A.sound2.s.b, fx) : null
       habits = plan()
       log = []
       n = left = dark = flash = shots = shake = kick = 0
@@ -502,13 +511,13 @@ export function make(ctx) {
       again.textContent = tr('Replay', 'Hidastus')
       box.append(svg, clock, again)
       ui.stage.append(box)
-      next()
+      next(!more)
       if (more) return
       // the first time one comes out through the gate
       phase = 'walk'
       cut = true
       board({ intro: 1 })
-      ui.say('', talk.first(seat, row, 1 - team))
+      announce('', talk.first(seat, row, 1 - team), talk.keeper(1 - team))
     },
     update(dt) {
       t += dt
@@ -541,12 +550,14 @@ export function make(ctx) {
         if (!act.hold) armed = true
         if (n && n < 4 && t > 1.1 && !habits['said' + n]) {
           habits['said' + n] = 1
-          ui.say(row5(), talk.hint(habits[n]))
+          pendingHint = [row5(), talk.hint(habits[n])]
         }
         if (n === 4 && t > 1.9 && !habits.said4) {
           habits.said4 = 1
-          ui.say('', talk.hint('calm'))
+          pendingHint = ['', talk.hint('calm')]
         }
+        // Let the announcer finish the shot number before giving a hint.
+        if (pendingHint && !speech.remaining && t < wait - 0.35) announce(...pendingHint)
         if (n === 4 && t > 3.9) ui.say()
         if ((act.tap && t > 0.6) || t > wait) {
           phase = 'live'

@@ -1,3 +1,4 @@
+import { WILD, HOME, OLD } from './lines.js'
 import './trout.css'
 import * as T from 'three'
 import { U } from '../../shared.js'
@@ -28,14 +29,14 @@ const V = T.Vector3,
   WADE = 1.15, // and how far out that is
   KEY = 'tre-trout' // the longest fish so far
 
-export async function make(ctx) {
+export async function make(ctx, fx, speech) {
   const { S, W, K, scene, camera, renderer, sound, act, ui, tr, finish } = ctx,
     Y = W.water(X0 + 6 * OUT.x, Z0 + 6 * OUT.z),
     G = W.ground(X0, Z0),
     at = (o, f, y = Y) => new V(X0 + OUT.x * o + FLOW.x * f, y, Z0 + OUT.z * o + FLOW.z * f),
     root = new T.Group(),
     water = makeWater(at, Y, FLOW),
-    noise = makeNoise(sound),
+    noise = makeNoise(sound, fx),
     rod = makeRod(),
     line = makeLine(),
     float = makeFloat(),
@@ -69,7 +70,6 @@ export async function make(ctx) {
   let day = null,
     fish = null, // the model on the hook or in the hands
     plate = null,
-    quiet = null,
     was = null,
     rest = true, // the rod lies on its stick
     taught = false,
@@ -291,11 +291,7 @@ export async function make(ctx) {
       plate.classList.remove('on')
       noise.plop(0.6)
       noise.hush(0.3, 0.4)
-      if (!day.last.right)
-        say(
-          tr('Its small fin was whole. A wild trout goes back', 'Rasvaevä oli ehjä. Villi taimen palaa koskeen'),
-          2600
-        )
+      if (!day.last.right) say(WILD)
     },
     weak: () => hold.weak(),
     strong() {
@@ -310,10 +306,7 @@ export async function make(ctx) {
       if (keep) return ui.flash(tr('Dinner', 'Illallinen'), 'good')
       noise.hush(0.12, 0.2) // and then it is quiet
       const lines = f.id === 'old' ? OLD : HOME
-      setTimeout(
-        () => day?.state === 'after' && say(lines[((day.caught.length + S.hour * 7) % lines.length) | 0], 2100),
-        950
-      )
+      setTimeout(() => day?.state === 'after' && say(lines[((day.caught.length + S.hour * 7) % lines.length) | 0]), 950)
     },
     ready() {
       if (rest) {
@@ -325,25 +318,13 @@ export async function make(ctx) {
     },
     done: () => (over = true)
   }
-  const HOME = [
-      tr('Back behind its stone', 'Takaisin oman kiven taakse'),
-      tr('Only a ring is left', 'Vain rengas jäi'),
-      tr('The river has it back', 'Koski sai omansa'),
-      tr('It did not say thank you', 'Ei se mitään kiittänyt')
-    ],
-    OLD = [tr('He knows your lure now', 'Nyt se tuntee perhosi')]
   function drop() {
     if (fish && !fish.joke) fish.visible = false // what was put aside stays there
     fish = null
     water.shade()
   }
-  // a quiet line low in the picture
-  let sayT = 0
-  function say(text, ms) {
-    quiet.textContent = text
-    quiet.classList.add('on')
-    clearTimeout(sayT)
-    sayT = setTimeout(() => quiet?.classList.remove('on'), ms)
+  function say(text) {
+    speech.say('M1', text, { level: 0.59, pan: -0.18 })
   }
   const NAME = {
     trout: tr('Brown trout', 'Taimen'),
@@ -464,9 +445,7 @@ export async function make(ctx) {
       e.onclick = () => choose(keep)
       plate.lastChild.append(e)
     }
-    quiet = document.createElement('div')
-    quiet.className = 'trout-line'
-    ui.stage.append(plate, quiet)
+    ui.stage.append(plate)
     show(true)
     noise.start()
     // fish are painted while the screen is dark, one in each picture
@@ -498,7 +477,6 @@ export async function make(ctx) {
   }
   function stop() {
     clean()
-    clearTimeout(sayT)
     noise.stop()
     show(false)
     rest = true

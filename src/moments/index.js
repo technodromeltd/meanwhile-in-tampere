@@ -1,4 +1,6 @@
+import { Dialogue } from './dialogue.js'
 import { Mesh, MeshBasicMaterial, RingGeometry } from 'three'
+import { Foley } from './foley.js'
 import { opened } from '../later.js'
 import { fault } from '../guard.js'
 import { readJSON, write } from '../store.js'
@@ -20,7 +22,16 @@ export function moments(game) {
   const { S, W, K, input, scene, camera, sound, toast, money } = game,
     panel = new Panel((c) => key(c), input),
     saved = readJSON(KEY, {}),
-    slots = CARDS.map((card) => ({ card, d: Infinity, told: false, game: null, wait: null, again: 0 })),
+    slots = CARDS.map((card) => ({
+      card,
+      fx: new Foley(sound, card.id),
+      speech: new Dialogue(sound, card.id),
+      d: Infinity,
+      told: false,
+      game: null,
+      wait: null,
+      again: 0
+    })),
     act = { hold: false, tap: false, up: false, x: 0, y: 0 }
   let on = null, // the slot that is being played
     state = 'off', // off, card, play, pause, result
@@ -75,7 +86,7 @@ export function moments(game) {
     if (slot.game || S.time < slot.again) return slot.wait || Promise.resolve(slot.game)
     return (slot.wait ||= opened
       .then(() => slot.card.load())
-      .then((m) => m.make(ctx))
+      .then((m) => m.make(ctx, slot.fx, slot.speech))
       .then((g) => (slot.game = g))
       .catch((e) => {
         fault('game ' + slot.card.id, e)
@@ -105,6 +116,7 @@ export function moments(game) {
     state = 'card'
     load(slot)
     sound.start?.()
+    slot.fx.load()
     panel.card(slot.card, saved[slot.card.id])
     since = performance.now()
     game.letGo()
@@ -130,12 +142,16 @@ export function moments(game) {
       )
     }
     try {
-      if (again) g.end?.('again')
+      if (again) {
+        slot.fx.stop()
+        g.end?.('again')
+      }
       freeze = false
       goal = null
       panel.clear()
       document.body.classList.add('moment')
       document.body.classList.toggle('moment-still', !slot.card.moving)
+      slot.speech.open()
       await g.begin(!!again)
       state = 'play'
       acted = false
@@ -150,6 +166,8 @@ export function moments(game) {
   function finish({ stars = 0, lines = [], score = stars } = {}) {
     if (state !== 'play') return
     state = 'result'
+    // The last call can finish over the score. Leaving or restarting closes the mix.
+    on.fx.stopBed()
     since = performance.now()
     game.letGo()
     const id = on.card.id,
@@ -169,6 +187,8 @@ export function moments(game) {
     mouse = touch = tapped = false
   }
   function off() {
+    on?.speech.close()
+    on?.fx.stop()
     on = null
     state = 'off'
     freeze = false
@@ -203,6 +223,8 @@ export function moments(game) {
   function pause() {
     if (state !== 'play' || busy) return
     state = 'pause'
+    on.speech.close()
+    on.fx.stop()
     since = performance.now()
     tidy()
     panel.pause(on.card)
@@ -226,6 +248,7 @@ export function moments(game) {
     if (state === 'pause') {
       if (!fresh && yes) {
         state = 'play'
+        on.speech.open()
         panel.hideCards()
         tidy()
         game.lock()
@@ -298,6 +321,7 @@ export function moments(game) {
     acted ||= hold || act.up || !!act.x || !!act.y
     try {
       on.game.update(dt)
+      on?.speech.follow()
     } catch (e) {
       error(on, e)
     }

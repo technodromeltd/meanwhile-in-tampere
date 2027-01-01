@@ -2,7 +2,7 @@
 // higher and rougher the nearer it is to breaking) and what the fish does (the reel, and the side it pulls to).
 const { random, min, max, sin, exp } = Math,
   REC = 1.7 // the usual level of all recordings of the city, audio.js
-export function makeNoise(sound) {
+export function makeNoise(sound, fx) {
   let out = null,
     drag,
     hum,
@@ -187,6 +187,7 @@ export function makeNoise(sound) {
     /** a heavy body into water: the blow, the hole that closes, the spray, the drops that come after */
     splash(k = 1) {
       tone(0.34 * k, 150, 58, 0.24)
+      if (fx?.play(out, 'fish', 0.94 * k, { rate: vary(1.2 - 0.18 * k) })) return
       puff(0.95 * k, 1300, 420, 0.5, 0.5)
       puff(0.42 * k, 3600, 1500, 0.9, 0.5, 0.06, 0.03)
       puff(0.34 * k, 420, 900, 0.3, 1, 0.1, 0.16)

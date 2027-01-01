@@ -33,7 +33,7 @@ really drives or walks; the usual camera, minimap and speed stay), `keys: ['KeyV
 `late: true` (fetch only when it is opened), `at(ctx)` (true where it is offered, in place of the ring; with
 `ring: true` the ring stays too, for where `at` returns nothing) and `tell(ctx)`.
 
-**`<id>/game.js`** has `export async function make(ctx)`. It may load models and returns:
+**`<id>/game.js`** has `export async function make(ctx, fx, speech)`. It may load models and returns:
 
 | | |
 | --- | --- |
@@ -57,3 +57,21 @@ really drives or walks; the usual camera, minimap and speed stay), `keys: ['KeyV
 
 If a game has to move the player with `tp`, set `S.moments.own = true` before and `false` after.
 Rules, points and physics go into a file of their own without three.js or the browser, with tests in `tests/`.
+
+## Spoken lines
+
+Use `phrase(en, fi)` from `src/moments/phrases.js` for spoken text and `tr(en, fi)` for controls.
+Call `speech.say(voice, text, { speaker, label })` to play a line and show it if the player enabled subtitles.
+Subtitles start off. Keep prompts and scores visible independently. Use a stable speaker ID when several
+people share one voice. Different people can speak together and each person's lines play in order.
+The optional `duration` callback receives seconds of playback. Use `position` for world coordinates or `output` for
+a room with its own acoustics. Pause, exit and restart retire any pending or playing clip.
+
+Include the speaker and phrase in `tools/moment-voices.js`. F5 handles the bus radio and arena announcements.
+Run `uv run --python 3.12 --with supertonic==1.3.1 tools/moment_voices.py` with FFmpeg and the Supertonic 3 model
+installed locally. The generator skips existing pairs. Both languages use the same Finnish audio. English caption
+edits leave the clip ID unchanged. Run `node --test tests/moment-dialogue.test.js` to check the catalog and codecs.
+
+The development server can play private Kaiku takes on localhost. The selection in
+`~/.cache/meanwhile-in-tampere/kaiku/active.json` maps clip names to take IDs. Keep this cache outside the project.
+The built game uses the bundled Supertonic files.

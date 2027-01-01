@@ -3,7 +3,7 @@ import { Matrix4 } from 'three'
 import { mat4 } from '../../vehicles3d.js'
 import { readJSON, write } from '../../store.js'
 import { tr } from '../../words.js'
-import { GIFTS, HANDS, RADIO, cast, pick, shuffle } from './cast.js'
+import { WAIT, STORY, GIFTS, HANDS, RADIO, cast, pick, shuffle } from './cast.js'
 import { Doors, FRONT, MIDDLE } from './doors.js'
 import { Mirror } from './mirror.js'
 import { Paint } from './paint.js'
@@ -49,7 +49,7 @@ const NAMES = {
   loppu: 'Keskustori'
 }
 
-export async function make(ctx) {
+export async function make(ctx, fx, speech) {
   const { S, W, scene, sound, solids, traffic, ui, act } = ctx,
     line = lay(LINE)
   const halts = along(line, HALTS),
@@ -65,7 +65,7 @@ export async function make(ctx) {
     riders = new Riders(() => ctx.crowd.folk, W),
     props = new Props(scene, riders),
     view = new View(ctx),
-    sfx = sounds(sound),
+    sfx = sounds(sound, fx),
     m16 = new Float32Array(16),
     M = new Matrix4(),
     saved = { n: 0, best: 0, gifts: [], ...readJSON(KEY, {}) }
@@ -167,25 +167,28 @@ export async function make(ctx) {
     dropped = 1,
     placed = false, // the present stands on the dashboard
     top = null,
-    talk,
     talkT = 0
 
   // things that come in a moment, in the time of the game, so that a pause holds them too
   const after = (t, f) => later.push({ t, f })
   const say = (text, { radio = false, ms = 3600, who = null, quiet = false } = {}) => {
-    if (!talk || !text) return
-    talk.textContent = radio ? text : tr('“', '”') + text + '”'
-    talk.className = 'bus-talk on' + (radio ? ' radio' : '')
+    if (!top || !text) return
     talkT = Math.max(ms, 1100 + text.length * 48) / 1000
     if (radio) sfx.play('radio')
-    else if (who && !quiet) {
-      who.talks = Math.min(2.6, 0.5 + text.length * 0.04)
-      sfx.play(
-        'say',
-        { hz: who.hz, pan: who.on ? clamp(-who.b.x * 0.5, -0.5, 0.5) : 0.35 },
-        Math.min(12, 2 + Math.round(text.length / 6))
-      )
-    }
+    if (who && !quiet) who.talks = Math.min(2.6, 0.5 + text.length * 0.04)
+    const pan = radio ? -0.25 : who?.on ? clamp(-who.b.x * 0.5, -0.55, 0.55) : 0.35
+    speech.say(radio ? 'F5' : who?.av?.f ? 'F2' : 'M3', text, {
+      pan,
+      speaker: radio ? 'radio' : who || 'passenger',
+      label: radio ? tr('Dispatch', 'Liikennetoimisto') : tr('Passenger', 'Matkustaja'),
+      radio,
+      level: quiet ? 0.48 : 0.76,
+      rate: who ? (who.old_ ? 0.94 : 0.97) + who.seed * 0.07 : 1,
+      duration: (seconds) => {
+        talkT = Math.max(talkT, seconds + 0.12)
+        if (who && !quiet) who.talks = seconds
+      }
+    })
   }
   const spot = (x, z, y) => view.spot(x, z, y),
     inside = (x, z) => spot(x, z, S.car.y + FLOOR),
@@ -297,7 +300,7 @@ export async function make(ctx) {
       d.clip = 'chat'
       d.a = wrap(p.a + Math.PI)
       after(1.9, () => going--)
-      say(d.who.late?.[0] || tr('You came!', 'Sää tulit!'), { who: d, ms: 1700 })
+      say(d.who.late?.[0] || STORY.flowers.late[0], { who: d, ms: 1700 })
       sfx.play('chime', 0.5)
     })
   }
@@ -430,8 +433,7 @@ export async function make(ctx) {
     camWas = S.cam
     S.cam = 1
     view.hold(true, street, u + 0.2)
-    talk.classList.remove('on')
-    after(0.35, () => runs && say(tr('Wait!', 'Oota!'), { who: runs, ms: 1100 }))
+    after(0.35, () => runs && say(WAIT, { who: runs, ms: 1100 }))
     after(1.25, () => {
       if (runner !== 'waves') return
       runner = 'runs'
@@ -843,6 +845,7 @@ export async function make(ctx) {
     runs = chased = gift = best_ = camWas = bowed = null
     seated = null
     gap = 0.75
+    talkT = 0
     first = true
     left = held = over = open = false
     beep = hitAt = letBy = rest = hard = plays = played = beat = tick = tock = steps = kneel = 0
@@ -865,11 +868,8 @@ export async function make(ctx) {
     bar.className = 'bus-ease'
     bar.innerHTML = `<small>${tr('Comfort', 'Mukavuus')}</small><span><i></i></span>`
     top.bar = bar.querySelector('span i')
-    talk = document.createElement('div')
-    talk.setAttribute('role', 'status')
-    talk.className = 'bus-talk'
     top.append(box, bar)
-    ui.stage.append(top, talk)
+    ui.stage.append(top)
     mirror.hide()
     mirror.show(box)
     document.body.classList.add('bus-shift')
@@ -919,7 +919,7 @@ export async function make(ctx) {
     for (const q of due) q.f()
     kneel = clamp(kneel + (open ? dt / 1.3 : -dt / 0.9), 0, 1)
     if (open || first) S.idle = (S.idle ?? 9) + dt
-    if (talkT > 0 && (talkT -= dt) <= 0) talk.classList.remove('on')
+    talkT -= dt
     rest -= dt
 
     // where on the line
@@ -1236,8 +1236,7 @@ export async function make(ctx) {
     props.clear()
     document.body.classList.remove('bus-shift', 'bus-held')
     top?.remove()
-    talk?.remove()
-    top = talk = null
+    top = null
     riders.clear()
     paint.hide()
     doors.want = doors.k = 0

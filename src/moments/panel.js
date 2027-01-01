@@ -1,3 +1,4 @@
+import { preferences } from '../preferences.js'
 import './moments.css'
 import { key as named } from '../keyname.js'
 import { tr } from '../words.js'
@@ -124,7 +125,7 @@ export class Panel {
     return row
   }
   show(...parts) {
-    this.box.replaceChildren(...parts.filter(Boolean))
+    this.box.replaceChildren(...parts.filter(Boolean), preferences())
     this.box.hidden = false
     this.box.classList.remove('in')
     void this.box.offsetWidth
@@ -133,7 +134,8 @@ export class Panel {
   card(c, best) {
     const keys = el('ul')
     for (const [k, s] of c.controls) keys.append(this.row(k, s))
-    const meta = el('p', 'meta', c.time + (c.place ? ', ' + c.place : ''))
+    const meta = el('p', 'meta', c.time)
+    if (c.place) meta.append(', ', c.place)
     this.show(
       el('h2', '', c.name),
       meta,

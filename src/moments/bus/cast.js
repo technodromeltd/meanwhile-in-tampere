@@ -1,24 +1,31 @@
+import { phrase } from '../phrases.js'
 import { tr } from '../../words.js'
 
 // Who rides today and what they have to say. Nothing of three.js here: tests/moment-bus.test.js.
 // Every passenger has a stop to get in and one to get out; the small stories run over the stops between them and end at the front door.
 // Stops: 0 Keskustori, 1 Hämeensilta, 2 Koskipuisto, 3 Theatre, 4 Keskustori again. on: -1 sits in the bus already.
-const L = (en, fi) => tr(en, fi)
+export const PASSENGERS = new Set()
+function L(en, fi) {
+  const text = phrase(en, fi)
+  PASSENGERS.add(text)
+  return text
+}
+export const WAIT = L('Wait!', 'Oota!')
 export const RADIO = {
-  hello: L(
+  hello: phrase(
     'Traffic office: thank you. Open the doors, they have waited long enough.',
     'Liikennetoimisto: kiitos kun tulit. Avaa ovet, siellä on jo odoteltu.'
   ),
-  go: L(
+  go: phrase(
     'Traffic office: just follow the arrows. Hämeensilta first.',
     'Liikennetoimisto: nuolia pitkin vaan. Hämeensilta on eka.'
   ),
-  relief: L(
+  relief: phrase(
     'Traffic office: the next driver is here. Thank you, we take it from here.',
     'Liikennetoimisto: seuraava kuski pääsi paikalle. Kiitos, me jatketaan tästä.'
   ),
-  wait: L('Somebody is still at the door.', 'Ovella on vielä väkeä.'),
-  shut: L('The doors stay shut until the bus stands.', 'Ovet aukeaa vasta, kun bussi seisoo.')
+  wait: phrase('Somebody is still at the door.', 'Ovella on vielä väkeä.'),
+  shut: phrase('The doors stay shut until the bus stands.', 'Ovet aukeaa vasta, kun bussi seisoo.')
 }
 // kind: what one carries and how one sits. Each list has one way to say it per round
 export const STORY = {
@@ -150,33 +157,45 @@ const RUNNERS = [
 // what is said of the ride itself; the line of the day for those without a story
 export const SAYS = {
   brake: [
+    L('Anybody seen a lid roll past?', 'Näkikö kukaan semmosta kantta?'),
     L('In a hurry, are we?', 'Tuliko kiire?'),
     L('Some of us are standing here.', 'Täällä seistään, ihan vaan tiedoks.'),
     L('I had coffee a moment ago. Now my coat has it.', 'Äsken oli kahvi kupissa, nyt se on takissa.'),
     L('Oops.', 'Hups.')
   ],
   side: [
+    L('My shopping’s in the aisle now.', 'Ny on ostokset käytävällä.'),
     L('That was a corner, not a slalom.', 'Se oli mutka eikä pujottelurata.'),
     L('Hold on to the pole!', 'Tangosta kiinni!'),
     L('I was going to sit on my own seat.', 'Aioin kyllä istua omalla paikallani.')
   ],
   start: [
+    L('My hat’s on the back seat now.', 'Mun pipo on ny takapenkillä.'),
     L('It does pull well, this one.', 'Lähteehän tää.'),
     L('I will find a seat at the back, then.', 'No, löytyihän se paikka sieltä takaa.')
   ],
   hit: [
+    L('Did we need that mirror?', 'Oliko toi peili tarpeellinen?'),
     L('What was that?', 'Mikäs se oli?'),
     L('Perhaps I walk the rest.', 'Taidan kävellä loput.'),
     L('I hope that was not ours.', 'Toivottavasti toi ei ollu meidän.')
   ],
-  behind: [L('Who is pushing back there?', 'Kuka siellä takana tuuppii?')],
-  old: [L('Oh my, I was still standing.', 'Hohhoijaa, mää vielä seisoin.')],
-  seated: [L('There. Now we can go.', 'Noin. Nyt saa mennä.')],
+  behind: [
+    L('What’s happening back there?', 'Mitä siä takana tapahtuu?'),
+    L('Who is pushing back there?', 'Kuka siellä takana tuuppii?')
+  ],
+  old: [
+    L('I nearly sat on that chap.', 'Meinasin istua ton herran syliin.'),
+    L('Oh my, I was still standing.', 'Hohhoijaa, mää vielä seisoin.')
+  ],
+  seated: [L('All set. Off we go!', 'Nyt istutaan. Menoks vaan!'), L('There. Now we can go.', 'Noin. Nyt saa mennä.')],
   left: [
+    L('They were waving both hands.', 'Se heilutti kummallaki kädellä.'),
     L('Somebody is still standing there.', 'Sinne se jäi seisoon.'),
     L('We could have waited.', 'Ois sitä voinu oottaa.')
   ],
   saved: [
+    L('You made their day.', 'Sää pelastit sen päivän.'),
     L('Well waited!', 'Hyvin odotettu!'),
     L('Now that is a driver.', 'Siinä vasta kuski.'),
     L(
@@ -184,17 +203,28 @@ export const SAYS = {
       'Kaksi taputtaa. Tampereella se on raivoisat suosionosoitukset.'
     )
   ],
-  missed: [L('That was my stop.', 'Toi oli muuten mun pysäkki.')],
+  missed: [
+    L('I pressed the button before the bridge.', 'Mää painoin nappia jo ennen siltaa.'),
+    L('Can I get off at the next one then?', 'Pääsenks mää sit seuraavalla pois?'),
+    L('That was my stop.', 'Toi oli muuten mun pysäkki.')
+  ],
   stand: [
+    L('Easy, I’ve only got one hand free.', 'Varovasti, mulla on vaan yks käsi vapaana.'),
     L('Everybody gets up already. One more corner, nice and slow.', 'Kaikki nousee jo. Viimeinen mutka nätisti.')
   ],
   hello: [
+    L('There’s room for one more, right?', 'Vieläkö yks mahtuu?'),
+    L('Hang on, my pass is in here somewhere.', 'Hetki, kyllä se kortti täällä on.'),
+    L('Afternoon! Does this go over the bridge?', 'Päivää! Meneekö tää sillan yli?'),
     L('Hi!', 'Moi!'),
     L('Morning. Or whatever it is.', 'Huomenta. Tai mitä nyt onkaan.'),
     L('Hello, one for the centre.', 'Moro, yks keskustaan.'),
     L('Hey.', 'Terve.')
   ],
   thanks: [
+    L('See you on the way home!', 'Paluumatkalla nähdään!'),
+    L('Have a good shift!', 'Hyvää työvuoroo!'),
+    L('Right on time, cheers!', 'Just ajallaan, kiitoksia!'),
     L('Thanks!', 'Kiitti!'),
     L('Thank you, bye!', 'Kiitos, moikka!'),
     L('Good ride, thanks.', 'Hyvä kyyti, kiitos.'),
@@ -202,15 +232,17 @@ export const SAYS = {
     L('Thanks, see you.', 'Kiitti, nähdään.')
   ],
   bridge: [
+    L('My dad worked in that mill.', 'Mun isä oli töissä tossa tehtaassa.'),
+    L('That’s where I dropped my keys.', 'Just tohon kohtaan multa putos avaimet.'),
     L('You can see the rapids. Every time as fine.', 'Koski näkyy. Joka kerta yhtä komee.'),
     L('I always look at the rapids here. Do not tell anyone.', 'Mää katon aina tästä koskea. Älä kerro kenellekään.'),
     L('New driver? Same bus, though.', 'Uus kuski? Bussi on kyllä sama.')
   ]
 }
 export const GIFTS = {
-  bun: L('A bun on the dashboard', 'Pulla kojelaudalla'),
-  flower: L('A flower on the dashboard', 'Kukka kojelaudalla'),
-  slice: L('A slice of cake on the dashboard', 'Kakkupala kojelaudalla')
+  bun: tr('A bun on the dashboard', 'Pulla kojelaudalla'),
+  flower: tr('A flower on the dashboard', 'Kukka kojelaudalla'),
+  slice: tr('A slice of cake on the dashboard', 'Kakkupala kojelaudalla')
 }
 // and what the giver says
 export const HANDS = {
@@ -255,6 +287,14 @@ export function cast(n, rnd = Math.random) {
   const gift = kinds.includes('cake') && v && rnd() < 0.6 ? 'slice' : n % 3 === 2 ? 'flower' : 'bun'
   return { n, who, runner, gift }
 }
-let turn = 0
-export const pick = (k) => SAYS[k][turn++ % SAYS[k].length]
-export const shuffle = (rnd = Math.random) => (turn = Math.floor(rnd() * 12))
+// Each situation gets its own rotation. Boarding chatter cannot reset the next stop's farewell.
+const turn = new Map()
+export function pick(k) {
+  const bank = SAYS[k]
+  const i = ((turn.get(k) ?? Math.floor(Math.random() * bank.length)) + 1) % bank.length
+  turn.set(k, i)
+  return bank[i]
+}
+export function shuffle(rnd = Math.random) {
+  for (const [k, bank] of Object.entries(SAYS)) if (!turn.has(k)) turn.set(k, Math.floor(rnd() * bank.length))
+}

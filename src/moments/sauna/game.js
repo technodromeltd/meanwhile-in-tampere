@@ -3,7 +3,7 @@ import { U } from '../../shared.js'
 import { readJSON, write } from '../../store.js'
 import { starsOf } from '../score.js'
 import { Steam, Dip, LIMITS, LAG, THROW, plan, points, missed, reach, swing as needle } from './rules.js'
-import { HELLO, STORY, SEASON, SAY, ASKED, DIP, DEPTH, DRY, LADLE, NEXT, LEAK } from './lines.js'
+import { GREETINGS, STORY, SEASON, SAY, ASKED, DIP, DEPTH, DRY, LADLE, NEXT, LEAK } from './lines.js'
 import {
   makeRoom,
   puffs,
@@ -53,12 +53,16 @@ const KEY = 'tre-sauna', // how many rounds, and the best of them
   V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   EYE = 1.62
 
-export async function make(ctx) {
+export async function make(ctx, fx, speech) {
   const { S, scene, camera, renderer, sound, ui, act, tr } = ctx,
     jetty = makeJetty(ctx),
     extra = makeExtras(),
     [hands, cast] = await Promise.all([makeHands(), loadBathers()]),
-    sounds = new Sounds(sound),
+    sounds = new Sounds(sound, fx, {
+      stove: V(STOVE[0], HEAP, STOVE[2]),
+      door: V((DOOR[0] + DOOR[1]) / 2, DOOR[2] / 2, -2.9),
+      pail: V(...PAIL)
+    }),
     air = {
       uAir: { value: new T.Color() },
       uSea: { value: 0 },
@@ -110,6 +114,8 @@ export async function make(ctx) {
     winter = false,
     fov = 62,
     story,
+    greeting,
+    visit = -1,
     chat = [],
     chatAt = 0,
     press = 0, // a tap on W or S shorter than one picture counts too
@@ -558,6 +564,7 @@ export async function make(ctx) {
       q = got.steam
     splash.x = p.x - STOVE[0]
     splash.z = clamp(p.z - STOVE[2], -HALF[1], HALF[1])
+    if (got.where === 'stones') sounds.stones(n, p)
     if (q > 0.02) {
       sounds.hiss(q)
       burst(q)
@@ -565,7 +572,7 @@ export async function make(ctx) {
     }
     kickV += 0.3 + 0.9 * q
     if (got.where === 'wall') {
-      sounds.splat(n, true)
+      sounds.splat(n, true, V(p.x, p.y, BRICKS))
       room.u.uWall.value.set(p.x, p.y, (wet.wall = 0.5 + 0.5 * n), 0)
       // the bricks behind the stones are warm, but no more than that
       for (let i = 0; i < 9; i++)
@@ -584,7 +591,7 @@ export async function make(ctx) {
           wait: rnd(0.3, 1.2)
         })
     } else if (got.where === 'short') {
-      sounds.splat(n, false)
+      sounds.splat(n, false, V(p.x, 0, Math.max(p.z, RAIL + 0.12)))
       room.u.uFlo.value.set(p.x, Math.max(p.z, RAIL + 0.12), (wet.floor = 0.5 + 0.5 * n))
     }
     // some of it jumps off again
@@ -674,7 +681,7 @@ export async function make(ctx) {
   }
   const MUTE = { wait: 1, hush: 1, big: 1 }
   function steaming(dt) {
-    if (t === 0) voices.say(HELLO)
+    if (t === 0) voices.say(greeting)
     const y = press || (Math.abs(act.y) > 0.5 ? Math.sign(act.y) : 0),
       last = steam.wish?.id === 'last'
     press = 0
@@ -720,7 +727,7 @@ export async function make(ctx) {
       }
       if (e === 'last:strong') for (const i of [0, 1, 2]) cue(0.3 + i * 0.5, () => sounds.bench(1.3))
     }
-    if (steam.door > 0 && steam.door - dt <= 0) sounds.door()
+    if (steam.door > 0 && steam.door - dt <= 0) sounds.door(true)
     if (act.hold && act.tap) missedAt = -9
     // the two regulars go on where nothing else is going on
     const coming = (steam.wishes[steam.next]?.at ?? 0) + steam.late
@@ -771,7 +778,7 @@ export async function make(ctx) {
     bow += (ease(clamp((wave - 0.12) / 0.3)) - bow) * Math.min(1, dt * 2.6)
     hud.fog(mist)
     hud.sweat(dt, clamp((steam.heat - 0.28) * 1.5))
-    sounds.muffle(mist * 0.9)
+    sounds.muffle(mist * 0.38)
     fire += ((voices.still > 0 || steam.final ? 0.35 : 1) - fire) * Math.min(1, dt * 1.5)
     sounds.fire(dt, fire)
     company.update(dt, {
@@ -1244,6 +1251,7 @@ export async function make(ctx) {
         0.003 * b + 0.012 * aim,
         'YXZ'
       )
+      sounds.listen(eye, pose.r.y)
       pose.f = 64 - 3 * aim
       outlook(cam)
       return true
@@ -1307,8 +1315,7 @@ export async function make(ctx) {
   const OUTSIDE = [(DOOR[0] + DOOR[1]) / 2, -4.2],
     pose = { p: V(), r: new T.Euler(0, 0, 0, 'YXZ'), f: 64 },
     corner = V(),
-    turnIn = new T.Matrix4(),
-    roomVP = new T.Matrix4()
+    turnIn = new T.Matrix4()
   let turnOut = 0,
     sea = 0
   /** the camera stands on the quay and looks at just as much as the window shows from where one sits */
@@ -1372,23 +1379,7 @@ export async function make(ctx) {
     camera.fov = pose.f
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
-    roomVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
   }
-  /** where somebody's head is in the picture, for the words beside it */
-  function head(who) {
-    const b = company.people[who]
-    if (!b?.group.visible || phase !== 'steam') return null
-    const q = corner4.set(b.at.x, b.at.y + 0.17, b.at.z, 1)
-    q.x += room.g.position.x
-    q.y += room.g.position.y
-    q.z += room.g.position.z
-    q.applyMatrix4(roomVP)
-    if (q.w < 0.2) return null
-    const x = (q.x / q.w) * 0.5 + 0.5,
-      y = 0.5 - (q.y / q.w) * 0.5
-    return x < -0.35 || x > 1.35 || y > 1.3 ? null : [clamp(x, 0.13, 0.87), clamp(y, 0.24, 0.8)]
-  }
-  const corner4 = new T.Vector4()
   const curve = railCurve(),
     turn = (v) => v.applyQuaternion(jetty.g.quaternion)
   /** both hands on the rails of the steps. gone: 0..1 how far one has swum from them */
@@ -1483,12 +1474,17 @@ export async function make(ctx) {
     look.yaw = look.pitch = 0
     // the argument goes on where it was last time; in one of its pauses somebody remembers the season
     const { n = 0 } = readJSON(KEY, {})
-    story = STORY[n % STORY.length]
+    // A restart before the score screen also gets a fresh opening.
+    visit = Math.max(visit + 1, n)
+    greeting = GREETINGS[visit % GREETINGS.length]
+    story = STORY[visit % STORY.length]
     chat = [...story.parts]
-    if (n > 0) chat.splice(1 + (n % 2), 1, SEASON[winter ? 'winter' : 'summer'])
+    if (visit % 4 === 1) chat.splice(1, 1, SEASON[winter ? 'winter' : 'summer'])
     extra.things.forEach((o, i) => (o.visible = i === (n + 1) % 2))
-    voices = new Voices(ui.stage)
-    voices.where = head
+    voices = new Voices(ui.stage, speech)
+    // Each bather keeps a live head vector in room coordinates. The city listener is outside the window.
+    voices.output = (who) =>
+      phase === 'steam' && company.people[who] ? sounds.spot('voice-' + who, company.people[who].at) : sounds.to
     hud = new Hud(voices.box)
     jetty.season(winter)
     const low = 0.45 + 0.55 * clamp(1 - Math.abs(S.hour - (winter ? 15 : 20.5)) / 4)
