@@ -3,7 +3,7 @@ import { U } from '../../shared.js'
 import { readJSON, write } from '../../store.js'
 import { starsOf } from '../score.js'
 import { Steam, Dip, LIMITS, LAG, THROW, plan, points, missed, reach, swing as needle } from './rules.js'
-import { HELLO, STORY, SEASON, SAY, ASKED, DIP, DEPTH, DRY, LADLE, NEXT, LEAK } from './lines.js'
+import { HELLO, STORY, SEASON, SAY, SOAK, ASKED, DIP, DEPTH, DRY, LADLE, NEXT, LEAK } from './lines.js'
 import {
   makeRoom,
   puffs,
@@ -18,6 +18,9 @@ import {
   REACH,
   WIN,
   DOOR,
+  X0,
+  X1,
+  Z0,
   LAYER,
   DROPS,
   LONG,
@@ -28,6 +31,7 @@ import { Company } from './company.js'
 import { Reflect } from '../../reflect.js'
 import { makeJetty, makeExtras, railCurve, DECK, YAW } from './jetty.js'
 import { makeHands, grip } from './hands.js'
+import { RIM, MOUTH, FULL } from './beer.js'
 import { Fog, airColour } from './fog.js'
 import { Sounds } from './sounds.js'
 import { Voices } from './voices.js'
@@ -37,7 +41,7 @@ import { Hud } from './hud.js'
 // jetty.js are the two places, hands.js the arms, bathers.js and company.js the people, hud.js what lies over the picture, and this file
 // moves the eye between them. The window of the sauna shows the real harbour: while one sits inside, the camera of the city stands on
 // the quay, so that everything out there is as near and as fine as it should be; draw() takes its picture and then sits down.
-// The parts: steam, go (to the door), deck (boards and steps), swim, rest (the bench with the towel).
+// The parts: steam, go (to the door), deck (boards and steps), swim, rest (the bench with the towel and a beer, beer.js).
 const KEY = 'tre-sauna', // how many rounds, and the best of them
   DEEP = -320, // the room lies so far below the jetty
   RUN = 0.17, // seconds in which the ladle empties
@@ -45,6 +49,7 @@ const KEY = 'tre-sauna', // how many rounds, and the best of them
   QUAY = [-84, 3.2, 438], // from where the window looks out: x, metres over the water, z
   OUTLOOK = 4.25, // and where to: the chimneys behind the water
   PANE = [1280, 672],
+  NEAR = 0.05, // at the end a glass comes to the mouth: what is nearer than this is not drawn
   NERVE = 0.6, // the step on which everybody stops
   clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   ease = (t) => t * t * (3 - 2 * t),
@@ -109,6 +114,7 @@ export async function make(ctx) {
     hud,
     winter = false,
     fov = 62,
+    near = 0.2,
     story,
     chat = [],
     chatAt = 0,
@@ -129,6 +135,9 @@ export async function make(ctx) {
     cues = [], // what comes a little later: [seconds of this phase, what]
     lean = 0,
     aim = 0, // the eye goes with the throw
+    gaze = BASE, // where one looks (0: at the window wall, more: to the left), and so where the water goes
+    past = false, // one was told to look at the stones
+    oops = null, // what the last miss has met
     mist = 0,
     bow = 0, // the head goes down under the heat
     kick = 0,
@@ -359,7 +368,7 @@ export async function make(ctx) {
       const q = swing.t
       k = 460
       d = 27
-      give()
+      give(swing.to)
       want.roll = -2.3 * part(q, 0.1, 0.3)
       if (q > 0.13 && !swing.out) {
         swing.out = true
@@ -429,15 +438,24 @@ export async function make(ctx) {
     if (letgo < 1) hands.right(arm)
     else hands.right.hide()
   }
-  /** the end of a swing: low on the right, so that one sees the water fly, and the ladle points at the stones */
-  function give() {
+  /** where a throw would go now: to this point, as far away as the stones are, and so many metres past their middle */
+  function target() {
+    const x = STOVE[0] - eye.x,
+      z = STOVE[2] - eye.z,
+      a = -Math.sin(gaze),
+      b = -Math.cos(gaze),
+      far = Math.hypot(x, z)
+    return { yaw: gaze, x: eye.x + a * far, z: eye.z + b * far, side: Math.abs(x * b - z * a) }
+  }
+  /** the end of a swing: low on the right, so that one sees the water fly, and the ladle points where one looks */
+  function give({ yaw, x, z }) {
     const y = Math.max(eye.y - 0.16, HEAP + 0.34),
-      z = Math.max(0.08, eye.z - 1.36)
-    want.g.set(eye.x + 0.27, y - 0.13, z + REACH * 0.95)
-    tmp
-      .set(STOVE[0] - 0.04, 0, STOVE[2])
-      .sub(tmp2.copy(want.g).setY(0))
-      .normalize()
+      c = Math.cos(yaw),
+      s = Math.sin(yaw),
+      // as far as the arm goes, but not over the timber before the stones, nor over whoever sits beside
+      f = Math.min(1.36, (eye.z - 0.08) / Math.max(0.5, c)) * (1 - 0.3 * clamp((yaw - 0.5) / 0.6)) - REACH * 0.95
+    want.g.set(eye.x + 0.27 * c - f * s, y - 0.13, eye.z - 0.27 * s - f * c)
+    tmp.set(x, 0, z).sub(tmp2.copy(want.g).setY(0)).normalize()
     want.b.copy(want.g).addScaledVector(tmp, REACH * 0.98)
     want.b.y = y
   }
@@ -450,7 +468,7 @@ export async function make(ctx) {
       // a touch is not a throw yet: whoever does not know it is told
       if (aiming < 0.11) hud.way(tr('Hold it down, let go on the stones', 'Pidä pohjassa, päästä kiukaan kohdalla'))
       else {
-        swing = { t: 0, out: false, power }
+        swing = { t: 0, out: false, power, to: target() }
         sounds.whoosh(0.3 + power)
         loaded = false
       }
@@ -486,9 +504,9 @@ export async function make(ctx) {
   /** the wrist has turned: the water leaves the ladle */
   function empty() {
     const n = steam.water,
-      got = steam.throw(swing.power)
+      got = steam.throw(swing.power, swing.to.side)
     if (!got) return
-    launch(n, got)
+    launch(n, got, swing.to)
     const p = got.steam
     cues = []
     if (got.where !== 'stones') {
@@ -510,27 +528,44 @@ export async function make(ctx) {
     })
     for (const at of [4.6, 5.9]) cue(at, () => p > 0.25 && sounds.tick())
   }
-  /** what flying water meets: 'stones', 'front', 'rail', 'floor' or 'wall', or nothing yet */
+  /** what flying water meets: 'stones', 'front', 'rail', 'floor', 'wall' (the bricks), 'glass', 'panel', 'bench', somebody, or nothing
+      yet */
   function meets(p) {
     const a = p.x - STOVE[0],
       b = p.z - STOVE[2]
     if (p.y < 0.02) return 'floor'
-    if (p.z < BRICKS + 0.012) return 'wall'
+    if (p.z < BRICKS + 0.012 && Math.abs(a) < 0.7) return 'wall'
+    if (p.z < Z0 + 0.01) return p.x > WIN[0] && p.x < WIN[1] && p.y > WIN[2] && p.y < WIN[3] ? 'glass' : 'panel'
+    if (p.x < X0 + 0.04 || p.x > X1 - 0.01) return 'panel'
+    if (p.x < -1.4 && p.y < (p.x < -2 ? 0.84 : 0.42)) return 'bench'
+    for (const o of company.list)
+      if (
+        o.group.visible &&
+        p.y < o.at.y + 0.12 &&
+        (p.y > o.at.y - 0.22
+          ? Math.hypot(p.x - o.at.x, p.z - o.at.z) < 0.16
+          : p.y > o.place.top && Math.hypot(p.x - o.x, p.z - o.z) < 0.22)
+      )
+        return o
     if (Math.abs(a) < HALF[0] && Math.abs(b) < HALF[1] && p.y < HEAP + 0.02 - (a * a + b * b) * BULGE)
       return b > HALF[1] - 0.06 && p.y < 0.95 ? 'front' : 'stones'
     return Math.abs(p.z - RAIL) < 0.045 && p.y < 0.87 && Math.abs(a) < 0.9 ? 'rail' : null
   }
-  /** n: how much water, got: what rules.js made of the throw */
-  function launch(n, got) {
+  /** n: how much water, got: what rules.js made of the throw, to: where one looked */
+  function launch(n, got, to = { x: STOVE[0], z: STOVE[2] }) {
     const start = now.b.clone().add(tmp.set(0.02, 0.03, -0.03)),
-      line = V(STOVE[0] - start.x, 0, STOVE[2] - start.z),
+      line = V(to.x - start.x, 0, to.z - start.z),
       far = line.length()
     line.divideScalar(far)
-    // the rules measure from the middle of the stones, wherever one sits
-    const end = V(STOVE[0], HEAP - 0.02, STOVE[2])
-        .addScaledVector(line, (got.d - THROW.middle) * (got.where === 'wall' ? 1.9 : 1))
+    // the rules measure from the middle of the stones, wherever one sits. Beside the stones a hard throw flies on through the room
+    const more = got.d - THROW.middle,
+      end = V(to.x, HEAP - 0.02, to.z)
+        .addScaledVector(
+          line,
+          got.where === 'wall' ? more * 1.9 : got.where === 'side' ? more + 1.4 * Math.max(0, more - 0.3) : more
+        )
         .add(tmp.set(rnd(-0.08, 0.06), 0, 0)),
-      fly = 0.25 + 0.085 * far + 0.05 * (got.d - THROW.middle)
+      fly = 0.25 + 0.085 * far + 0.05 * more
     const v = V((end.x - start.x) / fly, (end.y - start.y) / fly + 4.9 * fly, (end.z - start.z) / fly),
       p = start.clone(),
       u = v.clone()
@@ -541,6 +576,7 @@ export async function make(ctx) {
       p.addScaledVector(u, 0.004)
       kind = meets(p)
     }
+    oops = kind
     pour = { t: 0, n, got, from: start, v, end: time, at: p, kind, hit: false }
     for (let i = 0; i < 10 + 26 * n; i++)
       beads.push({
@@ -554,8 +590,12 @@ export async function make(ctx) {
   }
   /** the water lands: the sound at once, the heat later */
   function landed() {
-    const { got, at: p, n } = pour,
-      q = got.steam
+    const { got, at: p, n, kind } = pour,
+      q = got.steam,
+      hot = got.where === 'stones',
+      body = typeof kind === 'object' && kind,
+      // a wall across the line of sight: it shows where it is wet
+      upright = !hot && (kind === 'wall' || kind === 'glass' || (kind === 'panel' && p.z < Z0 + 0.02))
     splash.x = p.x - STOVE[0]
     splash.z = clamp(p.z - STOVE[2], -HALF[1], HALF[1])
     if (q > 0.02) {
@@ -564,9 +604,13 @@ export async function make(ctx) {
       splash.v = clamp(0.4 + q)
     }
     kickV += 0.3 + 0.9 * q
-    if (got.where === 'wall') {
-      sounds.splat(n, true)
+    if (upright || (body && !hot)) sounds.splat(n, true)
+    else if (!hot) sounds.splat(n, false)
+    if (upright) {
       room.u.uWall.value.set(p.x, p.y, (wet.wall = 0.5 + 0.5 * n), 0)
+      room.u.uAt.value = kind === 'wall' ? BRICKS : Z0
+    }
+    if (upright && kind === 'wall') {
       // the bricks behind the stones are warm, but no more than that
       for (let i = 0; i < 9; i++)
         fog.add({
@@ -583,19 +627,23 @@ export async function make(ctx) {
           soft: 8,
           wait: rnd(0.3, 1.2)
         })
-    } else if (got.where === 'short') {
-      sounds.splat(n, false)
-      room.u.uFlo.value.set(p.x, Math.max(p.z, RAIL + 0.12), (wet.floor = 0.5 + 0.5 * n))
+    } else if (!hot && !upright) {
+      const before = kind === 'rail' || kind === 'front'
+      room.u.uFlo.value.set(p.x, before ? Math.max(p.z, RAIL + 0.12) : p.z, (wet.floor = 0.5 + 0.5 * n))
+    }
+    if (body && !hot) {
+      // a whole ladle from the bucket is colder than one thinks
+      body.ducks = Math.max(body.ducks, 0.68)
+      if (body.id !== 'quiet') sounds.growl(body.id.length, 0.08)
     }
     // some of it jumps off again
-    const hot = got.where === 'stones'
     for (let i = 0; i < 8 + (hot ? 20 * q : 40 * n); i++) {
       const a = rnd(0, 6.283),
         r = rnd(0.02, 0.16),
         b = V(p.x + r * Math.cos(a), p.y + 0.03, p.z + r * Math.sin(a)),
         v = V(rnd(0.1, 0.9) * Math.cos(a), rnd(0.7, 2.1), rnd(0.1, 0.9) * Math.sin(a))
-      if (got.where === 'wall') {
-        b.set(p.x + r * Math.cos(a), p.y + r * Math.sin(a), BRICKS + 0.03)
+      if (upright) {
+        b.set(p.x + r * Math.cos(a), p.y + r * Math.sin(a), p.z + 0.03)
         v.set(rnd(-0.9, 0.9), rnd(-0.4, 1.1), rnd(0.3, 1.3))
       }
       beads.push({ p: b, v, t: hot ? -rnd(0, 0.5) * q : -rnd(0, 0.05), end: rnd(0.14, 0.4), s: rnd(0.002, 0.0052) })
@@ -684,6 +732,7 @@ export async function make(ctx) {
       benchTold = 99
     }
     held = !!y
+    look.x -= act.x * dt * 1.15
     if (!steam.shut && !steam.guest && !next && letgo < 0.05) handle(dt)
     else {
       filling = loaded = false
@@ -700,9 +749,10 @@ export async function make(ctx) {
       else if (e === 'peek') company.peek()
       else if (e === 'flee') company.flee()
       else if (e === 'left') company.gone()
-      if (/^(short|wall)/.test(e)) {
+      if (/^(short|wall|side)/.test(e)) {
         // when it has landed, and everybody has looked at it
-        cue(0.75, () => voices.say(pick(e), true))
+        const soaked = SOAK[oops?.id]
+        cue(0.75, () => voices.say(soaked ? [soaked] : pick(oops === 'glass' ? 'glass' : e), true))
         continue
       }
       if (e === 'guest') {
@@ -813,11 +863,16 @@ export async function make(ctx) {
     // a key is named when it is needed, and then no more
     if (benchTold > 0 && benchTold < 7) benchTold += dt
     const free = !steam.shut && !steam.guest && !next,
-      learning = steam.throws < 2 || steam.misses > 0 || (last && !act.hold)
+      learning = steam.throws < 2 || steam.misses > 0 || (last && !act.hold),
+      zone = reach(steam.water, target().side),
+      astray = free && !zone && !swing && (aiming >= 0 || (loaded && learning))
+    if (astray) hud.way(tr('Look at the stones', 'Katso kiuasta'))
+    else if (past) hud.way()
+    past = astray
     hud.ladle(
       !free ? '' : aiming >= 0 ? 'aim' : filling ? 'fill' : loaded ? 'full' : '',
       aiming >= 0 ? power : steam.water,
-      ...reach(steam.water)
+      zone
     )
     ui.keys(
       !free
@@ -1141,27 +1196,14 @@ export async function make(ctx) {
     sounds.lap(dt, false, birds())
     hud.draw(dt)
     heartbeat(dt, 72 - 2 * Math.min(6, t), 0.3)
-    // what one holds steams as well
-    if (Math.random() < dt * 9) {
-      extra.hold.getWorldPosition(tmp)
-      vapour.add({
-        x: tmp.x + rnd(-0.02, 0.02),
-        y: tmp.y + (extra.things[1].visible ? 0.12 : 0.05),
-        z: tmp.z + rnd(-0.02, 0.02),
-        vx: 0.02,
-        vy: rnd(0.1, 0.2),
-        vz: 0.01,
-        size: 0.018,
-        grow: 0.045,
-        a: 0.3,
-        life: 1.5,
-        soft: 5
-      })
+    for (const [at] of SIPS) {
+      for (const k of GULPS) if (told(at + k)) sounds.gulp()
+      if (told(at + 3.7)) sounds.aah()
     }
     if (over) return
-    if (told(1.5)) winter ? sounds.bell() : sounds.horn()
-    if (told(4.1)) voices.say([['quiet', dip ? story.word : DRY]])
-    if (told(7.2)) result()
+    if (told(5.9)) winter ? sounds.bell() : sounds.horn()
+    if (told(6.2)) voices.say([['quiet', dip ? story.word : DRY]])
+    if (told(8.6)) result()
   }
   function result() {
     over = true
@@ -1236,11 +1278,12 @@ export async function make(ctx) {
       }
       const turned = company.lesson ? 0.12 : steam.door > 0 && phase === 'steam' && aiming < 0 ? -0.24 : 0
       glance += (turned - glance) * Math.min(1, dt * 2.2)
+      gaze = BASE + glance + look.yaw
       room.u.uEye.value.copy(eye)
       pose.p.copy(eye).add(room.g.position)
       pose.r.set(
         (-0.16 - 0.05 * steam.level) * (1 - g) + look.pitch - 0.3 * bow + jerk - 0.02 * aim,
-        yaw + glance * (1 - g) + look.yaw * (1 - g) - 0.1 * aim,
+        yaw + glance * (1 - g) + look.yaw * (1 - g),
         0.003 * b + 0.012 * aim,
         'YXZ'
       )
@@ -1287,10 +1330,15 @@ export async function make(ctx) {
       extra.rings.position.set(cam.position.x, jetty.Y + 0.025, cam.position.z)
       f = 62 - 3 * still + 5 * (1 - part(t, UNDER, UNDER + 1.4))
     } else {
-      const q = part(t, 1.4, 3.6)
-      stand(-1.05, 1.68 + 0.006 * b, 1.58, -0.06 - 0.1 * (1 - q), -0.5 + 0.17 * q)
-      f = 58
+      const q = part(t, 0.6, 2.4)
       knees()
+      // the head goes back with the glass, which comes nearer than anything else in the city
+      stand(-1.05, 1.68 + 0.006 * b, 1.58 + 0.02 * sipping, -0.06 - 0.1 * (1 - q), -0.5 + 0.17 * q + 0.3 * sipping)
+      f = 58
+      if (cam.near > NEAR) {
+        cam.near = NEAR
+        cam.updateProjectionMatrix()
+      }
     }
     if (extra.rings.visible) {
       if (phase === 'deck') jetty.at(0, 0.025, -3.3 - 1.2 * depth, extra.rings.position)
@@ -1424,25 +1472,67 @@ export async function make(ctx) {
       pose(arm)
     }
   }
-  /** the end: one hand holds something warm, the other rests on the towel */
+  /** the end: a cold beer. The glass tips just so far that the beer reaches the lip, the less there is the further */
+  const SIPS = [
+      [1.5, FULL, 0.014],
+      [17, 0.014, -0.02],
+      [33, -0.02, -0.046]
+    ],
+    GULPS = [1.2, 1.75, 2.3],
+    // thumb and fingers on this very glass: measured, so that they touch it and do not go in
+    PINT = [
+      [0.817, 0.69, -0.299],
+      [0.944, 0.099, 0.161],
+      [0.995, 0.099, 0.1],
+      [0.897, 0.095, 0.097],
+      [0.615, 0.097, 0.098]
+    ],
+    UP = V(0, 1, 0),
+    lean2 = V(),
+    lip = V()
+  let sipping = 0
   function knees() {
-    const q = part(t, 3.2, 4.3) * (1 - part(t, 5.4, 6.6)),
-      meat = extra.things[1].visible,
-      o = extra.hold
-    o.position.set(-0.865 - 0.1 * q, 1.285 + 0.05 * q + 0.003 * Math.sin(S.time * 1.5), 1.105 + 0.07 * q)
-    o.rotation.set(-0.2 + 0.35 * q, 0.5, meat ? 0.35 : 0.04)
+    let level = FULL,
+      q = 0
+    for (const [at, a, b] of SIPS) {
+      const k = t - at
+      if (k < 0) break
+      q = part(k, 0, 1.15) * (1 - part(k, 2.95, 4.1))
+      level = a + ((b - a) * (part(k, 1.15, 1.6) + part(k, 1.7, 2.15) + part(k, 2.25, 2.7))) / 3
+    }
+    sipping = q
+    const o = extra.hold,
+      tip = 0.05 + (Math.atan((RIM - level) / MOUTH) + 0.03) * q ** 2.5,
+      c = Math.cos(tip),
+      s = Math.sin(tip)
+    // over the lip to the mouth, which is a little below the eye
+    lean2.set(-0.1, 0, 1).normalize()
+    lip
+      .set(-1.04, 1.598, 1.487)
+      .addScaledVector(UP, -RIM * c + MOUTH * s)
+      .addScaledVector(lean2, -RIM * s - MOUTH * c)
+    o.position
+      .set(-0.895, 1.325 + 0.003 * Math.sin(S.time * 1.5), 1.1)
+      .lerp(lip, q)
+      .addScaledVector(lean2, -0.16 * q * (1 - q))
+    o.quaternion.setFromUnitVectors(UP, axis.copy(UP).multiplyScalar(c).addScaledVector(lean2, s))
     o.updateMatrixWorld(true)
-    hands.stand(jetty.g.position)
     axis.set(0, 1, 0).transformDirection(o.matrixWorld)
-    turn(face.set(-0.85, 0, -0.5))
-    grip(arm, o.getWorldPosition(from), axis, face, meat ? 0.021 : 0.026, meat ? 1.1 : 1.45, -1)
-    arm.palm.addScaledVector(axis, -0.004)
-    if (!meat) arm.palm.addScaledVector(arm.dir, -0.016)
-    jetty.g.localToWorld(arm.shoulder.set(-0.84, 1.41, 1.66))
+    o.getWorldPosition(from)
+    const { uLev, uFoam } = extra.beer.u
+    uLev.value = from.y + axis.y * level
+    uFoam.value = 0.006 + 0.011 * Math.exp(-t / 9)
+    hands.stand(jetty.g.position)
+    // the palm lies on the right of the glass, the thumb on the near side and the fingers round the far one
+    const round = -0.22 + 0.67 * q
+    turn(face.set(-Math.cos(round), 0, Math.sin(round)))
+    grip(arm, from, axis, face, 0.0475, 1.505, 1)
+    arm.palm.addScaledVector(arm.dir, 0.034)
+    jetty.g.localToWorld(arm.shoulder.set(-0.8, 1.42, 1.55))
     turn(arm.out.set(0.9, -0.9, 0.2))
-    arm.curl = meat ? 0.86 : 0.66
-    arm.thumb = meat ? 0.8 : 0.5
+    arm.bend = PINT
     hands.right(arm)
+    arm.bend = undefined
     // flat on the thigh
     jetty.g.localToWorld(arm.palm.set(-1.2, 1.178, 1.12))
     turn(arm.dir.set(0.24, -0.06, -1)).normalize()
@@ -1461,6 +1551,7 @@ export async function make(ctx) {
     if (!room) build()
     winter = !!S.snow
     fov = camera.fov
+    near = camera.near
     steam = new Steam(plan())
     dip = swing = pour = next = null
     filling = loaded = false
@@ -1481,12 +1572,14 @@ export async function make(ctx) {
     extra.u.uB.value.fill(-99)
     for (const k of ['wait', 'hello', 'nerve']) delete said[k]
     look.yaw = look.pitch = 0
+    gaze = BASE
+    past = false
+    oops = null
     // the argument goes on where it was last time; in one of its pauses somebody remembers the season
     const { n = 0 } = readJSON(KEY, {})
     story = STORY[n % STORY.length]
     chat = [...story.parts]
     if (n > 0) chat.splice(1 + (n % 2), 1, SEASON[winter ? 'winter' : 'summer'])
-    extra.things.forEach((o, i) => (o.visible = i === (n + 1) % 2))
     voices = new Voices(ui.stage)
     voices.where = head
     hud = new Hud(voices.box)
@@ -1518,6 +1611,7 @@ export async function make(ctx) {
     if (lent) camera.aspect = lent
     lent = 0
     camera.fov = fov
+    camera.near = near
     camera.rotation.z = 0
     camera.updateProjectionMatrix()
     ctx.freeze = false
@@ -1532,7 +1626,7 @@ export async function make(ctx) {
       company.dispose()
       view.dispose()
       mirror.rt.dispose()
-      for (const o of [hands.skin, extra.towel, extra.rings, ...extra.things]) drop(o)
+      for (const o of [hands.skin, extra.towel, extra.rings, ...extra.beer.parts]) drop(o)
       for (const x of [room.u.tC.value, room.u.tNm.value, hands.mat.map, hands.mat.normalMap, extra.towel.material.map])
         x.dispose()
     }
@@ -1594,6 +1688,8 @@ export async function make(ctx) {
         loaded,
         filling,
         letgo,
+        target: room && target(),
+        met: oops?.id ?? oops,
         score: steam && points(steam, dip)
       }
     },

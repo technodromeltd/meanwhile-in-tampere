@@ -22,7 +22,7 @@ const ARMS = {
   knees: { lean: 0.66, R: [-0.06, 0.15, 0.47, -0.8, -0.6, 0, 0.5, 0.7], L: [0.07, 0.13, 0.45, 0.8, -0.6, 0, 0.5, 0.8] },
   thighs: { lean: 0.2, R: [-0.14, 0.18, 0.3, -1, 0.1, -0.5, 0.25, 0.2], L: [0.14, 0.18, 0.3, 1, 0.1, -0.5, 0.25, 0.2] },
   back: { lean: -0.16, R: [-0.3, 0.06, -0.2, -0.6, 0.2, -1, 0, 0], L: [0.15, 0.18, 0.28, 1, 0.1, -0.5, 0.25, 0.2] },
-  hug: { lean: 0.5, R: [0.05, 0.41, 0.17, -0.5, -0.9, 0.3, 1.15, 0], L: [-0.03, 0.35, 0.21, 0.5, -0.9, 0.3, 1.1, 0] }
+  hug: { lean: 0.42, R: [0.09, 0.41, 0.19, -0.8, -0.45, 0, 1.05, 0], L: [-0.08, 0.34, 0.24, 0.8, -0.45, 0, 1.15, 0] }
 }
 const HABIT = {
   top: ['knees', 'thighs', 'back'],
@@ -38,6 +38,7 @@ const v = V(),
   out = V(),
   right = V(),
   q = new T.Quaternion(),
+  q2 = new T.Quaternion(),
   Y = V(0, 1, 0)
 
 export class Bather {
@@ -89,6 +90,12 @@ export class Bather {
     }
     this.feet = [V(), V()]
     this.soles = [new T.Quaternion(), new T.Quaternion()]
+    // where the feet are when this body sits, seen from the seat: whoever sits down puts them there first
+    this.loop.idle.setEffectiveWeight(0)
+    this.loop.walk.setEffectiveWeight(0)
+    this.mixer.update(0)
+    this.group.updateMatrixWorld(true)
+    this.steps = this.legs.map(([, , f]) => [f.getWorldPosition(V()), f.getWorldQuaternion(new T.Quaternion())])
     this.feel = { heat: 0, cold: 0, wave: 0 }
     this.at = V() // the head, in the room
     this.look = V(0, 1.4, -4)
@@ -102,6 +109,8 @@ export class Bather {
     this.yaw = yaw
     this.seat = { x, z, yaw }
     this.up = this.goal = away ? 1 : 0
+    this.plant = true
+    this.shuffle = 0
     this.path = []
     this.then = null
     this.moving = 0
@@ -130,6 +139,7 @@ export class Bather {
     const { x, z, yaw } = this.place
     this.seat = { x, z, yaw }
     this.goal = 0
+    this.plant = true
   }
   /** where one stands just after getting up */
   get front() {
@@ -157,20 +167,27 @@ export class Bather {
         this.then = null
         f()
       }
-    } else if (this.face2 !== undefined && this.up > 0.93)
-      this.yaw += clamp(near(this.face2 - this.yaw), -dt * 3.4, dt * 3.4)
-    this.moving += (fast - this.moving) * Math.min(1, dt * 7)
+    } else if (this.face2 !== undefined && this.up > 0.93) {
+      const off = near(this.face2 - this.yaw)
+      this.yaw += clamp(off, -dt * 3.4, dt * 3.4)
+      if (Math.abs(off) > 0.3) this.shuffle = 0.4
+    }
+    this.moving += (Math.max(fast, this.shuffle) - this.moving) * Math.min(1, dt * 7)
   }
   update(dt, O) {
     if (!this.group.visible) return
     const { loop, group } = this,
       was = this.up
     this.up = this.goal ? Math.min(1, this.up + dt / 1.15) : Math.max(0, this.up - dt / 1.3)
+    this.shuffle = 0 // small steps while one turns on the spot
     if (this.goal === 0 && this.up > 0) {
       // turn round before one sits down
       const off = near(this.seat.yaw - this.yaw)
       this.yaw += clamp(off, -dt * 4, dt * 4)
-      if (Math.abs(off) > 0.35) this.up = was
+      if (Math.abs(off) > 0.35) {
+        this.up = was
+        this.shuffle = 0.4
+      }
     }
     this.walk(dt)
     const s = ease(this.up),
@@ -203,10 +220,21 @@ export class Bather {
     // feet stay where they are while the body comes down on the real height of the bench, or gets up
     const planted = 1 - ease((this.up - 0.8) / 0.2)
     if (planted > 0) {
+      if (this.plant) {
+        this.plant = false
+        q2.setFromAxisAngle(Y, this.seat.yaw)
+        this.steps.forEach(([at, turn], i) => {
+          this.feet[i].copy(at).applyQuaternion(q2).add(O)
+          this.feet[i].x += this.seat.x
+          this.feet[i].y += foot
+          this.feet[i].z += this.seat.z
+          this.soles[i].copy(q2).multiply(turn)
+        })
+      }
       if (this.up < 0.02)
         this.legs.forEach((l, i) => {
-          l[2].getWorldPosition(this.feet[i])
-          l[2].getWorldQuaternion(this.soles[i])
+          this.feet[i].lerp(l[2].getWorldPosition(v3), Math.min(1, dt * 4))
+          this.soles[i].slerp(l[2].getWorldQuaternion(q2), Math.min(1, dt * 4))
         })
       this.hip.position.y += (top - foot - SIT) * (1 - s)
       this.hip.updateWorldMatrix(false, true)

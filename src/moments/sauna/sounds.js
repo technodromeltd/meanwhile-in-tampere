@@ -152,6 +152,16 @@ export class Sounds {
     ])
       this.tone('sawtooth', f * 1.16 * k, a * v, at + 0.06, 0.16, 0.08, l * 0.8, f * 0.8, cut, 3)
   }
+  gulp() {
+    this.tone('sine', rnd(150, 180), 0.2, 0, 0.02, 0.02, 0.1, 92)
+    this.noise('lowpass', 520, 1.2, 0.4, 0.02, 0.02, 0.1, 230)
+    this.tone('sine', rnd(300, 380), 0.05, 0.11, 0.01, 0, 0.07, 540)
+  }
+  /** after the first one of the evening */
+  aah() {
+    this.noise('bandpass', 1050, 0.8, 0.6, 0, 0.06, 1, 560)
+    this.sigh(0, 0.02, 0.6)
+  }
   /** one's own breath out through the nose after the heat has passed */
   nose(v = 1) {
     this.noise('bandpass', rnd(980, 1120), 0.9, 0.7 * v, 0, 0.18, 1.1, 620)

@@ -44,7 +44,8 @@ export function reach(upper, mid, end, to, out) {
 const [c0, c1, c2, c3, c4, c5] = Array.from({ length: 6 }, () => new V())
 
 /** an arm of a skeleton: bone(name) gives its joints, S is 'R' or 'L'. Returns pose({ shoulder, palm, dir, face, out, curl, thumb, spread }):
- * without a shoulder the joint stays where the body has it */
+ * without a shoulder the joint stays where the body has it. bend: the turns of the three joints of the thumb and of
+ * every finger, in place of curl and thumb, where something has to be held exactly */
 export function armOf(bone, S) {
   const upper = bone(S + '_UpperArm'),
     elbow = bone(S + '_Forearm'),
@@ -67,7 +68,7 @@ export function armOf(bone, S) {
     side.copy(y).addScaledVector(x, -y.dot(x)).normalize()
     return out.makeBasis(x, side, n2.crossVectors(x, side))
   }
-  const pose = ({ shoulder, palm, dir, face, out, curl = 0.9, thumb = curl, spread = 0 }) => {
+  const pose = ({ shoulder, palm, dir, face, out, curl = 0.9, thumb = curl, spread = 0, bend }) => {
     for (const [j, o] of rest) j.quaternion.copy(o)
     upper.parent.updateWorldMatrix(true, false)
     if (shoulder) upper.position.copy(upper.parent.worldToLocal(a.copy(shoulder)))
@@ -112,12 +113,15 @@ export function armOf(bone, S) {
       fingers[i].forEach((j, k) => {
         if (!j) return
         if (!k && spread) twist(j, q.setFromAxisAngle(face, sign * spread * (i - 2.5)))
-        twist(j, q.setFromAxisAngle(want, sign * curl * [1.15, 1.45, 0.85][k] * (1 + 0.05 * (i - 2))))
+        twist(
+          j,
+          q.setFromAxisAngle(want, sign * (bend ? bend[i][k] : curl * [1.15, 1.45, 0.85][k] * (1 + 0.05 * (i - 2))))
+        )
       })
     const [t0, t1, t2] = fingers[0]
-    if (t0) twist(t0, q.setFromAxisAngle(dir, sign * -0.55 * thumb))
-    if (t1) twist(t1, q.setFromAxisAngle(face, sign * 0.5 * thumb))
-    if (t2) twist(t2, q.setFromAxisAngle(face, sign * 0.55 * thumb))
+    if (t0) twist(t0, q.setFromAxisAngle(dir, sign * (bend ? bend[0][0] : -0.55 * thumb)))
+    if (t1) twist(t1, q.setFromAxisAngle(face, sign * (bend ? bend[0][1] : 0.5 * thumb)))
+    if (t2) twist(t2, q.setFromAxisAngle(face, sign * (bend ? bend[0][2] : 0.55 * thumb)))
   }
   pose.reach = l1 + l2 + 0.06
   pose.upper = upper

@@ -143,6 +143,22 @@ export const SAY = {
     [['top', tr('Good arm. Wrong sport.', 'Hyvä käsi. Väärä laji.')]],
     [['left', tr('Did you just wash the wall?', 'Pesitkö sä just seinän?')]]
   ],
+  side1: [
+    [['top', tr('You have to look where you throw.', 'Pitää katsoa sinne, minne heittää.')]],
+    [['corner', tr('The stove is the one with the warmth in it.', 'Kiuas on se, josta tulee lämmin.')]],
+    [['near', tr('Past it. On the side.', 'Ohi meni. Sivusta.')]]
+  ],
+  side2: [
+    [
+      ['corner', tr('The stove is still in the same place.', 'Kiuas on edelleen samassa paikassa.')],
+      ['top', tr('And it is a metre wide.', 'Ja se on metrin leveä.')]
+    ],
+    [['top', tr('The stove does not move. Aim at it.', 'Kiuas ei liiku. Tähtää siihen.')]]
+  ],
+  glass: [
+    [['top', tr('Well, now one can see the lake again.', 'No, nyt näkee taas järvelle.')]],
+    [['corner', tr('The window was clean already.', 'Ikkuna oli jo puhdas.')]]
+  ],
   wall2: [
     [['top', tr('The wall again. What did it ever do to you?', 'Taas seinään. Mitä se on sulle tehnyt?')]],
     [
@@ -231,6 +247,15 @@ export const SAY = {
   ],
   'last:guest': [[['corner', tr('That was a last one. Thank the old man.', 'Siinä oli viimeinen. Kiittäkää isää.')]]],
   'last:none': [[['corner', tr('Nobody? Then the lake.', 'Eikö kukaan? No, sitten järveen.')]]]
+}
+// whoever gets the ladle over them has an opinion, and for the silent one somebody else
+export const SOAK = {
+  top: ['top', tr('I came here to sweat, not to shower.', 'Minä tulin hikoilemaan, en suihkuun.')],
+  corner: ['corner', tr('Damn it! Do I look like a stove?', 'Perkele! Näytänkö minä kiukaalta?')],
+  near: ['near', tr('Hey! The shower is behind that door.', 'Hei! Suihku on tuon oven takana.')],
+  left: ['left', tr('Thanks, I have had my shower already.', 'Kiitos, mä kävin jo suihkussa.')],
+  door: ['door', tr('I have been in here for one minute.', 'Minä ehdin olla täällä minuutin.')],
+  quiet: ['near', tr('He did not even blink.', 'Ei räpäyttänytkään.')]
 }
 // the same wishes under the small bar, as short as can be
 export const ASKED = {

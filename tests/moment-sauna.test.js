@@ -204,6 +204,22 @@ test('a weak throw falls short, a hard one hits the wall, and a full ladle needs
     last = d
   }
 })
+test('who looks past the stones misses them, whatever the swing', () => {
+  const [a, b] = reach(0.6),
+    p = (a + b) / 2
+  assert.equal(land(p, 0.6, 0.3).where, 'stones')
+  assert.ok(land(p, 0.6, 0.5).share < land(p, 0.6, 0.1).share)
+  for (const side of [0.8, 1.5, 3]) {
+    assert.equal(reach(0.6, side), null)
+    for (const q of [0.1, p, 1]) assert.equal(land(q, 0.6, side).where, 'side')
+    assert.ok(land(p, 0.6, side).share < 0.1)
+  }
+  const s = new Steam()
+  s.water = 1
+  assert.equal(s.throw(p, 1.2).where, 'side')
+  assert.equal(s.misses, 1)
+  assert.ok(s.update(DT).includes('side1'))
+})
 test('the needle goes there and back', () => {
   assert.equal(swing(0), 0)
   assert.ok(Math.abs(swing(NEEDLE) - 1) < 1e-9)

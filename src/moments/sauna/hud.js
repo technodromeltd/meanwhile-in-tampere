@@ -68,8 +68,10 @@ export class Hud {
     this.lens.width = 640
     this.lens.height = 360
     this.say = el('way')
+    // where one looks, and so where the water goes
+    this.dot = el('dot')
     box.prepend(this.mist, this.edge, this.veil, this.lens)
-    box.append(this.heat, this.cup, this.ring, this.say)
+    box.append(this.heat, this.cup, this.ring, this.say, this.dot)
     this.x = this.lens.getContext('2d')
     this.r = this.ring.getContext('2d')
     this.bead = bead()
@@ -171,11 +173,18 @@ export class Hud {
     if (this.wish.textContent !== word) this.wish.textContent = word
   }
   /** mode: 'fill', 'full', 'aim' or nothing. v: how full, or how hard the swing is. a, b: the swings that reach the stones */
-  ladle(mode, v = 0, a = 0, b = 1) {
-    if (this.mode !== mode) this.cup.className = 'cup ' + ((this.mode = mode) ? 'on ' + mode : '')
+  /** zone: the swings that reach the stones, or null while one looks past them */
+  ladle(mode, v = 0, zone = null) {
+    const now = mode && mode + (zone ? '' : ' past')
+    if (this.mode !== now) {
+      this.cup.className = 'cup ' + ((this.mode = now) ? 'on ' + now : '')
+      this.dot.className = 'dot' + (mode === 'aim' || mode === 'full' ? ' on' : '') + (zone ? ' there' : '')
+    }
     if (!mode) return
     if (mode === 'aim') {
       this.needle.style.left = (v * 100).toFixed(1) + '%'
+      if (!zone) return
+      const [a, b] = zone
       this.hit.style.left = a * 100 + '%'
       this.hit.style.width = (b - a) * 100 + '%'
       for (const [i, x] of [a / 2, (a + b) / 2, (1 + b) / 2].entries()) this.names[i].style.left = x * 100 + '%'

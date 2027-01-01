@@ -24,10 +24,11 @@ export default {
     [
       'Space',
       tr(
-        'then: hold to swing, let go to throw. Mind the floor and the wall',
-        'sitten: pidä pohjassa ja päästä, löyly lentää. Varo lattiaa ja seinää'
+        'then: hold to swing, let go to throw. The water goes where you look',
+        'sitten: pidä pohjassa ja päästä, löyly lentää sinne, minne katsot'
       )
     ],
+    ['A D', tr('look left or right, as with the mouse', 'katso vasemmalle tai oikealle, kuten hiirellä')],
     ['W S', tr('a bench up or down, later the steps to the lake', 'laudetta ylös tai alas, myöhemmin portaat järveen')],
     ['Space', tr('in the water: hold while you breathe out', 'vedessä: pidä pohjassa, kun hengität ulos')]
   ],

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { patch, U } from '../../shared.js'
 import { BOX } from '../../solids.js'
+import { makeBeer } from './beer.js'
 import timber from '../../skate/materials/rough_wood.webp'
 
 // The swimming jetty below Kuuma: a floating deck with wide steps into the lake, a bench, a lantern; in winter an opening in the ice
@@ -492,117 +493,6 @@ const ring = (pts, n = 36) =>
     pts.map(([a, b]) => new T.Vector2(Math.max(a, 1e-4), b)),
     n
   )
-/** an enamel mug; its middle is where the hand holds it, y up */
-function mug() {
-  const W = [0.95, 0.93, 0.87],
-    B = [0.05, 0.09, 0.2],
-    P = [
-      flat(
-        paint(
-          ring([
-            [0, -0.044],
-            [0.036, -0.044],
-            [0.0385, -0.04],
-            [0.0405, 0.044]
-          ]),
-          W
-        )
-      ),
-      flat(
-        paint(
-          ring([
-            [0.0405, 0.043],
-            [0.0425, 0.0455],
-            [0.0405, 0.048],
-            [0.0385, 0.0455]
-          ]),
-          B
-        )
-      ),
-      flat(
-        paint(
-          ring([
-            [0.0385, 0.046],
-            [0.037, -0.035],
-            [0, -0.035]
-          ]),
-          [0.6, 0.58, 0.53]
-        )
-      ),
-      flat(paint(new T.CircleGeometry(0.038, 30).rotateX(-Math.PI / 2).translate(0, 0.031, 0), [0.05, 0.02, 0.01])),
-      flat(
-        paint(
-          new T.TorusGeometry(0.023, 0.0042, 8, 22, Math.PI)
-            .rotateZ(-Math.PI / 2)
-            .translate(0.0395, 0.002, 0)
-            .rotateY(2.1),
-          W
-        )
-      )
-    ]
-  return mergeGeometries(P)
-}
-/** black sausage would be too dark to see: a grilled one in a napkin, mustard on it. It stands along y, the hand is at the napkin */
-function sausage() {
-  const line = new T.CatmullRomCurve3(
-      [
-        [0.004, -0.045, 0],
-        [0, 0, 0],
-        [0.002, 0.05, 0],
-        [0.009, 0.1, 0],
-        [0.02, 0.142, 0]
-      ].map((q) => new T.Vector3(...q))
-    ),
-    N = 60,
-    M = 18,
-    g = new T.TubeGeometry(line, N, 0.0165, M),
-    p = g.attributes.position,
-    c = new T.Vector3()
-  // a round end
-  for (let i = 0; i < p.count; i++) {
-    // by the ring and not by the height: the rings lean at the tip, and it would stay open
-    const t = Math.floor(i / (M + 1)) / N,
-      k = t > 0.88 ? Math.sqrt(Math.max(0, 1 - ((t - 0.88) / 0.12) ** 2)) : 1
-    line.getPointAt(t, c)
-    p.setXYZ(i, c.x + (p.getX(i) - c.x) * k, c.y + (p.getY(i) - c.y) * k, c.z + (p.getZ(i) - c.z) * k)
-  }
-  g.computeVertexNormals()
-  for (let i = p.count - 2 * (M + 1); i < p.count; i++) g.attributes.normal.setXYZ(i, 0.2, 0.98, 0)
-  const body = paint(g, [1, 1, 1]),
-    q = body.attributes.position,
-    C = body.attributes.color
-  for (let i = 0; i < q.count; i++) {
-    const a = Math.atan2(q.getZ(i), q.getX(i)),
-      y = q.getY(i),
-      char =
-        Math.max(0, Math.sin(y * 210 + 0.6 * Math.sin(a * 2))) ** 5 * (y < 0.122 ? 0.75 : 0) +
-        0.18 * rnd(Math.round(y * 400) + Math.round(a * 4) * 31)
-    C.setXYZ(i, 0.3 * (1 - char), 0.085 * (1 - char), 0.03 * (1 - char))
-  }
-  const must = []
-  for (let i = 0; i <= 26; i++) {
-    const t = 0.38 + 0.56 * (i / 26)
-    line.getPointAt(t, c)
-    must.push(
-      new T.Vector3(c.x - 0.0145 + 0.002 * (t > 0.85 ? (t - 0.85) * 20 : 0), c.y, c.z + 0.0052 * Math.sin(i * 1.15))
-    )
-  }
-  const nap = new T.CylinderGeometry(0.03, 0.019, 0.085, 28, 6, true).translate(0.001, -0.005, 0),
-    n = nap.attributes.position
-  for (let i = 0; i < n.count; i++) {
-    const a = Math.atan2(n.getZ(i), n.getX(i)),
-      up = (n.getY(i) + 0.05) / 0.09,
-      k = 1 + 0.13 * up * Math.sin(a * 5 + up * 2)
-    n.setXYZ(i, n.getX(i) * k, n.getY(i) + 0.012 * up * Math.sin(a * 4), n.getZ(i) * k)
-  }
-  nap.computeVertexNormals()
-  return mergeGeometries([
-    flat(body),
-    flat(paint(new T.TubeGeometry(new T.CatmullRomCurve3(must), 60, 0.0042, 8), [0.72, 0.42, 0.03])),
-    flat(paint(nap, [0.8, 0.79, 0.76]))
-  ])
-}
-
 /** rings that run out from the swimmer, the towel over the knees, and what one holds at the end: only while the game is on */
 export function makeExtras() {
   const u = {
@@ -649,24 +539,10 @@ export function makeExtras() {
         'saunatowel'
       )
     ),
-    thing = patch(
-      new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, side: T.DoubleSide }),
-      {
-        vd: 'attribute float aE;',
-        vb: '',
-        fm: 'gR=vColor.r>.7&&vColor.b>.75?.9:gR;',
-        post: `outgoingLight+=diffuseColor.rgb*(lampL(vW,1.)+${lantern});`
-      },
-      'saunathing'
-    ),
     hold = new T.Group(),
-    things = [mug(), sausage()].map((g) => {
-      const m = new T.Mesh(g, thing)
-      m.castShadow = m.receiveShadow = true
-      hold.add(m)
-      return m
-    })
+    beer = makeBeer()
+  hold.add(...beer.parts)
   cloth.castShadow = cloth.receiveShadow = true
   cloth.visible = hold.visible = false
-  return { rings, towel: cloth, hold, things, u }
+  return { rings, towel: cloth, hold, beer, u }
 }

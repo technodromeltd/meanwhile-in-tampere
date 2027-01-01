@@ -13,8 +13,8 @@ const BENCH = [0.76, 1, 1.24], // the steam hangs under the ceiling: the higher,
   AIR = 15 // seconds in which the steam thins to a third
 
 // The throw. Metres along its line: the middle of the stones and how far they reach to both sides of it, how deep they lie under the
-// ladle, and the angle at which the water leaves it.
-export const THROW = { middle: 1.3, half: 0.46, drop: 0.36, up: 0.6 }
+// ladle, the angle at which the water leaves it, and how far the stones reach to the left and right of that line.
+export const THROW = { middle: 1.3, half: 0.46, drop: 0.36, up: 0.6, wide: 0.56 }
 const G = 9.81,
   below = (x) => 1 / (1 + Math.exp(-1.7 * x)) // share of the drops that fall before a point
 /** power: 0..1 how hard, water: 0..1 in the ladle (a full one is heavy). d: where it comes down */
@@ -25,24 +25,31 @@ export function flight(power, water) {
     t = (y + Math.sqrt(y * y + 2 * G * THROW.drop)) / G
   return { x, y, t, d: x * t }
 }
-/** where: 'short' (the floor), 'stones' or 'wall'. share: how much of the water the stones get */
-export function land(power, water) {
+/** side: metres by which one looks past the middle of the stones. where: 'stones', 'short' (the floor), 'wall' or 'side' (past them on
+    the left or right). share: how much of the water the stones get */
+export function land(power, water, side = 0) {
   const { d } = flight(power, water),
-    { middle, half } = THROW,
+    { middle, half, wide } = THROW,
     w = 0.1 + 0.06 * water,
-    share = below((middle + half - d) / w) - below((middle - half - d) / w)
-  return { d, share, where: share >= 0.5 ? 'stones' : d < middle ? 'short' : 'wall' }
+    along = below((middle + half - d) / w) - below((middle - half - d) / w),
+    across = below((wide - side) / w) - below((-wide - side) / w),
+    share = along * across
+  return {
+    d,
+    share,
+    where: share >= 0.5 ? 'stones' : across < 0.5 || across < along ? 'side' : d < middle ? 'short' : 'wall'
+  }
 }
-/** the swings that reach the stones: [from, to] */
-export function reach(water) {
+/** the swings that reach the stones: [from, to], or null when one looks past them */
+export function reach(water, side = 0) {
   let a = 1,
     b = 0
   for (let p = 0; p <= 1; p += 0.01)
-    if (land(p, water).where === 'stones') {
+    if (land(p, water, side).where === 'stones') {
       a = Math.min(a, p)
       b = p
     }
-  return [a, b]
+  return a <= b ? [a, b] : null
 }
 /** the arm goes back and forth as long as one holds it */
 export const swing = (t, period = NEEDLE) => {
@@ -145,13 +152,14 @@ export class Steam {
     return true
   }
   /** the water flies. power: 0..1. Returns where it lands and how much of it became steam, or nothing for an empty ladle */
-  throw(power) {
+  /** side: how far past the middle of the stones one looked, in metres */
+  throw(power, side = 0) {
     const w = this.water,
       // a ladle that was filling when everybody was asked is still an ordinary one
       last = this.wish?.id === 'last' && (this.begun >= this.t - this.wish.t || this.wish.t > 1.5)
     this.water = 0
     if (w < 0.06 || this.shut || this.guest) return null
-    const at = land(power, w),
+    const at = land(power, w, side),
       hit = at.where === 'stones',
       steam = w * (hit ? Math.min(1, at.share * 1.1) : at.share) * (0.3 + 0.7 * this.stones)
     this.throws++

@@ -104,7 +104,10 @@ export async function makeHands(name = 'm01') {
     stand(v) {
       body.position.copy(v)
       body.updateMatrixWorld(true)
-      mat.emissiveIntensity = 0.1 * U.uNight.value
+      const n = U.uNight.value
+      mat.emissiveIntensity = 0.1 * n
+      // the yellow lamps make skin redder than it is
+      mat.color.setRGB(1 - 0.22 * n, 1 + 0.25 * n, 1 + 0.08 * n)
     }
   }
 }

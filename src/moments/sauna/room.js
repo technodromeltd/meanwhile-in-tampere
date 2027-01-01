@@ -21,10 +21,10 @@ export const STOVE = [1.2, 0, -1.05],
   PAIL = [0.3, 0.8, 0.2],
   BRICKS = -1.66, // the wall behind the stones
   RAIL = -0.36 // and the timber before them
-const X0 = -2.6,
+export const X0 = -2.6,
   X1 = 3.35,
-  Z0 = -2.9,
-  Z1 = 2.95,
+  Z0 = -2.9
+const Z1 = 2.95,
   H = 2.75
 export const WIN = [-2.4, 0.42, 0.74, 2.22], // x0, x1, y0, y1 in the wall before the benches
   DOOR = [2.42, 3.18, 1.98] // x0, x1 and its height, in the same wall
@@ -468,8 +468,11 @@ vec3 light(vec3 p,vec3 n){
 }
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float no(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y); }`
-const FRAG = `varying vec3 vP,vN,vC; varying vec2 vU,vK; uniform sampler2D tC,tNm; uniform vec3 uSpl,uFlo; uniform vec4 uWall,uWho[6];
+// water on a wall: where it hit, and how it runs down
+const WASH = `float wash(){ vec2 d=vP.xy-uWall.xy; float w=smoothstep(.60,.34,length(d*vec2(.9,1.25))+.30*no(vP.xy*9.)),dr=step(d.y,0.)*smoothstep(.40,.2,abs(d.x))*smoothstep(.42,.6,no(vec2(vP.x*27.,3.)))*smoothstep(uWall.w+.06,uWall.w-.02,-d.y); return min(1.,uWall.z*1.35)*max(w,.95*dr); }`
+const FRAG = `varying vec3 vP,vN,vC; varying vec2 vU,vK; uniform sampler2D tC,tNm; uniform vec3 uSpl,uFlo; uniform vec4 uWall,uWho[6]; uniform float uAt;
 ${LIGHT}
+${WASH}
 // water that missed the stones lies on the floor
 float pool(){ return uFlo.z*smoothstep(.40,.16,length(vP.xz-uFlo.xy)+.2*no(vP.xz*8.)); }
 void main(){ vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.),v=normalize(uEye-vP),c=vC,em=vec3(0.); float k=floor(vK.x+.5),gl=.05,pw=12.;
@@ -477,7 +480,7 @@ void main(){ vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.),v=normalize(uEye-vP),c
     // fresh spruce from the picture of old timber: its fibres and knots, not its grey
     g=pow(clamp(g*3.1,0.,1.6),.55); c*=mix(vec3(.55,.40,.28),vec3(1.06,1.02,.96),clamp(g,0.,1.15)); vec3 a=abs(n.y)>.5?vec3(1.,0.,0.):vec3(0.,1.,0.); n=normalize(n+(a*m.x+cross(n,a)*m.y)*.35);
     // wet where it was splashed, darker low down
-    gl=.10+.35*uWetS*smoothstep(.55,.8,no(vP.xz*3.)); pw=26.; if(n.y>.5&&vP.y<.1){ float q=pool(); c*=1.-.5*q; gl+=.5*q; } }
+    gl=.10+.35*uWetS*smoothstep(.55,.8,no(vP.xz*3.)); pw=26.; if(n.y>.5){ float q=pool(); c*=1.-.5*q; gl+=.5*q; } if(uAt<-2.&&abs(vN.z)>.5&&vP.z<-2.7){ float w=wash(); c*=1.-.6*w; gl+=.5*w; } }
   else if(k<1.5){ float q=no(vP.xy*31.+vP.z*17.)*.6+no(vP.zy*74.)*.4; c*=.5+.95*q; n=normalize(n+(vec3(no(vP.xz*58.+vP.y*31.),no(vP.zy*52.-vP.x*27.),no(vP.yx*55.+vP.z*29.))-.5)*.55);
     float d=length(vP.xz-HEAPP.xz-uSpl.xy), wet=uSpl.z*smoothstep(.34,.05,d+.12*q)*vK.y; c*=1.-.62*wet; gl=.07+.8*wet; pw=38.;
     // stones glow where they lie deep and dry
@@ -488,7 +491,7 @@ void main(){ vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.),v=normalize(uEye-vP),c
   else if(k<5.5){ vec2 b=(abs(n.x)>.5?vP.zy:abs(n.y)>.5?vP.xz:vP.xy)*vec2(3.9,12.6); float row=floor(b.y); b.x+=.5*mod(row,2.)+.07*h2(vec2(row,2.)); vec2 f=fract(b),i=floor(b); float e=min(min(f.x,1.-f.x)*.256,min(f.y,1.-f.y)*.079),br=smoothstep(.003,.009,e+.004*no(vP.xy*55.+vP.z*40.)),q=no(vP.xy*41.+vP.z*23.);
     c=mix(vec3(.030,.028,.026),c*(.5+1.05*h2(i))*(.7+.6*q),br); n=normalize(n+vec3(q-.5,no(vP.yx*47.+vP.z*19.)-.5,0.)*.28);
     // thrown too far: the wall is wet and it runs down
-    vec2 d=vP.xy-uWall.xy; float w=smoothstep(.60,.34,length(d*vec2(.9,1.25))+.30*no(vP.xy*9.)),dr=step(d.y,0.)*smoothstep(.40,.2,abs(d.x))*smoothstep(.42,.6,no(vec2(vP.x*27.,3.)))*smoothstep(uWall.w+.06,uWall.w-.02,-d.y); w=min(1.,uWall.z*1.35)*max(w,.95*dr); c*=1.-.84*w; n=normalize(mix(n,normalize(vN),.55*w)); gl=.05+.75*w; pw=12.+26.*w; }
+    float w=wash()*step(-2.,uAt); c*=1.-.84*w; n=normalize(mix(n,normalize(vN),.55*w)); gl=.05+.75*w; pw=12.+26.*w; }
   else if(k<6.5){ n=normalize(n+vec3(no(vP.xz*17.+uT*.8)-.5,0.,no(vP.zx*17.-uT*.7)-.5)*.07); gl=1.; pw=60.; }
   else { c*=.9+.2*no(vU*90.); }
   // whoever sits there keeps the light from the boards
@@ -539,16 +542,19 @@ void main(){ vec3 v=normalize(uEye-vP); vec2 q=vec2(vU.x*3.2,vU.y*5.-uRun*2.); f
 }`
 // The window: the real harbour as it is at this hour (tView, drawn by game.js from the quay), far away behind a pane with steam on it
 // and drops that run down and bend the picture.
-const PANE_F = `varying vec3 vP,vN,vC; varying vec2 vU,vK; uniform sampler2D tView; uniform mat4 uVP; uniform float uOut; uniform vec3 uSee;
+const PANE_F = `varying vec3 vP,vN,vC; varying vec2 vU,vK; uniform sampler2D tView; uniform mat4 uVP; uniform float uOut,uAt; uniform vec3 uSee; uniform vec4 uWall;
 ${LIGHT}
+${WASH}
 vec3 far(vec2 u,float b){ vec3 c=texture2D(tView,u).rgb; if(b>.0004) c=(c+texture2D(tView,u+vec2(b,b*.6)).rgb+texture2D(tView,u+vec2(-b*.7,b)).rgb+texture2D(tView,u+vec2(-b,-b*.8)).rgb+texture2D(tView,u+vec2(b*.8,-b)).rgb)*.2; return c; }
 void main(){ vec3 d=normalize(vP-uSee); vec2 u=vU;
   vec2 g=u*vec2(54.,20.),i=floor(g),f=fract(g)-.5; float s=h2(i); vec2 e=f-(vec2(h2(i+3.),h2(i+7.))-.5)*.5; float r=.09+.20*s*s, drop=smoothstep(r,r*.55,length(e*vec2(1.,.85)))*step(.66,s);
   float tr=fract(u.x*17.+.3),tid=floor(u.x*17.+.3),ty=fract(u.y*.7-uT*.035*(1.+h2(vec2(tid,1.)))+h2(vec2(tid,2.))); float str=smoothstep(.05,.0,abs(tr-.5+.05*sin(u.y*23.+tid)))*smoothstep(.0,.05,ty)*smoothstep(.5,.06,ty)*step(.62,h2(vec2(tid,4.))); drop=max(drop,str*.9);
   // steam settles at the edges first, and everywhere when there is much of it
   float rim=smoothstep(.16,.0,min(min(u.x,1.-u.x)*2.6,min(u.y,1.-u.y))+.05*no(u*vec2(40.,16.))),mist=clamp(.02+.34*uFog*(1.15-.6*u.y)+.38*rim,0.,.86)*(1.-drop*.9);
-  vec4 q=uVP*vec4(d+vec3(-e*drop*.16,0.),0.); vec3 c=far(clamp(q.xy/q.w*.5+.5,.002,.998),mist*.010)*uOut;
-  c=mix(c,uSky*uK*.55+vec3(.05,.032,.02)*uK,mist*.8); c*=1.+.22*drop*(e.y+.25);
+  // a ladle of water on the glass: it takes the steam off and bends what one sees
+  float wa=wash()*step(uAt,-2.); vec2 be=(vec2(no(vP.xy*vec2(19.,6.)+vec2(0.,uT*1.7)),no(vP.yx*vec2(11.,17.)+vec2(uT*1.2,4.)))-.5)*wa; mist*=1.-.9*wa;
+  vec4 q=uVP*vec4(d+vec3(-e*drop*.16+be*.22,0.),0.); vec3 c=far(clamp(q.xy/q.w*.5+.5,.002,.998),mist*.010)*uOut;
+  c=mix(c,uSky*uK*.55+vec3(.05,.032,.02)*uK,mist*.8); c*=1.+.22*drop*(e.y+.25)+.9*be.y;
   // the warm room mirrors itself a little
   c+=vec3(1.,.58,.27)*.035*uK*(.4+.6*no(vP.xy*vec2(1.4,2.)));
   gl_FragColor=vec4(c,1.);
@@ -634,7 +640,8 @@ export function makeRoom() {
     uEye: { value: col(0, 1.5, 1) },
     uSpl: { value: col(0, 0, 0) },
     uFlo: { value: col(0, 0, 0) }, // water on the floor: x, z and how wet
-    uWall: { value: new T.Vector4() }, // and on the bricks: x, y, how wet and how far it has run down
+    uWall: { value: new T.Vector4() }, // and on a wall: x, y, how wet and how far it has run down
+    uAt: { value: BRICKS }, // which wall: its z
     uWho: { value: Array.from({ length: 6 }, () => new T.Vector4()) },
     tView: { value: null },
     uVP: { value: new T.Matrix4() },
