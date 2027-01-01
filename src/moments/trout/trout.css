@@ -1,0 +1,83 @@
+.trout-catch {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  width: min(480px, calc(100vw - 32px));
+  padding: 14px 18px 16px;
+  border-radius: 12px;
+  background: var(--plate);
+  text-align: center;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.trout-catch.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.trout-catch b {
+  display: block;
+  font-size: 22px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.trout-catch p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--dim);
+}
+#moment .trout-catch p:empty {
+  display: none;
+}
+.trout-catch div {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+#moment .trout-catch button {
+  flex: 1;
+  min-height: 42px;
+  pointer-events: none;
+}
+#moment .trout-catch.on button {
+  pointer-events: auto;
+}
+.trout-catch button kbd {
+  margin-right: 8px;
+}
+@media (max-width: 820px) {
+  .trout-catch {
+    bottom: 14px;
+  }
+}
+/* on a phone the round button would lie over the two choices */
+#moment:has(.trout-catch.on) .hold {
+  display: none !important;
+}
+/* a phone on its side: the fin decides, so nothing may cover the fish */
+@media (max-height: 480px) {
+  .trout-catch {
+    bottom: 8px;
+    width: min(600px, calc(100vw - 24px));
+    padding: 8px 14px 10px;
+  }
+  .trout-catch b {
+    font-size: 17px;
+  }
+  .trout-catch p {
+    margin: 0;
+    font-size: 13px;
+  }
+  .trout-catch div {
+    margin-top: 6px;
+  }
+  #moment .trout-catch button {
+    min-height: 38px;
+  }
+  #moment:has(.trout-catch.on) .strip {
+    display: none;
+  }
+}
