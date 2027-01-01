@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { GROUND, PIN, World, pin, point } from '../src/moments/kyykka/physics.js'
 import * as M from '../src/moments/kyykka/match.js'
 
-const thrown = (shot, snow = false, round = 1) => {
-  const w = M.field(round, snow)
+const thrown = (shot, snow = false, set = 'pairs') => {
+  const w = M.field(set, snow)
   w.throw(M.launch(shot))
   return w.finish()
 }
@@ -13,21 +13,24 @@ const sane = (w) => {
   for (const b of [w.bat, ...w.pins]) {
     for (const v of [b.x, b.y, b.z, ...b.q]) assert.ok(Number.isFinite(v))
     assert.ok(Math.abs(Math.hypot(...b.q) - 1) < 1e-6)
-    assert.ok(b.y > 0.005 && b.y < 0.5, 'on the ground or on a pin: ' + b.y)
+    assert.ok(b.y > 0.005 && b.y < 0.7, 'on the ground or on a pin: ' + b.y)
     assert.ok(Math.hypot(b.x, b.z) < 45)
   }
 }
 
 test('stacks stand still until they are hit', () => {
-  const w = M.field(1)
-  for (const p of w.pins) p.sleep = false // even when they are really worked out
-  for (let i = 0; i < 360; i++) w.step()
-  w.pins.forEach((p, i) => {
-    assert.ok(Math.abs(p.y - PIN.h * (0.5 + (i % 2))) < 0.004)
-    assert.ok(Math.abs(p.z - (M.FRONT - 0.09)) < 0.004)
-    assert.ok(Math.abs(p.a[1]) > 0.999)
-  })
-  assert.ok(w.still)
+  for (const set in M.SETS) {
+    const w = M.field(set),
+      was = w.pins.map((p) => [p.x, p.y, p.z])
+    if (set !== 'warm') assert.equal(w.pins.length, 12, set)
+    for (const p of w.pins) p.sleep = false // even when they are really worked out
+    for (let i = 0; i < 360; i++) w.step()
+    w.pins.forEach((p, i) => {
+      assert.ok(Math.hypot(p.x - was[i][0], p.y - was[i][1], p.z - was[i][2]) < 0.008, set)
+      assert.ok(Math.abs(p.a[1]) > 0.999)
+    })
+    assert.ok(w.still)
+  }
 })
 test('a pin that is dropped at a slant falls over and comes to rest lying', () => {
   for (const ground of Object.values(GROUND)) {
@@ -43,7 +46,7 @@ test('a pin that is dropped at a slant falls over and comes to rest lying', () =
 test('the same throw always ends the same way, also in a copy and in small bites', () => {
   const shot = { type: 'sweep', aim: 0.02, power: 0.78, off: [0.3, -0.2, 0.1] },
     a = thrown(shot),
-    b = M.field(1)
+    b = M.field('pairs')
   b.throw(M.launch(shot))
   const c = b.clone()
   M.all(M.ahead(b, 7))
@@ -58,7 +61,7 @@ test('no throw makes the numbers run away', () => {
   const r = M.dice(4)
   for (let i = 0; i < 60; i++)
     sane(thrown({ type: M.TYPES[i % 2], aim: r() * 0.7 - 0.35, power: r(), off: [r(), -r(), r()] }, i % 3 === 0))
-  const w = M.field(1)
+  const w = M.field('pairs')
   w.throw(M.slip(r))
   sane(w.finish())
   assert.ok(w.bat.z > 1, 'the bat that slipped lands behind')
@@ -86,9 +89,9 @@ test('a steep throw comes down where its ring is and takes what lies deep', () =
       n = 0
     for (const z of [-10, -11, -12])
       for (let x = -1.8; x <= 1.8; x += 0.4, n++) {
-        const w = M.field(1, snow)
+        const w = M.field('pairs', snow)
         w.pins = [pin(x, PIN.h / 2, z)]
-        w.throw(M.launch({ type: 'lob', aim: Math.atan2(x, -z), power: (Math.hypot(x, z) - 6.45) / 7.6 }))
+        w.throw(M.launch({ type: 'lob', aim: Math.atan2(x, -z), power: M.powerFor(Math.hypot(x, z), 'lob') }))
         hit += !M.cost(w.finish().pins[0])
       }
     assert.ok(hit / n > 0.75, hit + ' of ' + n)
@@ -104,7 +107,7 @@ test('two points inside, one on the line, nothing outside', () => {
   assert.equal(at(M.HALF + 0.2, -10), 0)
   assert.equal(at(0, M.BACK - 0.2), 0)
   assert.equal(at(0, M.FRONT + 0.3), 0)
-  const w = M.field(1)
+  const w = M.field('pairs')
   assert.equal(M.points(w), 24)
   w.pins[0].x = 9
   assert.equal(M.tidy(w), 1)
@@ -120,9 +123,11 @@ test('the swing goes up and down, the thrower tires in the end', () => {
 test('stars: half of the square, not beaten, and a clear square', () => {
   const v = (left, theirs, bats = 0) => M.verdict({ left, all: 24, theirs, bats })
   assert.equal(v(20, 4).stars, 0)
-  assert.equal(v(10, 4).stars, 1)
+  assert.equal(v(10, 4).stars, 0)
+  assert.equal(v(9, 4).stars, 1)
   assert.equal(v(4, 6).stars, 2)
   assert.equal(v(4, 4).stars, 2)
+  assert.equal(v(1, 4).stars, 2, 'a pin on the line is not out')
   assert.equal(v(0, 4).stars, 3)
   assert.equal(v(0, 4, 2).stars, 3)
   assert.ok(v(0, 4, 2).score > v(0, 4).score)
@@ -133,8 +138,8 @@ test('the students stay close, whoever plays', () => {
     let close = 0
     for (let g = 0; g < 5; g++) {
       const r = M.dice(g * 77 + 5),
-        a = M.field(1),
-        b = M.field(1),
+        a = M.field('pairs'),
+        b = M.field('pairs'),
         n = M.ROUNDS[1].bats
       for (let i = 0; i < n; i++) {
         const t = M.points(b) ? M.rival(b, g * 100 + i, M.pace(i, n, 24, M.points(a))) : null
@@ -152,4 +157,40 @@ test('the students stay close, whoever plays', () => {
     }
     assert.ok(close >= 4, `skill ${skill}: ${close} of 5`)
   }
+})
+test('the bar tells the truth: a throw with the power for a place strikes there', () => {
+  for (const type of M.TYPES)
+    for (const far of [7.5, 8.2, 9]) {
+      const w = new World()
+      w.throw(M.launch({ type, aim: 0, power: M.powerFor(far, type) }))
+      while (w.bat.y > 0.16 || w.bat.vy > 0) w.step()
+      assert.ok(Math.abs(-w.bat.z - far) < 0.45, `${type} ${far}: ${-w.bat.z}`)
+      assert.ok(Math.abs(M.landing(M.powerFor(far, type), type) - far) < 0.1)
+    }
+})
+test('a backhand is as good as the other hand', () => {
+  const n = [false, true].map((back) => {
+    let k = 0
+    for (let aim = -0.12; aim < 0.13; aim += 0.03) k += gone(thrown({ type: 'sweep', aim, power: 0.71, back }))
+    return k
+  })
+  assert.ok(Math.min(...n) > 18 && Math.abs(n[0] - n[1]) < 14, n.join())
+})
+test('the story of a throw agrees with the throw, and the last pin lies near the line', () => {
+  let tails = 0
+  for (let i = 0; i < 60; i++) {
+    const r = M.dice(i),
+      w = M.field(Object.keys(M.SETS)[i % 5]),
+      c = w.clone(),
+      shot = { type: 'sweep', aim: r() * 0.3 - 0.15, power: 0.4 + r() * 0.5 }
+    for (const q of [w, c]) q.throw(M.launch(shot))
+    const s = M.all(M.story(c))
+    w.finish(4.5)
+    assert.equal(s.left, M.points(w))
+    if (!s.last) continue
+    tails++
+    assert.ok(Math.abs(M.edge(w.pins[s.last.i])) < 0.4 && s.last.t1 > s.last.t0)
+    assert.equal(s.last.cost, M.cost(w.pins[s.last.i]))
+  }
+  assert.ok(tails > 1)
 })

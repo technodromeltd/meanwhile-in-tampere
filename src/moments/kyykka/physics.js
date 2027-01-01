@@ -2,10 +2,11 @@
 // step and no chance in it, so the same throw always ends the same way: the game looks ahead with a copy, tests/moment-kyykka.test.js too.
 // Metres, seconds, kilograms. y is up, the throw goes to -z, and every body is round about its own y axis.
 export const STEP = 1 / 360,
-  PIN = { h: 0.1, r: 0.036, m: 0.11 },
-  BAT = { len: 0.85, r: 0.04, grip: 0.017, m: 1.7 }
+  // half as big again as real pins, and a bat to match: they are seen from ten metres away
+  PIN = { h: 0.15, r: 0.054, m: 0.2 },
+  BAT = { len: 1.02, r: 0.05, grip: 0.0195, m: 2.6, lo: -0.635, neck: -0.24, hi: 0.385 }
 const G = 9.81,
-  ROUNDS = 9, // passes of the solver
+  ROUNDS = 10, // passes of the solver
   SLOP = 0.0006,
   LINK = 2 * PIN.r + 0.02,
   // a body is a row of rings [place on the axis, radius] with the balance point at 0: a pin has two, the bat also the one where its handle begins
@@ -14,9 +15,9 @@ const G = 9.81,
     [PIN.h / 2, PIN.r]
   ],
   BAT_RINGS = [
-    [-0.53, BAT.grip],
-    [-0.2, BAT.r],
-    [0.32, BAT.r]
+    [BAT.lo, BAT.grip],
+    [BAT.neck, BAT.r],
+    [BAT.hi, BAT.r]
   ]
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v)
 
@@ -73,7 +74,8 @@ export function point(b, x, y, z) {
   axis(b)
   return b
 }
-const wide = (b, s) => (b.kind === 'pin' ? PIN.r : s < -0.2 ? BAT.grip + ((s + 0.53) / 0.33) ** 3 * 0.012 : BAT.r)
+const wide = (b, s) =>
+  b.kind === 'pin' ? PIN.r : s < BAT.neck ? BAT.grip + ((s - BAT.lo) / (BAT.neck - BAT.lo)) ** 3 * 0.015 : BAT.r
 
 export class World {
   constructor(ground = GROUND.grass) {
@@ -100,6 +102,7 @@ export class World {
   throw(b) {
     this.bat = Object.assign(b, { sleep: false, calm: 0 })
     this.t = 0
+    for (const p of this.pins) p.hot = false // the bat lifts a pin once in a throw
     this.seen.clear()
   }
   /** every body comes to rest at once */
@@ -189,6 +192,7 @@ export class World {
       const k = uv < 0 ? -1 : 1,
         lo = Math.max(a.lo, k > 0 ? b.lo - ud : -b.hi - ud),
         hi = Math.min(a.hi, k > 0 ? b.hi - ud : -b.lo - ud)
+      if (hi - lo < 0.006) return // one stands on the other: that is for ends()
       s = clamp((lo + hi) / 2, a.lo, a.hi)
       t = clamp(vd + uv * s, b.lo, b.hi)
     } else {
@@ -353,7 +357,7 @@ export class World {
         b.wy *= s
         b.wz *= s
         // nobody mows behind the squares: a bat stops there and does not slide into the street
-        const d = Math.exp(-(b.z < -13.6 || b.z > 6 ? 5 : drag) * h)
+        const d = Math.exp(-(b.z < -13.6 || b.z > 6 ? 5 : Math.abs(b.x) > 3.4 ? 3.5 : drag) * h)
         b.vx *= d
         b.vz *= d
       }
@@ -362,6 +366,16 @@ export class World {
         b.vy * b.vy +
         b.vz * b.vz +
         (b.wx * b.wx + b.wy * b.wy + b.wz * b.wz) * (b.kind === 'pin' ? 0.0016 : 0.04)
+      if (b.kind === 'pin') {
+        // neither higher than a man nor out into the street: fast enough to sting, slow enough to be seen
+        if (b.vy > 5.6) b.vy = 5.6
+        const v = Math.hypot(b.vx, b.vz),
+          most = b.z < -13.6 || b.z > 6 || Math.abs(b.x) > 3.4 ? Math.max(3, v * 0.988) : 10.5
+        if (v > most) {
+          b.vx *= most / v
+          b.vz *= most / v
+        }
+      }
       b.calm = slow < 0.0032 ? b.calm + h : 0
       if (b.calm > 0.16) this.rest(b)
     }
@@ -394,7 +408,8 @@ export class World {
         1)
     const v = this.along(c, nx, ny, nz)
     c.in = -v
-    c.want = v < -0.35 ? -v * (b ? 0.42 : a.kind === 'bat' ? e * 0.25 : e) : 0
+    const hard = b && (a.kind === 'bat' || b.kind === 'bat')
+    c.want = v < -0.35 ? -v * (hard ? 0.62 : b ? 0.5 : a.kind === 'bat' ? e * 0.25 : e) : 0
     c.f = b ? 0.3 : a.kind === 'bat' ? mu * 0.5 : mu // the bat is worn smooth
   }
   mass(b, rx, ry, rz, nx, ny, nz) {
@@ -454,7 +469,16 @@ export class World {
         last = this.seen.get(id)
       this.seen.set(id, this.t)
       if (last !== undefined && this.t - last < 0.05) continue
-      const wood = !!c.b
+      const wood = !!c.b,
+        hit = wood && c.a.kind === 'bat' ? c.b : wood && c.b.kind === 'bat' ? c.a : null
+      // the round belly of the bat lifts what it meets: a real row flies up too, ours a little more
+      if (hit && !hit.hot) {
+        hit.hot = true
+        const k = (hit.x * 37.7 + hit.y * 91.3) % 1
+        hit.vy += Math.min(3.6, c.in * (0.13 + 0.1 * Math.abs(k)))
+        hit.wx -= c.in * (0.9 + k)
+        hit.wz += c.in * 1.1 * k
+      }
       this.hits.push({
         wood,
         bat: c.a.kind === 'bat' || c.b?.kind === 'bat',

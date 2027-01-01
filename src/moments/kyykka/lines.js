@@ -4,7 +4,7 @@ export const NAMES = ['Iida', 'Oskari', 'Veeti', 'Aino']
 const L = {
   welcome: [
     tr('You have an arm. That is more than we asked for.', 'Sulla on käsi. Se on enemmän kuin osattiin toivoa.'),
-    tr('Three to warm up. Nobody is counting. I am counting.', 'Kolme lämppäriin. Kukaan ei laske. Minä lasken.')
+    tr('Two to warm up. Nobody is counting. I am counting.', 'Kaksi lämppäriin. Kukaan ei laske. Minä lasken.')
   ],
   duel: [
     tr('Now it counts. The losers carry the crate.', 'Nyt pelataan tosissaan. Häviäjä kantaa laatikon.'),
@@ -54,12 +54,40 @@ const L = {
       'Takana olevat: paina W ja heitä kaarella etummaisten yli.'
     )
   ],
-  green: [tr('Let go when the needle is in the green.', 'Päästä irti, kun neula on vihreällä.')],
+  hold: [
+    tr(
+      'Hold, and the bar runs out. Let go when it is at the pins.',
+      'Pidä pohjassa, niin palkki liukuu eteenpäin. Päästä irti kyykkien kohdalla.'
+    )
+  ],
   ring: [
     tr(
-      'The longer you hold, the farther it flies. The ring is where it lands.',
-      'Mitä pidempään pidät, sitä pidemmälle lentää. Rengas näyttää, mihin karttu putoaa.'
+      'Same thing, but the bat drops from above. The bar is where it lands.',
+      'Sama homma, mutta karttu putoaa ylhäältä. Palkki näyttää, mihin.'
     )
+  ],
+  strike: [
+    tr('Everything out. We should have charged you for that.', 'Kaikki ulos. Tuosta olisi pitänyt periä pääsymaksu.'),
+    tr('I saw it, and I still want a second witness.', 'Mä näin sen, ja silti haluan toisen todistajan.')
+  ],
+  dare: [
+    tr(
+      'Backhand, for the honour. Two out, and we sit out a turn.',
+      'Rystyheitto kunnian puolesta. Kaksi ulos, niin me jätetään vuoro väliin.'
+    )
+  ],
+  dared: [tr('A word is a word. We sit this one out.', 'Sana on sana. Jätetään tämä vuoro väliin.')],
+  coward: [tr('Honour saved. Ours.', 'Kunnia pelastui. Meidän.')],
+  tailOut: [
+    tr('Out! It wanted to be asked twice.', 'Ulos! Se halusi vähän suostuttelua.'),
+    tr('Out. I have aged a year.', 'Ulos. Mä vanhenin vuoden.')
+  ],
+  tailIn: [
+    tr(
+      'So close. It stays, like a guest who has the best chair.',
+      'Niin lähellä. Jäi istumaan kuin vieras parhaalle tuolille.'
+    ),
+    tr('A hair. Somebody measure the hair.', 'Karvan päässä. Mitatkaa se karva.')
   ],
   theirsGood: [
     tr('We practised that. Once.', 'Tuota on harjoiteltu. Kerran.'),
@@ -71,9 +99,8 @@ const L = {
     tr('I have an exam tomorrow.', 'Mulla on huomenna tentti.')
   ],
   help: [tr('I will throw this one for you. You look busy.', 'Mä heitän tän sun puolesta. Näytät kiireiseltä.')],
-  last: [tr('Last bat. No pressure. Some pressure.', 'Viimeinen karttu. Ei paineita. No vähän.')],
   won: [
-    tr('Fine. We carry the crate.', 'Hyvä on. Me kannetaan laatikko.'),
+    tr('Fine. We carry the crate, you wear the cap.', 'Hyvä on. Me kannetaan laatikko, sä kannat lakin.'),
     tr(
       'Come to the world championships. Winter, Hervanta, bring socks.',
       'Tule MM-kisoihin. Talvella Hervantaan, sukat mukaan.'
@@ -81,7 +108,7 @@ const L = {
   ],
   even: [tr('A draw. We carry it together.', 'Tasapeli. Kannetaan yhdessä.')],
   lost: [
-    tr('Handles on both sides of the crate. You will find them.', 'Laatikossa on kahvat. Löydät ne kyllä.'),
+    tr('The crate has handles on both sides. You will find them.', 'Laatikossa on kahvat. Löydät ne kyllä.'),
     tr('You throw like a second-year. That is praise.', 'Heität kuin kakkosvuoden opiskelija. Se on kehu.')
   ]
 }

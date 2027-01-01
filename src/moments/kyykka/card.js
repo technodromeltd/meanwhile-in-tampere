@@ -9,15 +9,15 @@ export default {
   r: 3.2,
   stand: [146.4, 14.1],
   yaw: (15 * Math.PI) / 8 - 0.12,
-  time: tr('3 minutes', '3 minuuttia'),
+  time: tr('2 minutes', '2 minuuttia'),
   offer: tr('pick up a bat', 'ota karttu käteen'),
   hint: tr(
     'Students are throwing wooden bats at small pins on the lawn. They are one player short.',
     'Opiskelijat heittävät kyykkää nurmikolla. Yksi pelaaja puuttuu.'
   ),
   goal: tr(
-    'Knock the pins out of the far square with your bats. A pin left inside costs two points, a pin on the line one.',
-    'Heitä kyykät ulos takaneliöstä. Neliöön jäänyt kyykkä maksaa kaksi pistettä, viivalle jäänyt yhden.'
+    'Knock the pins out of the far square with your bats. Whoever has fewer points left in the square wins.',
+    'Heitä kyykät ulos takaneliöstä. Kummalle jää neliöön vähemmän pisteitä, se voittaa.'
   ),
   controls: [
     ['A D', tr('or the mouse: aim', 'tai hiiri: tähtää')],
