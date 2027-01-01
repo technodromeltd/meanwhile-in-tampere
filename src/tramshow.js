@@ -19,9 +19,22 @@ const LOW = QUAL.low,
   },
   wrap = (a) => a - Math.round(a / 6.283185307) * 6.283185307
 const key = (s) => s.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ /g, '')
-// The stops are announced as text only. The calls below (n_<stop>, l_<line>, last) stay silent until somebody adds
-// recordings with a free licence: put them into photo/tramride/sound and their names into this list.
-const SOUNDS = ['gong', 'ding', 'warn', 'door_open', 'door_shut', 'bell']
+// Recorded in Finnish with Supertonic 3 F5. Only nearby lines and stops are prefetched.
+const stopNames = new Set(Object.values(STOPS).flatMap((line) => line.stops))
+const SOUNDS = [
+  'gong',
+  'ding',
+  'warn',
+  'door_open',
+  'door_shut',
+  'bell',
+  'last',
+  'l_1w',
+  'l_1e',
+  'l_3w',
+  'l_3e',
+  ...Array.from(stopNames, (name) => 'n_' + key(name))
+]
 const CSS = `#tram{position:absolute;left:50%;top:20px;transform:translate(-50%,-8px);background:var(--plate);border-radius:8px;padding:9px 14px 10px;min-width:236px;max-width:min(430px,46vw);opacity:0;transition:opacity .3s,transform .3s;font-variant-numeric:tabular-nums}#tram.on{opacity:1;transform:translate(-50%,0)}#tram .h{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--dim)}#tram .h i{margin-left:auto;font-style:normal;color:#fff;background:var(--red);border-radius:4px;padding:1px 8px;font-size:13px}#tram b.l{display:inline-block;min-width:22px;text-align:center;background:var(--red);color:#fff;border-radius:4px;font-weight:700;font-size:15px;line-height:22px}#tram .n{font-size:22px;font-weight:600;line-height:1.2;margin-top:5px;display:flex;gap:14px;align-items:baseline}#tram .n span,#tram .r span:last-child{margin-left:auto;font-size:15px;color:var(--dim);font-weight:500}#tram .s{font-size:13px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tram .r{display:flex;gap:10px;align-items:center;margin-top:5px;font-size:16px}#tram .r span:last-child{color:#fff;font-size:16px}#job:not(:empty)~#tram{top:58px}#tram .n,#tram .r{white-space:nowrap}@media (max-width:1000px){#tram,#job:not(:empty)~#tram{top:auto;bottom:27%;min-width:200px;max-width:300px}#tram .s{display:none}}
 .touch #tram{top:auto;bottom:74px;min-width:200px;padding:6px 11px 7px;max-width:min(330px,44vw)}.touch #tram .n{font-size:17px;margin-top:2px}.touch #tram .r{font-size:14px;margin-top:3px}.touch #tram .h{font-size:12px}.touch #tram.in{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 12px 6px 7px}.touch #tram.in .h span,.touch #tram.in .s{display:none}.touch #tram.in .n{margin-top:0;white-space:nowrap}.touch #tram .r:nth-child(3){display:none}.touch #job:not(:empty)~#tram{top:auto;bottom:122px}@media (orientation:portrait){.touch #tram{bottom:210px;max-width:min(330px,84vw)}.touch #prompt{left:calc(50vw - 55px)}}`
 

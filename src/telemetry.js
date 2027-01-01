@@ -1,3 +1,4 @@
+import { translated } from './language.js'
 // Optional ?physics overlay. All dimensions below are CSS pixels.
 const WHITE = '#f6f7f5',
   GREY = '#b2c2cb',
@@ -80,7 +81,7 @@ export function createTelemetry() {
     ctx.font = '600 ' + size + 'px ' + (mono ? 'Menlo,Consolas,monospace' : 'system-ui,sans-serif')
     ctx.fillStyle = colour
     ctx.textAlign = align
-    ctx.fillText(label, x, y, max)
+    ctx.fillText(translated(label), x, y, max)
   }
 
   function ring(x, y, radius, fraction, colour, thickness) {

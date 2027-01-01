@@ -1,0 +1,29 @@
+[
+ {
+  "file": "*.bin, index.json, astray.json",
+  "title": "Laser scanning data 2008, 2021 and 2023 and elevation model 2 m, 12/2026",
+  "author": "National Land Survey of Finland (Maanmittauslaitos)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://www.maanmittauslaitos.fi/en/opendata-licence-cc40",
+  "source_url": "https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/laser-scanning-data-5-p",
+  "changes": "Woodland density tiles and tree exclusions. Attribution inherited from the tree layer: single trees found in the laser points"
+ },
+ {
+  "file": "*.bin, index.json, astray.json",
+  "title": "Tampereen infrapunailmakuva 2011",
+  "author": "City of Tampere (Tampereen kaupunki)",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://data.tampere.fi/data/fi/dataset/tampereen-infrapunailmakuva-2011",
+  "changes": "Woodland density tiles and tree exclusions. Attribution inherited from the tree layer: used only to tell conifers from broadleaved trees"
+ },
+ {
+  "file": "*.bin, index.json, astray.json",
+  "title": "OpenStreetMap map data, downloaded 12/2026",
+  "author": "© OpenStreetMap contributors",
+  "licence": "ODbL 1.0",
+  "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "changes": "Woodland density tiles and tree exclusions. Attribution inherited from the tree layer: mapped trees, woods and building outlines used as a frame"
+ }
+]

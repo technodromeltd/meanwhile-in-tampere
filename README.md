@@ -8,6 +8,17 @@ open map data, laser scans and photographs, mostly by AI agents.
 **You can add to the map.** Pick a place you know, describe a detail in one small file, and send a pull request with a
 picture from before and after. No game code is needed, and an AI agent can do the work: point it at [AGENTS.md](AGENTS.md).
 
+## Language and conversations
+
+Choose **FIN** or **ENG** on the start screen. Finnish is the default. The game remembers the selection.
+During play use **I** (outside the detail editor) or **More → FIN / ENG** on touchscreens.
+Approach a pedestrian on foot, face them and press **E** when prompted. Use **1–3** or tap a reply.
+The voices stay in Finnish and subtitles follow the selected language.
+
+Speech is pre-rendered. To rebuild with an existing Supertonic 3 model in the local cache, run
+`uv run --python 3.12 --with supertonic==1.3.1 tools/voices.py` with FFmpeg on the path.
+The script also accepts clip names, for example `F2_hi n_keskustori`. See [the voice credits](LICENSES.md#finnish-speech).
+
 ## Play it on your computer
 
 Node 20.19 or newer, and Chrome or Edge on a laptop or PC with a real graphics chip.
@@ -18,6 +29,27 @@ npm run dev
 ```
 
 Then open <http://localhost:5199>. The repository is large (about 0.8 GB), because the whole city is in it.
+
+## Skate across Näsijärvi
+
+Choose **Lake skating** (Retkiluistelu) as the starting place or open the map in winter and pick
+**Särkänniemi · Lake skating**. Walking to the red hut on the ice below Näsinneula also works. Press **E**
+at the counter. Hold **A** to push off the right leg and glide left. Switch to **D** as the light reaches it.
+Alternate long strokes, about 1.3 seconds apart. Six good switches bring company. **Space** brakes,
+**V** looks back and **U** hides the display. Touch the two edges on a phone or use both shoulder buttons on a controller.
+
+The 1.5 km trail ends at Siilinkarin Kotakahvila. Press **P** at the door to buy a €2.50 ticket from your wallet.
+It includes the quartet, coffee and a munkki. Use **E** to serve, eat and drink. **C** changes seats,
+**V** brings you closer to the quartet singing **Pyykkipojan polkka**, and dragging or using the arrows
+turns your head. The singing follows the performers. You can play your own local audio at the stage.
+Step outside and use **E** near the entrance to revisit the café on the same ticket while you stay nearby.
+
+Choose **Leave…** or press **Esc** at the café. Confirm **Skate to Särkänniemi** for a timed 3 km round trip
+or return the skates immediately. On the ice **Esc** returns the skates directly. Personal bests stay on your device.
+The route, admission price and performances are fictional details of the game.
+
+For testing, open the game with `?skate` to start at the rental. **J** skips to the last 65 metres in either
+direction. Trips with a skip never set records.
 
 ## Explore by drone
 
@@ -100,3 +132,10 @@ npm run detail -- pr my-bench                         # prints the text of the p
 - The world files are included, but not the programs and the 57 GB of survey data they were made from.
 
 This is a hobby project. It is not connected to the City of Tampere or to any company, team or brand that can be seen in it.
+
+### Mustamakkara at Keskustori
+
+Look for the burgundy **MUSTAMAKKARA** stall by the striped market tents on the square.
+On foot, approach the counter and press **E** or tap **Use** to order a €3.50 serving
+with lingonberry jam. Your wallet starts with €5 and is saved in this browser. Press **J** to start a delivery. Each successful drop pays €5 plus €1 per full 250 metres of route distance. Delivery pickups are free. The market hall charges the prices shown at each counter.
+Walk away with it and use the same control for each bite. **V** switches camera views.

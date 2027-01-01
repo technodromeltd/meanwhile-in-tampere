@@ -11,7 +11,7 @@ export function initTouch({ K, S, press, look }) {
   el.id = 'touch'
   el.innerHTML = `<div id="stick" class="stick"><i></i></div><div id="stickR" class="stick"><i></i></div><div class="tb main"><button data-k="KeyB" class="rides">Rides</button><button data-k="KeyE" class="use">Use</button><button data-h="Space">Jump</button></div>
   <div class="tb side"><button data-full="short">Full</button><button data-k="KeyM">Map</button><button data-k="KeyV">View</button><button data-x="more">More</button></div>
-  <div class="tb more"><button data-k="KeyZ" hidden>Look down</button><button data-k="KeyX" hidden>Lock course</button><button data-k="NumpadAdd" hidden>Zoom +</button><button data-k="NumpadSubtract" hidden>Zoom −</button><button data-k="KeyT">+1 hour</button><button data-k="KeyN">Season</button><button data-k="KeyR">Weather</button><button data-k="KeyF">Drone</button><button data-k="KeyY">Copy view link</button><button data-k="KeyK">City walk</button><button data-k="KeyJ">Delivery job</button></div>
+  <div class="tb more"><button data-k="KeyI">FIN / ENG</button><button data-k="KeyZ" hidden>Look down</button><button data-k="KeyX" hidden>Lock course</button><button data-k="NumpadAdd" hidden>Zoom +</button><button data-k="NumpadSubtract" hidden>Zoom −</button><button data-k="KeyT">+1 hour</button><button data-k="KeyN">Season</button><button data-k="KeyR">Weather</button><button data-k="KeyF">Drone</button><button data-k="KeyY">Copy view link</button><button data-k="KeyK">City walk</button><button data-k="KeyJ">Delivery job</button></div>
   <div id="hint"><span>Drag here<br>to move</span><span>Drag here<br>to look</span></div>`
   document.body.append(el)
   const $ = (s) => el.querySelector(s),
@@ -77,7 +77,7 @@ export function initTouch({ K, S, press, look }) {
     (e) => {
       if (e.pointerType === 'mouse') return
       on()
-      if (!S.play || ui(e.target)) return
+      if (!S.play || S.mode === 'skate' || ui(e.target)) return
       e.preventDefault()
       const left = e.clientX < innerWidth * 0.5
       if (left) {

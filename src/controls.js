@@ -8,7 +8,10 @@ export const GROUPS = [
       ['W A S D', 'move'],
       ['Mouse', 'look around'],
       ['Shift', 'run'],
+      ['E', 'talk to someone'],
       ['E', 'sit down or stand up at Laikunlava'],
+      ['E', 'order at Keskustori or take a bite'],
+      ['1 / 2 / 3', 'choose a reply'],
       ['Space', 'jump'],
       ['Shift + Space', 'vault or grab a ledge'],
       ['Ctrl', 'lower from a ledge']
@@ -55,6 +58,19 @@ export const GROUPS = [
     ]
   ],
   [
+    'Lake skating',
+    [
+      ['E', 'get skates at Särkänniemi in winter'],
+      ['A / D', 'hold and alternate as the light arrives'],
+      ['Space', 'brake on the ice'],
+      ['V', 'look back or watch the quartet'],
+      ['J', 'skip to the last 65 metres'],
+      ['P', 'pay at the café door'],
+      ['C', 'change seats in the café'],
+      ['Esc', 'return skates or choose how to leave the café']
+    ]
+  ],
+  [
     'World and screen',
     [
       ['T / G', 'time forward or back'],
@@ -63,6 +79,7 @@ export const GROUPS = [
       ['X', 'sound off or on'],
       ['U', 'hide or show texts'],
       ['L', 'lighter or full graphics'],
+      ['I', 'FIN / ENG'],
       ['H', 'these controls']
     ]
   ]

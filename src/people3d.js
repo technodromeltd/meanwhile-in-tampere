@@ -1857,7 +1857,12 @@ export class People3D {
       c.v0 = S.speed
       c.fw = (c.fw || 0) + (clamp(ac * 0.022, -0.09, 0.13) + v * 0.008 - (c.fw || 0)) * k
       c.roll = (c.roll || 0) + (clamp(-d * v * 0.014, -0.16, 0.16) - (c.roll || 0)) * k
-      if (c.av.name === ME && this.parkour?.(move, S.p, S.time, dt, c.e_[0], c.e_[1], c) && move) c.fw = c.roll = 0
+      if (
+        c.av.name === ME &&
+        this.parkour?.(move || (S.mode === 'walk' ? S.snack : null), S.p, S.time, dt, c.e_[0], c.e_[1], c) &&
+        move
+      )
+        c.fw = c.roll = 0
       see(c, S.p.x, S.p.y, S.p.z, c.fa)
       if (move?.wall?.edge && move.grip && c.av.name === ME && this.parkour && this.cars.on)
         this.wallShade(c, move.wall)

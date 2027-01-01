@@ -1,0 +1,40 @@
+#conversation {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  max-width: 90vw;
+  width: max-content;
+}
+#conversation:not(.on),
+#hud:has(#conversation.on) #prompt {
+  display: none;
+}
+#conversation {
+  bottom: 16%;
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#conversation button {
+  font-size: 16px;
+  padding: 11px 15px;
+  color: white;
+  background: #101b25ed;
+  border: 1px solid #ffffff65;
+}
+#conversation button:hover {
+  background: #9e292d;
+}
+@media (max-width: 750px), (max-height: 520px) {
+  #conversation {
+    bottom: 24%;
+    max-width: 65vw;
+  }
+  #conversation button {
+    font-size: 13px;
+    padding: 7px;
+  }
+}

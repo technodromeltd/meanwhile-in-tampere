@@ -37,7 +37,7 @@ DATA = [  # key, part of the source link, what was done with it
     ('reg', 'tampereen-rakennukset', 'Joined to the map outlines; only year and wall material kept, no ids or addresses'),
     ('ir', 'tampereen-infrapunailmakuva', 'Reduced to a mask that tells conifers from broadleaved trees'),
     ('lay', '47c5c754', 'Reduced to a list of mapped buildings that no longer stand')]
-USES = {'aerial': 'the aerial images', 'facades': 'the building fronts', 'citymodel': 'the landmark models'}
+USES = {'woods': 'the woodland density tiles', 'aerial': 'the aerial images', 'facades': 'the building fronts', 'citymodel': 'the landmark models'}
 WORDS = [('osm', 'OpenStreetMap'), ('nls', 'National Land Survey'), ('reg', 'Building register'), ('lay', 'rakennusten_osat')]
 def provider(u): return next((k for k, s, _ in DATA if s in (u or '')), None)
 def expand(e, folder, sources):
@@ -140,7 +140,7 @@ def software():
     sec = {'id': 'software', 'title': 'Software', 'groups': [{'author': a, 'licence': {'name': l, 'url': urls[l]}, 'works': [{'title': n, 'url': u}]} for n, a, l, u in libs]}
     return sec, [(n, a) for n, a, l, _ in libs if l == 'MIT'], body, zl
 
-ODBL = [('citymodel', 'outlines of the landmarks'), ('landmarks2', 'landmarks of the districts'), ('facades', 'which front belongs to which house; the images have their own licences'), ('aerial', 'canopy.webp, the tree mask'), ('lakes', 'marinas and sea marks'), ('nature', 'fields, woods and pitches'), ('signs', 'names'), ('yards', 'gardens'), ('trams', 'tracks and stops'), ('g4', 'bus lines'), ('g5', 'street lamps')]
+ODBL = [('woods', 'woodland density and tree exclusions'), ('citymodel', 'outlines of the landmarks'), ('landmarks2', 'landmarks of the districts'), ('facades', 'which front belongs to which house; the images have their own licences'), ('aerial', 'canopy.webp, the tree mask'), ('lakes', 'marinas and sea marks'), ('nature', 'fields, woods and pitches'), ('signs', 'names'), ('yards', 'gardens'), ('trams', 'tracks and stops'), ('g4', 'bus lines'), ('g5', 'street lamps')]
 def texts(folders, secs, mits, body, zl):
     out = []; used = {g['licence']['name'] for s in secs for g in s['groups']}
     files = ['data/ (the centre)', 'outer/ (the tiles round it)', 'map/ (the map)'] + [f'photo/{f}/ ({n})' for f, n in ODBL]

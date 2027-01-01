@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="fi">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
@@ -90,6 +90,18 @@
         right: 28px;
         top: 22px;
         text-align: right;
+      }
+      #wallet {
+        display: block;
+        width: fit-content;
+        margin: 6px 0 0 auto;
+        padding: 3px 9px;
+        border-radius: 6px;
+        background: #102b24dc;
+        color: #c1ffd9;
+        font-weight: 650;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
       }
       #clock b {
         font-size: 30px;
@@ -1041,7 +1053,7 @@
         <p></p>
       </div>
       <div id="job" class="sh"></div>
-      <div id="clock" class="sh"><b>14:00</b><span></span></div>
+      <div id="clock" class="sh"><b>14:00</b><span></span><output id="wallet" aria-label="Wallet"></output></div>
       <div id="place" class="sh">
         <div id="street"></div>
         <div id="sub"></div>
@@ -1123,7 +1135,15 @@
       // A browser that is too old, or a program that did not arrive: say so instead of a loading bar that never ends.
       // Written for old browsers, so without anything new in it.
       ;(function () {
-        var said = false
+        var said = false,
+          en = false
+        try {
+          en = localStorage.getItem('tre-language') === 'en'
+        } catch (e) {}
+        if (!en) {
+          document.getElementById('msg').textContent = 'Rakennetaan katuja, koskea ja kattoja…'
+          document.querySelector('#start h1').textContent = 'Samaan aikaan Tampereella'
+        }
         function say(text) {
           if (said) return
           said = true
@@ -1131,7 +1151,7 @@
           document.getElementById('bar').style.display = 'none'
           var b = document.createElement('button')
           b.type = 'button'
-          b.textContent = 'Try again'
+          b.textContent = en ? 'Try again' : 'Yritä uudelleen'
           b.onclick = function () {
             location.reload()
           }
@@ -1139,14 +1159,20 @@
         }
         if (!window.WebGL2RenderingContext || !window.DecompressionStream || !window.OffscreenCanvas || ![].at)
           say(
-            'This browser is too old for the city. It runs in Chrome and Edge 113, Firefox 113, Safari 16.4 and later.'
+            en
+              ? 'This browser is too old for the city. It runs in Chrome and Edge 113, Firefox 113, Safari 16.4 and later.'
+              : 'Selain on liian vanha. Käytä vähintään Chromen, Edgen tai Firefoxin versiota 113 tai Safarin versiota 16.4.'
           )
         window.addEventListener(
           'error',
           function (e) {
             var t = e.target
             if (t && t.tagName === 'SCRIPT' && !window.G)
-              say('The game did not arrive. Check the connection and try again.')
+              say(
+                en
+                  ? 'The game did not arrive. Check the connection and try again.'
+                  : 'Peli ei latautunut. Tarkista yhteys ja yritä uudelleen.'
+              )
           },
           true
         )

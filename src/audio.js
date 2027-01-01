@@ -135,6 +135,7 @@ export class Sound {
       .then((j) => {
         if (!j.audio) throw new Error('no audio list')
         this.idx = j.audio
+        this.idx.bite = { ogg: '../../bite.ogg', mp3: '../../bite.mp3', channels: 1 }
         this.buf('footsteps')
       })
       .catch((e) => this.errors.push(e.message))
@@ -385,6 +386,7 @@ export class Sound {
   }
   // A looping sound with a smooth volume. It is only a running source while it can be heard.
   loop(id, name, v, { pos, ref = 10, roll = 1, rate = 1, cut = 0, fade = 0.5 } = {}) {
+    if (this.winter && name === 'river_calm') return false
     let o = this.lp[id]
     const x = this.x
     if (o) o.told = this.clock
@@ -466,7 +468,7 @@ export class Sound {
     } else n.setPosition(p[0], p[1], p[2])
   }
   // One recording played once. follow() gives its position while it sounds.
-  shot(name, v, { pos, follow, ref = 10, roll = 0.6, rate = 1, at = 0, off, dur, cut = 0 } = {}) {
+  shot(name, v, { pos, speaker, follow, ref = 10, roll = 0.6, rate = 1, at = 0, off, dur, cut = 0 } = {}) {
     const b = this.buf(name)
     if (!b || !this.awake || this.shots.length > (LOW ? 6 : 12)) return null
     const x = this.x,
@@ -486,6 +488,17 @@ export class Sound {
     const o = { name, s, g, follow }
     if (pos) {
       o.p = this.pan(pos, ref, roll)
+      if (speaker) {
+        o.speaker = speaker
+        o.volume = v
+        o.p.panningModel = 'HRTF'
+        o.p.coneInnerAngle = 110
+        o.p.coneOuterAngle = 290
+        o.p.coneOuterGain = 0.56
+        o.filter = x.createBiquadFilter()
+        o.filter.frequency.value = 15000
+        n = n.connect(o.filter)
+      }
       n = n.connect(o.p)
     }
     n.connect(this.rec)
@@ -559,14 +572,38 @@ export class Sound {
   }
   update(s) {
     if (!this.x) return
+    this.winter = !!s.snow
     const x = this.x,
       P = s.pos,
       dt = s.dt || 0.016
     this.clock += dt
+    if (P)
+      for (const o of this.shots) {
+        if (!o.speaker) continue
+        const [X, Y, Z] = o.follow(),
+          a = o.speaker.hello ? Math.atan2(X - P.x, Z - P.z) : o.speaker.a || 0
+        this.move(o.p, [X, Y, Z])
+        o.p.setOrientation(-Math.sin(a), 0, -Math.cos(a))
+        if (this.clock < o.nextWall) continue
+        o.nextWall = this.clock + 0.12
+        const dx = X - P.x,
+          dy = Y - P.y,
+          dz = Z - P.z,
+          d = Math.hypot(dx, dy, dz)
+        let blocked = false
+        for (let i = 1, n = Math.min(24, Math.ceil(d)); i < n; i++) {
+          if (s.W?.inside(P.x + (dx * i) / n, P.z + (dz * i) / n, P.y + (dy * i) / n)) {
+            blocked = true
+            break
+          }
+        }
+        this.set(o.filter.frequency, blocked ? 1150 : Math.max(4200, 16000 - 650 * d), 0.06)
+        this.set(o.g.gain, o.volume * (blocked ? 0.32 : 1), 0.06)
+      }
     // Who plays a loop says so in every picture. One that nobody speaks for any more (the map holds its ship, a door has closed behind the player) falls silent and ends.
     for (const id in this.lp) {
       const quiet = this.clock - this.lp[id].told
-      if (quiet > 5) this.drop(id)
+      if (quiet > 5 || (this.winter && this.lp[id].name === 'river_calm')) this.drop(id)
       else if (quiet > 0.6) this.set(this.lp[id].g.gain, 0, 0.25)
     }
     if (P) {
@@ -590,9 +627,10 @@ export class Sound {
     }
     if (s.drone || this.rotors) this.quad(s.drone)
     const real = this.idx && P ? this.world(s, dt) : {}
-    this.set(this.wind.g, real.wind ? 0 : 0.05 + s.high * 0.35 + s.wind * 0.05, 0.5)
-    this.set(this.water.g, real.water ? 0 : s.water * 0.6, 0.5)
-    this.set(this.city.g, real.city ? 0.05 : 0.22, 0.5)
+    const skating = s.mode === 'skate'
+    this.set(this.wind.g, skating || real.wind ? 0 : 0.05 + s.high * 0.35 + s.wind * 0.05, 0.5)
+    this.set(this.water.g, s.snow || real.water ? 0 : s.water * 0.6, s.snow ? 0.03 : 0.5)
+    this.set(this.city.g, skating ? 0 : real.city ? 0.05 : 0.22, 0.5)
     this.set(this.rain.g, real.rain ? 0 : s.rain * 0.1, 0.5)
     {
       const S = s.S || {},
@@ -608,7 +646,7 @@ export class Sound {
       W = s.W,
       T = s.traffic,
       h = s.hour,
-      in_ = s.drive ? 0.45 : (T.ride?.deaf ?? 1),
+      in_ = s.mode === 'skate' ? 0 : s.drive ? 0.45 : (T.ride?.deaf ?? 1),
       near = 1 - s.high * 0.75,
       busy = ss(5, 8, h) * (1 - ss(20, 24, h)) + 0.12,
       out = {},
@@ -671,7 +709,8 @@ export class Sound {
     out.wind = this.loop(
       'wind',
       'wind_trees',
-      cl((0.07 + s.wind * 0.12 + s.high * 0.85 + (s.snow ? 0.08 : 0)) * gust, 0.02, 1) * (s.drive ? 0.4 : 1),
+      cl((0.07 + s.wind * 0.12 + s.high * 0.85 + (s.snow ? 0.08 : 0)) * gust, 0.02, 1) *
+        (s.mode === 'skate' ? 0.06 : s.drive ? 0.4 : 1),
       { cut: s.snow ? 2600 : 7000, fade: 0.8 }
     )
     out.rain = this.loop('rain', 'rain_yard', s.rain * 0.75 * (s.drive ? 0.5 : 1), { fade: 0.8 })
@@ -808,7 +847,7 @@ export class Sound {
       if (d > 90 && d < 420 && this.shot('train_pass', 0.5 * in_, { pos: [600, 95, z], ref: 45, roll: 1 }))
         this.nextTrain = this.clock + 170 + Math.random() * 200
     }
-    for (const o of this.shots) if (o.follow && o.p) this.move(o.p, o.follow())
+    for (const o of this.shots) if (!o.speaker && o.follow && o.p) this.move(o.p, o.follow())
   }
 
   // ---------------------------------------------------------------- footsteps
