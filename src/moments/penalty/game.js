@@ -473,7 +473,7 @@ export function make(ctx) {
   return {
     async begin(more) {
       A = await enter()
-      best = readJSON(KEY)?.run || 0
+      best = readJSON(KEY, {}).run || 0
       seat = 1 + ((Math.random() * 24) | 0)
       row = 3 + ((Math.random() * 17) | 0)
       if (!kept) await take()

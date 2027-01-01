@@ -19,7 +19,7 @@ const KEY = 'tre-moments',
 export function moments(game) {
   const { S, W, K, input, scene, camera, sound, toast, money } = game,
     panel = new Panel((c) => key(c), input),
-    saved = readJSON(KEY) || {},
+    saved = readJSON(KEY, {}),
     slots = CARDS.map((card) => ({ card, d: Infinity, told: false, game: null, wait: null, again: 0 })),
     act = { hold: false, tap: false, up: false, x: 0, y: 0 }
   let on = null, // the slot that is being played
