@@ -1,0 +1,208 @@
+/* the mirror over the windscreen, the comfort on board under it, and one line that somebody says */
+.bus-top {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: min(430px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  transition:
+    width 0.45s cubic-bezier(0.3, 1.25, 0.5, 1),
+    left 0.45s ease,
+    opacity 0.3s;
+}
+.bus-top.big {
+  width: min(760px, calc(100vw - 32px));
+}
+/* somebody stands at the driver: the mirror moves out of the face */
+.bus-top.door:not(.big) {
+  left: max(31%, 410px);
+  width: 270px;
+}
+.bus-top.big.door {
+  left: 31%;
+  width: min(600px, 46vw);
+}
+.bus-top.away,
+.bus-top.gone {
+  opacity: 0;
+}
+.bus-mirror {
+  position: relative;
+  aspect-ratio: 840 / 252;
+  border: 5px solid #0d0f11;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #15181b;
+  box-shadow:
+    0 0 0 1px #ffffff1c,
+    0 8px 26px #0007;
+}
+.bus-mirror canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bus-mirror .lamp {
+  position: absolute;
+  right: 12px;
+  bottom: 9px;
+  padding: 1px 7px 2px;
+  border-radius: 4px;
+  background: #2a0b0b;
+  color: #ff6b5a;
+  font-size: 12px;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.bus-top.stop .lamp {
+  opacity: 1;
+}
+.bus-ease {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 210px;
+  margin: 6px auto 0;
+  text-shadow: 0 1px 4px #000c;
+}
+.bus-ease small {
+  font-size: 13px;
+  font-weight: 600;
+}
+.bus-ease span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #0b1318b0;
+}
+.bus-ease span i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #5fd39a;
+  transform-origin: left;
+}
+.bus-ease i[data-tone='warn'] {
+  background: #ffc24a;
+}
+.bus-ease i[data-tone='bad'] {
+  background: #ff6a5c;
+}
+.bus-top.hurt .bus-mirror {
+  animation: bus-hurt 0.5s ease-out;
+}
+.bus-top.hurt .bus-ease {
+  animation: bus-ease 0.8s ease-out;
+}
+@keyframes bus-hurt {
+  0% {
+    transform: translateY(0);
+  }
+  18% {
+    transform: translateY(6px) rotate(0.5deg);
+  }
+  45% {
+    transform: translateY(-3px) rotate(-0.3deg);
+  }
+}
+@keyframes bus-ease {
+  0%,
+  40% {
+    filter: brightness(1.9) saturate(1.3);
+    transform: scale(1.1);
+  }
+}
+/* what is said stands low like the text of a film: faces and the road stay free */
+.bus-talk {
+  position: absolute;
+  bottom: 84px;
+  left: 50%;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 40px));
+  padding: 7px 16px 8px;
+  border-radius: 9px;
+  background: #0b1318e0;
+  font-size: 19px;
+  line-height: 1.32;
+  text-align: center;
+  text-wrap: balance;
+  transform: translate(-50%, 6px);
+  opacity: 0;
+  transition:
+    opacity 0.18s,
+    transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.bus-talk.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.bus-talk.radio {
+  color: #ffe2a3;
+}
+/* the look back along the bus is a picture, not an instrument */
+#clock,
+#mini,
+#place,
+#speed {
+  transition: opacity 0.25s;
+}
+body.bus-shift #sub,
+body.bus-shift #vehicle {
+  visibility: hidden;
+}
+body.bus-held :is(#clock, #mini, #place, #speed) {
+  opacity: 0;
+}
+/* the strip with the stop makes room for the mirror, the radio as well */
+body.bus-shift #moment .strip {
+  left: 26px;
+  min-width: 0;
+  max-width: 300px;
+  text-align: left;
+  transform: translateY(-14px);
+}
+body.bus-shift #moment .strip.on {
+  transform: none;
+}
+body.bus-shift #radio-hud:not([hidden]) {
+  top: auto;
+  right: 26px;
+  bottom: 64px;
+  left: auto;
+  transform: none;
+}
+@media (max-width: 1000px), (max-height: 500px) {
+  body.bus-shift #radio-hud:not([hidden]) {
+    display: none;
+  }
+  .bus-top,
+  .bus-top.door:not(.big) {
+    left: 50%;
+    width: 280px;
+  }
+}
+@media (max-width: 820px) {
+  body.bus-shift #place {
+    display: none;
+  }
+  .bus-top {
+    top: 168px;
+    width: min(330px, calc(100vw - 32px));
+  }
+  .bus-talk {
+    font-size: 16px;
+  }
+  body.bus-shift #moment .strip {
+    left: 16px;
+    padding: 7px 12px 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bus-top.hurt .bus-mirror {
+    animation: none;
+  }
+}
