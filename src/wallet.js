@@ -27,6 +27,10 @@ export function wallet(render, toast) {
     get balance() {
       return balance
     },
+    add(cents) {
+      change(cents)
+      return euros(cents)
+    },
     earn(metres) {
       const amount = reward(metres)
       change(amount)

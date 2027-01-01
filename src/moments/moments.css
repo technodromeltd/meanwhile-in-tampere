@@ -1,0 +1,289 @@
+#moment {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--ink);
+}
+#moment [hidden] {
+  display: none !important;
+}
+#moment .black {
+  position: absolute;
+  inset: 0;
+  background: #0b0f12;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#moment .black.on {
+  opacity: 1;
+}
+#moment .stage {
+  position: absolute;
+  inset: 0;
+}
+#moment .strip {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  min-width: 300px;
+  max-width: min(520px, calc(100vw - 440px));
+  padding: 10px 18px 12px;
+  border-radius: 10px;
+  background: var(--plate);
+  text-align: center;
+  transform: translate(-50%, -14px);
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+#moment .strip.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#moment .strip b {
+  display: block;
+  font-size: 19px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#moment .strip > span {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+#moment .bars {
+  display: flex;
+  gap: 14px;
+}
+#moment .bars label {
+  flex: 1;
+  margin-top: 8px;
+  text-align: left;
+}
+#moment .bars small {
+  display: block;
+  font-size: 13px;
+  color: var(--dim);
+}
+#moment .track {
+  position: relative;
+  height: 8px;
+  margin-top: 3px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff2;
+}
+#moment .track u {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #5fd39a66;
+}
+#moment .track i {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: #ffc24a;
+  transform-origin: left;
+}
+#moment [data-tone='good'] .track i {
+  background: #5fd39a;
+}
+#moment [data-tone='bad'] .track i {
+  background: #ff6a5c;
+}
+#moment .word {
+  position: absolute;
+  left: 50%;
+  top: 27%;
+  max-width: 80vw;
+  font-size: 34px;
+  font-weight: 650;
+  text-align: center;
+  text-shadow:
+    0 1px 3px #000c,
+    0 0 22px #000a;
+  transform: translate(-50%, 10px);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#moment .word.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 0.12s,
+    transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+#moment .word.good {
+  color: #a9f5cd;
+}
+#moment .word.bad {
+  color: #ffb3a8;
+}
+#moment .help {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  display: flex;
+  gap: 18px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--plate);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+#moment .help.on {
+  opacity: 1;
+}
+#moment .box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(430px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 24px 26px 22px;
+  border-radius: 14px;
+  background: #10202bf2;
+  box-shadow: 0 18px 60px #0008;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+#moment .box.in {
+  animation: moment-in 0.28s ease-out;
+}
+@keyframes moment-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 14px));
+  }
+}
+#moment h2 {
+  font-size: 27px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+#moment .meta {
+  margin-top: 3px;
+  color: var(--dim);
+}
+#moment .goal {
+  margin-top: 12px;
+  font-size: 17px;
+}
+#moment ul {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#moment .why li {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#moment .stars {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+  font-size: 24px;
+}
+#moment .stars i {
+  font-style: normal;
+  color: #fff3;
+}
+#moment .stars .full {
+  color: #ffc24a;
+}
+#moment .box.in .stars .full {
+  animation: moment-star 0.4s calc(0.2s + var(--i) * 0.33s) cubic-bezier(0.2, 1.7, 0.4, 1) backwards;
+}
+@keyframes moment-star {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+#moment .pay {
+  margin-top: 14px;
+  font-size: 20px;
+  font-weight: 650;
+  color: #c1ffd9;
+}
+#moment .pay em {
+  margin-left: 10px;
+  font-size: 15px;
+  font-style: normal;
+  color: #ffc24a;
+}
+#moment .choice {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+#moment button {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  background: #fff2;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#moment button.main {
+  flex: 1;
+  background: var(--red);
+  color: #fff;
+}
+#moment button:hover {
+  filter: brightness(1.13);
+}
+#moment button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+#moment .hold {
+  position: absolute;
+  display: none;
+  right: 30px;
+  bottom: 40px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  touch-action: none;
+}
+body.moment.touch #moment .hold {
+  display: block;
+}
+/* the usual texts make room */
+body.moment #tips,
+body.moment #job,
+body.moment #free,
+body.moment #prompt,
+body.moment #toast {
+  display: none !important;
+}
+body.moment-still :is(#mini, #place, #speed, #pilot, #tram),
+body.moment-still #touch .tb {
+  display: none !important;
+}
+#hud:has(~ #moment .box:not([hidden])) :is(#prompt, #tips, #free) {
+  opacity: 0;
+}
+@media (max-width: 820px) {
+  #moment .strip {
+    top: 92px;
+    max-width: calc(100vw - 32px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #moment * {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+  }
+}

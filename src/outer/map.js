@@ -19,7 +19,7 @@ const CSS = `#map{overflow:hidden;user-select:none;-webkit-user-select:none}#map
 #map .skating{font-size:14px;padding:10px 14px;background:none;color:#b9e8ff}#map .skating:hover{color:white;background:#1d252c}
 #map>.skating{position:absolute;bottom:78px;left:20px;z-index:1;border-radius:8px;background:var(--plate)}
 #map aside{position:absolute;right:16px;top:16px;bottom:84px;width:290px;background:#12171cee;border:1px solid #fff2;border-radius:10px;overflow-y:auto;overscroll-behavior:contain;padding:6px 0 10px;scrollbar-width:thin;scrollbar-color:#fff4 transparent}#map aside h4{position:sticky;top:-6px;display:flex;align-items:baseline;gap:8px;margin:0;padding:10px 14px 7px;background:#12171c;font-size:15px;font-weight:600;cursor:pointer}#map aside h4::before{content:'';flex:none;width:6px;height:6px;border:solid #fffa;border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(-45deg);transition:transform .15s}#map aside h4.open::before{transform:translateY(-3px) rotate(45deg)}#map aside h4 small{margin-left:auto;color:var(--dim);font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}#map aside h4:hover{color:#fff;background:#1d252c}
-#map aside a{display:flex;align-items:center;gap:9px;padding:3px 14px;color:var(--dim);font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#map aside a i{flex:none;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #e9867f}#map aside a.f{color:var(--ink)}#map aside a.f i{background:var(--red);box-shadow:none}#map aside a.cw i{background:#ffd23c;box-shadow:none}#map aside a:hover,#map aside a.on{background:#fff2;color:#fff}#map aside section[hidden]{display:none}
+#map aside a{display:flex;align-items:center;gap:9px;padding:3px 14px;color:var(--dim);font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#map aside a i{flex:none;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #e9867f}#map aside a.f{color:var(--ink)}#map aside a.f i{background:var(--red);box-shadow:none}#map aside a.cw i{background:#ffd23c;box-shadow:none}#map aside a:hover,#map aside a.on{background:#fff2;color:#fff}#map aside section[hidden]{display:none}#map aside a .got{margin-left:auto;color:#ffd23c;letter-spacing:1px}
 #map .zoom{position:absolute;left:20px;bottom:20px;display:flex;gap:6px;align-items:center}#map .zoom button{padding:9px 13px;font-size:15px;line-height:1.1;background:var(--plate);box-shadow:inset 0 0 0 1px #fff3;border-radius:7px}#map .zoom button.sq{width:38px;padding:9px 0;font-size:18px}#map .bar{left:0;top:0;height:7px;border:1.5px solid #fffc;border-top:0;margin-left:10px;font:600 12px ${FONT};position:relative}#map .bar b{font-weight:600;position:absolute;left:0;right:0;bottom:7px;text-align:center;white-space:nowrap;text-shadow:0 1px 2px #000}
 .touch #map>.tip{display:none}@media(max-width:900px),(max-height:470px){#map aside{display:none}#map>.tip{max-width:calc(100vw - 40px)}}`
 export class BigMap {
@@ -71,6 +71,7 @@ export class BigMap {
     this.links = new Map()
     was ? was.replaceWith(p) : this.el.append(p)
     this.secs = []
+    this.games(p)
     for (const part of [['City centre', 60, -90, 3300], ...PARTS]) {
       const [n, x, z, w] = part,
         L = M.sights
@@ -98,6 +99,24 @@ export class BigMap {
       p.append(h, sec)
     }
   }
+  // the small games come first: a click goes to where they begin
+  games(p) {
+    const list = this.S.moments?.cards
+    if (!list) return
+    const h = el('h4', 'open', 'Things to do<small></small>'),
+      sec = el('section')
+    h.onclick = () => (sec.hidden = !h.classList.toggle('open'))
+    for (const c of list) {
+      const a = el('a', 'cw', '<i></i>')
+      a.append(c.name, el('span', 'got'))
+      a.title = c.goal
+      a.onclick = () =>
+        this.travel({ x: c.stand?.[0] ?? c.x, z: c.stand?.[1] ?? c.z, yaw: c.yaw, dry: true, name: c.name })
+      sec.append(a)
+    }
+    this.played = { h, sec, list }
+    p.append(h, sec)
+  }
   // one group is open at a time, so that all the districts stay in sight
   unfold(n) {
     for (const q of this.secs) {
@@ -113,6 +132,12 @@ export class BigMap {
       })
   }
   marks() {
+    if (this.played) {
+      const { h, sec, list } = this.played,
+        got = list.map((c) => this.S.moments.stars(c.id))
+      got.forEach((n, i) => (sec.children[i].lastChild.textContent = n < 0 ? '' : '★'.repeat(n) + '☆'.repeat(3 - n)))
+      h.lastChild.textContent = `${got.reduce((a, n) => a + Math.max(0, n), 0)} of ${list.length * 3} ★`
+    }
     const f = this.found,
       next = this.sights.next?.()
     for (const [s, a] of this.links) {
@@ -377,6 +402,9 @@ export class BigMap {
     }
     this.me(g)
     const put = (t, x, y, f, c, o = {}) => this.word(t, x, y, f, c, o)
+    if (this.v.m < 6)
+      for (const c of this.S.moments?.cards || [])
+        put('★ ' + c.name, this.X(c.x), this.Y(c.z), 'bold 14px ' + FONT, '#ffd23c')
     if (this.v.m < 3) put('♫ Laikunlava', this.X(-44.6), this.Y(-103), 'bold 14px ' + FONT, '#ffcb87')
     const to = this.goal?.()
     if (to) {

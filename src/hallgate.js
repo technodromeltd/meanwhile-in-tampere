@@ -197,7 +197,7 @@ export class HallGate {
         }))
   }
   offer() {
-    if (this.in) return this.busy ? null : this.h.offer()
+    if (this.in) return this.busy || this.o.S.moments?.active ? null : this.o.S.moments?.offer() || this.h.offer()
     const S = this.o.S
     if (S.mode !== 'walk' || this.busy) return null
     for (let k = 0; k < this.P.length; k++) {

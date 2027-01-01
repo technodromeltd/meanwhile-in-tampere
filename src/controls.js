@@ -19,6 +19,7 @@ export const GROUPS = [
     [
       ['M', 'map and travel'],
       ['K', 'city walk, 10 sights'],
+      ['E', 'start a small game at a yellow ring'],
       ['J', 'delivery job'],
       ['P', 'photo mode'],
       ['Y', 'copy view link']

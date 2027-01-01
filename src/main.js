@@ -107,6 +107,8 @@ import { iceSkating } from './skate/index.js'
 import { skateLink } from './skate/landing.js'
 import { wallet, euros, reward } from './wallet.js'
 import { concert } from './laikku.js'
+import { moments } from './moments/index.js'
+import { momentLink } from './moments/list.js'
 import { greetingOffer, greet } from './greetings.js'
 import { cityHour } from './clock.js'
 import { Drone, pilotSpot, sticks } from './drone.js'
@@ -127,6 +129,7 @@ const Q = new URLSearchParams(location.search),
 // Old parkour links open the normal city in third person.
 const sharedView = startView(Q)
 const skateStart = skateLink(Q)
+const momentStart = momentLink(Q)
 if (Q.has('parkour')) Q.set('third', '')
 const testDrive = !Q.has('x') && Q.get('physics')
 const driveStart =
@@ -573,6 +576,7 @@ async function boot() {
   let transport, freerun, parkourFX
   const tp = (x, z, yaw, dry) => {
     S.skate?.travel()
+    S.moments?.travel()
     S.concertSeat = null
     if (outer.far(x, z))
       return outer.go(x, z, () => {
@@ -759,6 +763,7 @@ async function boot() {
   const canConfigure = (code) =>
     settings &&
     (S.mode !== 'skate' || code === 'F1') &&
+    !S.moments?.active &&
     !helpOn() &&
     !mapOn() &&
     !transport.open &&
@@ -777,6 +782,7 @@ async function boot() {
         toggleHelp(false)
         if (c === 'Escape') return
       }
+      if (S.moments.key(c)) return
       if (S.mode === 'skate' && !mapOn() && !['KeyM', 'KeyH', 'KeyT', 'KeyG', 'KeyR'].includes(c)) return S.skate.key(c)
       if (hall.in && hall.key(c)) return // inside the market hall
       if (transport.open) return transport.key(c)
@@ -932,18 +938,20 @@ async function boot() {
     const wasLocked = locked
     locked = !!document.pointerLockElement
     lost = locked ? 0 : 1
+    if (wasLocked && !locked && S.moments?.active) return S.moments.pause()
     if (wasLocked && !locked && S.play && document.hasFocus() && !document.hidden && canConfigure()) settings.toggle()
   })
   document.addEventListener('pointerlockerror', () => (lost = 2))
   const pointer = () => {
-    const on = lost && !input.touch && !input.pad && !mapOn() && !helpOn() && !transport.open && !foto.on
+    const on =
+      lost && !S.moments.asking && !input.touch && !input.pad && !mapOn() && !helpOn() && !transport.open && !foto.on
     free.classList.toggle('on', !!on)
     if (on)
       free.textContent =
         lost > 1 ? 'Hold the mouse button and move the mouse to look around' : 'Click to look around with the mouse'
   }
   const look = (x, y) => {
-    if (S.mode === 'skate') return
+    if (S.mode === 'skate' || S.moments?.look(x, y)) return
     if (S.mode === 'fly' && !foto.on) {
       if (!resting() && !transport.open) drone.look(S, x, y)
       return
@@ -997,6 +1005,7 @@ async function boot() {
   const nearest = () => {
     const o = hall.offer()
     if (o || hall.in) return o
+    if (S.moments.active) return null
     if (transport.open || S.down || S.climb || S.parkour) return null
     if (S.mount || trains.driver || S.mode === 'drive') return transport.offer()
     if (S.mode === 'tram') return ride.offer()
@@ -1004,6 +1013,8 @@ async function boot() {
     if (S.mode === 'park') return park.offer()
     if (S.mode === 'lift') return { t: 'down', s: 'take the lift down' }
     if (S.mode !== 'walk') return null
+    const moment = S.moments.offer()
+    if (moment) return moment
     const ice = S.skate.offer()
     if (ice) return ice
     const bench = show.seating.offer()
@@ -1041,6 +1052,7 @@ async function boot() {
         toast('Stop first', `You can get out when the vehicle stands still. ${key('Space')} brakes.`, 2600)
       return
     }
+    if (n.t === 'moment') return S.moments.use(n)
     if (n.t === 'skate') return S.skate.use(n)
     if (n.t === 'concertSeat') {
       if (S.concertSeat) return show.seating.stand()
@@ -1073,6 +1085,59 @@ async function boot() {
     $('#wallet').textContent = value
   }, toast)
   S.skate = iceSkating({ S, scene, W, camera, input, K, sound, toast, lock, letGo, money, night: U.uNight })
+  // the small games at their places (src/moments)
+  S.moments = moments({
+    S,
+    W,
+    K,
+    M,
+    input,
+    scene,
+    camera,
+    renderer,
+    sound,
+    toast,
+    money,
+    lock,
+    letGo,
+    tp,
+    solids,
+    traffic,
+    people,
+    trees,
+    outer,
+    busy: () =>
+      !!job.st ||
+      !!S.mount ||
+      !!S.concertSeat ||
+      !!tour?.on ||
+      mapOn() ||
+      helpOn() ||
+      !!transport.open ||
+      !!foto?.on ||
+      hall.busy,
+    get crowd() {
+      return crowd
+    },
+    get transport() {
+      return transport
+    },
+    get hall() {
+      return hall
+    },
+    get dv() {
+      return dv
+    },
+    get solid() {
+      return solid
+    },
+    get exitTo() {
+      return exitTo
+    },
+    get props3d() {
+      return props3d
+    }
+  })
   // delivery job
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(1.6, 1.6, 160, 24, 1, true).translate(0, 80, 0),
@@ -1242,9 +1307,10 @@ async function boot() {
       tour.mini(g, MS)
       boat.mini(g, MS)
       ferry.mini(g, MS)
-      if (job.st) {
-        let x = (job.x - S.p.x) * MS,
-          y = (job.z - S.p.z) * MS
+      const aim = S.moments.goal || (job.st && [job.x, job.z])
+      if (aim) {
+        let x = (aim[0] - S.p.x) * MS,
+          y = (aim[1] - S.p.z) * MS
         const l = Math.hypot(x, y)
         if (l > 112) {
           x *= 112 / l
@@ -1476,6 +1542,7 @@ async function boot() {
   } // driving.js
   const cam = (dt) => {
     if (S.mode === 'skate') return // the trail has positioned the camera
+    if (S.moments.view(dt)) return
     const p = S.p
     let eye = 1.68,
       roll = 0
@@ -1725,7 +1792,7 @@ async function boot() {
     toast,
     quit: () => hall.quit(),
     closed: lock,
-    goal: () => job.st && [job.x, job.z, job.st === 1 ? 'Pick up' : 'Deliver'],
+    goal: () => S.moments.goal || (job.st && [job.x, job.z, job.st === 1 ? 'Pick up' : 'Deliver']),
     park: parkMine
   })
   signposts(scene, W)
@@ -1777,6 +1844,7 @@ async function boot() {
     }
     radio.update()
     show.update(dt, hall.in)
+    S.moments.update(dt)
     if (hall.frame(dt)) return
     if (foto.on) dt = foto.tick(dt) // the world stands still
     beam.visible = !!job.st && !foto.on
@@ -1796,7 +1864,7 @@ async function boot() {
     U.uRain.value = S.snow ? 0 : wet
     footprints.update(dt, S.snow && U.uSnow.value > 0.45, wet, sky.dir)
     U.uWind.value = 0.6 + cloud * 0.9
-    if (S.play && !foto.on && !transport.open && !S.rest) {
+    if (S.play && !foto.on && !transport.open && !S.rest && !S.moments.hold) {
       if (S.mount) transport.riding.step(dt)
       else if (trains.driver) trains.drive(dt, S, K, input)
       else if (S.mode === 'walk') walk(dt)
@@ -2136,6 +2204,7 @@ async function boot() {
   page.offer()
   const play = () => {
     S.play = true
+    if (momentStart) setTimeout(() => S.moments.open(momentStart), 900)
     if (!Q.has('x')) swoop.down(undefined, 0, 0, 2.8) // from the view of the start page down to the street
     toggleHelp(false)
     page.begin()
@@ -2157,6 +2226,7 @@ async function boot() {
   }
   if (Q.has('auto')) {
     S.play = true
+    if (momentStart) setTimeout(() => S.moments.open(momentStart), 900)
     $('#start').classList.add('off')
     $('#hud').classList.add('on')
   }

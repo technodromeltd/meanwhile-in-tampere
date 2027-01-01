@@ -244,6 +244,12 @@ export function initPad({ K, S, M, press, look, toast, sound }) {
       prev = b
       return
     }
+    if (S.moments?.asking) {
+      free()
+      S.moments.pad(hit)
+      prev = b
+      return
+    }
     if (S.mode === 'skate') {
       free()
       if (hit('menu')) press('KeyM')
