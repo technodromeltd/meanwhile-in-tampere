@@ -1,3 +1,4 @@
+import { vehicleReflection, vehiclePost } from './vehicleReflection.js'
 import { first } from './warm.js'
 import * as THREE from 'three'
 import { U, SUN, patch } from './shared.js'
@@ -193,13 +194,7 @@ const VB = `float lq=floor(iS.w*.5); if(wi>59){ float o=position.x>0.?iS.y:iS.x;
  vHd=vec2(0.,1.);
 #endif
 `
-// what a shining surface sees of a street in direction r (o = place on the car, vHd = its axis): road below, two rows of houses with windows, sky above; e = light of the horizon
-const CITY = `
- vec4 cityR(vec3 r,vec3 o,vec3 e){ vec3 d=vec3(r.x*vHd.y-r.z*vHd.x,r.y,dot(r.xz,vHd)); float s=sign(d.x+1e-6),t=(s*9.-o.x)/(abs(d.x)<1e-3?s*1e-3:d.x),y=o.y+d.y*t,z=o.z+d.z*t,i=floor(z/15.),q=h1(i*3.+s*11.+floor(vHd.x*9.)),H=9.+7.*q;
-  vec3 sky=e*mix(vec3(1.05),vec3(.66,.84,1.12),smoothstep(.1,.8,r.y)); if(d.y<0.&&y<0.) return vec4(e*mix(vec3(.20,.20,.205),vec3(.34),smoothstep(.9,1.,1.-abs(d.y))),0.);
-  vec2 w=fract(vec2(z/2.7,y/3.3)); float far=smoothstep(15.,110.,abs(z-o.z)); vec3 c=mix(vec3(.62,.52,.38),vec3(.44,.33,.28),q)*(.7+.5*h1(i+5.))*(s>0.?.72:1.); c*=1.-.68*step(.3,w.x)*step(w.x,.7)*step(.25,w.y)*step(w.y,.8)*(1.-far); if(y<3.4) c*=.6; c=e*mix(c*.8,vec3(.75),far*.8);
-  float b_=.4+.045*abs(z-o.z); float k=smoothstep(H-b_,H+b_,y+(far>.5?5.:0.)); return vec4(mix(c,sky,k),k); }`
-const FD = VARY + `float gC,gS; uniform float uMx; uniform vec3 uHzC;` + CITY
+const FD = VARY + `float gC,gS; uniform float uMx; uniform vec3 uHzC;` + (QUAL.ao ? vehicleReflection : '')
 // Snow on parked roofs, a little on moving ones.
 const COVER = `float pk=step(1.,vC.a),sd=fract(vC.a*7.31); float n1=texture2D(tW,vO.xz*.23+sd).a;
  float sn=uSnow*smoothstep(.55,.86,vWN.y+(n1-.5)*.35)*mix(.12,step(.18,sd)*(.55+.45*sd)+.1,pk)*smoothstep(.6,.95,vO.y);`
@@ -273,13 +268,8 @@ export const body = (T) => ({
  col=mix(col,vec3(.86,.9,.96),sn); gR=mix(gR,.75,sn); gM*=1.-sn; gC*=1.-sn; em*=1.-sn; N=normalize(mix(N,vWN*(gl_FrontFacing?1.:-1.),sn));
  gC*=mix(.35,1.,ao); gS=mix(.25,1.,ao); col*=mix(.3,1.,ao); diffuseColor.rgb=col; gN=N; gE=em+col*lampL(vW+vWN*1.5,vO.y)*(.35+.65*smoothstep(-.3,.9,N.y))*ao;`,
   post: `outgoingLight-=totalSpecular*(1.-gS);
- if(gC>.01){ vec3 v_=normalize(cameraPosition-vW); vec4 cr=cityR(reflect(-v_,gN),vO,uHzC*1.35); float f_=.04+.96*pow(1.-abs(dot(v_,gN)),5.); // the coat of the paint shows the street, not only the sky
- #ifdef USE_CLEARCOAT
-  outgoingLight+=gC*(1.-cr.a)*(cr.rgb*f_-clearcoatSpecularIndirect);
- #else
-  outgoingLight+=gC*(cr.rgb*f_*.85-(1.-cr.a)*totalSpecular*.35);
- #endif
- } outgoingLight=min(outgoingLight,vec3(uMx)+totalEmissiveRadiance);`
+ ${vehiclePost(QUAL.ao, false)}
+ outgoingLight=min(outgoingLight,vec3(uMx)+totalEmissiveRadiance);`
 })
 export const glass = {
   // tinted pane: the reflection is added at full strength, the tint covers the inside
@@ -290,7 +280,9 @@ export const glass = {
   fd: FD,
   f0: true,
   fm: `${COVER} float n2=texture2D(tW,vO.zy*.31+sd*3.).a; sn=max(sn,uSnow*pk*.35*smoothstep(.2,.7,n1+n2-.6)); diffuseColor.rgb=mix(vec3(.004,.006,.006),vec3(.8,.84,.9),sn); gR=mix(.03,.7,sn); gM=0.; gF=mix(.05,.02,sn); gC=0.; gS=sn; gE=vec3(0.);`,
-  post: 'float fr=pow(1.-abs(dot(normal,geometryViewDir)),4.); { vec3 v_=normalize(cameraPosition-vW); vec4 cr=cityR(reflect(-v_,gN),vO,uHzC*1.35); float f_=.045+.955*pow(1.-abs(dot(v_,gN)),5.); outgoingLight=mix(outgoingLight*.3+cr.rgb*f_,outgoingLight,max(cr.a,gS)); } diffuseColor.a=max(mix(mix(.64,.52,uNight),.96,fr),gS*.95); outgoingLight=min(outgoingLight,vec3(uMx));'
+  post: `float fr=pow(1.-abs(dot(normal,geometryViewDir)),4.);
+ ${vehiclePost(QUAL.ao, true)}
+ diffuseColor.a=max(mix(mix(.64,.52,uNight),.96,fr),gS*.95); outgoingLight=min(outgoingLight,vec3(uMx));`
 }
 export const material = (def, key, o = {}) => {
   const high = !QUAL.low && !o.glass,
