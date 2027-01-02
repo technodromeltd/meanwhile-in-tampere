@@ -2,7 +2,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gone, mend, nodes, roof, sides, solid } from '../src/outer/mend.js'
-import { bars } from '../src/outer/tile.work.js'
+import { readFileSync } from 'node:fs'
+import { bars, high, open } from '../src/outer/tile.work.js'
 
 const strip = { w: 4, p: [0, 0, 10, 6, 6, 0, 0, 5, 10, 6, 6, 7, 0, 10, 10.5, 6, 6, 0, 0, 15, 11, 10.8, 10.8, 0] }
 const inside = (p, x, z) => {
@@ -111,4 +112,18 @@ test('a railing with two leaves becomes one solid piece', () => {
   for (let v = 0; v < 8; v++) D[v * 4 + 2] = 9
   const b = { P, D: D.buffer, I: [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7] }
   assert.deepEqual([...bars(b, 100, 200)], [90, 200, 5, 110, 200, 5, 1])
+})
+
+test('the entrance under the elevated walkway stays level with the forecourt', async () => {
+  const repairs = JSON.parse(readFileSync('public/outer/mend.json'))
+  const tile = Uint8Array.from(readFileSync('public/outer/t/-21_3.tile'))
+  const { g } = await open(tile.buffer, -21, 3, null, repairs['-21,3'])
+  // Tile-local metres. Follow the approach from the forecourt to the facade.
+  for (let x = -100; x <= -88; x++) {
+    const pavement = high(g.H, x, 36)
+    for (let z = 36; z >= 20; z--) {
+      const y = high(g.H, x, z)
+      assert.ok(Math.abs(y - pavement) < 0.2, `${x},${z}: ${y} vs ${pavement}`)
+    }
+  }
 })
