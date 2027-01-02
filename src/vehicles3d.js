@@ -1153,17 +1153,19 @@ export class Vehicles3D {
     }
   }
   // A parked car stands on its four wheels: tilted with the ground under them, not sunk into it. One that would hang between two levels is left out.
-  stand(c) {
+  stand(c, t = c.kt, ground = this.W.ground) {
     const W = this.W,
-      t = c.kt,
       s = Math.sin(c.a),
       q = Math.cos(c.a),
       f = t.wb - t.ro,
       u = t.W / 2 - 0.17,
-      g0 = W.ground(c.x, c.z, c.y + 0.6),
+      g0 = ground(c.x, c.z, c.y + 0.6),
       at = (z, x) => {
-        const h = W.ground(c.x - s * z + q * x, c.z - q * z - s * x, g0 + 0.5)
-        return clamp(h, g0 - 0.7, g0 + 0.7)
+        const X = c.x - s * z + q * x,
+          Z = c.z - q * z - s * x,
+          h = ground(X, Z, g0 + 0.5),
+          lift = c.autoPark && h < W.height(X, Z) + 0.35 ? W.lift(X, Z) : 0
+        return clamp(h + lift, g0 - 0.7, g0 + 0.7)
       },
       a = at(f, -u),
       b = at(f, u),
@@ -1174,7 +1176,7 @@ export class Vehicles3D {
       r = Math.atan2((b + e - a - d) / 2, 2 * u),
       tw = Math.abs(a + e - b - d) / 4
     if (tw > 0.16 || Math.abs(p) > 0.3 || Math.abs(r) > 0.24) {
-      c.hide = true
+      if (!c.autoPark) c.hide = true
       return
     }
     c.p = p
@@ -1514,6 +1516,8 @@ export class Vehicles3D {
         t = me.kt,
         dv = S.mode === 'drive',
         e = me.e_[1]
+      // Kerbs stream in after parking, even while the camera stands still.
+      if (c.autoPark && !dv && !c.bd?.on && Math.hypot(c.x - P.x, c.z - P.z) < 80) this.stand(c, t)
       mat4(me.m, c.x, c.y, c.z, c.a, c.p, c.r)
       if (dt > 0) {
         const acc = (Math.abs(S.v) - Math.abs(me.v)) / dt

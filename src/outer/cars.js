@@ -114,8 +114,11 @@ export class Cars {
       st.gone++
       return
     }
+    // A wheel can cross into a tile that hasn't loaded yet. Use this tile's
+    // 4 m terrain border there before the parked pose is saved.
+    const ground = (x, z, y) => (W.out.has(x, z) ? W.ground(x, z, y) : t.ground(x, z, y))
     const [x, z, a, k, paint] = f,
-      y = W.ground(x, z, 1e4)
+      y = ground(x, z, 1e4)
     if (y < W.water(x, z) + 0.1) {
       st.gone++
       return
@@ -143,7 +146,7 @@ export class Cars {
     V.still = true
     V.dress(c, k, paint ?? undefined)
     c.e_[0][3] += 1
-    V.stand(c)
+    V.stand(c, c.kt, ground)
     if (c.hide) {
       st.gone++
       return

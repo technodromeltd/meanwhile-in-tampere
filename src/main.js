@@ -638,7 +638,7 @@ async function boot() {
   }
   const parkMine = () => {
     const b = solids.park(traffic, S.p.x, S.p.z, S.p.y)
-    if (b) Object.assign(S.car, b, { p: 0, r: 0 })
+    if (b) Object.assign(S.car, b, { p: 0, r: 0, autoPark: true })
   }
   tp(-104, 27, 2.5)
   parkMine()
@@ -2364,8 +2364,28 @@ async function boot() {
               n0 + 3000 > performance.now()
           }),
     n0 = performance.now()
+  let feedback
+  if (import.meta.env.DEV && Q.has('feedback') && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    const { initFeedback } = await import('./feedback.js')
+    feedback = initFeedback({
+      S,
+      camera,
+      depth: () => (ao ? ao.beautyRenderTarget : bloom.rt)?.depthTexture,
+      renderer,
+      lock,
+      toast,
+      release() {
+        drag = false
+        letGo()
+      }
+    })
+  }
   const loop = () => {
     requestAnimationFrame(loop)
+    if (feedback?.dialog.open) {
+      last = performance.now()
+      return
+    }
     const n = performance.now()
     if (settings.open) {
       last = n
@@ -2378,6 +2398,7 @@ async function boot() {
     if (!window.__hold && !renderer.getContext().isContextLost())
       try {
         frame(dt)
+        feedback?.afterRender()
       } catch (e) {
         fault('frame', e)
       } finally {

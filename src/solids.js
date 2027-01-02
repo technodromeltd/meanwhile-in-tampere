@@ -211,6 +211,7 @@ export class Solids {
     D[o + 8] = y1
     D[o + 9] = sl
     this.K[i] = k
+    if (ref && (ref.P || ref.hd)) this.seasonal(ref, !!this.cold)
     this.ref[i] = ref || undefined
     this.reach(i, (g) => this.link(i, g))
     this.log?.push(i)
@@ -793,20 +794,20 @@ export class Solids {
   }
   // boats, parasols, terraces and scooters are away in winter (props3d.js, warm): nothing invisible stays in the way
   season(snow) {
-    if (this.state !== 'ready' || this.cold === snow) return
+    // Props participate in collisions while the path and tree jobs are still loading.
+    if (this.cold === snow) return
     this.cold = snow
     for (let i = 0; i < this.n; i++) {
       const q = this.ref[i]
-      if (q && (q.P || q.hd)) {
-        if (
-          /^(boat|lk_open|lk_day|lk_yacht|parasol|terrace|scooter|sqp|sun_|tent|van|pot$|lines$|tramp$|carpet$)/.test(
-            q.k
-          )
-        )
-          q.hide = snow || !!q.borrowed
-        else if (COLD.test(q.k)) q.hide = !snow
-      }
+      if (q && (q.P || q.hd)) this.seasonal(q, snow)
     }
+  }
+  seasonal(q, snow) {
+    if (COLD.test(q.k)) q.hide = !snow
+    else if (
+      /^(boat|lk_open|lk_day|lk_yacht|parasol|terrace|scooter|sqp|sun_|tent|van|pot$|lines$|tramp$|carpet$)/.test(q.k)
+    )
+      q.hide = snow || !!q.borrowed
   }
   shelter(x, y, z, a) {
     const s = Math.sin(a),

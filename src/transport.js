@@ -364,6 +364,7 @@ export class Transport {
       traffic.dirty = true
     }
     const t = crowd.cars.me?.kt
+    S.car.autoPark = false
     S.car.kt = t
     S.p.set(S.car.x, S.car.y, S.car.z)
     Object.assign(S, { mode: 'drive', cam: 1, v, yaw: S.car.a, pitch: t?.bus ? -0.29 : -0.16, speed: 0, idle: 5 })

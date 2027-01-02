@@ -479,3 +479,17 @@ test('landing compresses with impact, a roll clears the ground and the gait resu
   assert.deepEqual(tex.updateRanges, [{ start: stride, count: stride }])
   assert.ok(tex.image.data.subarray(2 * stride).every((v) => v === 0))
 })
+
+test('sprint wrists stay clear of the torso throughout the stride', () => {
+  const { sample } = rig()
+  for (let i = 0; i < 60; i++) {
+    const pose = sample(null, undefined, 0.1, { sprint: 1, ph: i / 60, stride: 3.95 })
+    for (const [sign, side] of [
+      [1, 'L_'],
+      [-1, 'R_']
+    ]) {
+      const wrist = pose[side + 'Hand']
+      assert.ok(sign * wrist.x > 0.165, side + i + ' ' + wrist.x)
+    }
+  }
+})
