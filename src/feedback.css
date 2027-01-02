@@ -66,3 +66,56 @@
   color: #0b3028;
   font-weight: 650;
 }
+#feedback-update:not([hidden]) {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: min(92vw, 700px);
+  width: max-content;
+  box-sizing: border-box;
+  padding: 9px 12px 9px 16px;
+  border: 1px solid #ffffff25;
+  border-radius: 14px;
+  font: 600 14px/1.35 system-ui;
+  color: #fff;
+  background: #102426f5;
+  box-shadow: 0 6px 26px #0004;
+}
+#feedback-update button {
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  background: #84e6ce;
+  color: #0b3028;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 8px;
+}
+#feedback-update button:last-child {
+  color: #dae9e6;
+  background: transparent;
+  font-size: 19px;
+  padding: 3px;
+}
+#feedback-update span {
+  overflow-wrap: anywhere;
+  max-height: 6em;
+  overflow: auto;
+}
+#feedback details {
+  font-size: 13px;
+  margin-top: 12px;
+  color: #c7e0da;
+}
+#feedback summary {
+  cursor: pointer;
+}
+#feedback details div div {
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
