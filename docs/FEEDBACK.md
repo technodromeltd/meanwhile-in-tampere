@@ -9,11 +9,17 @@ Add `&feedback` to an existing local game URL. The production build excludes thi
 
 Each completed report is a timestamped folder in `.feedback/inbox/` with an annotated `screenshot.jpg` and `report.json`. Hidden folders are incomplete writes. Git ignores the queue. Automatic processing is opt-in and requires a separately installed maintainer worker. When enabled the worker sends the report, screenshot and relevant game files to Codex using the signed-in account.
 
+## Fix notifications and reloading
+
+On a Mac with automatic sync enabled, a banner names each completed report. Press **F9** or click **Reload here** when ready. The game saves the position when you accept, so you can keep exploring while the banner is visible. Dismissing it leaves F9 available. Open **F8 → Recent reports** to see completed and blocked items. When the game is in the background, the installed worker requests a macOS notification for a merged fix.
+
+Walking and drone views retain position and direction. Cars resume stopped when the space is clear. Occupied spots and special activities can resume on foot. Indoor views return to the entrance. Traffic, momentum and activity progress reset.
+
 ## Automatic processing for maintainers
 
-The macOS LaunchAgent watches the inbox. Each job starts from the latest remote main in a temporary clone. The coding task reproduces the issue, prepares the fix and gathers before and after pictures. A separate read-only Codex pass validates the staged changes. The worker admits game code, assets, tests and community details. It excludes workflow and tooling changes. Local reports and screenshots stay out of pull requests.
+The macOS LaunchAgent watches the inbox. Each job starts from the latest remote main in a temporary clone. The coding task reproduces the issue, prepares the fix and gathers before and after pictures. A separate Codex pass validates the staged changes in the isolated copy. It can write temporary files and build output. Changes to the staged patch or working files invalidate the result. The worker admits game code, assets, tests and community details. It excludes workflow and tooling changes. Local reports and screenshots stay out of pull requests.
 
-The worker runs the main branch scope checker, opens a pull request with the maintainer label and waits for GitHub checks including tests and build. It merges only a clean pull request at the validated commit with the expected base. The existing main workflow then builds and publishes the game. The worker leaves the running checkout untouched. A merged fix reaches a local game after the checkout is updated and the game reloaded.
+The worker runs the main branch scope checker, opens a pull request with the maintainer label and waits for GitHub checks including tests and build. It merges only a clean pull request at the validated commit with the expected base. The existing main workflow then builds and publishes the game. The independent sync job runs on completions and checks remote main every minute. It fast-forwards local main while keeping unrelated unstaged edits and retries after a branch change, staged or overlapping edits, Git operations or a network failure. It never resets or stashes work. The opt-in file `.feedback/auto-sync` disables Vite hot reload in this checkout so updates wait for F9. Start Vite after enabling the marker. The sync job uses `tools/feedback-sync.mjs` next to the installed worker and merge helper.
 
 - `.feedback/working/` holds the active task and its logs.
 - `.feedback/done/` holds merged or already resolved reports. A merged report includes `merge.json` with its pull request and merge commit.

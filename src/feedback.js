@@ -42,7 +42,7 @@ function pick(renderer, depth, camera, u, v) {
   return hit.length() < 3000 ? point(hit.add(camera.position)) : null
 }
 
-export function initFeedback({ S, camera, depth, renderer, release, lock, toast }) {
+export function initFeedback({ here, S, camera, depth, renderer, release, lock, toast }) {
   const dialog = document.createElement('dialog')
   dialog.id = 'feedback'
   dialog.translate = false
@@ -54,6 +54,7 @@ export function initFeedback({ S, camera, depth, renderer, release, lock, toast 
     <input placeholder="What needs fixing? (optional)" aria-label="Note" maxlength="2000" autofocus>
     <footer><button type="button">Cancel · Esc</button><button type="button">Save locally · Enter</button></footer>`
   document.body.append(dialog)
+  updates(S, here, dialog)
   const canvas = dialog.querySelector('canvas'),
     ctx = canvas.getContext('2d'),
     note = dialog.querySelector('input'),
@@ -177,4 +178,108 @@ export function initFeedback({ S, camera, depth, renderer, release, lock, toast 
       note.focus()
     }
   }
+}
+
+// A fix can arrive while the player is moving. Capture the position only on acceptance.
+function updates(S, here, dialog) {
+  const loaded = document.querySelector('meta[name="feedback-revision"]')?.content
+  if (!loaded) return
+  const banner = document.createElement('aside')
+  banner.id = 'feedback-update'
+  banner.translate = false
+  banner.hidden = true
+  banner.innerHTML =
+    '<span role="status"></span><button>Reload here · F9</button><button aria-label="Dismiss">×</button>'
+  document.body.append(banner)
+  const [reload, dismiss] = banner.querySelectorAll('button')
+  const history = document.createElement('details')
+  history.innerHTML = '<summary>Recent reports</summary><div></div>'
+  history.hidden = true
+  dialog.append(history)
+  let available = false,
+    previous = '',
+    latest = ''
+  const seenKey = 'tampere-feedback-seen'
+  let seen
+  try {
+    seen = JSON.parse(localStorage.getItem(seenKey))
+  } catch {}
+  function resume() {
+    if (!available || !S.play || document.querySelector('dialog[open]')) return
+    const url = here(),
+      q = url.searchParams
+    q.set('auto', '1')
+    q.set('feedback', '1')
+    q.delete('parkour')
+    q.delete('resumeCar')
+    q.delete('resumeFeet')
+    if (S.cam) q.set('third', '1')
+    else q.delete('third')
+    if (S.mode === 'drive' && !S.mount) q.set('resumeCar', String(S.car.a))
+    if (S.mode === 'walk' && S.p.y > 0) q.set('resumeFeet', S.p.y.toFixed(3))
+    location.replace(url)
+  }
+  reload.onclick = resume
+  dismiss.onclick = () => {
+    banner.hidden = true
+  }
+  addEventListener(
+    'keydown',
+    (e) => {
+      if (e.code !== 'F9' || !available || !S.play || dialog.open) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if (!e.repeat) resume()
+    },
+    true
+  )
+  async function poll() {
+    try {
+      const response = await fetch('/__feedback/status', {
+        headers: { 'X-Feedback': 'status', 'X-Feedback-Focus': document.hasFocus() ? '1' : '0' },
+        cache: 'no-store'
+      })
+      if (!response.ok) return
+      const { head, reason, reports } = await response.json()
+      const key = JSON.stringify([head, reason, reports])
+      if (previous === key) return
+      previous = key
+      available = !!head && head !== loaded
+      const ids = reports.map((r) => r.id + r.state)
+      const fresh = reports.filter((r, i) => Array.isArray(seen) && !seen.includes(ids[i]))
+      seen = ids
+      try {
+        localStorage.setItem(seenKey, JSON.stringify(ids))
+      } catch {}
+      const line = (r) => (r.state === 'blocked' ? 'Blocked' : r.merged ? 'Fixed' : 'Resolved') + ' · ' + r.label
+      if (fresh.length) latest = fresh.map(line).join('  ·  ')
+      history.hidden = !reports.length
+      history.lastElementChild.replaceChildren(
+        ...reports
+          .sort((a, b) => b.id.localeCompare(a.id))
+          .map((r) => {
+            const row = document.createElement('div')
+            row.textContent = line(r)
+            return row
+          })
+      )
+      if (!available && !fresh.length && !reason) {
+        banner.hidden = true
+        return
+      }
+      banner.firstElementChild.textContent = [
+        latest,
+        reason ? 'Local sync paused · ' + reason : available ? 'Update ready' : ''
+      ]
+        .filter(Boolean)
+        .join(' — ')
+      reload.hidden = !available
+      banner.hidden = false
+    } catch {
+      // A local server restart should never interrupt a game.
+    } finally {
+      setTimeout(poll, 5000)
+    }
+  }
+  poll()
 }

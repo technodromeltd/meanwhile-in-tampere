@@ -2288,6 +2288,25 @@ async function boot() {
       play()
     }
   }
+  if (import.meta.env.DEV && Q.has('feedback') && Q.has('resumeFeet') && Q.has('x') && S.mode === 'walk') {
+    const x = +Q.get('x'),
+      z = +Q.get('z'),
+      y = +Q.get('resumeFeet')
+    if (y > 0 && y < 900) {
+      const floor = freerun.under(x, y, z)
+      if (Math.abs(floor - y) < 0.6 && !freerun.blocked(x, floor, z)) S.p.set(x, floor, z)
+    }
+  }
+  if (import.meta.env.DEV && Q.has('feedback') && Q.has('resumeCar') && Q.has('x') && S.mode === 'walk') {
+    const a = Number(Q.get('resumeCar')),
+      { x, y, z } = S.p
+    if (Number.isFinite(a) && solids.room(traffic, x, z, y, a)) {
+      Object.assign(S.car, { x, y, z, a, p: 0, r: 0 })
+      const { yaw, pitch, cam } = S
+      transport.road({ own: true })
+      Object.assign(S, { yaw, pitch, cam })
+    }
+  }
   if (Q.has('auto')) {
     S.play = true
     if (momentStart) setTimeout(() => S.moments.open(momentStart), 900)
@@ -2368,6 +2387,7 @@ async function boot() {
   if (import.meta.env.DEV && Q.has('feedback') && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
     const { initFeedback } = await import('./feedback.js')
     feedback = initFeedback({
+      here,
       S,
       camera,
       depth: () => (ao ? ao.beautyRenderTarget : bloom.rt)?.depthTexture,
