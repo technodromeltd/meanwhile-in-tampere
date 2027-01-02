@@ -61,7 +61,7 @@ const pick = (l, r) => {
   return l[0]
 }
 
-// the paint of vehicles3d.js mirrors a row of houses with windows: on a wall 13 m long that looks like a pattern. Its sides look down a little, then they mirror the road
+// Tilt the normals of long trailer sides slightly towards the road.
 const dip = (x, y, z) => {
   y -= 0.26
   const l = hypot(x, y, z)
