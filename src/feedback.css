@@ -1,0 +1,68 @@
+#feedback {
+  margin: auto;
+  background: #152327;
+  color: #f5faf9;
+  border: 1px solid #53656b;
+  border-radius: 16px;
+  padding: 18px;
+  width: min(760px, 90vw);
+  max-height: 92vh;
+  overflow: auto;
+  font: 15px/1.4 system-ui;
+  box-sizing: border-box;
+  color-scheme: dark;
+}
+#feedback::backdrop {
+  background: #08191dcc;
+}
+#feedback header,
+#feedback footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#feedback strong {
+  font-size: 19px;
+}
+#feedback canvas {
+  display: block;
+  position: static;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 55vh;
+  margin: 12px auto;
+  cursor: crosshair;
+  border-radius: 6px;
+}
+#feedback output {
+  color: #b4cfcd;
+  font-size: 13px;
+}
+#feedback input,
+#feedback button {
+  font: inherit;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 13px;
+  background: #304146;
+  color: white;
+}
+#feedback input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 12px 0 16px;
+  user-select: text;
+  background: #0c1619;
+}
+#feedback button {
+  cursor: pointer;
+}
+#feedback button:disabled {
+  opacity: 0.55;
+}
+#feedback footer button:last-child {
+  background: #84e6ce;
+  color: #0b3028;
+  font-weight: 650;
+}

@@ -1,4 +1,5 @@
 import { kaiku } from './tools/kaiku.js'
+import { feedback } from './tools/feedback.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -29,7 +30,7 @@ const packWorld = {
 
 export default {
   base: './',
-  plugins: [kaiku, packWorld],
+  plugins: [kaiku, packWorld, feedback],
   worker: { format: 'es' },
   build: { chunkSizeWarningLimit: 2000 }
 }

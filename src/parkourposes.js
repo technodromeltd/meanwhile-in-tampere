@@ -190,13 +190,13 @@ export function parkourPoses(bones, nodes, texture, row) {
     }
   }
   // Free arm swing is shoulder-led. Its elbow determines the pole, lagging the forearm.
-  function drive(side, swing, bend, out = 0.07, close = 0.58) {
+  function drive(side, swing, bend, out = 0.07, close = 0.58, inward = 0.27) {
     const { s, arm } = side,
       shoulder = p[arm.a]
     pole.set(s * out, -Math.cos(swing), Math.sin(swing)).setLength(arm.near)
     const angle = swing + bend
     tmp
-      .set(-s * 0.27, -Math.cos(angle), Math.sin(angle))
+      .set(-s * inward, -Math.cos(angle), Math.sin(angle))
       .setLength(arm.far)
       .add(pole)
       .add(shoulder)
@@ -250,7 +250,9 @@ export function parkourPoses(bones, nodes, texture, row) {
         side,
         -0.46 - (0.77 + 0.15 * effort) * swing,
         1.48 + 0.38 * follow - compression * 0.46,
-        0.13 + compression * 0.42
+        0.24 + compression * 0.42,
+        0.58,
+        0.09
       )
       const reach = 0.312,
         back = reach - 0.67

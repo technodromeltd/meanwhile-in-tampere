@@ -544,3 +544,20 @@ test('a low bridge is not climbed from below, neither uphill nor with a jump, an
   j.run(1.5, {})
   near(j.p.y, 0.6, 0.05)
 })
+
+test('pressing and holding Space mid-sprint jumps once on level ground', () => {
+  for (const hz of [30, 60, 144]) {
+    const { tick, run, S, p } = scene({ hz })
+    run(0.5, sprint)
+    let jumps = 0,
+      peak = 0
+    for (let i = 0; i < 2 * hz; i++) {
+      const grounded = S.on
+      tick({ ...sprint, Space: true })
+      if (grounded && !S.on) jumps++
+      peak = Math.max(peak, p.y)
+    }
+    assert.equal(jumps, 1)
+    assert.ok(peak > 1 && S.on)
+  }
+})

@@ -130,7 +130,8 @@ export class Parkour {
     if (u.held && !this.holding) {
       this.buffer = 0.16
       this.heldFor = 0
-      this.pending = u.run && u.moving && S.on && !S.parkour
+      // Holding freerun from rest waits for an obstacle. A fresh press in stride jumps immediately.
+      this.pending = u.run && u.moving && S.on && !S.parkour && S.speed < 1
     }
     if (!u.held && this.pending && this.heldFor < 0.16) this.pending = false
     this.holding = u.held

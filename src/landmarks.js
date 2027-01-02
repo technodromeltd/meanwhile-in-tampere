@@ -606,6 +606,16 @@ export class Landmarks {
         this.group.add(m)
         it.lod[k] = m
       }
+    if (it.name === 'oldchurch' && !it.stepsAdded) {
+      // South entrance. Match the nine horizontal faces of oldchurch0 and its upper landing.
+      const edge = (d) => [-75.868 - d * 0.1524, 6.462 - d * 0.9883]
+      for (let i = 0; i < 9; i++) {
+        const [x, z] = edge(i * 0.33),
+          [X, Z] = edge(i === 8 ? 3.84 : (i + 1) * 0.33)
+        this.W.addDeck([0, 0, 92.912 + i * 0.172, x, z, X, Z, X + 2.273, Z - 0.35, x + 2.273, z - 0.35])
+      }
+      it.stepsAdded = true
+    }
     if (it.cur < 0) it.cur = 1
   }
   // The plain building from the map data gives way only when its model is ready. A world build that already leaves it out has nothing to remove.
